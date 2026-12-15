@@ -146,5 +146,10 @@ Technik
 - Getestet sind Punkteregeln und Pin-Gruppierung. Die Screens sind von Hand
   und mit einem Browser-Skript geprüft, nicht mit automatischen Tests im
   Repository.
+- Auf Netlify im Gratis-Tarif erscheint unten rechts die Marke «Powered by
+  Netlify». Sie lässt sich dort nicht ausblenden und läge über der
+  Tab-Leiste und über «Einchecken». Die App rückt darum um die Höhe der
+  Marke nach oben (`src/hostBadge.ts`). Lokal und ohne Marke ändert sich
+  nichts.
 - Geprüft in Chromium bei 390 × 844. Safari auf dem iPhone und Android-
   Geräte sind nicht getestet.

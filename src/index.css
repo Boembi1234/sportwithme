@@ -106,6 +106,10 @@
   #root {
     height: 100%;
   }
+  /* Platz für die Marke des Hosts, siehe src/hostBadge.ts */
+  #root {
+    padding-bottom: var(--host-badge-inset, 0px);
+  }
   body {
     background: var(--color-surface);
     color: var(--color-ink);
