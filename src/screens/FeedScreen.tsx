@@ -1,9 +1,10 @@
+import { Medal } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { now } from '../domain/clock'
 import { addDays, dayKey, formatDateShort, formatDayHeading, formatTime, startOfDay } from '../domain/dates'
 import type { ScoreKey } from '../domain/scoring'
 import type { User } from '../domain/types'
-import { pendingReport } from '../domain/reports'
+import { outcome, pendingReport, reportHighlights } from '../domain/reports'
 import type { CheckInItem, MatchInfo, ReportItem } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -16,6 +17,7 @@ import { ApplauseButton, ReportNotes, ReportStats } from '../ui/ReportBody'
 import { scoreLabel } from '../ui/ScoreBreakdown'
 import { DayHeading, Screen } from '../ui/Screen'
 import { SportIcon } from '../ui/SportIcon'
+import { Stamp } from '../ui/Stamp'
 
 type View = 'activity' | 'upcoming'
 
@@ -87,7 +89,12 @@ function Post({ item, me, onOpen }: { item: CheckInItem; me: User; onOpen(): voi
           )}
         </span>
 
-        <Scoreline info={info} />
+        <span className="flex items-center gap-4">
+          <span className="min-w-0 flex-1">
+            <Scoreline info={info} />
+          </span>
+          <Stamp venue={info.venue.name} city={info.venue.city} date={info.start} size={72} tone={isMe ? 'mine' : 'neutral'} />
+        </span>
 
         {note && <span className="t-meta mt-2 block">{note}</span>}
 
@@ -117,8 +124,49 @@ function spectators(info: MatchInfo): string {
   return `${join(names)} waren dabei.`
 }
 
+const OUTCOME_LABEL = { win: 'Sieg', loss: 'Niederlage', draw: 'Unentschieden' }
+
+/** Grosses Resultat: das, was man im Feed zuerst sieht */
+function Scoreboard({ info, ownTeamId }: { info: MatchInfo; ownTeamId?: string }) {
+  const result = info.result
+  const ended = ownTeamId ? outcome(info, ownTeamId) : null
+  const rows = [
+    { team: info.home, score: result?.home, other: result?.away },
+    { team: info.away, score: result?.away, other: result?.home },
+  ]
+  return (
+    <span className="mt-4 block">
+      {ended && (
+        <span
+          className={[
+            't-caption inline-flex h-6 items-center rounded-sm px-2 font-semibold',
+            ended === 'win' ? 'bg-ink text-paper' : 'bg-surface text-ink',
+          ].join(' ')}
+        >
+          {OUTCOME_LABEL[ended]}
+          {result?.note ? ` ${result.note}` : ''}
+        </span>
+      )}
+      {rows.map(({ team, score, other }) => (
+        <span key={team.id} className="mt-1 flex items-center justify-between gap-4">
+          <span className={['t-title min-w-0 truncate', !ownTeamId || team.id === ownTeamId ? '' : 'text-ink-2'].join(' ')}>{team.name}</span>
+          {score !== undefined && (
+            <span className={['t-numeral tabular', other !== undefined && score < other ? 'text-ink-3' : ''].join(' ')}>{score}</span>
+          )}
+        </span>
+      ))}
+      <span className="t-meta mt-2 flex items-center gap-2 text-ink-2">
+        <SportIcon sport={info.sport} size={20} aria-hidden className="shrink-0" />
+        <span className="truncate">
+          {info.venue.name}, {info.league.name}
+        </span>
+      </span>
+    </span>
+  )
+}
+
 /** Ein Beitrag pro Spiel, auch wenn mehrere aus dem Freundeskreis berichten */
-function ReportPost({ item, me, onOpen, onApplause }: { item: ReportItem; me: User; onOpen(): void; onApplause(on: boolean): void }) {
+function ReportPost({ item, me, highlights, onOpen, onApplause }: { item: ReportItem; me: User; highlights: string[]; onOpen(): void; onApplause(on: boolean): void }) {
   const { info } = item
   const teamIds = new Set(info.reports.map((r) => r.team.id))
   const watched = spectators(info)
@@ -134,11 +182,21 @@ function ReportPost({ item, me, onOpen, onApplause }: { item: ReportItem; me: Us
           </span>
         </span>
 
-        <Scoreline info={info} ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined} />
+        <Scoreboard info={info} ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined} />
 
         <span className="mt-4 block">
           <ReportStats info={info} me={me} />
         </span>
+        {highlights.length > 0 && (
+          <span className="mt-3 flex flex-wrap gap-2">
+            {highlights.map((label) => (
+              <span key={label} className="t-caption flex h-6 items-center gap-1 rounded-sm bg-surface px-2 font-semibold">
+                <Medal size={16} weight="fill" aria-hidden />
+                {label}
+              </span>
+            ))}
+          </span>
+        )}
         <ReportNotes info={info} me={me} />
         {watched && <span className="t-meta mt-3 block text-ink-2">{watched}</span>}
       </button>
@@ -199,6 +257,10 @@ export function FeedScreen() {
                   key={`report-${item.info.match.id}`}
                   item={item}
                   me={world.me}
+                  highlights={item.info.reports.flatMap((entry) => {
+                    const who = item.info.reports.length > 1 ? `${entry.user.id === world.me.id ? 'Du' : firstName(entry.user)}: ` : ''
+                    return reportHighlights(world, entry).map((label) => who + label)
+                  })}
                   onOpen={() => openMatch(item.info.match.id)}
                   onApplause={(on) => setApplause(item.info.match.id, on)}
                 />

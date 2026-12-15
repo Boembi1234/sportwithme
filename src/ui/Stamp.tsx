@@ -8,10 +8,12 @@ interface StampProps {
   size?: number
   /** Setzt den Stempel mit einer kurzen Bewegung auf */
   animate?: boolean
+  /** Rot ist mein Stempel, die von Freunden sind schwarz */
+  tone?: 'mine' | 'neutral'
 }
 
 /** Der Stempel nach dem Check-in: das einzige Schmuckelement der App. */
-export function Stamp({ venue, city, date, size = 96, animate = false }: StampProps) {
+export function Stamp({ venue, city, date, size = 96, animate = false, tone = 'mine' }: StampProps) {
   const id = useId()
   return (
     <svg
@@ -20,7 +22,7 @@ export function Stamp({ venue, city, date, size = 96, animate = false }: StampPr
       height={size}
       role="img"
       aria-label={`Stempel ${venue}, ${formatDayMonthNumeric(date)}`}
-      className={['shrink-0 -rotate-8 text-accent', animate ? 'stamp-in' : ''].join(' ')}
+      className={['shrink-0 -rotate-8', tone === 'mine' ? 'text-accent' : 'text-ink', animate ? 'stamp-in' : ''].join(' ')}
       fill="currentColor"
     >
       <defs>

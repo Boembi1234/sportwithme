@@ -61,6 +61,8 @@ export interface MatchInfo {
   /** Wie viele dem Beitrag zu diesem Spiel applaudiert haben */
   applause: number
   applaudedByMe: boolean
+  /** Wer applaudiert hat, ich zuerst */
+  applauders: User[]
   /** Meine Wertung, falls ich eingecheckt habe */
   myScore: ScoreResult | null
   /** Was dieses Spiel für mich neu freischalten würde */
@@ -255,6 +257,9 @@ export function buildWorld(raw: RawData): World {
         myReport: reports.find((r) => r.user.id === me.id) ?? null,
         applause: applause?.size ?? 0,
         applaudedByMe: applause?.has(me.id) ?? false,
+        applauders: raw.users
+          .filter((u) => applause?.has(u.id))
+          .sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id)),
         myScore: mine.checkIns.find((c) => c.checkIn.matchId === match.id)?.score ?? null,
         fresh,
         isNew: fresh.venue || fresh.league || fresh.canton || fresh.sport,

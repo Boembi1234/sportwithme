@@ -46,7 +46,7 @@ export function AvatarStack({ people, size = 36 }: { people: Person[]; size?: Si
   const rest = people.length - shown.length
   return (
     <span className="flex shrink-0 items-center">
-      <span className="flex -space-x-2">
+      <span className={['flex', size === 24 ? '-space-x-1' : '-space-x-2'].join(' ')}>
         {shown.map((p) => (
           <Avatar key={p.user.id} user={p.user} size={size} playing={p.playing} ring />
         ))}

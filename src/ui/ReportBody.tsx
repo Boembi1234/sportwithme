@@ -2,8 +2,7 @@ import { HandsClapping } from '@phosphor-icons/react'
 import { REPORT_STATS } from '../domain/reports'
 import type { User } from '../domain/types'
 import type { MatchInfo } from '../domain/world'
-import { Avatar } from './Avatar'
-import { Stat } from './Stat'
+import { Avatar, AvatarStack } from './Avatar'
 
 const firstName = (user: User) => user.name.split(' ')[0]
 
@@ -18,7 +17,10 @@ export function ReportStats({ info, me }: { info: MatchInfo; me: User }) {
     return (
       <dl className="flex gap-4">
         {defs.map((def) => (
-          <Stat key={def.key} label={def.label} value={only.stats[def.key] ?? 0} />
+          <div key={def.key} className="min-w-0 flex-1">
+            <dt className="t-meta truncate text-ink-2">{def.label}</dt>
+            <dd className="t-display tabular">{only.stats[def.key] ?? 0}</dd>
+          </div>
         ))}
       </dl>
     )
@@ -79,6 +81,7 @@ export function ReportNotes({ info, me }: { info: MatchInfo; me: User }) {
 export function ApplauseButton({ info, onToggle }: { info: MatchInfo; onToggle(on: boolean): void }) {
   const mine = info.applaudedByMe
   return (
+    <span className="flex items-center gap-2">
     <button
       type="button"
       aria-pressed={mine}
@@ -89,5 +92,7 @@ export function ApplauseButton({ info, onToggle }: { info: MatchInfo; onToggle(o
       <HandsClapping size={24} weight={mine ? 'fill' : 'regular'} className={mine ? 'text-accent' : ''} aria-hidden />
       <span className="t-meta-strong tabular">{info.applause > 0 ? info.applause : 'Applaus'}</span>
     </button>
+      <AvatarStack size={24} people={info.applauders.map((user) => ({ user, playing: false }))} />
+    </span>
   )
 }

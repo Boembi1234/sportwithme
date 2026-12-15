@@ -330,3 +330,16 @@ Mit den Spielberichten dazugekommen:
   Spielberichte zeigt.
 - Wer selbst spielt, erscheint mit schwarzem Avatar auch am eigenen Spiel
   auf der Karte und in den Listen.
+
+Feed belebt:
+
+- Spielberichte zeigen das Resultat gross: Teamnamen in `title`, Tore in
+  `numeral`, die Zahl des Verlierers in `ink-3`. Darüber eine Marke «Sieg»
+  (`ink` gefüllt), «Niederlage» oder «Unentschieden» (`surface`).
+- Einzelne Werte stehen in `display` statt `title`.
+- Auszeichnungen «Hattrick» und «Saisonbestwert» als neutrale Marke mit
+  Medaillen-Icon 16.
+- Check-ins zeigen rechts den Stempel der Halle in 72 px: rot bei mir,
+  schwarz bei Freunden.
+- Neben dem Applaus stehen bis zu drei Avatare 24 derer, die applaudiert
+  haben.

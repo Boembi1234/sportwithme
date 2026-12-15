@@ -1,5 +1,5 @@
 import type { Sport } from './types'
-import type { MatchInfo, World } from './world'
+import type { MatchInfo, ReportEntry, World } from './world'
 
 export interface StatDef {
   key: string
@@ -70,4 +70,33 @@ export function playerSeasons(world: World): PlayerSeason[] {
     seasons.set(info.sport, season)
   }
   return [...seasons.values()]
+}
+
+/** Skorerpunkte eines Berichts: Tore und Assists, im Volleyball Punkte */
+function scorerPoints(stats: Record<string, number>): number {
+  return (stats.goals ?? 0) + (stats.assists ?? 0) + (stats.points ?? 0)
+}
+
+/** Auszeichnungen für einen Bericht, wie Bestzeiten in einer Lauf-App */
+export function reportHighlights(world: World, entry: ReportEntry): string[] {
+  const out: string[] = []
+  if ((entry.stats.goals ?? 0) >= 3) out.push('Hattrick')
+  const own = world.matches.flatMap((i) => i.reports.filter((r) => r.user.id === entry.user.id))
+  const best = Math.max(...own.map((r) => scorerPoints(r.stats)))
+  const mine = scorerPoints(entry.stats)
+  // Nur bei genug Spielen und wenn der Wert allein an der Spitze steht
+  if (own.length >= 3 && mine > 0 && mine === best && own.filter((r) => scorerPoints(r.stats) === best).length === 1) {
+    out.push('Saisonbestwert')
+  }
+  return out
+}
+
+export type Outcome = 'win' | 'loss' | 'draw'
+
+/** Ausgang aus Sicht eines Teams */
+export function outcome(info: MatchInfo, teamId: string): Outcome | null {
+  if (!info.result) return null
+  const { home, away } = info.result
+  if (home === away) return 'draw'
+  return home > away === (teamId === info.home.id) ? 'win' : 'loss'
 }
