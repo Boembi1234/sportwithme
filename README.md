@@ -56,6 +56,11 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Crew**: Startscreen und Herzstück. Oben die Crew mit Punkten (Tipp
+  öffnet das Profil des Freundes), darunter «Jetzt» (wer gerade spielt oder
+  zuschaut), «Diese Woche», dann die Aktivität mit Spielberichten und
+  Check-ins. Eigene Teams filtern den Screen auf Teamkollegen. Freunde
+  einladen und die Freundesliste liegen oben rechts.
 - **Fotos**: Im Spielbericht lässt sich ein Foto anhängen. Es wird auf dem
   Gerät auf 1280 px verkleinert und erscheint randlos im Feed und im
   Spieldetail. Mit Konto liegt es im privaten Speicher `report-photos`,

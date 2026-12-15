@@ -155,7 +155,7 @@ function FriendBody({ userId, onClose }: { userId: string; onClose(): void }) {
         onClick={async () => {
           try {
             await dataSource.addFriend!(userId)
-            window.location.replace('/#/feed')
+            window.location.replace('/#/crew')
           } catch (error) {
             setMessage(`Das hat nicht geklappt: ${(error as Error).message}`)
           }

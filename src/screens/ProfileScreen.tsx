@@ -11,7 +11,7 @@ import {
   UsersThree,
   type Icon,
 } from '@phosphor-icons/react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { myBadges, type BadgeIcon } from '../domain/badges'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
@@ -21,7 +21,7 @@ import { SPORT_LABEL, type Sport } from '../domain/types'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { account } from '../data'
-import { friendUrl, signOut } from './Account'
+import { signOut } from './Account'
 import { teamTitle } from './TeamFlow'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
@@ -62,7 +62,6 @@ function CollectionHeading({ title, have, of }: { title: string; have: number; o
 export function ProfileScreen() {
   const { world, reset } = useAppData()
   const { openTeamFlow, openAccount } = useUi()
-  const [linkNote, setLinkNote] = useState('')
   const leagueName = new Map(world.leagues.map((l) => [l.id, l]))
   const mine = world.standings.get(world.me.id)!
   const rank = world.ranking.findIndex((s) => s.user.id === world.me.id) + 1
@@ -134,20 +133,6 @@ export function ProfileScreen() {
         <Button onClick={() => openTeamFlow({ teamId: null })}>Team hinzufügen</Button>
       </div>
 
-      <h2 className="t-title mt-8 px-4">Rangliste</h2>
-      <ol className="mt-2">
-        {world.ranking.map((standing, index) => {
-          const isMe = standing.user.id === world.me.id
-          return (
-            <li key={standing.user.id} className={['flex h-14 items-center gap-3 px-4', isMe ? 'bg-accent-tint' : ''].join(' ')}>
-              <span className="t-body-strong tabular w-6 text-ink-2">{index + 1}</span>
-              <Avatar user={standing.user} />
-              <span className="t-body-strong min-w-0 flex-1 truncate">{isMe ? 'Du' : standing.user.name}</span>
-              <span className="t-body-strong tabular">{standing.points}</span>
-            </li>
-          )
-        })}
-      </ol>
 
       {seasons.map((season) => (
         <section key={season.sport}>
@@ -273,30 +258,7 @@ export function ProfileScreen() {
 
       {account ? (
         <div className="mt-8 border-t border-line px-4 pb-8 pt-6">
-          <h2 className="t-title">Freunde</h2>
-          <p className="t-meta mt-1 text-ink-2">
-            {world.friends.length === 0
-              ? 'Noch keine Freunde. Schick deinen Link, wer ihn öffnet, kann dich hinzufügen.'
-              : `${world.friends.length} ${world.friends.length === 1 ? 'Freund' : 'Freunde'}. Schick deinen Link, um weitere hinzuzufügen.`}
-          </p>
-          <Button
-            className="mt-3"
-            onClick={async () => {
-              const url = friendUrl(account!.id)
-              const text = `Folge mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:`
-              try {
-                if (navigator.share) return void (await navigator.share({ text, url }))
-              } catch {
-                return
-              }
-              const copied = await navigator.clipboard?.writeText(`${text} ${url}`).then(() => true, () => false)
-              setLinkNote(copied ? 'Link kopiert.' : url)
-            }}
-          >
-            Freunde einladen
-          </Button>
-          {linkNote && <p role="status" className="t-meta mt-2 break-all text-ink-2">{linkNote}</p>}
-          <p className="t-meta mt-8 text-ink-2">Angemeldet als {account.email}</p>
+          <p className="t-meta text-ink-2">Angemeldet als {account.email}</p>
           <Button variant="quiet" className="mt-1" onClick={() => signOut()}>
             Abmelden
           </Button>
