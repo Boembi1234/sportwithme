@@ -1,4 +1,4 @@
-import type { Applause, Attendance, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
@@ -23,6 +23,7 @@ export interface DataSource {
   getCheckIns(): Promise<CheckIn[]>
   getReports(): Promise<MatchReport[]>
   getApplause(): Promise<Applause[]>
+  getInvitations(): Promise<Invitation[]>
 
   /** Zusage "Ich gehe hin" der angemeldeten Person setzen oder zurücknehmen */
   setAttendance(matchId: string, going: boolean): Promise<Attendance[]>
@@ -32,6 +33,12 @@ export interface DataSource {
   saveReport(matchId: string, input: ReportInput, at: Date): Promise<MatchReport[]>
   /** Dem Beitrag zu einem Spiel applaudieren oder den Applaus zurücknehmen */
   setApplause(matchId: string, on: boolean): Promise<Applause[]>
+  /** Freunde an ein Spiel einladen */
+  invite(matchId: string, userIds: string[]): Promise<Invitation[]>
+  /** Auf die Einladung einer Person antworten */
+  answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<Invitation[]>
+  /** Nur Demo: lässt eingeladene Freunde antworten, weil es kein Backend gibt */
+  demoReplies?(matchId: string): Promise<Invitation[]>
   /** Lokalen Zustand auf die Ausgangsdaten zurücksetzen */
   reset(): Promise<void>
 }

@@ -5,6 +5,7 @@ import { MatchDetail } from './screens/MatchDetail'
 import { MatchesScreen } from './screens/MatchesScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
+import { ShareSheet } from './screens/ShareSheet'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -45,6 +46,7 @@ export default function App() {
           <TabBar active={tab} onChange={changeTab} />
           <MatchDetail />
           <ReportSheet />
+          <ShareSheet />
         </div>
       </UiProvider>
     </AppDataProvider>

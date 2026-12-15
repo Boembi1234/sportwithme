@@ -1,4 +1,4 @@
-import type { Applause, Attendance, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
+import type { Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -19,6 +19,7 @@ export interface RawData {
   checkIns: CheckIn[]
   reports: MatchReport[]
   applause: Applause[]
+  invitations: Invitation[]
 }
 
 /** Der Spielbericht einer Person zu einem Spiel */
@@ -63,6 +64,10 @@ export interface MatchInfo {
   applaudedByMe: boolean
   /** Wer applaudiert hat, ich zuerst */
   applauders: User[]
+  /** Freunde, die ich an dieses Spiel eingeladen habe, mit ihrer Antwort */
+  invited: { user: User; status: InvitationStatus }[]
+  /** Freunde, deren Einladung an mich noch offen ist */
+  invitedBy: User[]
   /** Meine Wertung, falls ich eingecheckt habe */
   myScore: ScoreResult | null
   /** Was dieses Spiel für mich neu freischalten würde */
@@ -205,6 +210,13 @@ export function buildWorld(raw: RawData): World {
     list.push(a.userId)
     going.set(a.matchId, list)
   }
+  // Wer eine Einladung annimmt, geht hin
+  for (const i of raw.invitations) {
+    if (i.status !== 'going') continue
+    const list = going.get(i.matchId) ?? []
+    if (!list.includes(i.toUserId)) list.push(i.toUserId)
+    going.set(i.matchId, list)
+  }
 
   const infos: MatchInfo[] = raw.matches
     .map((match) => {
@@ -257,6 +269,12 @@ export function buildWorld(raw: RawData): World {
         myReport: reports.find((r) => r.user.id === me.id) ?? null,
         applause: applause?.size ?? 0,
         applaudedByMe: applause?.has(me.id) ?? false,
+        invited: raw.invitations
+          .filter((i) => i.matchId === match.id && i.fromUserId === me.id && users.has(i.toUserId))
+          .map((i) => ({ user: users.get(i.toUserId)!, status: i.status })),
+        invitedBy: raw.invitations
+          .filter((i) => i.matchId === match.id && i.toUserId === me.id && i.status === 'open' && users.has(i.fromUserId))
+          .map((i) => users.get(i.fromUserId)!),
         applauders: raw.users
           .filter((u) => applause?.has(u.id))
           .sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id)),

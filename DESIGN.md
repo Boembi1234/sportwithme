@@ -343,3 +343,11 @@ Feed belebt:
   schwarz bei Freunden.
 - Neben dem Applaus stehen bis zu drei Avatare 24 derer, die applaudiert
   haben.
+
+## Änderungen: Teilen und Einladen
+
+- **Teilen-Knopf**: Icon `Export` (Phosphor), 44 px, ohne Fläche. Im Spiel-Detail oben rechts neben dem Schliessen-Knopf, im Feed unter jedem Spielbericht rechts neben dem Applaus. Kein Akzent, das Icon ist Tinte oder Tinte-2.
+- **Teilen-Sheet**: zwei Abschnitte, «Als Bild» und «Freunde einladen». Formatwahl mit zwei Chips (Hochkant, Quadrat), Vorschau auf Fläche `surface` mit Schatten `float`. Einziger Primärknopf: «Bild teilen».
+- **Grafik** (1080 × 1920 und 1080 × 1080): weisser Grund, linksbündig, Rand 88 px. Wortmarke, Zeile in Stempelrot (vor dem Spiel «Komm an mein Spiel» oder «Wer kommt mit?», danach Sieg, Niederlage oder Schlussresultat), Teams gross in 700, Resultat rechts mit Verlierer in Tinte-3, Linie, Datum, Halle, Liga. Der Stempel der Halle unten rechts ist der einzige Blickfang. Unten der Link als lesbarer Text. Mit eigenem Spielbericht stehen im Hochformat die eigenen Werte unter den Angaben.
+- **Einladungsliste**: Zeile mit Avatar, Name und rundem Auswahlfeld rechts (ausgewählt schwarz mit Haken, Auswahl ist schwarz). Bereits Eingeladene zeigen statt des Feldes ihren Status als Meta-Zeile: eingeladen, geht hin, kann nicht.
+- **Einladung im Feed**: steht ganz oben, vor dem Hinweis zum Spielbericht. Avatar, «Lena lädt dich ein», Spiel, Datum und Halle, darunter zwei gleich breite Knöpfe «Ich gehe hin» (schwarz) und «Kann nicht» (sekundär).

@@ -48,6 +48,11 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Werte (im Unihockey Tore, Assists, Strafminuten) und eine Notiz fest. Im
   Feed gibt es pro Spiel einen Beitrag, auch wenn mehrere aus dem
   Freundeskreis berichten; Freunde können applaudieren.
+- **Teilen und Einladen**: Jedes Spiel hat eine eigene Adresse
+  (`/spiel/<id>`), die direkt im Spiel-Detail öffnet. Über den
+  Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
+  (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
+  Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
 - **Feed**: Check-ins und Spielberichte von mir und Freunden, kommende
   Spiele von Freunden.
 - **Profil**: Punkte, Rangliste der Saison, eigene Werte aus den
@@ -130,6 +135,20 @@ Check-in und Punkte
   Beispieldaten.
 - Ein Check-in lässt sich nicht zurücknehmen, ausser über «Demo
   zurücksetzen».
+
+Teilen und Einladen
+
+- Einladungen kommen nirgends an, es gibt kein Backend. Zur Demo antworten
+  nach rund drei Sekunden zwei Eingeladene mit «geht hin» und eine Person
+  mit «kann nicht». Die Beispieldaten enthalten eine Einladung an mich.
+- Eine Einladung lässt sich nicht zurückziehen, eine Antwort nicht ändern.
+- «Bild teilen» braucht das Teilen-Menü des Geräts (Web Share mit
+  Dateien, auf dem Telefon vorhanden). Ohne es wird das Bild gespeichert
+  und der Link kopiert. In Instagram-Storys ist der Link nicht klickbar,
+  er steht deshalb lesbar auf der Grafik.
+- Der Link führt alle in dieselbe Demo mit demselben Demo-Konto. Einen
+  Hinweis «In Sportwithme öffnen» für Leute ohne Konto und eine
+  Link-Vorschau mit Bild gibt es noch nicht.
 
 Spielberichte
 

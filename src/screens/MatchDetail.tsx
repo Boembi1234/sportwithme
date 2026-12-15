@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarBlank, Check, MapPin } from '@phosphor-icons/react'
+import { CalendarBlank, Check, Export, MapPin } from '@phosphor-icons/react'
 import { now } from '../domain/clock'
 import { isOver } from '../domain/reports'
 import { CANTON_NAME } from '../domain/cantons'
@@ -39,6 +39,7 @@ function people(info: MatchInfo, over: boolean): PersonRow[] {
   }
   for (const user of info.friendsCheckedIn) add(user, false, over ? 'war dabei' : 'ist eingecheckt')
   for (const user of info.friendsGoing) add(user, false, 'geht hin')
+  for (const { user, status } of info.invited) add(user, false, status === 'declined' ? 'kann nicht' : 'eingeladen')
   return rows
 }
 
@@ -193,7 +194,7 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
 
 export function MatchDetail() {
   const { world, setGoing, checkIn } = useAppData()
-  const { matchId, closeMatch, openReport, simulateLocation, setSimulateLocation } = useUi()
+  const { matchId, closeMatch, openReport, openShare, simulateLocation, setSimulateLocation } = useUi()
   const current = matchId ? (world.matchById.get(matchId) ?? null) : null
 
   // Inhalt bleibt während der Ausblendung stehen
@@ -260,7 +261,22 @@ export function MatchDetail() {
   }
 
   return (
-    <Sheet open={current !== null} onClose={closeMatch} label={`${info.home.name} gegen ${info.away.name}`} footer={footer}>
+    <Sheet
+      open={current !== null}
+      onClose={closeMatch}
+      label={`${info.home.name} gegen ${info.away.name}`}
+      footer={footer}
+      action={
+        <button
+          type="button"
+          aria-label="Spiel teilen"
+          onClick={() => openShare(info.match.id)}
+          className="grid size-11 place-items-center rounded-full active:bg-surface"
+        >
+          <Export size={24} aria-hidden />
+        </button>
+      }
+    >
       <Content key={info.match.id} info={info} justCheckedIn={justCheckedIn === info.match.id} />
     </Sheet>
   )

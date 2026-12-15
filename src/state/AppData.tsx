@@ -11,6 +11,8 @@ interface AppData {
   /** Meinen Spielbericht anlegen oder ersetzen */
   saveReport(matchId: string, input: ReportInput): Promise<void>
   setApplause(matchId: string, on: boolean): Promise<void>
+  invite(matchId: string, userIds: string[]): Promise<void>
+  answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<void>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
   reset(): Promise<void>
 }
@@ -18,7 +20,7 @@ interface AppData {
 const Context = createContext<AppData | null>(null)
 
 async function loadAll(): Promise<RawData> {
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations] = await Promise.all([
     dataSource.getVenues(),
     dataSource.getLeagues(),
     dataSource.getTeams(),
@@ -28,8 +30,9 @@ async function loadAll(): Promise<RawData> {
     dataSource.getCheckIns(),
     dataSource.getReports(),
     dataSource.getApplause(),
+    dataSource.getInvitations(),
   ])
-  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause }
+  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
@@ -65,14 +68,30 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, applause } : prev))
   }, [])
 
+  const invite = useCallback(async (matchId: string, userIds: string[]) => {
+    const invitations = await dataSource.invite(matchId, userIds)
+    setRaw((prev) => (prev ? { ...prev, invitations } : prev))
+    // Ohne Backend antwortet niemand: Die Demo lässt Freunde nach kurzer Zeit reagieren
+    window.setTimeout(async () => {
+      const replied = await dataSource.demoReplies?.(matchId)
+      if (replied) setRaw((prev) => (prev ? { ...prev, invitations: replied } : prev))
+    }, 2500)
+  }, [])
+
+  const answerInvitation = useCallback(async (matchId: string, fromUserId: string, going: boolean) => {
+    const invitations = await dataSource.answerInvitation(matchId, fromUserId, going)
+    const attendances = await dataSource.getAttendances()
+    setRaw((prev) => (prev ? { ...prev, invitations, attendances } : prev))
+  }, [])
+
   const reset = useCallback(async () => {
     await dataSource.reset()
     setRaw(await loadAll())
   }, [])
 
   const value = useMemo(
-    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, reset } : null),
-    [raw, setGoing, checkIn, saveReport, setApplause, reset],
+    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, reset } : null),
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem

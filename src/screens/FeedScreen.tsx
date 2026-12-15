@@ -4,7 +4,7 @@ import { now } from '../domain/clock'
 import { addDays, dayKey, formatDateShort, formatDayHeading, formatTime, startOfDay } from '../domain/dates'
 import type { ScoreKey } from '../domain/scoring'
 import type { User } from '../domain/types'
-import { outcome, pendingReport, reportHighlights } from '../domain/reports'
+import { isOver, outcome, pendingReport, reportHighlights } from '../domain/reports'
 import type { CheckInItem, MatchInfo, ReportItem } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -166,7 +166,7 @@ function Scoreboard({ info, ownTeamId }: { info: MatchInfo; ownTeamId?: string }
 }
 
 /** Ein Beitrag pro Spiel, auch wenn mehrere aus dem Freundeskreis berichten */
-function ReportPost({ item, me, highlights, onOpen, onApplause }: { item: ReportItem; me: User; highlights: string[]; onOpen(): void; onApplause(on: boolean): void }) {
+function ReportPost({ item, me, highlights, onOpen, onApplause, onShare }: { item: ReportItem; me: User; highlights: string[]; onOpen(): void; onApplause(on: boolean): void; onShare(): void }) {
   const { info } = item
   const teamIds = new Set(info.reports.map((r) => r.team.id))
   const watched = spectators(info)
@@ -201,17 +201,18 @@ function ReportPost({ item, me, highlights, onOpen, onApplause }: { item: Report
         {watched && <span className="t-meta mt-3 block text-ink-2">{watched}</span>}
       </button>
       <div className="px-4 pb-1 pt-1">
-        <ApplauseButton info={info} onToggle={onApplause} />
+        <ApplauseButton info={info} onToggle={onApplause} onShare={onShare} />
       </div>
     </li>
   )
 }
 
 export function FeedScreen() {
-  const { world, setApplause } = useAppData()
-  const { openMatch, openReport } = useUi()
+  const { world, setApplause, answerInvitation } = useAppData()
+  const { openMatch, openReport, openShare } = useUi()
   const [view, setView] = useState<View>('activity')
   const pending = pendingReport(world, now())
+  const invitations = world.matches.filter((info) => info.invitedBy.length > 0 && !isOver(info, now()))
   const today = useMemo(() => startOfDay(now()), [])
 
   const upcoming = useMemo(() => {
@@ -239,6 +240,33 @@ export function FeedScreen() {
 
       {view === 'activity' ? (
         <>
+          {invitations.map((info) => {
+            const from = info.invitedBy[0]
+            return (
+              <div key={info.match.id} className="mt-3 border-b border-line px-4 pb-4">
+                <button type="button" onClick={() => openMatch(info.match.id)} className="flex w-full items-center gap-3 text-left">
+                  <Avatar user={from} playing={info.friendsPlaying.some((u) => u.id === from.id)} />
+                  <span className="min-w-0 flex-1">
+                    <span className="t-body-strong block truncate">{firstName(from)} lädt dich ein</span>
+                    <span className="t-meta block truncate text-ink-2">
+                      {info.home.name} gegen {info.away.name}
+                    </span>
+                    <span className="t-meta block truncate text-ink-2">
+                      {formatDateShort(info.start)}, {formatTime(info.start)}, {info.venue.name}
+                    </span>
+                  </span>
+                </button>
+                <div className="mt-3 flex gap-2">
+                  <Button variant="selected" onClick={() => answerInvitation(info.match.id, from.id, true)}>
+                    Ich gehe hin
+                  </Button>
+                  <Button variant="secondary" onClick={() => answerInvitation(info.match.id, from.id, false)}>
+                    Kann nicht
+                  </Button>
+                </div>
+              </div>
+            )
+          })}
           {pending && (
             <div className="mt-3 border-b border-line px-4 pb-4">
               <p className="t-body-strong">Dein Spiel ist vorbei</p>
@@ -263,6 +291,7 @@ export function FeedScreen() {
                   })}
                   onOpen={() => openMatch(item.info.match.id)}
                   onApplause={(on) => setApplause(item.info.match.id, on)}
+                  onShare={() => openShare(item.info.match.id)}
                 />
               ) : (
                 <Post

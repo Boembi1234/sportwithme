@@ -1,4 +1,4 @@
-import type { Applause, Attendance, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import type { DataSource, ReportInput } from './source'
@@ -11,6 +11,7 @@ import attendancesJson from './mock/attendances.json'
 import checkinsJson from './mock/checkins.json'
 import reportsJson from './mock/reports.json'
 import applauseJson from './mock/applause.json'
+import invitationsJson from './mock/invitations.json'
 
 interface RawMatch {
   id: string
@@ -37,6 +38,10 @@ interface StoredState {
   reports?: Omit<MatchReport, 'userId'>[]
   /** Spiele, deren Beitrag ich applaudiert habe */
   applause?: string[]
+  /** Einladungen, die ich verschickt habe */
+  invites?: { matchId: string; toUserId: string; status: InvitationStatus }[]
+  /** Meine Antworten auf Einladungen, Schlüssel "von:spiel" */
+  answers?: Record<string, InvitationStatus>
 }
 
 type RawReport = Omit<MatchReport, 'at'>
@@ -178,6 +183,48 @@ export class LocalDataSource implements DataSource {
     else ids.delete(matchId)
     this.save({ ...state, applause: [...ids] })
     return this.getApplause()
+  }
+
+  async getInvitations(): Promise<Invitation[]> {
+    const state = this.load()
+    const toMe = (invitationsJson as Omit<Invitation, 'status'>[]).map((i) => ({
+      ...i,
+      status: state.answers?.[`${i.fromUserId}:${i.matchId}`] ?? ('open' as InvitationStatus),
+    }))
+    const fromMe = (state.invites ?? []).map((i) => ({ fromUserId: ME, ...i }))
+    return [...toMe, ...fromMe]
+  }
+
+  async invite(matchId: string, userIds: string[]) {
+    const state = this.load()
+    const existing = state.invites ?? []
+    const added = userIds
+      .filter((id) => !existing.some((i) => i.matchId === matchId && i.toUserId === id))
+      .map((toUserId) => ({ matchId, toUserId, status: 'open' as InvitationStatus }))
+    this.save({ ...state, invites: [...existing, ...added] })
+    return this.getInvitations()
+  }
+
+  async answerInvitation(matchId: string, fromUserId: string, going: boolean) {
+    const state = this.load()
+    const answers = { ...state.answers, [`${fromUserId}:${matchId}`]: going ? ('going' as const) : ('declined' as const) }
+    const ids = new Set(state.goingMatchIds)
+    if (going) ids.add(matchId)
+    this.save({ ...state, answers, goingMatchIds: [...ids] })
+    return this.getInvitations()
+  }
+
+  async demoReplies(matchId: string) {
+    const state = this.load()
+    let n = 0
+    // Die ersten beiden sagen zu, die dritte Person sagt ab, der Rest bleibt offen
+    const invites = (state.invites ?? []).map((i) => {
+      if (i.matchId !== matchId || i.status !== 'open') return i
+      n += 1
+      return n <= 2 ? { ...i, status: 'going' as const } : n === 3 ? { ...i, status: 'declined' as const } : i
+    })
+    this.save({ ...state, invites })
+    return this.getInvitations()
   }
 
   async setAttendance(matchId: string, going: boolean) {

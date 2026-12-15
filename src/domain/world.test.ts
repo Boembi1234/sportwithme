@@ -22,6 +22,7 @@ function raw(overrides: Partial<RawData> = {}): RawData {
     checkIns: [],
     reports: [],
     applause: [],
+    invitations: [],
     ...overrides,
   }
 }
@@ -73,5 +74,31 @@ describe('Spielberichte', () => {
   it('summiert meine Werte für das Profil', () => {
     const world = buildWorld(raw({ reports: [report('me', '2026-12-12T22:00:00.000Z', { goals: 2, assists: 1, penalty: 4 })] }))
     expect(playerSeasons(world)).toEqual([{ sport: 'unihockey', games: 1, totals: { goals: 2, assists: 1, penalty: 4 } }])
+  })
+})
+
+describe('Einladungen', () => {
+  it('zeigt meine Einladungen mit Status und lässt Zusagen hingehen', () => {
+    const world = buildWorld(
+      raw({
+        invitations: [
+          { fromUserId: 'me', toUserId: 'nina', matchId: 'm1', status: 'going' },
+          { fromUserId: 'me', toUserId: 'tim', matchId: 'm1', status: 'declined' },
+        ],
+      }),
+    )
+    const info = world.matchById.get('m1')!
+    expect(info.invited.map((i) => [i.user.id, i.status])).toEqual([
+      ['nina', 'going'],
+      ['tim', 'declined'],
+    ])
+    expect(info.friendsGoing.map((u) => u.id)).toEqual(['nina'])
+  })
+
+  it('führt nur offene Einladungen an mich', () => {
+    const open = buildWorld(raw({ invitations: [{ fromUserId: 'nina', toUserId: 'me', matchId: 'm1', status: 'open' }] }))
+    expect(open.matchById.get('m1')!.invitedBy.map((u) => u.id)).toEqual(['nina'])
+    const answered = buildWorld(raw({ invitations: [{ fromUserId: 'nina', toUserId: 'me', matchId: 'm1', status: 'declined' }] }))
+    expect(answered.matchById.get('m1')!.invitedBy).toEqual([])
   })
 })

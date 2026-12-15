@@ -87,3 +87,13 @@ export interface Applause {
   userId: string
   matchId: string
 }
+
+export type InvitationStatus = 'open' | 'going' | 'declined'
+
+/** Einladung an ein Spiel, von einer Person an eine andere */
+export interface Invitation {
+  fromUserId: string
+  toUserId: string
+  matchId: string
+  status: InvitationStatus
+}

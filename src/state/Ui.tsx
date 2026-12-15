@@ -9,6 +9,10 @@ interface Ui {
   reportMatchId: string | null
   openReport(matchId: string): void
   closeReport(): void
+  /** Spiel, das gerade geteilt wird */
+  shareMatchId: string | null
+  openShare(matchId: string): void
+  closeShare(): void
   /** Demo-Schalter: tut so, als wäre man in der Halle */
   simulateLocation: boolean
   setSimulateLocation(on: boolean): void
@@ -22,8 +26,19 @@ interface HistoryState {
   reportMatchId?: string
 }
 
+const MATCH_PATH = /^\/spiel\/([^/]+)\/?$/
+
+/** Adresse eines Spiels; Uhr-Parameter und Tab bleiben erhalten */
+export function matchUrl(id: string | null): string {
+  return `${id ? `/spiel/${encodeURIComponent(id)}` : '/'}${window.location.search}${window.location.hash}`
+}
+
+// Das Spiel steht im Verlauf oder, bei einem geteilten Link, in der Adresse
 function readMatchId(): string | null {
-  return (window.history.state as HistoryState | null)?.matchId ?? null
+  const fromState = (window.history.state as HistoryState | null)?.matchId
+  if (fromState) return fromState
+  const path = MATCH_PATH.exec(window.location.pathname)
+  return path ? decodeURIComponent(path[1]) : null
 }
 
 function readReportId(): string | null {
@@ -45,16 +60,25 @@ export function UiProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
+  const [shareMatchId, setShareMatchId] = useState<string | null>(null)
+
   const openMatch = useCallback((id: string) => {
-    if (readMatchId()) window.history.replaceState({ matchId: id }, '')
-    else window.history.pushState({ matchId: id }, '')
+    if (readMatchId()) window.history.replaceState({ matchId: id }, '', matchUrl(id))
+    else window.history.pushState({ matchId: id }, '', matchUrl(id))
     setMatchId(id)
   }, [])
 
   const closeMatch = useCallback(() => {
-    if (readMatchId()) window.history.back()
-    else setMatchId(null)
+    // Über einen geteilten Link geöffnet: Es gibt keinen Eintrag, zu dem man zurück könnte
+    if ((window.history.state as HistoryState | null)?.matchId) window.history.back()
+    else {
+      window.history.replaceState(null, '', matchUrl(null))
+      setMatchId(null)
+    }
   }, [])
+
+  const openShare = useCallback((id: string) => setShareMatchId(id), [])
+  const closeShare = useCallback(() => setShareMatchId(null), [])
 
   // Der Bericht liegt als eigener Eintrag über dem Detail, falls eines offen ist
   const openReport = useCallback((id: string) => {
@@ -80,10 +104,13 @@ export function UiProvider({ children }: { children: ReactNode }) {
       reportMatchId,
       openReport,
       closeReport,
+      shareMatchId,
+      openShare,
+      closeShare,
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

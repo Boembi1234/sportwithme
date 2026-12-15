@@ -276,6 +276,11 @@ write('attendances.json', attendances)
 write('reports.json', reports)
 write('applause.json', applause)
 
+// Eine offene Einladung an mich, damit sich das Antworten zeigen lässt
+const lena = users.find((u) => u.id === 'lena')
+const lenaNext = upcoming.find((m) => m.week >= 1 && playsIn(lena, m))
+write('invitations.json', lenaNext ? [{ fromUserId: 'lena', toUserId: 'me', matchId: lenaNext.id }] : [])
+
 const perWeek = {}
 for (const m of matches) perWeek[m.week] = (perWeek[m.week] ?? 0) + 1
 console.log('Spiele pro Woche:', perWeek)

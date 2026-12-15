@@ -1,4 +1,4 @@
-import { HandsClapping } from '@phosphor-icons/react'
+import { Export, HandsClapping } from '@phosphor-icons/react'
 import { REPORT_STATS } from '../domain/reports'
 import type { User } from '../domain/types'
 import type { MatchInfo } from '../domain/world'
@@ -78,7 +78,7 @@ export function ReportNotes({ info, me }: { info: MatchInfo; me: User }) {
 }
 
 /** Applaus für den Beitrag zu einem Spiel, das Gegenstück zum Schulterklopfen */
-export function ApplauseButton({ info, onToggle }: { info: MatchInfo; onToggle(on: boolean): void }) {
+export function ApplauseButton({ info, onToggle, onShare }: { info: MatchInfo; onToggle(on: boolean): void; onShare?(): void }) {
   const mine = info.applaudedByMe
   return (
     <span className="flex items-center gap-2">
@@ -93,6 +93,11 @@ export function ApplauseButton({ info, onToggle }: { info: MatchInfo; onToggle(o
       <span className="t-meta-strong tabular">{info.applause > 0 ? info.applause : 'Applaus'}</span>
     </button>
       <AvatarStack size={24} people={info.applauders.map((user) => ({ user, playing: false }))} />
+      {onShare && (
+        <button type="button" aria-label="Spiel teilen" onClick={onShare} className="-mr-2 ml-auto grid size-11 place-items-center rounded-full text-ink-2 active:bg-surface">
+          <Export size={24} aria-hidden />
+        </button>
+      )}
     </span>
   )
 }
