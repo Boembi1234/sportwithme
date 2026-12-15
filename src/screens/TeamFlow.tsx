@@ -137,6 +137,8 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   const clubs = useMemo(() => {
     const byName = new Map<string, { name: string; sport: Sport; teams: Team[] }>()
     for (const team of world.teams) {
+      // Gegner aus importierten Spielplänen haben nur wenige Spiele: erst zeigen, wenn jemand das Team selbst hinzufügt
+      if (team.opponent && !team.calendarUrl) continue
       const sport = leagueById.get(team.leagueId)!.sport
       const key = `${sport}:${normalize(team.name)}`
       const club = byName.get(key) ?? { name: team.name, sport, teams: [] as Team[] }

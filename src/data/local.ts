@@ -246,7 +246,7 @@ export class LocalDataSource implements DataSource {
         (t) => t.id !== teamId && t.leagueId === team.leagueId && same(t.name, fixture.opponent),
       )
       if (!opponent) {
-        opponent = { id: newId('t'), name: fixture.opponent.trim(), leagueId: team.leagueId, venueId: null, custom: true }
+        opponent = { id: newId('t'), name: fixture.opponent.trim(), leagueId: team.leagueId, venueId: null, custom: true, opponent: true }
         newTeams.push(opponent)
       }
       matches.push({

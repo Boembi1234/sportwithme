@@ -36,6 +36,8 @@ export interface Team {
   custom?: boolean
   /** Kalender-Abo des Verbands, aus dem der Spielplan kommt */
   calendarUrl?: string
+  /** Nur als Gegner aus einem Spielplan angelegt, bis jemand das Team selbst hinzufügt */
+  opponent?: boolean
 }
 
 export interface MatchResult {

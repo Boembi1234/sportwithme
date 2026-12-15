@@ -53,6 +53,8 @@ create table public.teams (
   venue_id text references public.venues,
   -- Kalender-Abo des Verbands, aus dem der Spielplan kommt
   calendar_url text,
+  -- nur als Gegner aus einem Spielplan angelegt; erscheint nicht in der Vereinsliste
+  opponent boolean not null default false,
   created_by uuid default auth.uid() references public.profiles on delete set null,
   created_at timestamptz not null default now()
 );

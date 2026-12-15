@@ -41,7 +41,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getTeams() {
-    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url').limit(10000)).map(
+    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, opponent').limit(10000)).map(
       (t): Team => ({
         id: t.id,
         name: t.name,
@@ -50,6 +50,7 @@ export class RemoteDataSource implements DataSource {
         venueId: t.venue_id,
         custom: t.created_by != null,
         calendarUrl: t.calendar_url ?? undefined,
+        opponent: t.opponent || undefined,
       }),
     )
   }
@@ -238,7 +239,7 @@ export class RemoteDataSource implements DataSource {
         (t) => t.id !== teamId && t.leagueId === team.leagueId && normalize(t.name) === normalize(fixture.opponent),
       )
       if (!opponent) {
-        const row = { id: crypto.randomUUID(), name: fixture.opponent.trim(), league_id: team.leagueId, created_by: this.me }
+        const row = { id: crypto.randomUUID(), name: fixture.opponent.trim(), league_id: team.leagueId, created_by: this.me, opponent: true }
         newTeams.push(row)
         opponent = { id: row.id, name: row.name, leagueId: row.league_id }
       }
