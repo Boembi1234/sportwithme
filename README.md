@@ -56,8 +56,11 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
-- **Vereine und Teams**: Im Profil unter «Meine Teams» sucht man seinen
-  Verein. Fehlt er, legt man ihn mit einem Team an (Sportart, Liga,
+- **Vereine und Teams**: Im Profil unter «Team hinzufügen» wählt man
+  Sportart, Verein und Team. Fehlt Verein oder Team, fügt man bei Unihockey
+  den Kalender-Link aus dem Unihockey Hub ein: Verein, Team (Name und Liga
+  aus dem Kalendernamen), Spiele und fehlende Hallen werden angelegt. Bei
+  anderen Sportarten legt man das Team von Hand an (Sportart, Liga,
   Heimhalle), lädt Teamkollegen ein (in der App oder per Link
   `/team/<id>`) und erfasst den Spielplan: per Kalenderdatei (.ics) vom
   Verband oder Spiel für Spiel von Hand. Fehlende Hallen erfasst man mit
