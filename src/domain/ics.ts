@@ -9,6 +9,8 @@ export interface CalendarEvent {
   geo?: { lat: number; lng: number }
   /** Eindeutige Kennung des Termins beim Anbieter, z. B. die Spielnummer */
   uid?: string
+  /** Liga, falls der Kalender sie je Spiel nennt, z. B. «NLA Frauen» */
+  league?: string
 }
 
 function unescape(value: string) {
@@ -29,19 +31,36 @@ export function parseCalendar(text: string): CalendarEvent[] {
   const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n')
   const events: CalendarEvent[] = []
   let current: Partial<CalendarEvent> | null = null
+  let hallName = ''
   for (const line of lines) {
     if (line === 'BEGIN:VEVENT') current = {}
     else if (line === 'END:VEVENT') {
-      if (current?.start && current.summary) events.push({ ...current, start: current.start, summary: current.summary, location: current.location ?? '' })
+      if (current?.start && current.summary) {
+        let location = current.location ?? ''
+        if (hallName) {
+          const city = (location.split(',').pop() ?? '').trim().replace(/^\d{4}\s+/, '')
+          location = city ? `${hallName}, ${city}` : hallName
+        }
+        events.push({ ...current, start: current.start, summary: current.summary, location })
+      }
       current = null
+      hallName = ''
     } else if (current) {
       const colon = line.indexOf(':')
       if (colon < 0) continue
       const name = line.slice(0, colon).split(';')[0].toUpperCase()
       const value = line.slice(colon + 1)
       if (name === 'DTSTART') current.start = parseDate(value) ?? undefined
-      if (name === 'SUMMARY') current.summary = unescape(value)
+      // Liga in Klammern am Ende gehört nicht zum Teamnamen: «A - B (NLA)»
+      if (name === 'SUMMARY') current.summary = unescape(value).replace(/\s+\([^()]{1,12}\)$/, '')
       if (name === 'LOCATION') current.location = unescape(value)
+      if (name === 'DESCRIPTION') {
+        // Volleyball (VolleyManager): Halle und Liga stehen in der Beschreibung, LOCATION ist nur die Adresse
+        const hall = /Halle:\s*(.+?)\s*(?:\\n|$)/.exec(value)
+        if (hall) hallName = unescape(hall[1]).replace(/\s+\d(?:-\d)?$/, '')
+        const league = /Liga:\s*(?:#\d+\s*\|\s*)?([^|\\]+?)\s*\|\s*(♀|♂)/.exec(value)
+        if (league) current.league = `${league[1]} ${league[2] === '♀' ? 'Frauen' : 'Männer'}`
+      }
       if (name === 'UID') current.uid = value.trim()
       if (name === 'GEO') {
         const [lat, lng] = value.split(/[;,]/).map(Number)

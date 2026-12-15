@@ -228,15 +228,11 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
 
   /** Team fehlt: bei Unihockey über den Kalender-Link, sonst von Hand */
   function addTeam(sport: Sport, name = '') {
-    if (sport === 'unihockey') {
-      setLink('')
-      setCalendar('')
-      setNotice('')
-      go({ k: 'link', sport })
-    } else {
-      setTeamForm({ ...EMPTY_TEAM, sport, name })
-      go({ k: 'newTeam' })
-    }
+    setTeamForm({ ...EMPTY_TEAM, sport, name })
+    setLink('')
+    setCalendar('')
+    setNotice('')
+    go({ k: 'link', sport })
   }
 
   if (step.k === 'sport') {
@@ -314,7 +310,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     title = 'Team hinzufügen'
     const sport = step.sport
     const parsed = parseCalendar(calendar)
-    const info = calendar ? readCalendarTeam(calendar, parsed.map((e) => e.summary)) : null
+    const info = calendar ? readCalendarTeam(calendar, parsed) : null
     const rows = info ? importRows(info.teamName) : []
     const ready = rows.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
     const existing = info
@@ -336,9 +332,32 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     body = (
       <>
         <p className="t-meta mt-1 text-ink-2">
-          Öffne dein Team im Unihockey Hub, kopiere den Link zum Kalender-Abo (beginnt mit webcal://) und füge ihn hier ein. Verein, Team, Spiele und
-          fehlende Hallen werden angelegt.
+          {sport === 'unihockey'
+            ? 'Öffne dein Team im Unihockey Hub, kopiere den Link zum Kalender-Abo (beginnt mit webcal://) und füge ihn hier ein.'
+            : 'Lade den Spielplan deines Teams beim Verband als Kalenderdatei (.ics) herunter und wähle sie hier.'}{' '}
+          Verein, Team, Spiele und fehlende Hallen werden angelegt.
         </p>
+        <input
+          ref={file}
+          type="file"
+          accept=".ics,text/calendar"
+          className="hidden"
+          onChange={async (e) => {
+            const chosen = e.target.files?.[0]
+            if (chosen) {
+              setNotice('')
+              setLink('')
+              setCalendar(await chosen.text())
+            }
+          }}
+        />
+        {sport !== 'unihockey' && (
+          <Button className="mt-4" onClick={() => file.current?.click()}>
+            Kalenderdatei wählen
+          </Button>
+        )}
+        {sport === 'unihockey' && (
+          <>
         <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://…" value={link} onChange={(e) => setLink(e.target.value)} />
         <Button
           className="mt-3"
@@ -357,6 +376,8 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         >
           {loading ? 'Wird abgerufen …' : 'Kalender abrufen'}
         </Button>
+          </>
+        )}
         {notice && (
           <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
             {notice}
@@ -385,12 +406,17 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
           type="button"
           className="t-meta-strong mt-6 flex h-11 items-center"
           onClick={() => {
-            setTeamForm({ ...EMPTY_TEAM, sport, name: info?.club ?? '', label: info?.label ?? '', league: info?.league ?? '' })
+            setTeamForm({ ...EMPTY_TEAM, sport, name: info?.club ?? teamForm.name, label: info?.label ?? '', league: info?.league ?? '' })
             go({ k: 'newTeam' })
           }}
         >
-          Ohne Link von Hand anlegen
+          Von Hand anlegen
         </button>
+        {sport === 'unihockey' && (
+          <button type="button" className="t-meta-strong flex h-11 items-center" onClick={() => file.current?.click()}>
+            Kalenderdatei statt Link wählen
+          </button>
+        )}
       </>
     )
     footer = (

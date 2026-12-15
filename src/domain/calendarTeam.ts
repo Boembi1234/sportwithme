@@ -33,7 +33,8 @@ export function calendarName(text: string): string {
  * Liest Team und Liga aus einem Kalender-Abo. Das eigene Team ist die Seite,
  * die in allen Spielen vorkommt; die Liga steht im Kalendernamen nach dem Team.
  */
-export function readCalendarTeam(text: string, summaries: string[]): CalendarTeam | null {
+export function readCalendarTeam(text: string, events: { summary: string; league?: string }[]): CalendarTeam | null {
+  const summaries = events.map((e) => e.summary)
   const count = new Map<string, { name: string; n: number }>()
   for (const summary of summaries) {
     for (const side of summary.split(SIDES).map((s) => s.trim()).filter(Boolean)) {
@@ -45,7 +46,7 @@ export function readCalendarTeam(text: string, summaries: string[]): CalendarTea
   // Mit nur einem Spiel ist offen, welche Seite das eigene Team ist; der Kalendername entscheidet
   const name = calendarName(text).replace(/^swiss unihockey\s*-\s*/i, '')
   const candidates = [...count.values()].filter((c) => c.n === best?.n)
-  const team = candidates.find((c) => normalize(name).startsWith(normalize(c.name))) ?? (candidates.length === 1 ? best : undefined)
+  const team = candidates.find((c) => normalize(name).includes(normalize(c.name))) ?? (candidates.length === 1 ? best : undefined)
   if (!team) return null
 
   const rest = normalize(name).startsWith(normalize(team.name)) ? name.slice(team.name.length).trim() : ''
@@ -61,6 +62,6 @@ export function readCalendarTeam(text: string, summaries: string[]): CalendarTea
     teamName: team.name,
     club: m ? m[1] : team.name,
     label: m ? m[2] : undefined,
-    league: league || 'Unbekannte Liga',
+    league: events[0]?.league || league || 'Unbekannte Liga',
   }
 }
