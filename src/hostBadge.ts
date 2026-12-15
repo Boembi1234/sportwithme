@@ -1,3 +1,6 @@
+/** Höhe der eingeklappten Marke; aufgeklappt darf sie die App überdecken */
+const MAX_INSET = 64
+
 /**
  * Netlify blendet im Gratis-Tarif unten rechts eine Marke ein. Sie läge über
  * der Tab-Leiste und über «Einchecken» und finge die Tipps ab. Die App macht
@@ -5,16 +8,20 @@
  * passiert nichts.
  */
 export function reserveSpaceForHostBadge() {
-  const apply = () => {
+  const follow = () => {
     const frame = document.getElementById('nl-badge-frame')
     if (!frame) return false
-    const height = Math.round(frame.getBoundingClientRect().height)
-    document.documentElement.style.setProperty('--host-badge-inset', `${height}px`)
+    const apply = () => {
+      const height = Math.min(Math.round(frame.getBoundingClientRect().height), MAX_INSET)
+      document.documentElement.style.setProperty('--host-badge-inset', `${height}px`)
+    }
+    apply()
+    new ResizeObserver(apply).observe(frame)
     return true
   }
-  if (apply()) return
+  if (follow()) return
   const observer = new MutationObserver(() => {
-    if (apply()) observer.disconnect()
+    if (follow()) observer.disconnect()
   })
   observer.observe(document.body, { childList: true })
   window.setTimeout(() => observer.disconnect(), 15000)
