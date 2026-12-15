@@ -143,10 +143,36 @@ Check-in und Punkte
 - Ein Check-in lässt sich nicht zurücknehmen, ausser über «Demo
   zurücksetzen».
 
+Konto und Backend (Supabase)
+
+- Ohne Anmeldung zeigt die App die Demo mit Beispielfreunden aus lokalen
+  Daten. Mit Konto kommen alle Daten aus Supabase (`src/data/remote.ts`).
+  Die Wahl fällt beim Start; An- und Abmelden laden die App neu.
+- Einrichtung: `supabase/setup.sql` einmal im SQL Editor des Projekts
+  ausführen. Die Datei entsteht mit `node scripts/generate-setup.mjs` aus
+  `supabase/schema.sql` und den Stammdaten der Demo. Die Spiele liegen
+  relativ zur Woche, in der das SQL läuft, und veralten danach.
+- Anmeldung mit E-Mail und Passwort. Für den PoC ist die Bestätigung per
+  E-Mail im Projekt ausgeschaltet, weil der eingebaute Mailversand von
+  Supabase nur an Mitglieder des Projekts schickt.
+- Freunde kommen über einen persönlichen Link (`/freund/<id>`); die
+  Freundschaft gilt in beide Richtungen. Keine Suche nach Personen, keine
+  Anfragen zum Bestätigen.
+- Zusagen, Check-ins, Berichte und Applaus sehen nur ich und meine Freunde.
+  Hallen, Ligen, Teams und Spiele sind für alle lesbar, damit geteilte
+  Spiel-Links ohne Konto funktionieren; Angemeldete dürfen ergänzen, aber
+  nichts ändern oder löschen. Namen aller Konten sind für Angemeldete
+  lesbar.
+- Punkte rechnet weiterhin die App. Ein Check-in wird vom Server nicht
+  geprüft (Zeit, Ort, Tageslimit); das muss vor einem echten Start auf den
+  Server.
+- Mit Konto gibt es keine automatischen Antworten auf Einladungen mehr; die
+  Demo behält sie.
+
 Vereine, Teams und Spielplan
 
-- Selbst Erfasstes (Vereine, Teams, Hallen, Spiele) liegt nur auf diesem
-  Gerät. Der Team-Link öffnet das Team deshalb nur dort, wo es erfasst
+- In der Demo liegt selbst Erfasstes (Vereine, Teams, Hallen, Spiele) nur
+  auf diesem Gerät, mit Konto in Supabase. Der Team-Link öffnet das Team deshalb nur dort, wo es erfasst
   wurde; mit Backend gilt er für alle. Team-Einladungen kommen nirgends
   an: Zur Demo treten nach rund drei Sekunden zwei Eingeladene bei, eine
   Person lehnt ab.

@@ -76,6 +76,12 @@ export interface DataSource {
   /** Spiele eines Teams erfassen; gibt die Anzahl neuer Spiele zurück */
   addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<number>
   inviteToTeam(teamId: string, userIds: string[]): Promise<TeamInvite[]>
+  /** Auf die Einladung in ein Team antworten; beitreten heisst dort spielen */
+  answerTeamInvite(teamId: string, join: boolean): Promise<void>
+  /** Nur mit Konto: Profil einer Person, z. B. aus einem Freundes-Link */
+  getProfile?(userId: string): Promise<User | null>
+  /** Nur mit Konto: Freundschaft in beide Richtungen schliessen */
+  addFriend?(userId: string): Promise<void>
   /** Nur Demo: lässt eingeladene Teamkollegen antworten */
   demoTeamReplies?(teamId: string): Promise<TeamInvite[]>
   /** Lokalen Zustand auf die Ausgangsdaten zurücksetzen */

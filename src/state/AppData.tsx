@@ -20,6 +20,7 @@ interface AppData {
   setMyTeam(teamId: string, member: boolean): Promise<void>
   addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<number>
   inviteToTeam(teamId: string, userIds: string[]): Promise<void>
+  answerTeamInvite(teamId: string, join: boolean): Promise<void>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
   reset(): Promise<void>
 }
@@ -125,14 +126,19 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }, 2500)
   }, [])
 
+  const answerTeamInvite = useCallback(async (teamId: string, join: boolean) => {
+    await dataSource.answerTeamInvite(teamId, join)
+    setRaw(await loadAll())
+  }, [])
+
   const reset = useCallback(async () => {
     await dataSource.reset()
     setRaw(await loadAll())
   }, [])
 
   const value = useMemo(
-    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, reset } : null),
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, reset],
+    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, answerTeamInvite, reset } : null),
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, answerTeamInvite, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem

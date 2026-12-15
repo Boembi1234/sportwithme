@@ -208,11 +208,18 @@ function ReportPost({ item, me, highlights, onOpen, onApplause, onShare }: { ite
 }
 
 export function FeedScreen() {
-  const { world, setApplause, answerInvitation } = useAppData()
+  const { world, setApplause, answerInvitation, answerTeamInvite } = useAppData()
   const { openMatch, openReport, openShare } = useUi()
   const [view, setView] = useState<View>('activity')
   const pending = pendingReport(world, now())
   const invitations = world.matches.filter((info) => info.invitedBy.length > 0 && !isOver(info, now()))
+  const teamInvites = world.teamInvites.flatMap((invite) => {
+    if (invite.toUserId !== world.me.id || invite.status !== 'open') return []
+    const team = world.teams.find((t) => t.id === invite.teamId)
+    const from = world.friends.find((u) => u.id === invite.fromUserId)
+    const league = team && world.leagues.find((l) => l.id === team.leagueId)
+    return team && from && league ? [{ team, from, league }] : []
+  })
   const today = useMemo(() => startOfDay(now()), [])
 
   const upcoming = useMemo(() => {
@@ -240,6 +247,29 @@ export function FeedScreen() {
 
       {view === 'activity' ? (
         <>
+          {teamInvites.map(({ team, from, league }) => (
+            <div key={team.id} className="mt-3 border-b border-line px-4 pb-4">
+              <div className="flex items-center gap-3">
+                <Avatar user={from} />
+                <span className="min-w-0 flex-1">
+                  <span className="t-body-strong block truncate">{firstName(from)} holt dich ins Team</span>
+                  <span className="t-meta block truncate text-ink-2">{[team.name, team.label].filter(Boolean).join(' ')}</span>
+                  <span className="t-meta flex items-center gap-1 truncate text-ink-2">
+                    <SportIcon sport={league.sport} size={16} aria-hidden />
+                    {league.name}
+                  </span>
+                </span>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <Button variant="selected" onClick={() => answerTeamInvite(team.id, true)}>
+                  Ich spiele hier
+                </Button>
+                <Button variant="secondary" onClick={() => answerTeamInvite(team.id, false)}>
+                  Nein
+                </Button>
+              </div>
+            </div>
+          ))}
           {invitations.map((info) => {
             const from = info.invitedBy[0]
             return (

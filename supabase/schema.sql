@@ -1,0 +1,235 @@
+-- Sportwithme: Tabellen, Zugriffsregeln und Funktionen.
+-- Wird von scripts/generate-setup.mjs mit den Startdaten zu setup.sql verbunden.
+
+-- Profile: eines pro Konto, entsteht bei der Registrierung
+create table public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  initials text not null check (char_length(initials) between 1 and 3),
+  created_at timestamptz not null default now()
+);
+
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  n text := coalesce(nullif(trim(new.raw_user_meta_data ->> 'name'), ''), split_part(new.email, '@', 1));
+  second text := nullif(split_part(n, ' ', 2), '');
+begin
+  insert into public.profiles (id, name, initials)
+  values (new.id, left(n, 60), upper(left(n, 1) || coalesce(left(second, 1), substr(n, 2, 1))));
+  return new;
+end $$;
+
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Stammdaten: für alle lesbar, damit geteilte Spiel-Links ohne Konto funktionieren.
+-- Angemeldete dürfen ergänzen, aber nichts ändern oder löschen.
+create table public.venues (
+  id text primary key default gen_random_uuid()::text,
+  name text not null,
+  city text not null,
+  canton text not null,
+  kind text not null check (kind in ('halle', 'stadion')),
+  lat double precision not null,
+  lng double precision not null,
+  created_by uuid default auth.uid() references public.profiles on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table public.leagues (
+  id text primary key default gen_random_uuid()::text,
+  sport text not null check (sport in ('unihockey', 'fussball', 'handball', 'volleyball')),
+  name text not null,
+  created_by uuid default auth.uid() references public.profiles on delete set null,
+  unique (sport, name)
+);
+
+create table public.teams (
+  id text primary key default gen_random_uuid()::text,
+  name text not null,
+  label text,
+  league_id text not null references public.leagues,
+  venue_id text references public.venues,
+  created_by uuid default auth.uid() references public.profiles on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table public.matches (
+  id text primary key default gen_random_uuid()::text,
+  league_id text not null references public.leagues,
+  home_team_id text not null references public.teams,
+  away_team_id text not null references public.teams,
+  venue_id text not null references public.venues,
+  start_at timestamptz not null,
+  result_home int,
+  result_away int,
+  result_note text,
+  created_by uuid default auth.uid() references public.profiles on delete set null,
+  check (home_team_id <> away_team_id)
+);
+create index matches_start_at on public.matches (start_at);
+
+-- Freundschaften gelten in beide Richtungen und entstehen nur über add_friend
+create table public.friendships (
+  user_id uuid not null references public.profiles on delete cascade,
+  friend_id uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+
+create function public.is_friend(other uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.friendships where user_id = auth.uid() and friend_id = other)
+$$;
+
+create function public.add_friend(other uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or other = auth.uid() then
+    raise exception 'Freundschaft nicht möglich';
+  end if;
+  insert into public.friendships (user_id, friend_id)
+  values (auth.uid(), other), (other, auth.uid())
+  on conflict do nothing;
+end $$;
+
+revoke execute on function public.add_friend(uuid) from public, anon;
+grant execute on function public.add_friend(uuid) to authenticated;
+
+-- Wer in welchem Team spielt
+create table public.team_members (
+  team_id text not null references public.teams on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  primary key (team_id, user_id)
+);
+
+-- Eigene Einträge; sichtbar für mich und meine Freunde
+create table public.attendances (
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  match_id text not null references public.matches on delete cascade,
+  primary key (user_id, match_id)
+);
+
+create table public.check_ins (
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  match_id text not null references public.matches on delete cascade,
+  at timestamptz not null default now(),
+  primary key (user_id, match_id)
+);
+
+create table public.reports (
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  match_id text not null references public.matches on delete cascade,
+  at timestamptz not null default now(),
+  stats jsonb not null default '{}',
+  note text check (char_length(note) <= 140),
+  result_home int,
+  result_away int,
+  result_note text,
+  primary key (user_id, match_id)
+);
+
+create table public.applause (
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  match_id text not null references public.matches on delete cascade,
+  primary key (user_id, match_id)
+);
+
+-- Einladungen an ein Spiel und in ein Team
+create table public.invitations (
+  from_user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  to_user_id uuid not null references public.profiles on delete cascade,
+  match_id text not null references public.matches on delete cascade,
+  status text not null default 'open' check (status in ('open', 'going', 'declined')),
+  primary key (from_user_id, to_user_id, match_id)
+);
+
+create table public.team_invites (
+  team_id text not null references public.teams on delete cascade,
+  from_user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  to_user_id uuid not null references public.profiles on delete cascade,
+  status text not null default 'open' check (status in ('open', 'joined', 'declined')),
+  primary key (team_id, to_user_id)
+);
+
+-- Zugriffsregeln
+alter table public.profiles enable row level security;
+alter table public.venues enable row level security;
+alter table public.leagues enable row level security;
+alter table public.teams enable row level security;
+alter table public.matches enable row level security;
+alter table public.friendships enable row level security;
+alter table public.team_members enable row level security;
+alter table public.attendances enable row level security;
+alter table public.check_ins enable row level security;
+alter table public.reports enable row level security;
+alter table public.applause enable row level security;
+alter table public.invitations enable row level security;
+alter table public.team_invites enable row level security;
+
+create policy "Angemeldete sehen Profile" on public.profiles for select to authenticated using (true);
+create policy "Eigenes Profil ändern" on public.profiles for update to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+create policy "Alle sehen Hallen" on public.venues for select to anon, authenticated using (true);
+create policy "Angemeldete erfassen Hallen" on public.venues for insert to authenticated with check (created_by = (select auth.uid()));
+create policy "Alle sehen Ligen" on public.leagues for select to anon, authenticated using (true);
+create policy "Angemeldete erfassen Ligen" on public.leagues for insert to authenticated with check (created_by = (select auth.uid()));
+create policy "Alle sehen Teams" on public.teams for select to anon, authenticated using (true);
+create policy "Angemeldete erfassen Teams" on public.teams for insert to authenticated with check (created_by = (select auth.uid()));
+create policy "Alle sehen Spiele" on public.matches for select to anon, authenticated using (true);
+create policy "Angemeldete erfassen Spiele" on public.matches for insert to authenticated with check (created_by = (select auth.uid()));
+
+create policy "Eigene Freundschaften sehen" on public.friendships for select to authenticated
+  using (user_id = (select auth.uid()) or friend_id = (select auth.uid()));
+create policy "Freundschaft beenden" on public.friendships for delete to authenticated
+  using (user_id = (select auth.uid()) or friend_id = (select auth.uid()));
+
+create policy "Angemeldete sehen Teams und Mitglieder" on public.team_members for select to authenticated using (true);
+create policy "Selbst beitreten" on public.team_members for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "Selbst austreten" on public.team_members for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "Zusagen von mir und Freunden" on public.attendances for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_friend(user_id));
+create policy "Eigene Zusage setzen" on public.attendances for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "Eigene Zusage löschen" on public.attendances for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "Check-ins von mir und Freunden" on public.check_ins for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_friend(user_id));
+create policy "Selbst einchecken" on public.check_ins for insert to authenticated with check (user_id = (select auth.uid()));
+
+create policy "Berichte von mir und Freunden" on public.reports for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_friend(user_id));
+create policy "Eigenen Bericht schreiben" on public.reports for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "Eigenen Bericht ändern" on public.reports for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+create policy "Applaus von mir und Freunden" on public.applause for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_friend(user_id));
+create policy "Selbst applaudieren" on public.applause for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "Applaus zurücknehmen" on public.applause for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "Eigene Einladungen sehen" on public.invitations for select to authenticated
+  using (from_user_id = (select auth.uid()) or to_user_id = (select auth.uid()));
+create policy "Freunde einladen" on public.invitations for insert to authenticated
+  with check (from_user_id = (select auth.uid()) and public.is_friend(to_user_id));
+create policy "Auf Einladung antworten" on public.invitations for update to authenticated
+  using (to_user_id = (select auth.uid())) with check (to_user_id = (select auth.uid()));
+
+create policy "Eigene Team-Einladungen sehen" on public.team_invites for select to authenticated
+  using (from_user_id = (select auth.uid()) or to_user_id = (select auth.uid()));
+create policy "Freunde ins Team einladen" on public.team_invites for insert to authenticated
+  with check (from_user_id = (select auth.uid()) and public.is_friend(to_user_id));
+create policy "Auf Team-Einladung antworten" on public.team_invites for update to authenticated
+  using (to_user_id = (select auth.uid())) with check (to_user_id = (select auth.uid()));
+
+-- Rechte für die Daten-Schnittstelle; was erlaubt ist, entscheiden die Regeln oben
+grant select on public.venues, public.leagues, public.teams, public.matches to anon;
+grant select, insert on public.venues, public.leagues, public.teams, public.matches to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, delete on public.friendships to authenticated;
+grant select, insert, delete on public.team_members, public.attendances, public.applause to authenticated;
+grant select, insert on public.check_ins to authenticated;
+grant select, insert, update on public.reports, public.invitations, public.team_invites to authenticated;

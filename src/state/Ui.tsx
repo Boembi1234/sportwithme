@@ -17,6 +17,13 @@ interface Ui {
   teamFlow: TeamFlow | null
   openTeamFlow(flow: TeamFlow): void
   closeTeamFlow(): void
+  /** Anmelden oder Konto erstellen */
+  accountOpen: boolean
+  openAccount(): void
+  closeAccount(): void
+  /** Person aus einem geöffneten Freundes-Link */
+  friendLinkId: string | null
+  closeFriendLink(): void
   /** Demo-Schalter: tut so, als wäre man in der Halle */
   simulateLocation: boolean
   setSimulateLocation(on: boolean): void
@@ -34,6 +41,7 @@ interface HistoryState {
 
 const MATCH_PATH = /^\/spiel\/([^/]+)\/?$/
 const TEAM_PATH = /^\/team\/([^/]+)\/?$/
+const FRIEND_PATH = /^\/freund\/([^/]+)\/?$/
 
 /** Adresse eines Teams, für den Einladungslink */
 export function teamUrl(id: string): string {
@@ -102,6 +110,15 @@ export function UiProvider({ children }: { children: ReactNode }) {
     setTeamFlow(null)
   }, [])
 
+  const [accountOpen, setAccountOpen] = useState(false)
+  const openAccount = useCallback(() => setAccountOpen(true), [])
+  const closeAccount = useCallback(() => setAccountOpen(false), [])
+  const [friendLinkId, setFriendLinkId] = useState<string | null>(() => FRIEND_PATH.exec(window.location.pathname)?.[1] ?? null)
+  const closeFriendLink = useCallback(() => {
+    window.history.replaceState(null, '', matchUrl(null))
+    setFriendLinkId(null)
+  }, [])
+
   const openShare = useCallback((id: string) => setShareMatchId(id), [])
   const closeShare = useCallback(() => setShareMatchId(null), [])
 
@@ -135,10 +152,15 @@ export function UiProvider({ children }: { children: ReactNode }) {
       teamFlow,
       openTeamFlow,
       closeTeamFlow,
+      accountOpen,
+      openAccount,
+      closeAccount,
+      friendLinkId,
+      closeFriendLink,
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, teamFlow, openTeamFlow, closeTeamFlow, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, teamFlow, openTeamFlow, closeTeamFlow, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

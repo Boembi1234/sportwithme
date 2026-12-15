@@ -7,6 +7,7 @@ import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
+import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -49,6 +50,8 @@ export default function App() {
           <MatchDetail />
           <ReportSheet />
           <ShareSheet />
+          <FriendLinkSheet />
+          <AccountSheet />
         </div>
       </UiProvider>
     </AppDataProvider>

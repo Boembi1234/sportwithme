@@ -108,6 +108,7 @@ export type TeamInviteStatus = 'open' | 'joined' | 'declined'
 /** Einladung an eine Person, einem Team als Mitspielerin oder Mitspieler beizutreten */
 export interface TeamInvite {
   teamId: string
+  fromUserId?: string
   toUserId: string
   status: TeamInviteStatus
 }

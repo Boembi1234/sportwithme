@@ -255,6 +255,15 @@ export class LocalDataSource implements DataSource {
     return this.getTeamInvites()
   }
 
+  async answerTeamInvite(teamId: string, join: boolean) {
+    const state = this.load()
+    const teamInvites = (state.teamInvites ?? []).map((i) =>
+      i.teamId === teamId && i.toUserId === ME ? { ...i, status: join ? ('joined' as const) : ('declined' as const) } : i,
+    )
+    this.save({ ...state, teamInvites })
+    if (join) await this.setMyTeam(teamId, true)
+  }
+
   async demoTeamReplies(teamId: string) {
     const state = this.load()
     let n = 0

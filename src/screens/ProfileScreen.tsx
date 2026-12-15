@@ -11,7 +11,7 @@ import {
   UsersThree,
   type Icon,
 } from '@phosphor-icons/react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { myBadges, type BadgeIcon } from '../domain/badges'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
@@ -20,6 +20,8 @@ import { playerSeasons, REPORT_STATS } from '../domain/reports'
 import { SPORT_LABEL, type Sport } from '../domain/types'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
+import { account } from '../data'
+import { friendUrl, signOut } from './Account'
 import { teamTitle } from './TeamFlow'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
@@ -59,7 +61,8 @@ function CollectionHeading({ title, have, of }: { title: string; have: number; o
 
 export function ProfileScreen() {
   const { world, reset } = useAppData()
-  const { openTeamFlow } = useUi()
+  const { openTeamFlow, openAccount } = useUi()
+  const [linkNote, setLinkNote] = useState('')
   const leagueName = new Map(world.leagues.map((l) => [l.id, l]))
   const mine = world.standings.get(world.me.id)!
   const rank = world.ranking.findIndex((s) => s.user.id === world.me.id) + 1
@@ -268,14 +271,49 @@ export function ProfileScreen() {
         })}
       </ul>
 
-      <div className="mt-8 border-t border-line px-4 pb-8 pt-6">
-        <p className="t-meta text-ink-2">
-          Demo ohne Konto. Zusagen und Check-ins liegen nur auf diesem Gerät.
-        </p>
-        <Button variant="secondary" className="mt-3" onClick={() => reset()}>
-          Demo zurücksetzen
-        </Button>
-      </div>
+      {account ? (
+        <div className="mt-8 border-t border-line px-4 pb-8 pt-6">
+          <h2 className="t-title">Freunde</h2>
+          <p className="t-meta mt-1 text-ink-2">
+            {world.friends.length === 0
+              ? 'Noch keine Freunde. Schick deinen Link, wer ihn öffnet, kann dich hinzufügen.'
+              : `${world.friends.length} ${world.friends.length === 1 ? 'Freund' : 'Freunde'}. Schick deinen Link, um weitere hinzuzufügen.`}
+          </p>
+          <Button
+            className="mt-3"
+            onClick={async () => {
+              const url = friendUrl(account!.id)
+              const text = `Folge mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:`
+              try {
+                if (navigator.share) return void (await navigator.share({ text, url }))
+              } catch {
+                return
+              }
+              const copied = await navigator.clipboard?.writeText(`${text} ${url}`).then(() => true, () => false)
+              setLinkNote(copied ? 'Link kopiert.' : url)
+            }}
+          >
+            Freunde einladen
+          </Button>
+          {linkNote && <p role="status" className="t-meta mt-2 break-all text-ink-2">{linkNote}</p>}
+          <p className="t-meta mt-8 text-ink-2">Angemeldet als {account.email}</p>
+          <Button variant="quiet" className="mt-1" onClick={() => signOut()}>
+            Abmelden
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-8 border-t border-line px-4 pb-8 pt-6">
+          <p className="t-meta text-ink-2">
+            Du siehst die Demo mit Beispielfreunden. Zusagen und Check-ins liegen nur auf diesem Gerät.
+          </p>
+          <Button variant="primary" className="mt-3" onClick={openAccount}>
+            Anmelden oder Konto erstellen
+          </Button>
+          <Button variant="quiet" className="mt-2" onClick={() => reset()}>
+            Demo zurücksetzen
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
