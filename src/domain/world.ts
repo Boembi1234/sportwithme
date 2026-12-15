@@ -1,4 +1,4 @@
-import type { Attendance, CheckIn, League, Match, Sport, Team, User, Venue } from './types'
+import type { Applause, Attendance, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -17,6 +17,18 @@ export interface RawData {
   matches: Match[]
   attendances: Attendance[]
   checkIns: CheckIn[]
+  reports: MatchReport[]
+  applause: Applause[]
+}
+
+/** Der Spielbericht einer Person zu einem Spiel */
+export interface ReportEntry {
+  user: User
+  /** Team, für das die Person in diesem Spiel antrat */
+  team: Team
+  at: Date
+  stats: Record<string, number>
+  note?: string
 }
 
 /** Ein Spiel mit allem, was die Oberfläche dazu braucht */
@@ -39,6 +51,16 @@ export interface MatchInfo {
   iCheckedIn: boolean
   /** Ich spiele selbst in einem der beiden Teams */
   ownMatch: boolean
+  /** Ich als Spieler dieses Spiels, sonst `null`; für Avatare und Sätze */
+  mePlayer: User | null
+  /** Offizielles Resultat, sonst das aus einem Spielbericht */
+  result: MatchResult | null
+  /** Spielberichte von mir und meinen Freunden, meiner zuerst */
+  reports: ReportEntry[]
+  myReport: ReportEntry | null
+  /** Wie viele dem Beitrag zu diesem Spiel applaudiert haben */
+  applause: number
+  applaudedByMe: boolean
   /** Meine Wertung, falls ich eingecheckt habe */
   myScore: ScoreResult | null
   /** Was dieses Spiel für mich neu freischalten würde */
@@ -52,7 +74,8 @@ export interface ScoredCheckIn {
 }
 
 /** Ein Check-in, wie er im Feed erscheint */
-export interface FeedItem {
+export interface CheckInItem {
+  kind: 'checkIn'
   user: User
   info: MatchInfo
   score: ScoreResult
@@ -60,6 +83,19 @@ export interface FeedItem {
   /** Andere aus dem Freundeskreis am selben Spiel */
   companions: User[]
 }
+
+/**
+ * Ein Spiel mit Spielberichten. Mehrere Berichte zum selben Spiel ergeben
+ * einen Beitrag, nicht einen pro Person.
+ */
+export interface ReportItem {
+  kind: 'report'
+  info: MatchInfo
+  /** Zeitpunkt des jüngsten Berichts */
+  at: Date
+}
+
+export type FeedItem = CheckInItem | ReportItem
 
 export interface UserStanding {
   user: User
@@ -70,6 +106,8 @@ export interface UserStanding {
 
 export interface World {
   me: User
+  /** Teams, in denen ich selbst spiele */
+  myTeams: Team[]
   friends: User[]
   venues: Venue[]
   leagues: League[]
@@ -78,7 +116,7 @@ export interface World {
   standings: Map<string, UserStanding>
   /** Rangliste der Saison, beste zuerst */
   ranking: UserStanding[]
-  /** Check-ins aller, neueste zuerst */
+  /** Check-ins und Spielberichte aller, neueste zuerst */
   feed: FeedItem[]
   /** Anzahl meiner gewerteten Spiele je Tag */
   myScoredPerDay: Map<string, number>
@@ -146,6 +184,19 @@ export function buildWorld(raw: RawData): World {
   }
 
   const mine = standings.get(me.id)!
+  const reportsByMatch = new Map<string, MatchReport[]>()
+  for (const r of raw.reports) {
+    if (!users.has(r.userId) || !matches.has(r.matchId)) continue
+    const list = reportsByMatch.get(r.matchId) ?? []
+    list.push(r)
+    reportsByMatch.set(r.matchId, list)
+  }
+  const applauseByMatch = new Map<string, Set<string>>()
+  for (const a of raw.applause) {
+    const set = applauseByMatch.get(a.matchId) ?? new Set<string>()
+    set.add(a.userId)
+    applauseByMatch.set(a.matchId, set)
+  }
   const going = new Map<string, string[]>()
   for (const a of raw.attendances) {
     const list = going.get(a.matchId) ?? []
@@ -160,6 +211,22 @@ export function buildWorld(raw: RawData): World {
       const start = new Date(match.start)
       const attending = going.get(match.id) ?? []
       const present = checkInsByMatch.get(match.id) ?? []
+      const home = teams.get(match.homeTeamId)!
+      const away = teams.get(match.awayTeamId)!
+      const written = reportsByMatch.get(match.id) ?? []
+      const reports: ReportEntry[] = written
+        .map((r) => {
+          const user = users.get(r.userId)!
+          return {
+            user,
+            team: user.teamIds.includes(away.id) && !user.teamIds.includes(home.id) ? away : home,
+            at: new Date(r.at),
+            stats: r.stats,
+            note: r.note,
+          }
+        })
+        .sort((a, b) => Number(b.user.id === me.id) - Number(a.user.id === me.id) || a.user.name.localeCompare(b.user.name))
+      const applause = applauseByMatch.get(match.id)
       const fresh = newItems({
         venueId: venue.id,
         leagueId: league.id,
@@ -171,8 +238,8 @@ export function buildWorld(raw: RawData): World {
         match,
         start,
         day: dayKey(start),
-        home: teams.get(match.homeTeamId)!,
-        away: teams.get(match.awayTeamId)!,
+        home,
+        away,
         league,
         sport: league.sport,
         venue,
@@ -182,6 +249,12 @@ export function buildWorld(raw: RawData): World {
         iGo: attending.includes(me.id),
         iCheckedIn: present.some((c) => c.userId === me.id),
         ownMatch: plays(me, match),
+        mePlayer: plays(me, match) ? me : null,
+        result: match.result ?? written.find((r) => r.result)?.result ?? null,
+        reports,
+        myReport: reports.find((r) => r.user.id === me.id) ?? null,
+        applause: applause?.size ?? 0,
+        applaudedByMe: applause?.has(me.id) ?? false,
         myScore: mine.checkIns.find((c) => c.checkIn.matchId === match.id)?.score ?? null,
         fresh,
         isNew: fresh.venue || fresh.league || fresh.canton || fresh.sport,
@@ -190,11 +263,12 @@ export function buildWorld(raw: RawData): World {
     .sort((a, b) => a.start.getTime() - b.start.getTime())
 
   const matchById = new Map(infos.map((i) => [i.match.id, i]))
-  const feed: FeedItem[] = [...standings.values()]
+  const checkInItems: CheckInItem[] = [...standings.values()]
     .flatMap((standing) =>
       standing.checkIns.map(({ checkIn, score }) => {
         const info = matchById.get(checkIn.matchId)!
         return {
+          kind: 'checkIn' as const,
           user: standing.user,
           info,
           score,
@@ -205,10 +279,20 @@ export function buildWorld(raw: RawData): World {
         }
       }),
     )
-    .sort((a, b) => b.at.getTime() - a.at.getTime() || a.user.name.localeCompare(b.user.name))
+    .sort((a, b) => a.user.name.localeCompare(b.user.name))
+  const reportItems: ReportItem[] = infos
+    .filter((info) => info.reports.length > 0)
+    .map((info) => ({
+      kind: 'report' as const,
+      info,
+      at: new Date(Math.max(...info.reports.map((r) => r.at.getTime()))),
+    }))
+  // Stabil sortiert: bei gleicher Zeit bleiben Check-ins nach Namen geordnet
+  const feed: FeedItem[] = [...reportItems, ...checkInItems].sort((a, b) => b.at.getTime() - a.at.getTime())
 
   return {
     me,
+    myTeams: me.teamIds.flatMap((id) => teams.get(id) ?? []),
     friends,
     venues: raw.venues,
     leagues: raw.leagues,

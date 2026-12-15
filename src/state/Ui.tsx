@@ -5,6 +5,10 @@ interface Ui {
   matchId: string | null
   openMatch(matchId: string): void
   closeMatch(): void
+  /** Spiel, zu dem gerade ein Spielbericht geschrieben wird */
+  reportMatchId: string | null
+  openReport(matchId: string): void
+  closeReport(): void
   /** Demo-Schalter: tut so, als wäre man in der Halle */
   simulateLocation: boolean
   setSimulateLocation(on: boolean): void
@@ -13,17 +17,30 @@ interface Ui {
 const Context = createContext<Ui | null>(null)
 const SIMULATE_KEY = 'sportwithme:simulate-location'
 
+interface HistoryState {
+  matchId?: string
+  reportMatchId?: string
+}
+
 function readMatchId(): string | null {
-  return (window.history.state as { matchId?: string } | null)?.matchId ?? null
+  return (window.history.state as HistoryState | null)?.matchId ?? null
+}
+
+function readReportId(): string | null {
+  return (window.history.state as HistoryState | null)?.reportMatchId ?? null
 }
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const [matchId, setMatchId] = useState<string | null>(readMatchId)
+  const [reportMatchId, setReportMatchId] = useState<string | null>(readReportId)
   const [simulateLocation, setSimulate] = useState(() => localStorage.getItem(SIMULATE_KEY) === '1')
 
   // Das Detail liegt im Browser-Verlauf, damit «Zurück» es schliesst.
   useEffect(() => {
-    const onPop = () => setMatchId(readMatchId())
+    const onPop = () => {
+      setMatchId(readMatchId())
+      setReportMatchId(readReportId())
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -39,14 +56,34 @@ export function UiProvider({ children }: { children: ReactNode }) {
     else setMatchId(null)
   }, [])
 
+  // Der Bericht liegt als eigener Eintrag über dem Detail, falls eines offen ist
+  const openReport = useCallback((id: string) => {
+    window.history.pushState({ matchId: readMatchId() ?? undefined, reportMatchId: id }, '')
+    setReportMatchId(id)
+  }, [])
+
+  const closeReport = useCallback(() => {
+    if (readReportId()) window.history.back()
+    else setReportMatchId(null)
+  }, [])
+
   const setSimulateLocation = useCallback((on: boolean) => {
     localStorage.setItem(SIMULATE_KEY, on ? '1' : '0')
     setSimulate(on)
   }, [])
 
   const value = useMemo(
-    () => ({ matchId, openMatch, closeMatch, simulateLocation, setSimulateLocation }),
-    [matchId, openMatch, closeMatch, simulateLocation, setSimulateLocation],
+    () => ({
+      matchId,
+      openMatch,
+      closeMatch,
+      reportMatchId,
+      openReport,
+      closeReport,
+      simulateLocation,
+      setSimulateLocation,
+    }),
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

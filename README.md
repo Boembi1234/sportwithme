@@ -28,8 +28,8 @@ Weitere Befehle:
 | --- | --- |
 | `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
 | `npm run preview` | Den Build lokal ausliefern |
-| `npm test` | Tests für Punkteregeln und Pin-Gruppierung |
-| `npm run mock` | Spiele, Check-ins und Zusagen neu erzeugen |
+| `npm test` | Tests für Punkteregeln, Spielberichte und Pin-Gruppierung |
+| `npm run mock` | Spiele, Check-ins, Zusagen und Spielberichte neu erzeugen |
 | `node scripts/generate-cantons.mjs` | Kantonsumrisse für die Schweizer Karte neu erzeugen |
 
 Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
@@ -44,9 +44,15 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
 - **Spiel-Detail**: Teams, Zeit, Halle, Freunde, «Ich gehe hin» und
   «Einchecken» mit Schalter «Standort simulieren», danach Stempel und
   Punkte-Aufschlüsselung.
-- **Feed**: Check-ins von mir und Freunden, kommende Spiele von Freunden.
-- **Profil**: Punkte, Rangliste der Saison, Sammlung (Kantone auf der
-  Schweizer Karte, Hallen, Sportarten, Ligen), Abzeichen.
+- **Spielbericht**: Nach einem eigenen Spiel hält man Resultat, persönliche
+  Werte (im Unihockey Tore, Assists, Strafminuten) und eine Notiz fest. Im
+  Feed gibt es pro Spiel einen Beitrag, auch wenn mehrere aus dem
+  Freundeskreis berichten; Freunde können applaudieren.
+- **Feed**: Check-ins und Spielberichte von mir und Freunden, kommende
+  Spiele von Freunden.
+- **Profil**: Punkte, Rangliste der Saison, eigene Werte aus den
+  Spielberichten, Sammlung (Kantone auf der Schweizer Karte, Hallen,
+  Sportarten, Ligen), Abzeichen.
 
 ## Punkte
 
@@ -92,7 +98,8 @@ nur als Stilreferenz.
 Daten und Konto
 
 - Kein Login, kein Backend. Die Person «Robin Keller» und sechs Freunde
-  sind fest vorgegeben.
+  sind fest vorgegeben. Robin spielt selbst Unihockey, zusammen mit Tim;
+  drei weitere Freunde spielen in anderen Teams.
 - Zusagen und Check-ins liegen im `localStorage` des Geräts. Die
   Beispieldaten hängen an der laufenden Woche; beginnt eine neue Woche,
   startet die Demo wieder beim Ausgangszustand. «Demo zurücksetzen» im
@@ -124,6 +131,22 @@ Check-in und Punkte
 - Ein Check-in lässt sich nicht zurücknehmen, ausser über «Demo
   zurücksetzen».
 
+Spielberichte
+
+- Ein Bericht entsteht nur von Hand, nicht automatisch nach dem Spiel. Er
+  gibt keine Punkte; die Rangliste bleibt eine fürs Zuschauen.
+- Die Werte werden nicht geprüft. Liegt kein offizielles Resultat vor,
+  gilt das Resultat aus dem ersten Bericht, auch wenn ein zweiter Bericht
+  ein anderes nennt.
+- Erfasst werden drei persönliche Werte pro Sportart und eine Notiz. Keine
+  Fotos, kein Spielverlauf, keine Werte für das ganze Team.
+- Applaus gilt dem Beitrag zum Spiel, nicht einer einzelnen Person. Der
+  eigene Applaus liegt nur auf diesem Gerät; neue Berichte bekommen ohne
+  Backend keinen Applaus von Freunden.
+- Ein Bericht lässt sich bearbeiten, aber nicht löschen.
+- Der Hinweis «Dein Spiel ist vorbei» erscheint für das jüngste eigene
+  Spiel der letzten 14 Tage ohne Bericht.
+
 Oberfläche
 
 - Vier Tabs: Karte, Spiele, Feed, Profil. Das Spiel-Detail ist kein Tab,
@@ -134,8 +157,8 @@ Oberfläche
 - Die Karte nutzt die freien Kacheln von OpenFreeMap. Ortsnamen in der
   Karte stehen in Noto Sans, weil die Kacheln nur diese Schrift liefern.
   Ohne Netz bleibt die Karte ausserhalb bereits geladener Ausschnitte leer.
-- Feed ohne Fotos, Kommentare und Reaktionen. Freunde lassen sich nicht
-  hinzufügen oder entfernen.
+- Feed ohne Fotos und Kommentare; die einzige Reaktion ist der Applaus auf
+  Spielberichte. Freunde lassen sich nicht hinzufügen oder entfernen.
 - Nur Deutsch, nur helles Farbschema.
 - Abzeichen sind acht feste Regeln in `src/domain/badges.ts`.
 
@@ -143,7 +166,7 @@ Technik
 
 - Das JavaScript-Bündel ist rund 1,6 MB gross (0,4 MB komprimiert), vor
   allem wegen MapLibre. Es wird nicht in Teile zerlegt und nachgeladen.
-- Getestet sind Punkteregeln und Pin-Gruppierung. Die Screens sind von Hand
+- Getestet sind Punkteregeln, Spielberichte und Pin-Gruppierung. Die Screens sind von Hand
   und mit einem Browser-Skript geprüft, nicht mit automatischen Tests im
   Repository.
 - Auf Netlify im Gratis-Tarif erscheint unten rechts die Marke «Powered by

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarBlank, Check, MapPin } from '@phosphor-icons/react'
 import { now } from '../domain/clock'
+import { isOver } from '../domain/reports'
 import { CANTON_NAME } from '../domain/cantons'
 import { formatDateLong, formatTime } from '../domain/dates'
 import type { ScoreResult } from '../domain/scoring'
@@ -10,14 +11,13 @@ import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
+import { ApplauseButton, ReportNotes, ReportStats } from '../ui/ReportBody'
 import { ScoreBreakdown } from '../ui/ScoreBreakdown'
 import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { Stamp } from '../ui/Stamp'
 import { Switch } from '../ui/Switch'
 import { useCountUp } from '../ui/useCountUp'
-
-const MATCH_LENGTH_MS = 3 * 60 * 60 * 1000
 
 interface PersonRow {
   user: User
@@ -83,11 +83,11 @@ function CheckedIn({ info, score, fresh }: { info: MatchInfo; score: ScoreResult
 }
 
 function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: boolean }) {
-  const { world } = useAppData()
-  const over = info.start.getTime() + MATCH_LENGTH_MS < now().getTime()
+  const { world, setApplause } = useAppData()
+  const over = isOver(info, now())
   const rows = people(info, over)
   const preview = previewScore(world, info)
-  const result = info.match.result
+  const result = info.result
 
   return (
     <div className="px-4 pb-8">
@@ -145,6 +145,24 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
         </ul>
       )}
 
+      {info.reports.length > 0 && (
+        <>
+          <h3 className="t-title mt-8">{info.reports.length === 1 ? 'Spielbericht' : 'Spielberichte'}</h3>
+          {info.reports.length === 1 && (
+            <p className="t-meta mt-1 text-ink-2">
+              {info.myReport ? 'Von dir' : `Von ${info.reports[0].user.name}`}, für {info.reports[0].team.name}
+            </p>
+          )}
+          <div className="mt-4">
+            <ReportStats info={info} me={world.me} />
+          </div>
+          <ReportNotes info={info} me={world.me} />
+          <div className="mt-2">
+            <ApplauseButton info={info} onToggle={(on) => setApplause(info.match.id, on)} />
+          </div>
+        </>
+      )}
+
       {info.iCheckedIn && info.myScore ? (
         <>
           <h3 className="t-title mt-8">Eingecheckt</h3>
@@ -175,7 +193,7 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
 
 export function MatchDetail() {
   const { world, setGoing, checkIn } = useAppData()
-  const { matchId, closeMatch, simulateLocation, setSimulateLocation } = useUi()
+  const { matchId, closeMatch, openReport, simulateLocation, setSimulateLocation } = useUi()
   const current = matchId ? (world.matchById.get(matchId) ?? null) : null
 
   // Inhalt bleibt während der Ausblendung stehen
@@ -186,10 +204,20 @@ export function MatchDetail() {
   const [justCheckedIn, setJustCheckedIn] = useState<string | null>(null)
 
   if (!info) return null
-  const over = info.start.getTime() + MATCH_LENGTH_MS < now().getTime()
+  const over = isOver(info, now())
 
   let footer = null
-  if (!over && info.iCheckedIn) {
+  if (over && info.ownMatch) {
+    footer = info.myReport ? (
+      <Button variant="secondary" onClick={() => openReport(info.match.id)}>
+        Spielbericht bearbeiten
+      </Button>
+    ) : (
+      <Button variant="primary" onClick={() => openReport(info.match.id)}>
+        Spielbericht schreiben
+      </Button>
+    )
+  } else if (!over && info.iCheckedIn) {
     footer = (
       <Button variant="selected" aria-disabled className="cursor-default" icon={<Check size={20} weight="bold" aria-hidden />}>
         Eingecheckt

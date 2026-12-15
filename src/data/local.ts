@@ -1,7 +1,7 @@
-import type { Attendance, CheckIn, League, Match, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Applause, Attendance, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
-import type { DataSource } from './source'
+import type { DataSource, ReportInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -9,6 +9,8 @@ import usersJson from './mock/users.json'
 import matchesJson from './mock/matches.json'
 import attendancesJson from './mock/attendances.json'
 import checkinsJson from './mock/checkins.json'
+import reportsJson from './mock/reports.json'
+import applauseJson from './mock/applause.json'
 
 interface RawMatch {
   id: string
@@ -31,7 +33,17 @@ interface StoredState {
   checkIns: { matchId: string; at: string }[]
   /** Freunde, die in der Demo zusammen mit mir eingecheckt haben */
   friendCheckIns?: CheckIn[]
+  /** Meine Spielberichte */
+  reports?: Omit<MatchReport, 'userId'>[]
+  /** Spiele, deren Beitrag ich applaudiert habe */
+  applause?: string[]
 }
+
+type RawReport = Omit<MatchReport, 'at'>
+const REPORTS = reportsJson as unknown as RawReport[]
+
+/** Berichte der Beispieldaten entstehen kurz nach dem Spiel */
+const REPORT_DELAY_MS = 150 * 60 * 1000
 
 const STORAGE_KEY = 'sportwithme:v1'
 const ME = (usersJson as User[]).find((u) => u.isMe)!.id
@@ -62,7 +74,24 @@ export class LocalDataSource implements DataSource {
       checkIns: (checkinsJson as Attendance[])
         .filter((c) => c.userId === ME)
         .map((c) => ({ matchId: c.matchId, at: this.startById.get(c.matchId)! })),
+      reports: REPORTS
+        .filter((r) => r.userId === ME)
+        .map(({ userId: _userId, ...r }) => ({ ...r, at: this.reportTime(r.matchId) })),
+      applause: (applauseJson as Applause[]).filter((a) => a.userId === ME).map((a) => a.matchId),
     }
+  }
+
+  private reportTime(matchId: string): string {
+    return new Date(new Date(this.startById.get(matchId)!).getTime() + REPORT_DELAY_MS).toISOString()
+  }
+
+  /** Zustand aus einer früheren Version kennt noch keine Berichte */
+  private myReports(state: StoredState) {
+    return state.reports ?? this.seed().reports!
+  }
+
+  private myApplause(state: StoredState) {
+    return state.applause ?? this.seed().applause!
   }
 
   private load(): StoredState {
@@ -119,6 +148,36 @@ export class LocalDataSource implements DataSource {
     const state = this.load()
     const mine = state.checkIns.map((c) => ({ userId: ME, ...c }))
     return [...friends, ...(state.friendCheckIns ?? []), ...mine]
+  }
+
+  async getReports(): Promise<MatchReport[]> {
+    const friends = REPORTS
+      .filter((r) => r.userId !== ME)
+      .map((r) => ({ ...r, at: this.reportTime(r.matchId) }))
+    const mine = this.myReports(this.load()).map((r) => ({ userId: ME, ...r }))
+    return [...friends, ...mine]
+  }
+
+  async getApplause(): Promise<Applause[]> {
+    const friends = (applauseJson as Applause[]).filter((a) => a.userId !== ME)
+    const mine = this.myApplause(this.load()).map((matchId) => ({ userId: ME, matchId }))
+    return [...friends, ...mine]
+  }
+
+  async saveReport(matchId: string, input: ReportInput, at: Date) {
+    const state = this.load()
+    const others = this.myReports(state).filter((r) => r.matchId !== matchId)
+    this.save({ ...state, reports: [...others, { matchId, at: at.toISOString(), ...input }] })
+    return this.getReports()
+  }
+
+  async setApplause(matchId: string, on: boolean) {
+    const state = this.load()
+    const ids = new Set(this.myApplause(state))
+    if (on) ids.add(matchId)
+    else ids.delete(matchId)
+    this.save({ ...state, applause: [...ids] })
+    return this.getApplause()
   }
 
   async setAttendance(matchId: string, going: boolean) {

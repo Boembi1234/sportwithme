@@ -7,15 +7,18 @@ interface SheetProps {
   label: string
   /** Bleibt am unteren Rand stehen, z. B. die Aktionen */
   footer?: ReactNode
+  /** Der Inhalt bringt Scrollbereich und Fusszeile selbst mit */
+  bare?: boolean
   children: ReactNode
 }
 
 /** Volles Sheet über dem ganzen Screen, mit abgedunkeltem Hintergrund. */
-export function Sheet({ open, onClose, label, footer, children }: SheetProps) {
+export function Sheet({ open, onClose, label, footer, bare = false, children }: SheetProps) {
   // `mounted` hält das Sheet während der Ausblendung im Baum
   const [mounted, setMounted] = useState(open)
   const [shown, setShown] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (open) {
@@ -31,7 +34,12 @@ export function Sheet({ open, onClose, label, footer, children }: SheetProps) {
   useEffect(() => {
     if (!open) return
     closeRef.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      // Liegen zwei Sheets übereinander, schliesst Escape nur das obere
+      const dialogs = document.querySelectorAll('[role="dialog"]')
+      if (dialogs[dialogs.length - 1] === dialogRef.current) onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
@@ -46,6 +54,7 @@ export function Sheet({ open, onClose, label, footer, children }: SheetProps) {
         className={['absolute inset-0 bg-scrim transition-opacity duration-[280ms]', shown ? 'opacity-100' : 'opacity-0'].join(' ')}
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
@@ -64,7 +73,7 @@ export function Sheet({ open, onClose, label, footer, children }: SheetProps) {
             <X size={24} aria-hidden />
           </button>
         </div>
-        <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {bare ? children : <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>}
         {footer && (
           <div className="shrink-0 border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
             {footer}

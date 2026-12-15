@@ -210,14 +210,76 @@ for (const id of order) {
 }
 attendances.sort((a, b) => matchIndex[a.matchId] - matchIndex[b.matchId] || a.userId.localeCompare(b.userId))
 
+// Spielberichte: Wer selbst spielt, hält nach dem Spiel seine Werte fest.
+// Steht am Schluss, damit Spiele, Check-ins und Zusagen davon unberührt bleiben.
+const weightedPick = (values) => pick(values)
+const STATS = {
+  unihockey: () => ({ goals: weightedPick([0, 0, 0, 1, 1, 1, 2, 2, 3]), assists: weightedPick([0, 0, 1, 1, 1, 2, 3]), penalty: weightedPick([0, 0, 0, 0, 2, 2, 4]) }),
+  fussball: () => ({ goals: weightedPick([0, 0, 0, 0, 1, 1, 2]), assists: weightedPick([0, 0, 0, 1, 1]), cards: weightedPick([0, 0, 0, 0, 1]) }),
+  handball: () => ({ goals: int(0, 8), assists: int(0, 4), penalty: weightedPick([0, 0, 0, 1, 1, 2]) }),
+  volleyball: () => ({ points: int(5, 19), aces: int(0, 4), blocks: int(0, 5) }),
+}
+const NOTES = {
+  win: shuffle([
+    'So darf es weitergehen.',
+    'Spät gedreht, das Team hat nie aufgegeben.',
+    'Endlich wieder ein Sieg.',
+    'Starke Leistung von allen, hinten kaum etwas zugelassen.',
+    'Zäher Start, am Ende verdient.',
+    'Drei Punkte, mehr zählt heute nicht.',
+    'Danke allen, die in der Halle waren.',
+    'Schön war es nicht, gewonnen haben wir trotzdem.',
+  ]),
+  loss: shuffle([
+    'Abhaken, nächste Woche geht es weiter.',
+    'Chancen waren da, genutzt haben wir sie nicht.',
+    'Zu viele einfache Fehler.',
+    'Gut gestartet, dann den Faden verloren.',
+    'Der Gegner war heute einfach besser.',
+    'Bis zur Hälfte dran, danach ging nichts mehr.',
+    'Das müssen wir im Training anschauen.',
+    'Knapp daneben. Ärgerlich.',
+  ]),
+}
+// Reihum, damit sich Notizen nicht direkt wiederholen
+const noteIndex = { win: 0, loss: 0 }
+const nextNote = (kind) => NOTES[kind][noteIndex[kind]++ % NOTES[kind].length]
+const reports = []
+const applause = []
+const players = users.filter((u) => u.teamIds.length > 0)
+for (const user of players) {
+  const own = past.filter((m) => playsIn(user, m))
+  own.forEach((m, index) => {
+    const latest = index === own.length - 1
+    // Mein letztes Spiel bleibt offen, damit sich der Bericht in der Demo schreiben lässt
+    if (user.isMe && latest) return
+    if (!user.isMe && !latest && rng() > 0.8) return
+    const home = user.teamIds.includes(m.homeTeamId)
+    const won = home ? m.result.home > m.result.away : m.result.away > m.result.home
+    const report = { userId: user.id, matchId: m.id, stats: STATS[sportOf(m)]() }
+    if (rng() < 0.6) report.note = nextNote(won ? 'win' : 'loss')
+    reports.push(report)
+  })
+}
+for (const matchId of new Set(reports.map((r) => r.matchId))) {
+  const authors = reports.filter((r) => r.matchId === matchId).map((r) => r.userId)
+  for (const user of shuffle(users.filter((u) => !authors.includes(u.id))).slice(0, int(0, 5))) {
+    applause.push({ userId: user.id, matchId })
+  }
+}
+reports.sort((a, b) => matchIndex[a.matchId] - matchIndex[b.matchId] || a.userId.localeCompare(b.userId))
+applause.sort((a, b) => matchIndex[a.matchId] - matchIndex[b.matchId] || a.userId.localeCompare(b.userId))
+
 write('matches.json', matches)
 write('checkins.json', checkins)
 write('attendances.json', attendances)
+write('reports.json', reports)
+write('applause.json', applause)
 
 const perWeek = {}
 for (const m of matches) perWeek[m.week] = (perWeek[m.week] ?? 0) + 1
 console.log('Spiele pro Woche:', perWeek)
-console.log('Spiele gesamt:', matches.length, '| Check-ins:', checkins.length, '| Zusagen:', attendances.length)
+console.log('Spiele gesamt:', matches.length, '| Check-ins:', checkins.length, '| Zusagen:', attendances.length, '| Berichte:', reports.length, '| Applaus:', applause.length)
 const used = new Set(matches.filter((m) => m.week >= 0).map((m) => m.venueId))
 console.log('Hallen mit kommenden Spielen:', used.size, 'von', venues.length)
 void teamById

@@ -251,6 +251,28 @@ Kantone darunter.
 
 **Schalter.** 52 × 32, an: `ink`. Für «Standort simulieren».
 
+**Spielbericht im Feed.** Ein Beitrag pro Spiel, auch wenn mehrere aus dem
+Freundeskreis berichten. Kopf: Avatar-Stapel der Spielenden (schwarz, weil
+sie selbst spielen), Namen («Du und Tim»), «Spielbericht vom So, 13. Dez.»
+in `meta`. Im Resultat steht das eigene Team in `body-strong`, der Gegner
+in `body`. Ein Bericht zeigt die Werte als Kennzahlen-Reihe; mehrere als
+Tabelle mit Spaltenköpfen in `caption` und einer Zeile pro Person (Avatar
+24, Vorname, Werte rechtsbündig in `body-strong`). Darunter Notizen in
+`body` (bei mehreren mit Namen davor) und «Luca war dabei.» in `meta`.
+
+**Applaus.** Klatsch-Icon 24 mit Zahl in `meta` 600, Tippfläche 44, gilt dem
+ganzen Beitrag. Offen: `ink-2`, ohne Zahl steht «Applaus». Von mir gegeben:
+Icon gefüllt in `accent`, Zahl in `accent-pressed`.
+
+**Zähler.** Minus und Plus als runde Flächen 44 auf `surface`, Wert
+dazwischen in `title` mit Tabellenziffern, 48 breit. Für Resultat und
+persönliche Werte im Spielbericht. Am Anschlag ist das Zeichen `ink-3`.
+
+**Hinweis im Feed.** Steht ein eigener Spielbericht aus, liegt zuoberst ein
+randloser Block mit Haarlinie darunter: «Dein Spiel ist vorbei», Spiel in
+`meta`, Button sekundär «Spielbericht schreiben». Kein Rot, damit der Feed
+ruhig bleibt; rot ist erst «Spielbericht teilen» im Sheet.
+
 **Abschnittstitel.** `title`, linksbündig, 32 Abstand nach oben. In der
 Sammlung eine Ebene darunter: `body-strong` links, Stand «6 von 31» in
 `meta` rechts. In langen Listen bleibt die Tagesüberschrift beim Scrollen
@@ -299,3 +321,12 @@ Beim Bau der übrigen Screens angepasst:
 - Die Karte kehrt nach einem Tag- oder Filterwechsel zum Startausschnitt
   zurück, solange man sie nicht selbst verschoben hat. Wird dort nicht
   gespielt, bleibt der Startausschnitt als Orientierung im Bild.
+
+Mit den Spielberichten dazugekommen:
+
+- Spielbericht im Feed, Applaus, Zähler und Hinweis im Feed (siehe
+  Komponenten).
+- Der Feed-Filter heisst «Aktivität» statt «Check-ins», weil er nun auch
+  Spielberichte zeigt.
+- Wer selbst spielt, erscheint mit schwarzem Avatar auch am eigenen Spiel
+  auf der Karte und in den Listen.

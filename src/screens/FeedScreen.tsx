@@ -3,13 +3,16 @@ import { now } from '../domain/clock'
 import { addDays, dayKey, formatDateShort, formatDayHeading, formatTime, startOfDay } from '../domain/dates'
 import type { ScoreKey } from '../domain/scoring'
 import type { User } from '../domain/types'
-import type { FeedItem, MatchInfo } from '../domain/world'
+import { pendingReport } from '../domain/reports'
+import type { CheckInItem, MatchInfo, ReportItem } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
-import { Avatar } from '../ui/Avatar'
+import { Avatar, AvatarStack } from '../ui/Avatar'
 import { BonusTag } from '../ui/BonusTag'
+import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { MatchRow } from '../ui/MatchRow'
+import { ApplauseButton, ReportNotes, ReportStats } from '../ui/ReportBody'
 import { scoreLabel } from '../ui/ScoreBreakdown'
 import { DayHeading, Screen } from '../ui/Screen'
 import { SportIcon } from '../ui/SportIcon'
@@ -27,7 +30,7 @@ function join(parts: string[]) {
 const firstName = (user: User) => user.name.split(' ')[0]
 
 /** "Sara spielte. Mit dir und Nina." */
-function context(item: FeedItem, me: User): string {
+function context(item: CheckInItem, me: User): string {
   const parts: string[] = []
   const players = item.info.friendsPlaying.filter((u) => u.id !== item.user.id).map(firstName)
   if (players.length > 0) parts.push(`${join(players)} ${players.length === 1 ? 'spielte' : 'spielten'}.`)
@@ -37,11 +40,35 @@ function context(item: FeedItem, me: User): string {
   return parts.join(' ')
 }
 
-function Post({ item, me, onOpen }: { item: FeedItem; me: User; onOpen(): void }) {
+/** Heim über Gast mit Resultat, darunter Halle und Liga */
+function Scoreline({ info, ownTeamId }: { info: MatchInfo; ownTeamId?: string }) {
+  const result = info.result
+  // In Spielberichten ist das eigene Team fett, der Gegner normal gesetzt
+  const weight = (teamId: string) => (!ownTeamId || teamId === ownTeamId ? 't-body-strong' : 't-body')
+  return (
+    <span className="mt-3 block">
+      <span className={[weight(info.home.id), 'flex justify-between gap-4'].join(' ')}>
+        <span className="truncate">{info.home.name}</span>
+        {result && <span className="tabular">{result.home}</span>}
+      </span>
+      <span className={[weight(info.away.id), 'flex justify-between gap-4'].join(' ')}>
+        <span className="truncate">{info.away.name}</span>
+        {result && <span className="tabular">{result.away}</span>}
+      </span>
+      <span className="t-meta mt-1 flex items-center gap-2 text-ink-2">
+        <SportIcon sport={info.sport} size={20} aria-hidden className="shrink-0" />
+        <span className="truncate">
+          {info.venue.name}, {info.league.name}
+        </span>
+      </span>
+    </span>
+  )
+}
+
+function Post({ item, me, onOpen }: { item: CheckInItem; me: User; onOpen(): void }) {
   const isMe = item.user.id === me.id
   const note = context(item, me)
   const { info, score } = item
-  const result = info.match.result
   const bonuses = score.lines.filter((l) => BONUS_KEYS.includes(l.key))
 
   return (
@@ -60,22 +87,7 @@ function Post({ item, me, onOpen }: { item: FeedItem; me: User; onOpen(): void }
           )}
         </span>
 
-        <span className="mt-3 block">
-          <span className="t-body-strong flex justify-between gap-4">
-            <span className="truncate">{info.home.name}</span>
-            {result && <span className="tabular">{result.home}</span>}
-          </span>
-          <span className="t-body-strong flex justify-between gap-4">
-            <span className="truncate">{info.away.name}</span>
-            {result && <span className="tabular">{result.away}</span>}
-          </span>
-          <span className="t-meta mt-1 flex items-center gap-2 text-ink-2">
-            <SportIcon sport={info.sport} size={20} aria-hidden className="shrink-0" />
-            <span className="truncate">
-              {info.venue.name}, {info.league.name}
-            </span>
-          </span>
-        </span>
+        <Scoreline info={info} />
 
         {note && <span className="t-meta mt-2 block">{note}</span>}
 
@@ -91,10 +103,57 @@ function Post({ item, me, onOpen }: { item: FeedItem; me: User; onOpen(): void }
   )
 }
 
+/** "Du und Tim", "Lena Meier", "Du, Tim und Jonas" */
+function authors(info: MatchInfo, me: User): string {
+  if (info.reports.length === 1) return info.reports[0].user.id === me.id ? 'Du' : info.reports[0].user.name
+  return join(info.reports.map((r) => (r.user.id === me.id ? 'Du' : firstName(r.user))))
+}
+
+/** Freunde, die zugeschaut haben: "Luca und Nina waren dabei." */
+function spectators(info: MatchInfo): string {
+  const names = [...(info.iCheckedIn ? ['Du'] : []), ...info.friendsCheckedIn.map(firstName)]
+  if (names.length === 0) return ''
+  if (names.length === 1) return `${names[0]} ${names[0] === 'Du' ? 'warst' : 'war'} dabei.`
+  return `${join(names)} waren dabei.`
+}
+
+/** Ein Beitrag pro Spiel, auch wenn mehrere aus dem Freundeskreis berichten */
+function ReportPost({ item, me, onOpen, onApplause }: { item: ReportItem; me: User; onOpen(): void; onApplause(on: boolean): void }) {
+  const { info } = item
+  const teamIds = new Set(info.reports.map((r) => r.team.id))
+  const watched = spectators(info)
+
+  return (
+    <li className="relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line last:after:hidden">
+      <button type="button" onClick={onOpen} className="block w-full px-4 pt-4 text-left active:bg-surface">
+        <span className="flex items-center gap-3">
+          <AvatarStack people={info.reports.map((r) => ({ user: r.user, playing: true }))} />
+          <span className="min-w-0 flex-1">
+            <span className="t-body-strong block truncate">{authors(info, me)}</span>
+            <span className="t-meta block text-ink-2">Spielbericht vom {formatDateShort(info.start)}</span>
+          </span>
+        </span>
+
+        <Scoreline info={info} ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined} />
+
+        <span className="mt-4 block">
+          <ReportStats info={info} me={me} />
+        </span>
+        <ReportNotes info={info} me={me} />
+        {watched && <span className="t-meta mt-3 block text-ink-2">{watched}</span>}
+      </button>
+      <div className="px-4 pb-1 pt-1">
+        <ApplauseButton info={info} onToggle={onApplause} />
+      </div>
+    </li>
+  )
+}
+
 export function FeedScreen() {
-  const { world } = useAppData()
-  const { openMatch } = useUi()
+  const { world, setApplause } = useAppData()
+  const { openMatch, openReport } = useUi()
   const [view, setView] = useState<View>('activity')
+  const pending = pendingReport(world, now())
   const today = useMemo(() => startOfDay(now()), [])
 
   const upcoming = useMemo(() => {
@@ -113,7 +172,7 @@ export function FeedScreen() {
     <Screen title="Feed">
       <div className="mt-4 flex gap-2 px-4 py-1">
         <Chip active={view === 'activity'} onToggle={() => setView('activity')}>
-          Check-ins
+          Aktivität
         </Chip>
         <Chip active={view === 'upcoming'} onToggle={() => setView('upcoming')}>
           Demnächst
@@ -121,16 +180,39 @@ export function FeedScreen() {
       </div>
 
       {view === 'activity' ? (
-        <ul className="mt-2">
-          {world.feed.map((item) => (
-            <Post
-              key={`${item.user.id}-${item.info.match.id}`}
-              item={item}
-              me={world.me}
-              onOpen={() => openMatch(item.info.match.id)}
-            />
-          ))}
-        </ul>
+        <>
+          {pending && (
+            <div className="mt-3 border-b border-line px-4 pb-4">
+              <p className="t-body-strong">Dein Spiel ist vorbei</p>
+              <p className="t-meta text-ink-2">
+                {pending.home.name} gegen {pending.away.name}, {formatDateShort(pending.start)}
+              </p>
+              <Button variant="secondary" className="mt-3" onClick={() => openReport(pending.match.id)}>
+                Spielbericht schreiben
+              </Button>
+            </div>
+          )}
+          <ul className="mt-2">
+            {world.feed.map((item) =>
+              item.kind === 'report' ? (
+                <ReportPost
+                  key={`report-${item.info.match.id}`}
+                  item={item}
+                  me={world.me}
+                  onOpen={() => openMatch(item.info.match.id)}
+                  onApplause={(on) => setApplause(item.info.match.id, on)}
+                />
+              ) : (
+                <Post
+                  key={`${item.user.id}-${item.info.match.id}`}
+                  item={item}
+                  me={world.me}
+                  onOpen={() => openMatch(item.info.match.id)}
+                />
+              ),
+            )}
+          </ul>
+        </>
       ) : upcoming.length === 0 ? (
         <p className="t-meta mt-6 px-4 text-ink-2">
           In den nächsten 14 Tagen spielt niemand aus deinem Freundeskreis, und niemand hat ein Spiel vorgemerkt.

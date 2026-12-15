@@ -69,3 +69,21 @@ export interface CheckIn {
   matchId: string
   at: string
 }
+
+/** Was eine Spielerin oder ein Spieler nach dem eigenen Spiel festhält */
+export interface MatchReport {
+  userId: string
+  matchId: string
+  at: string
+  /** Persönliche Werte, Schlüssel je Sportart aus `REPORT_STATS` */
+  stats: Record<string, number>
+  note?: string
+  /** Resultat aus Sicht des Berichts, falls kein offizielles vorliegt */
+  result?: MatchResult
+}
+
+/** Applaus gilt dem Beitrag zu einem Spiel, nicht einem einzelnen Bericht */
+export interface Applause {
+  userId: string
+  matchId: string
+}

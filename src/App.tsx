@@ -4,6 +4,7 @@ import { MapScreen } from './screens/MapScreen'
 import { MatchDetail } from './screens/MatchDetail'
 import { MatchesScreen } from './screens/MatchesScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
+import { ReportSheet } from './screens/ReportSheet'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -43,6 +44,7 @@ export default function App() {
           {tab === 'profil' && <ProfileScreen />}
           <TabBar active={tab} onChange={changeTab} />
           <MatchDetail />
+          <ReportSheet />
         </div>
       </UiProvider>
     </AppDataProvider>

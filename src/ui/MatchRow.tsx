@@ -17,8 +17,9 @@ function list(names: string[]) {
 /** "Lena spielt. Du und Luca gehen hin." */
 export function friendsSentence(info: MatchInfo): string {
   const parts: string[] = []
-  const playing = info.friendsPlaying.map((u) => firstName(u.name))
-  if (playing.length > 0) parts.push(`${list(playing)} ${playing.length === 1 ? 'spielt' : 'spielen'}.`)
+  const playing = [...(info.mePlayer ? ['Du'] : []), ...info.friendsPlaying.map((u) => firstName(u.name))]
+  if (playing.length === 1) parts.push(`${playing[0]} ${info.mePlayer ? 'spielst' : 'spielt'}.`)
+  if (playing.length > 1) parts.push(`${list(playing)} spielen.`)
   const going = [...(info.iGo ? ['Du'] : []), ...info.friendsGoing.map((u) => firstName(u.name))]
   if (going.length === 1) parts.push(`${going[0]} ${info.iGo ? 'gehst' : 'geht'} hin.`)
   if (going.length > 1) parts.push(`${list(going)} gehen hin.`)
@@ -27,6 +28,7 @@ export function friendsSentence(info: MatchInfo): string {
 
 export function matchPeople(info: MatchInfo): Person[] {
   return [
+    ...(info.mePlayer ? [{ user: info.mePlayer, playing: true }] : []),
     ...info.friendsPlaying.map((user) => ({ user, playing: true })),
     ...info.friendsGoing.map((user) => ({ user, playing: false })),
   ]

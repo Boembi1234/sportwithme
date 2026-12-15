@@ -1,0 +1,93 @@
+import { HandsClapping } from '@phosphor-icons/react'
+import { REPORT_STATS } from '../domain/reports'
+import type { User } from '../domain/types'
+import type { MatchInfo } from '../domain/world'
+import { Avatar } from './Avatar'
+import { Stat } from './Stat'
+
+const firstName = (user: User) => user.name.split(' ')[0]
+
+/**
+ * Werte der Spielberichte zu einem Spiel. Ein Bericht steht als Kennzahlen-
+ * Reihe, mehrere als Tabelle mit einer Zeile pro Person.
+ */
+export function ReportStats({ info, me }: { info: MatchInfo; me: User }) {
+  const defs = REPORT_STATS[info.sport]
+  const [only] = info.reports
+  if (info.reports.length === 1) {
+    return (
+      <dl className="flex gap-4">
+        {defs.map((def) => (
+          <Stat key={def.key} label={def.label} value={only.stats[def.key] ?? 0} />
+        ))}
+      </dl>
+    )
+  }
+  return (
+    <table className="w-full border-collapse">
+      <thead>
+        <tr className="t-caption text-ink-2">
+          <th scope="col" className="pb-1 text-left font-medium">
+            <span className="sr-only">Wer</span>
+          </th>
+          {defs.map((def) => (
+            <th key={def.key} scope="col" className="w-16 pb-1 text-right font-medium">
+              {def.short}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {info.reports.map((report) => (
+          <tr key={report.user.id} className="border-t border-line">
+            <th scope="row" className="py-2 text-left font-normal">
+              <span className="flex items-center gap-2">
+                <Avatar user={report.user} size={24} playing />
+                <span className="t-meta-strong truncate">{report.user.id === me.id ? 'Du' : firstName(report.user)}</span>
+              </span>
+            </th>
+            {defs.map((def) => (
+              <td key={def.key} className="t-body-strong tabular w-16 py-2 text-right">
+                {report.stats[def.key] ?? 0}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** Notizen der Berichte; bei mehreren steht der Name davor */
+export function ReportNotes({ info, me }: { info: MatchInfo; me: User }) {
+  const notes = info.reports.filter((r) => r.note)
+  if (notes.length === 0) return null
+  const named = info.reports.length > 1
+  return (
+    <span className="mt-3 block space-y-1">
+      {notes.map((report) => (
+        <span key={report.user.id} className="t-body block">
+          {named && <span className="t-body-strong">{report.user.id === me.id ? 'Du' : firstName(report.user)}: </span>}
+          {report.note}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** Applaus für den Beitrag zu einem Spiel, das Gegenstück zum Schulterklopfen */
+export function ApplauseButton({ info, onToggle }: { info: MatchInfo; onToggle(on: boolean): void }) {
+  const mine = info.applaudedByMe
+  return (
+    <button
+      type="button"
+      aria-pressed={mine}
+      aria-label={mine ? `Applaus zurücknehmen, ${info.applause} bisher` : `Applaudieren, ${info.applause} bisher`}
+      onClick={() => onToggle(!mine)}
+      className={['-ml-2 flex h-11 items-center gap-2 rounded-full px-2 active:bg-surface', mine ? 'text-accent-pressed' : 'text-ink-2'].join(' ')}
+    >
+      <HandsClapping size={24} weight={mine ? 'fill' : 'regular'} className={mine ? 'text-accent' : ''} aria-hidden />
+      <span className="t-meta-strong tabular">{info.applause > 0 ? info.applause : 'Applaus'}</span>
+    </button>
+  )
+}

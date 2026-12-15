@@ -12,10 +12,6 @@
   "matchId": "p8-18"
  },
  {
-  "userId": "tim",
-  "matchId": "p8-18"
- },
- {
   "userId": "me",
   "matchId": "p8-12"
  },
@@ -24,15 +20,7 @@
   "matchId": "p8-15"
  },
  {
-  "userId": "me",
-  "matchId": "p8-20"
- },
- {
   "userId": "nina",
-  "matchId": "p8-08"
- },
- {
-  "userId": "tim",
   "matchId": "p8-08"
  },
  {
@@ -80,6 +68,14 @@
   "matchId": "p6-11"
  },
  {
+  "userId": "me",
+  "matchId": "p6-14"
+ },
+ {
+  "userId": "tim",
+  "matchId": "p6-14"
+ },
+ {
   "userId": "luca",
   "matchId": "p6-10"
  },
@@ -100,14 +96,6 @@
   "matchId": "p5-16"
  },
  {
-  "userId": "me",
-  "matchId": "p5-16"
- },
- {
-  "userId": "me",
-  "matchId": "p5-10"
- },
- {
   "userId": "luca",
   "matchId": "p5-23"
  },
@@ -116,12 +104,24 @@
   "matchId": "p5-23"
  },
  {
+  "userId": "me",
+  "matchId": "p4-02"
+ },
+ {
   "userId": "sara",
   "matchId": "p4-18"
  },
  {
+  "userId": "tim",
+  "matchId": "p4-20"
+ },
+ {
   "userId": "lena",
   "matchId": "p4-28"
+ },
+ {
+  "userId": "me",
+  "matchId": "p4-19"
  },
  {
   "userId": "jonas",
@@ -148,8 +148,8 @@
   "matchId": "p3-13"
  },
  {
-  "userId": "me",
-  "matchId": "p3-18"
+  "userId": "tim",
+  "matchId": "p3-26"
  },
  {
   "userId": "jonas",
@@ -176,10 +176,6 @@
   "matchId": "p3-28"
  },
  {
-  "userId": "tim",
-  "matchId": "p3-02"
- },
- {
   "userId": "me",
   "matchId": "p3-19"
  },
@@ -188,8 +184,8 @@
   "matchId": "p3-19"
  },
  {
-  "userId": "tim",
-  "matchId": "p2-29"
+  "userId": "me",
+  "matchId": "p2-18"
  },
  {
   "userId": "luca",
@@ -237,6 +233,10 @@
  },
  {
   "userId": "jonas",
+  "matchId": "p1-10"
+ },
+ {
+  "userId": "tim",
   "matchId": "p1-10"
  },
  {

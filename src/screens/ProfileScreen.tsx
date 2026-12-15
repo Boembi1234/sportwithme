@@ -10,16 +10,18 @@ import {
   UsersThree,
   type Icon,
 } from '@phosphor-icons/react'
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { myBadges, type BadgeIcon } from '../domain/badges'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
 import { formatDayMonthNumeric } from '../domain/dates'
+import { playerSeasons, REPORT_STATS } from '../domain/reports'
 import { SPORT_LABEL, type Sport } from '../domain/types'
 import { useAppData } from '../state/AppData'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { SportIcon } from '../ui/SportIcon'
+import { Stat } from '../ui/Stat'
 import { SwissMap } from '../ui/SwissMap'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball']
@@ -41,15 +43,6 @@ function seasonLabel(date: Date) {
   return `Saison ${start}/${String((start + 1) % 100).padStart(2, '0')}`
 }
 
-function Stat({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex-1">
-      <dt className="t-meta text-ink-2">{label}</dt>
-      <dd className="t-title tabular">{value}</dd>
-    </div>
-  )
-}
-
 function CollectionHeading({ title, have, of }: { title: string; have: number; of: number }) {
   return (
     <div className="flex items-baseline justify-between px-4">
@@ -66,6 +59,7 @@ export function ProfileScreen() {
   const mine = world.standings.get(world.me.id)!
   const rank = world.ranking.findIndex((s) => s.user.id === world.me.id) + 1
   const badges = useMemo(() => myBadges(world), [world])
+  const seasons = useMemo(() => playerSeasons(world), [world])
 
   // Datum des ersten Besuchs je Halle, für den Stempel in der Sammlung
   const firstVisit = useMemo(() => {
@@ -95,7 +89,9 @@ export function ProfileScreen() {
         <Avatar user={world.me} size={64} />
         <div className="min-w-0">
           <h1 className="t-display truncate">{world.me.name}</h1>
-          <p className="t-meta text-ink-2">{seasonLabel(now())}</p>
+          <p className="t-meta truncate text-ink-2">
+            {[...world.myTeams.map((team) => team.name), seasonLabel(now())].join(', ')}
+          </p>
         </div>
       </header>
 
@@ -123,6 +119,22 @@ export function ProfileScreen() {
           )
         })}
       </ol>
+
+      {seasons.map((season) => (
+        <section key={season.sport}>
+          <h2 className="t-title mt-8 px-4">Meine Spiele</h2>
+          <p className="t-meta mt-1 flex items-center gap-2 px-4 text-ink-2">
+            <SportIcon sport={season.sport} size={20} aria-hidden />
+            {SPORT_LABEL[season.sport]}, aus deinen Spielberichten
+          </p>
+          <dl className="mt-4 flex gap-4 px-4">
+            <Stat label="Spiele" value={season.games} />
+            {REPORT_STATS[season.sport].map((def) => (
+              <Stat key={def.key} label={def.short} value={season.totals[def.key]} />
+            ))}
+          </dl>
+        </section>
+      ))}
 
       <h2 className="t-title mt-8 px-4">Sammlung</h2>
 

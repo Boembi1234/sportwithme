@@ -24,7 +24,8 @@ export function MatchesScreen() {
     return world.matches.filter((i) => keys.has(i.day))
   }, [world, today])
 
-  const planned = upcoming.filter((i) => i.iGo || i.iCheckedIn)
+  // Eigene Spiele gehören dazu: Wer spielt, hat den Termin ohnehin
+  const planned = upcoming.filter((i) => i.iGo || i.iCheckedIn || i.ownMatch)
   const days = useMemo(() => {
     const groups = new Map<string, MatchInfo[]>()
     for (const info of upcoming) {
