@@ -1,4 +1,4 @@
-import type { Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
+import type { TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -20,6 +20,7 @@ export interface RawData {
   reports: MatchReport[]
   applause: Applause[]
   invitations: Invitation[]
+  teamInvites: TeamInvite[]
 }
 
 /** Der Spielbericht einer Person zu einem Spiel */
@@ -118,6 +119,9 @@ export interface World {
   friends: User[]
   venues: Venue[]
   leagues: League[]
+  teams: Team[]
+  /** Meine Einladungen an Teamkollegen */
+  teamInvites: TeamInvite[]
   matches: MatchInfo[]
   matchById: Map<string, MatchInfo>
   standings: Map<string, UserStanding>
@@ -319,6 +323,8 @@ export function buildWorld(raw: RawData): World {
     friends,
     venues: raw.venues,
     leagues: raw.leagues,
+    teams: raw.teams,
+    teamInvites: raw.teamInvites,
     matches: infos,
     matchById,
     standings,

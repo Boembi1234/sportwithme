@@ -16,6 +16,7 @@ export interface Venue {
   kind: 'halle' | 'stadion'
   lat: number
   lng: number
+  custom?: boolean
 }
 
 export interface League {
@@ -29,6 +30,10 @@ export interface Team {
   name: string
   leagueId: string
   venueId: string | null
+  /** Bezeichnung innerhalb des Vereins, z. B. "Herren 2" */
+  label?: string
+  /** Von einer Nutzerin oder einem Nutzer erfasst, nicht aus Verbandsdaten */
+  custom?: boolean
 }
 
 export interface MatchResult {
@@ -96,4 +101,13 @@ export interface Invitation {
   toUserId: string
   matchId: string
   status: InvitationStatus
+}
+
+export type TeamInviteStatus = 'open' | 'joined' | 'declined'
+
+/** Einladung an eine Person, einem Team als Mitspielerin oder Mitspieler beizutreten */
+export interface TeamInvite {
+  teamId: string
+  toUserId: string
+  status: TeamInviteStatus
 }

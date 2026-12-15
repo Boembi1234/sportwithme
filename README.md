@@ -28,8 +28,9 @@ Weitere Befehle:
 | --- | --- |
 | `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
 | `npm run preview` | Den Build lokal ausliefern |
-| `npm test` | Tests für Punkteregeln, Spielberichte und Pin-Gruppierung |
+| `npm test` | Tests für Punkteregeln, Spielberichte, Kalender-Import und Pin-Gruppierung |
 | `npm run mock` | Spiele, Check-ins, Zusagen und Spielberichte neu erzeugen |
+| `npm run venues` | Sportanlagen des Kantons Zürich aus OpenStreetMap laden |
 | `node scripts/generate-cantons.mjs` | Kantonsumrisse für die Schweizer Karte neu erzeugen |
 
 Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
@@ -53,6 +54,12 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Vereine und Teams**: Im Profil unter «Meine Teams» sucht man seinen
+  Verein. Fehlt er, legt man ihn mit einem Team an (Sportart, Liga,
+  Heimhalle), lädt Teamkollegen ein (in der App oder per Link
+  `/team/<id>`) und erfasst den Spielplan: per Kalenderdatei (.ics) vom
+  Verband oder Spiel für Spiel von Hand. Fehlende Hallen erfasst man mit
+  Name, Ort und Standort auf der Karte.
 - **Feed**: Check-ins und Spielberichte von mir und Freunden, kommende
   Spiele von Freunden.
 - **Profil**: Punkte, Rangliste der Saison, eigene Werte aus den
@@ -135,6 +142,32 @@ Check-in und Punkte
   Beispieldaten.
 - Ein Check-in lässt sich nicht zurücknehmen, ausser über «Demo
   zurücksetzen».
+
+Vereine, Teams und Spielplan
+
+- Selbst Erfasstes (Vereine, Teams, Hallen, Spiele) liegt nur auf diesem
+  Gerät. Der Team-Link öffnet das Team deshalb nur dort, wo es erfasst
+  wurde; mit Backend gilt er für alle. Team-Einladungen kommen nirgends
+  an: Zur Demo treten nach rund drei Sekunden zwei Eingeladene bei, eine
+  Person lehnt ab.
+- Ein Verein ist in der Demo kein eigener Datensatz, sondern die Teams mit
+  demselben Namen. Es gibt keine Rollen, keine Dublettenprüfung über
+  Tippfehler hinweg, kein Bearbeiten und kein Löschen von Erfasstem
+  (ausser «Demo zurücksetzen»).
+- Der Kalender-Import liest Datum, Titel («Heim - Gast») und Ort. Ein
+  Kalender-Link lässt sich ohne Backend nicht abrufen, darum Datei oder
+  eingefügter Text. Zeiten ohne Zeitzone gelten als Schweizer Zeit,
+  wiederkehrende Termine werden nicht aufgelöst. Orte werden nur einer
+  Halle zugeordnet, wenn ihr ganzer Name im Ortstext steht; den Rest
+  ordnet man einmal von Hand zu. Einzelne Termine lassen sich
+  vor dem Import nicht abwählen; ein Training im Kalender würde als Spiel
+  importiert.
+- Hallen aus OpenStreetMap: `npm run venues` lädt die benannten
+  Sportanlagen des Kantons Zürich und schreibt sie nach
+  `src/data/mock/venues-osm.json` (Daten © OpenStreetMap-Mitwirkende,
+  ODbL). Die Datei ist noch leer: Aus der Entwicklungsumgebung waren die
+  Overpass-Server nicht erreichbar. Das Skript ist nur mit Testdaten
+  geprüft, nicht gegen den echten Dienst.
 
 Teilen und Einladen
 

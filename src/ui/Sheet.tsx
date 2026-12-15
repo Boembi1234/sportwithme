@@ -11,11 +11,13 @@ interface SheetProps {
   bare?: boolean
   /** Zusätzlicher Knopf im Kopf, links neben «Schliessen» */
   action?: ReactNode
+  /** Knopf oben links, z. B. «Zurück» in mehrstufigen Sheets */
+  lead?: ReactNode
   children: ReactNode
 }
 
 /** Volles Sheet über dem ganzen Screen, mit abgedunkeltem Hintergrund. */
-export function Sheet({ open, onClose, label, footer, bare = false, action, children }: SheetProps) {
+export function Sheet({ open, onClose, label, footer, bare = false, action, lead, children }: SheetProps) {
   // `mounted` hält das Sheet während der Ausblendung im Baum
   const [mounted, setMounted] = useState(open)
   const [shown, setShown] = useState(false)
@@ -65,6 +67,7 @@ export function Sheet({ open, onClose, label, footer, bare = false, action, chil
       >
         <div className="relative flex h-12 shrink-0 items-start justify-center pt-2">
           <span aria-hidden className="h-1 w-9 rounded-full bg-line" />
+          {lead && <div className="absolute left-2 top-1">{lead}</div>}
           {action && <div className="absolute right-13 top-1">{action}</div>}
           <button
             ref={closeRef}

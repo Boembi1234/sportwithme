@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dataSource } from '../data'
-import type { ReportInput } from '../data/source'
+import type { FixtureInput, ReportInput, TeamInput, VenueInput } from '../data/source'
+import type { Team, Venue } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
@@ -13,6 +14,12 @@ interface AppData {
   setApplause(matchId: string, on: boolean): Promise<void>
   invite(matchId: string, userIds: string[]): Promise<void>
   answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<void>
+  createVenue(input: VenueInput): Promise<Venue>
+  /** Team erfassen und ihm gleich beitreten */
+  createTeam(input: TeamInput): Promise<Team>
+  setMyTeam(teamId: string, member: boolean): Promise<void>
+  addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<number>
+  inviteToTeam(teamId: string, userIds: string[]): Promise<void>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
   reset(): Promise<void>
 }
@@ -20,7 +27,7 @@ interface AppData {
 const Context = createContext<AppData | null>(null)
 
 async function loadAll(): Promise<RawData> {
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, teamInvites] = await Promise.all([
     dataSource.getVenues(),
     dataSource.getLeagues(),
     dataSource.getTeams(),
@@ -31,8 +38,9 @@ async function loadAll(): Promise<RawData> {
     dataSource.getReports(),
     dataSource.getApplause(),
     dataSource.getInvitations(),
+    dataSource.getTeamInvites(),
   ])
-  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations }
+  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, teamInvites }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
@@ -84,14 +92,47 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, invitations, attendances } : prev))
   }, [])
 
+  const createVenue = useCallback(async (input: VenueInput) => {
+    const venue = await dataSource.createVenue(input)
+    setRaw(await loadAll())
+    return venue
+  }, [])
+
+  const createTeam = useCallback(async (input: TeamInput) => {
+    const team = await dataSource.createTeam(input)
+    await dataSource.setMyTeam(team.id, true)
+    setRaw(await loadAll())
+    return team
+  }, [])
+
+  const setMyTeam = useCallback(async (teamId: string, member: boolean) => {
+    await dataSource.setMyTeam(teamId, member)
+    setRaw(await loadAll())
+  }, [])
+
+  const addFixtures = useCallback(async (teamId: string, fixtures: FixtureInput[]) => {
+    const count = await dataSource.addFixtures(teamId, fixtures)
+    setRaw(await loadAll())
+    return count
+  }, [])
+
+  const inviteToTeam = useCallback(async (teamId: string, userIds: string[]) => {
+    await dataSource.inviteToTeam(teamId, userIds)
+    setRaw(await loadAll())
+    // Ohne Backend antwortet niemand: Die Demo lässt Teamkollegen nach kurzer Zeit reagieren
+    window.setTimeout(async () => {
+      if (await dataSource.demoTeamReplies?.(teamId)) setRaw(await loadAll())
+    }, 2500)
+  }, [])
+
   const reset = useCallback(async () => {
     await dataSource.reset()
     setRaw(await loadAll())
   }, [])
 
   const value = useMemo(
-    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, reset } : null),
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, reset],
+    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, reset } : null),
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem

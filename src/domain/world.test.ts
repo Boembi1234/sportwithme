@@ -23,6 +23,7 @@ function raw(overrides: Partial<RawData> = {}): RawData {
     reports: [],
     applause: [],
     invitations: [],
+    teamInvites: [],
     ...overrides,
   }
 }

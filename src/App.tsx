@@ -6,6 +6,7 @@ import { MatchesScreen } from './screens/MatchesScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
 import { ShareSheet } from './screens/ShareSheet'
+import { TeamFlow } from './screens/TeamFlow'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -44,6 +45,7 @@ export default function App() {
           {tab === 'feed' && <FeedScreen />}
           {tab === 'profil' && <ProfileScreen />}
           <TabBar active={tab} onChange={changeTab} />
+          <TeamFlow />
           <MatchDetail />
           <ReportSheet />
           <ShareSheet />

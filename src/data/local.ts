@@ -1,7 +1,8 @@
-import type { Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
-import type { DataSource, ReportInput } from './source'
+import { normalize } from '../domain/ics'
+import type { DataSource, FixtureInput, ReportInput, TeamInput, VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -42,7 +43,23 @@ interface StoredState {
   invites?: { matchId: string; toUserId: string; status: InvitationStatus }[]
   /** Meine Antworten auf Einladungen, Schlüssel "von:spiel" */
   answers?: Record<string, InvitationStatus>
+  /** Selbst erfasste Hallen, Ligen, Teams und Spiele */
+  custom?: Custom
+  /** Teams, in denen ich spiele; ohne Eintrag gelten die Beispieldaten */
+  myTeamIds?: string[]
+  teamInvites?: TeamInvite[]
 }
+
+interface Custom {
+  venues: Venue[]
+  leagues: League[]
+  teams: Team[]
+  matches: Match[]
+}
+
+const EMPTY: Custom = { venues: [], leagues: [], teams: [], matches: [] }
+const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+const same = (a: string, b: string) => normalize(a) === normalize(b)
 
 type RawReport = Omit<MatchReport, 'at'>
 const REPORTS = reportsJson as unknown as RawReport[]
@@ -107,6 +124,10 @@ export class LocalDataSource implements DataSource {
         // Die Spiele hängen an der laufenden Woche. In einer neuen Woche
         // beginnt die Demo deshalb mit den Ausgangsdaten.
         if (state.anchor === dayKey(this.anchor)) return state
+        // Selbst Erfasstes hängt nicht an der Woche und bleibt erhalten
+        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites }
+        this.save(next)
+        return next
       }
     } catch {
       // unlesbarer Zustand: mit Ausgangsdaten weiterfahren
@@ -124,20 +145,127 @@ export class LocalDataSource implements DataSource {
     }
   }
 
+  private custom(state = this.load()): Custom {
+    return state.custom ?? EMPTY
+  }
+
   async getVenues() {
-    return venuesJson as Venue[]
+    return [...(venuesJson as Venue[]), ...this.custom().venues]
   }
   async getLeagues() {
-    return leaguesJson as League[]
+    return [...(leaguesJson as League[]), ...this.custom().leagues]
   }
   async getTeams() {
-    return teamsJson as Team[]
+    return [...(teamsJson as Team[]), ...this.custom().teams]
   }
   async getUsers() {
-    return usersJson as User[]
+    const state = this.load()
+    const joined = (state.teamInvites ?? []).filter((i) => i.status === 'joined')
+    return (usersJson as User[]).map((user) => {
+      if (user.isMe) return { ...user, teamIds: state.myTeamIds ?? user.teamIds }
+      const extra = joined.filter((i) => i.toUserId === user.id && !user.teamIds.includes(i.teamId)).map((i) => i.teamId)
+      return extra.length ? { ...user, teamIds: [...user.teamIds, ...extra] } : user
+    })
   }
   async getMatches() {
-    return this.matches
+    return [...this.matches, ...this.custom().matches]
+  }
+
+  async getTeamInvites() {
+    return this.load().teamInvites ?? []
+  }
+
+  async createVenue(input: VenueInput) {
+    const state = this.load()
+    const custom = this.custom(state)
+    const venue: Venue = { id: newId('v'), ...input, custom: true }
+    this.save({ ...state, custom: { ...custom, venues: [...custom.venues, venue] } })
+    return venue
+  }
+
+  async createTeam(input: TeamInput) {
+    const state = this.load()
+    const custom = this.custom(state)
+    const known = (await this.getLeagues()).find((l) => l.sport === input.sport && same(l.name, input.league))
+    const league: League = known ?? { id: newId('l'), sport: input.sport, name: input.league.trim() }
+    const team: Team = {
+      id: newId('t'),
+      name: input.name.trim(),
+      label: input.label?.trim() || undefined,
+      leagueId: league.id,
+      venueId: input.venueId,
+      custom: true,
+    }
+    this.save({
+      ...state,
+      custom: { ...custom, leagues: known ? custom.leagues : [...custom.leagues, league], teams: [...custom.teams, team] },
+    })
+    return team
+  }
+
+  async setMyTeam(teamId: string, member: boolean) {
+    const state = this.load()
+    const ids = new Set(state.myTeamIds ?? (usersJson as User[]).find((u) => u.isMe)!.teamIds)
+    if (member) ids.add(teamId)
+    else ids.delete(teamId)
+    this.save({ ...state, myTeamIds: [...ids] })
+  }
+
+  async addFixtures(teamId: string, fixtures: FixtureInput[]) {
+    const state = this.load()
+    const custom = this.custom(state)
+    const teams = await this.getTeams()
+    const team = teams.find((t) => t.id === teamId)!
+    const existing = await this.getMatches()
+    const newTeams: Team[] = []
+    const matches: Match[] = []
+    for (const fixture of fixtures) {
+      // Dasselbe Team zur selben Zeit: Das Spiel ist schon erfasst
+      const taken = [...existing, ...matches].some(
+        (m) => m.start === fixture.start && (m.homeTeamId === teamId || m.awayTeamId === teamId),
+      )
+      if (taken) continue
+      let opponent = [...teams, ...newTeams].find(
+        (t) => t.id !== teamId && t.leagueId === team.leagueId && same(t.name, fixture.opponent),
+      )
+      if (!opponent) {
+        opponent = { id: newId('t'), name: fixture.opponent.trim(), leagueId: team.leagueId, venueId: null, custom: true }
+        newTeams.push(opponent)
+      }
+      matches.push({
+        id: newId('m'),
+        leagueId: team.leagueId,
+        homeTeamId: fixture.home ? teamId : opponent.id,
+        awayTeamId: fixture.home ? opponent.id : teamId,
+        venueId: fixture.venueId,
+        start: fixture.start,
+      })
+    }
+    this.save({ ...state, custom: { ...custom, teams: [...custom.teams, ...newTeams], matches: [...custom.matches, ...matches] } })
+    return matches.length
+  }
+
+  async inviteToTeam(teamId: string, userIds: string[]) {
+    const state = this.load()
+    const existing = state.teamInvites ?? []
+    const added = userIds
+      .filter((id) => !existing.some((i) => i.teamId === teamId && i.toUserId === id))
+      .map((toUserId) => ({ teamId, toUserId, status: 'open' as const }))
+    this.save({ ...state, teamInvites: [...existing, ...added] })
+    return this.getTeamInvites()
+  }
+
+  async demoTeamReplies(teamId: string) {
+    const state = this.load()
+    let n = 0
+    // Die ersten beiden treten bei, die dritte Person lehnt ab, der Rest bleibt offen
+    const teamInvites = (state.teamInvites ?? []).map((i) => {
+      if (i.teamId !== teamId || i.status !== 'open') return i
+      n += 1
+      return n <= 2 ? { ...i, status: 'joined' as const } : n === 3 ? { ...i, status: 'declined' as const } : i
+    })
+    this.save({ ...state, teamInvites })
+    return teamInvites
   }
 
   async getAttendances(): Promise<Attendance[]> {

@@ -13,10 +13,16 @@ interface Ui {
   shareMatchId: string | null
   openShare(matchId: string): void
   closeShare(): void
+  /** Offener Team-Bereich: Vereinssuche oder ein bestimmtes Team */
+  teamFlow: TeamFlow | null
+  openTeamFlow(flow: TeamFlow): void
+  closeTeamFlow(): void
   /** Demo-Schalter: tut so, als wäre man in der Halle */
   simulateLocation: boolean
   setSimulateLocation(on: boolean): void
 }
+
+export type TeamFlow = { teamId: string | null }
 
 const Context = createContext<Ui | null>(null)
 const SIMULATE_KEY = 'sportwithme:simulate-location'
@@ -27,6 +33,17 @@ interface HistoryState {
 }
 
 const MATCH_PATH = /^\/spiel\/([^/]+)\/?$/
+const TEAM_PATH = /^\/team\/([^/]+)\/?$/
+
+/** Adresse eines Teams, für den Einladungslink */
+export function teamUrl(id: string): string {
+  return `${window.location.origin}/team/${encodeURIComponent(id)}`
+}
+
+function readTeamFlow(): TeamFlow | null {
+  const path = TEAM_PATH.exec(window.location.pathname)
+  return path ? { teamId: decodeURIComponent(path[1]) } : null
+}
 
 /** Adresse eines Spiels; Uhr-Parameter und Tab bleiben erhalten */
 export function matchUrl(id: string | null): string {
@@ -77,6 +94,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const [teamFlow, setTeamFlow] = useState<TeamFlow | null>(readTeamFlow)
+  const openTeamFlow = useCallback((flow: TeamFlow) => setTeamFlow(flow), [])
+  const closeTeamFlow = useCallback(() => {
+    // Über einen Einladungslink geöffnet: Adresse wieder auf die App setzen
+    if (TEAM_PATH.test(window.location.pathname)) window.history.replaceState(null, '', matchUrl(null))
+    setTeamFlow(null)
+  }, [])
+
   const openShare = useCallback((id: string) => setShareMatchId(id), [])
   const closeShare = useCallback(() => setShareMatchId(null), [])
 
@@ -107,10 +132,13 @@ export function UiProvider({ children }: { children: ReactNode }) {
       shareMatchId,
       openShare,
       closeShare,
+      teamFlow,
+      openTeamFlow,
+      closeTeamFlow,
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, teamFlow, openTeamFlow, closeTeamFlow, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

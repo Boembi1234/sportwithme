@@ -1,10 +1,37 @@
-import type { Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
   stats: Record<string, number>
   note?: string
   result?: MatchResult
+}
+
+export interface VenueInput {
+  name: string
+  city: string
+  canton: string
+  kind: Venue['kind']
+  lat: number
+  lng: number
+}
+
+export interface TeamInput {
+  /** Name des Vereins */
+  name: string
+  label?: string
+  sport: Sport
+  /** Name der Liga; eine unbekannte Liga wird angelegt */
+  league: string
+  venueId: string | null
+}
+
+export interface FixtureInput {
+  /** Name des Gegners; ein unbekannter Gegner wird als Team angelegt */
+  opponent: string
+  home: boolean
+  start: string
+  venueId: string
 }
 
 /**
@@ -39,6 +66,18 @@ export interface DataSource {
   answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<Invitation[]>
   /** Nur Demo: lässt eingeladene Freunde antworten, weil es kein Backend gibt */
   demoReplies?(matchId: string): Promise<Invitation[]>
+  getTeamInvites(): Promise<TeamInvite[]>
+  /** Eine fehlende Halle erfassen */
+  createVenue(input: VenueInput): Promise<Venue>
+  /** Ein Team erfassen; der Verein entsteht mit seinem ersten Team */
+  createTeam(input: TeamInput): Promise<Team>
+  /** Festhalten, ob die angemeldete Person in einem Team spielt */
+  setMyTeam(teamId: string, member: boolean): Promise<void>
+  /** Spiele eines Teams erfassen; gibt die Anzahl neuer Spiele zurück */
+  addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<number>
+  inviteToTeam(teamId: string, userIds: string[]): Promise<TeamInvite[]>
+  /** Nur Demo: lässt eingeladene Teamkollegen antworten */
+  demoTeamReplies?(teamId: string): Promise<TeamInvite[]>
   /** Lokalen Zustand auf die Ausgangsdaten zurücksetzen */
   reset(): Promise<void>
 }

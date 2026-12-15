@@ -351,3 +351,14 @@ Feed belebt:
 - **Grafik** (1080 × 1920 und 1080 × 1080): weisser Grund, linksbündig, Rand 88 px. Wortmarke, Zeile in Stempelrot (vor dem Spiel «Komm an mein Spiel» oder «Wer kommt mit?», danach Sieg, Niederlage oder Schlussresultat), Teams gross in 700, Resultat rechts mit Verlierer in Tinte-3, Linie, Datum, Halle, Liga. Der Stempel der Halle unten rechts ist der einzige Blickfang. Unten der Link als lesbarer Text. Mit eigenem Spielbericht stehen im Hochformat die eigenen Werte unter den Angaben.
 - **Einladungsliste**: Zeile mit Avatar, Name und rundem Auswahlfeld rechts (ausgewählt schwarz mit Haken, Auswahl ist schwarz). Bereits Eingeladene zeigen statt des Feldes ihren Status als Meta-Zeile: eingeladen, geht hin, kann nicht.
 - **Einladung im Feed**: steht ganz oben, vor dem Hinweis zum Spielbericht. Avatar, «Lena lädt dich ein», Spiel, Datum und Halle, darunter zwei gleich breite Knöpfe «Ich gehe hin» (schwarz) und «Kann nicht» (sekundär).
+
+## Änderungen: Vereine, Teams und Spielplan
+
+- **Mehrstufiges Sheet**: Vereinssuche, Team anlegen, Team-Seite, Einladen, Kalender-Import, Spiel erfassen und Hallenwahl laufen in einem vollen Sheet. Ab der zweiten Stufe steht oben links ein Zurück-Pfeil (44 px), rechts bleibt «Schliessen». Pro Stufe höchstens ein Primärknopf, in der Fusszeile.
+- **Eingabefeld**: Beschriftung als Meta-Zeile in Tinte-2 darüber, Feld 52 px hoch, Fläche `surface`, Radius 12, ohne Rahmen. Fokus: 2 px Innenring in Schwarz. Platzhalter in Tinte-3. Gleiches Aussehen für Auswahlzeilen (Halle wählen) mit Pfeil rechts.
+- **Listenzeile**: mindestens 56 px, Titel in `body-strong`, darunter Meta, Trennlinie unten, Pfeil rechts in Tinte-3, wenn die Zeile weiterführt.
+- **Entweder-oder** (Sportart, Heim oder Auswärts, Halle oder Platz): Chips, der gewählte schwarz.
+- **Fehlende Zuordnung** im Kalender-Import: Textknopf «Halle zuordnen» in `accent-pressed`, weil hier etwas von mir verlangt ist. Zugeordnete Hallen stehen als normale Meta-Zeile.
+- **Kartenwahl**: Karte 240 px hoch, Radius 12, feste Nadel in Stempelrot in der Mitte; man schiebt die Karte, nicht die Nadel.
+- **Hinweis nach einer Aktion** («5 Spiele importiert.»): Meta-Text auf Fläche `surface`, Radius 12, direkt unter dem Kopf. Kein Akzent, kein Icon.
+- **Meine Teams** im Profil: Zeilen mit Sport-Icon, Team und Liga, darunter ein Sekundärknopf «Team hinzufügen». Mitspielende haben wie überall den schwarzen Avatar.

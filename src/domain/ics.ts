@@ -1,0 +1,93 @@
+import type { Venue } from './types'
+
+export interface CalendarEvent {
+  start: Date
+  summary: string
+  location: string
+}
+
+function unescape(value: string) {
+  return value.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim()
+}
+
+function parseDate(value: string): Date | null {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value.trim())
+  if (!m) return null
+  const [y, mo, d, h, mi] = [m[1], m[2], m[3], m[4] ?? '12', m[5] ?? '00'].map(Number)
+  // Zeiten ohne «Z» gelten als Ortszeit: Die Kalender der Verbände sind in Schweizer Zeit
+  return m[7] ? new Date(Date.UTC(y, mo - 1, d, h, mi)) : new Date(y, mo - 1, d, h, mi)
+}
+
+/** Liest die Termine aus einer Kalenderdatei (iCalendar, .ics) */
+export function parseCalendar(text: string): CalendarEvent[] {
+  // Umbrochene Zeilen beginnen mit Leerzeichen oder Tabulator
+  const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n')
+  const events: CalendarEvent[] = []
+  let current: Partial<CalendarEvent> | null = null
+  for (const line of lines) {
+    if (line === 'BEGIN:VEVENT') current = {}
+    else if (line === 'END:VEVENT') {
+      if (current?.start && current.summary) events.push({ start: current.start, summary: current.summary, location: current.location ?? '' })
+      current = null
+    } else if (current) {
+      const colon = line.indexOf(':')
+      if (colon < 0) continue
+      const name = line.slice(0, colon).split(';')[0].toUpperCase()
+      const value = line.slice(colon + 1)
+      if (name === 'DTSTART') current.start = parseDate(value) ?? undefined
+      if (name === 'SUMMARY') current.summary = unescape(value)
+      if (name === 'LOCATION') current.location = unescape(value)
+    }
+  }
+  return events.sort((a, b) => a.start.getTime() - b.start.getTime())
+}
+
+const FILLER = new Set(['fc', 'uhc', 'hc', 'vbc', 'sc', 'tv', 'bsc', 'sg', 'sv', 'the', 'der', 'die', 'und'])
+
+export function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+function tokens(text: string) {
+  return normalize(text).split(' ').filter((t) => t.length > 1 && !FILLER.has(t))
+}
+
+/** Anteil der Wörter von `a`, die in `b` vorkommen */
+function overlap(a: string, b: string) {
+  const ta = tokens(a)
+  const tb = new Set(tokens(b))
+  return ta.length === 0 ? 0 : ta.filter((t) => tb.has(t)).length / ta.length
+}
+
+/** Teilt «Heim - Gast» und sagt, welche Seite das eigene Team ist */
+export function readFixture(summary: string, teamName: string): { opponent: string; home: boolean } {
+  const parts = summary.split(/\s+(?:-|–|—|vs\.?|gegen|:)\s+/i).map((p) => p.trim()).filter(Boolean)
+  if (parts.length < 2) return { opponent: summary.trim(), home: true }
+  const [first, second] = parts
+  const home = overlap(teamName, first) >= overlap(teamName, second)
+  return { opponent: home ? second : first, home }
+}
+
+/** Sucht die Halle zu einem Ortstext aus dem Kalender */
+export function findVenue(location: string, venues: Venue[]): Venue | null {
+  if (!location.trim()) return null
+  const text = normalize(location)
+  let best: Venue | null = null
+  let bestScore = 0
+  for (const venue of venues) {
+    const name = normalize(venue.name)
+    // Ganzer Hallenname im Ortstext zählt voll, sonst der Anteil gemeinsamer Wörter
+    let score = text.includes(name) ? 1 : overlap(venue.name, location)
+    if (text.includes(normalize(venue.city))) score += 0.25
+    if (score > bestScore) {
+      best = venue
+      bestScore = score
+    }
+  }
+  return bestScore >= 1 ? best : null
+}

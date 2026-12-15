@@ -1,5 +1,6 @@
 import {
   Buildings,
+  CaretRight,
   Check,
   HandsClapping,
   Heart,
@@ -18,6 +19,8 @@ import { formatDayMonthNumeric } from '../domain/dates'
 import { playerSeasons, REPORT_STATS } from '../domain/reports'
 import { SPORT_LABEL, type Sport } from '../domain/types'
 import { useAppData } from '../state/AppData'
+import { useUi } from '../state/Ui'
+import { teamTitle } from './TeamFlow'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { SportIcon } from '../ui/SportIcon'
@@ -56,6 +59,8 @@ function CollectionHeading({ title, have, of }: { title: string; have: number; o
 
 export function ProfileScreen() {
   const { world, reset } = useAppData()
+  const { openTeamFlow } = useUi()
+  const leagueName = new Map(world.leagues.map((l) => [l.id, l]))
   const mine = world.standings.get(world.me.id)!
   const rank = world.ranking.findIndex((s) => s.user.id === world.me.id) + 1
   const badges = useMemo(() => myBadges(world), [world])
@@ -104,6 +109,27 @@ export function ProfileScreen() {
         <Stat label="Hallen" value={mine.collection.venues.size} />
         <Stat label="Rang" value={`${rank}.`} />
       </dl>
+
+      <h2 className="t-title mt-8 px-4">Meine Teams</h2>
+      <div className="mt-2">
+        {world.myTeams.map((team) => {
+          const league = leagueName.get(team.leagueId)!
+          return (
+            <button key={team.id} type="button" onClick={() => openTeamFlow({ teamId: team.id })} className="flex h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
+              <SportIcon sport={league.sport} size={24} aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="t-body-strong block truncate">{teamTitle(team)}</span>
+                <span className="t-meta block truncate text-ink-2">{league.name}</span>
+              </span>
+              <CaretRight size={20} aria-hidden className="text-ink-3" />
+            </button>
+          )
+        })}
+        {world.myTeams.length === 0 && <p className="t-meta px-4 text-ink-2">Spielst du selbst? Dann erscheinen deine Spiele bei deinen Freunden.</p>}
+      </div>
+      <div className="mt-2 px-4">
+        <Button onClick={() => openTeamFlow({ teamId: null })}>Team hinzufügen</Button>
+      </div>
 
       <h2 className="t-title mt-8 px-4">Rangliste</h2>
       <ol className="mt-2">
