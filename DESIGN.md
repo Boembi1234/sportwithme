@@ -177,6 +177,11 @@ Inhalt, höchstens 72 %). Gezogen wird am Kopf, der Inhalt scrollt selbst.
 Das Spiel-Detail öffnet sich als volles Sheet; nur dann wird der Hintergrund
 abgedunkelt (`rgba(0,0,0,.32)`).
 
+**Volles Sheet.** Beginnt 24 px unter dem oberen Rand, Radius `lg` oben,
+Griff und Schliessen-Knopf (44 × 44) rechts oben. Der Inhalt scrollt, die
+Aktionen stehen fest am unteren Rand über einer Haarlinie. Schliessen über
+Knopf, Antippen des Hintergrunds, Escape oder «Zurück» des Browsers.
+
 **Datumsstreifen.** 14 Tage, horizontal scrollbar. Zelle 52 × 64 (bei 390 px
 ist der achte Tag angeschnitten und zeigt, dass es weitergeht): Wochentag
 (`caption`, `ink-2`), Tag (`body-strong`). Gewählt: schwarzer Kreis 36 px,
@@ -190,9 +195,10 @@ Inaktiv: weiss; über der Karte mit Schatten `float`, sonst mit Rahmen
 Primär: rot gefüllt, weiss – einmal pro Screen («Einchecken»).
 Sekundär: `surface` gefüllt, `ink` («Ich gehe hin»); gewählt: `ink`
 gefüllt mit Häkchen. Still: nur Text in `ink`. Deaktiviert: `surface`,
-Text `ink-3`, mit Begründung in `meta` darunter («Noch 2,4 km bis zur
-Halle»). Beschriftung sagt, was passiert; der Zustand danach heisst gleich
-(«Einchecken» → «Eingecheckt»).
+Text `ink-3`; der Grund steht in `meta` direkt beim Schalter darüber
+(«Einchecken geht nur in der Halle.»). Beschriftung sagt, was passiert; der
+Zustand danach heisst gleich («Einchecken» → «Eingecheckt»). Zwei Buttons
+nebeneinander teilen die Breite hälftig.
 
 **Avatar.** Kreis, Initialen in `caption` 600 auf `surface`. Grössen 24, 36,
 64. Stapel überlappt um 8 (auf Pins um 4), höchstens drei, danach «+2» als
@@ -208,15 +214,36 @@ Punkte rechtsbündig in `body-strong`. Die eigene Zeile liegt auf
 `accent-tint`.
 
 **Punkte-Aufschlüsselung.** Liste aus Zeilen «Grund – Punkte rechts»,
-Haarlinien dazwischen, Summe in `numeral`. Nicht gewertete Posten stehen in
-`ink-3` mit Begründung.
+Haarlinien dazwischen. Vor dem Check-in heisst der Abschnitt «Mögliche
+Punkte» mit der Summe in `title` rechts; danach «Eingecheckt» mit Stempel
+und Summe in `numeral` (`accent`). Gibt ein Spiel keine Punkte (eigenes
+Spiel, viertes Spiel des Tages), steht statt der Liste ein Satz mit dem
+Grund.
 
 **Bonus-Marke.** Höhe 24, Radius `sm`, `caption`, `accent-tint` mit Schrift in
-`accent-pressed`: «Neue Halle +15».
+`accent-pressed`: «Neue Halle +15». Rot nur für eigene Boni; was Freunde
+gesammelt haben, steht auf `surface` in `ink`.
 
 **Stempel.** Kreis 96 px, 2 px Kontur und Schrift in `accent`, keine
-Füllung, um −8° gedreht: Hallenname im Bogen, Datum in der Mitte. In der
-Sammlung 56 px; nicht besuchte Hallen als gestrichelter Kreis in `line`.
+Füllung, um −8° gedreht: Hallenname im oberen Bogen, Ort im unteren, Datum
+in der Mitte. Die Bogenschrift ist Zeichnung, nicht Lesetext; Halle und
+Datum stehen immer zusätzlich in normaler Schrift daneben. In der Sammlung
+56 px mit dem Datum des ersten Besuchs, Name in `caption` darunter; nicht
+besuchte Hallen als gestrichelter Kreis in `ink-3`. Sportarten folgen
+demselben Muster mit Icon statt Datum.
+
+**Liga-Marke.** Höhe 32, Radius `sm`, `meta`, Sport-Icon 16 davor.
+Gesammelt: `accent-tint` mit `accent-pressed`; offen: `surface` mit `ink-2`.
+
+**Abzeichen.** Zeile 64: Icon 24 im Kreis 44, Titel in `body-strong`,
+Bedingung in `meta`. Erreicht: Kreis `accent-tint`, Icon gefüllt, Häkchen
+rechts. Offen: Kreis `surface`, Icon `ink-3`, Fortschritt «6 von 10» rechts.
+
+**Feed-Beitrag.** Randlos, Haarlinie über die volle Breite. Kopf: Avatar 36,
+Name (bei mir «Du»), Datum in `meta`, Punkte rechts in `title` (eigene in
+`accent`). Darunter Heim über Gast mit Resultat rechts, Halle und Liga in
+`meta`, ein Satz zum Zusammenhang («Sara spielte. Mit dir und Nina.») und
+Bonus-Marken. Der ganze Beitrag öffnet das Spiel.
 
 **Schweizer Karte.** Kantone als Flächen: freigeschaltet `accent`, offen
 `surface`, Grenzen 1 px `paper`. Keine Beschriftung in der Karte, Liste der
@@ -224,8 +251,10 @@ Kantone darunter.
 
 **Schalter.** 52 × 32, an: `ink`. Für «Standort simulieren».
 
-**Abschnittstitel.** `title`, linksbündig, 32 Abstand nach oben. Optional
-rechts ein stiller Text-Link («Alle 12»).
+**Abschnittstitel.** `title`, linksbündig, 32 Abstand nach oben. In der
+Sammlung eine Ebene darunter: `body-strong` links, Stand «6 von 31» in
+`meta` rechts. In langen Listen bleibt die Tagesüberschrift beim Scrollen
+oben stehen.
 
 ## 10. Text in der Oberfläche
 
@@ -233,8 +262,7 @@ rechts ein stiller Text-Link («Alle 12»).
 - Aktionen heissen durchgehend gleich: «Ich gehe hin», «Einchecken».
 - Leere Zustände sagen, was zu tun ist: «An diesem Tag spielt niemand, den
   du kennst. Filter zurücksetzen».
-- Sperren nennen den Grund: «Einchecken geht ab 30 Minuten vor Anpfiff und
-  in Hallennähe.»
+- Sperren nennen den Grund: «Einchecken geht nur in der Halle.»
 
 ## 11. Nicht erlaubt
 
@@ -258,3 +286,16 @@ Beim Bau des Karten-Screens angepasst, jeweils mit Grund:
 - Beschriftungen in der Karte stehen in Noto Sans, weil die Kacheln nur
   diese Schrift liefern.
 
+Beim Bau der übrigen Screens angepasst:
+
+- Der Grund für den gesperrten Check-in steht beim Schalter «Standort
+  simulieren» statt unter dem Button; so bleibt die Aktionszeile ruhig.
+- Kein Zeitfenster für den Check-in, weil sich die Demo sonst nur am
+  Spieltag zeigen liesse.
+- Bonus-Marken von Freunden sind neutral, damit Rot «deins» bleibt.
+- Abschnittstitel in der Sammlung zeigen den Stand («6 von 31») statt eines
+  Links «Alle».
+- Neu beschrieben: volles Sheet, Liga-Marke, Abzeichen, Feed-Beitrag.
+- Die Karte kehrt nach einem Tag- oder Filterwechsel zum Startausschnitt
+  zurück, solange man sie nicht selbst verschoben hat. Wird dort nicht
+  gespielt, bleibt der Startausschnitt als Orientierung im Bild.

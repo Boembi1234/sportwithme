@@ -1,0 +1,150 @@
+# Sportwithme
+
+Proof of Concept für eine mobile Web-App (PWA): Groundhopping für alle
+Sportarten in der Schweiz. Man checkt an Spielen ein, sammelt Hallen, Ligen,
+Sportarten und Kantone und sieht, wo Freunde spielen oder zuschauen.
+
+Gebaut für 390 px Breite, ohne Login und ohne Backend. Alle Daten sind
+Beispieldaten.
+
+## Starten
+
+Voraussetzung: Node 22 oder neuer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Danach `http://localhost:5173` öffnen, am besten in der mobilen Ansicht des
+Browsers bei 390 px Breite.
+
+Weitere Befehle:
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
+| `npm run preview` | Den Build lokal ausliefern |
+| `npm test` | Tests für Punkteregeln und Pin-Gruppierung |
+| `npm run mock` | Spiele, Check-ins und Zusagen neu erzeugen |
+| `node scripts/generate-cantons.mjs` | Kantonsumrisse für die Schweizer Karte neu erzeugen |
+
+Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
+
+## Was drin ist
+
+- **Karte** (Start): ein Pin pro Halle und Tag, Datumsstreifen über 14 Tage,
+  Filter «Freunde spielen», «Freunde gehen hin», «Neu für mich». Ein Pin
+  öffnet ein Sheet mit den Spielen der Halle.
+- **Spiele**: vorgemerkte Spiele und der Spielplan der nächsten 14 Tage,
+  filterbar nach Sportart.
+- **Spiel-Detail**: Teams, Zeit, Halle, Freunde, «Ich gehe hin» und
+  «Einchecken» mit Schalter «Standort simulieren», danach Stempel und
+  Punkte-Aufschlüsselung.
+- **Feed**: Check-ins von mir und Freunden, kommende Spiele von Freunden.
+- **Profil**: Punkte, Rangliste der Saison, Sammlung (Kantone auf der
+  Schweizer Karte, Hallen, Sportarten, Ligen), Abzeichen.
+
+## Punkte
+
+| Anlass | Punkte |
+| --- | --- |
+| Spiel besucht | 10 |
+| Neue Halle, einmalig | +15 |
+| Neue Liga, einmalig | +20 |
+| Neuer Kanton, einmalig | +25 |
+| Neue Sportart, einmalig | +30 |
+| Spiel eines Freundes | +10 |
+| Freunde am selben Spiel eingecheckt | +5 pro Person, höchstens +15 |
+
+Alle Ligen zählen gleich. Pro Tag werden höchstens drei Spiele gewertet.
+Eigene Spiele geben keine Punkte, erscheinen aber bei Freunden. Die Regeln
+stehen in `src/domain/scoring.ts` und sind getestet.
+
+## Aufbau
+
+```
+src/
+  data/      Datenzugriff: Schnittstelle (source.ts), lokale Umsetzung
+             (local.ts), Beispieldaten (mock/), Kantonsumrisse (geo/)
+  domain/    Typen, Datum, Punkteregeln, Abzeichen und die abgeleitete
+             «Welt» (world.ts): Spiele mit Freunden, Stände, Rangliste, Feed
+  state/     React-Kontexte für Daten und Oberfläche
+  map/       MapLibre-Karte, Kartenstil, Pins und Pin-Gruppierung
+  screens/   Karte, Spiele, Spiel-Detail, Feed, Profil
+  ui/        Bausteine nach DESIGN.md
+```
+
+Die Screens kennen nur die Schnittstelle `DataSource` in
+`src/data/source.ts`. Für Supabase braucht es eine zweite Umsetzung dieser
+Schnittstelle und den Tausch einer Zeile in `src/data/index.ts`. Punkte und
+Sammlung werden heute im Browser aus den Check-ins berechnet; mit Backend
+gehört diese Rechnung auf den Server.
+
+Das Designsystem steht in `DESIGN.md`. Die Bilder in `design-refs/` dienten
+nur als Stilreferenz.
+
+## Vereinfachungen
+
+Daten und Konto
+
+- Kein Login, kein Backend. Die Person «Robin Keller» und sechs Freunde
+  sind fest vorgegeben.
+- Zusagen und Check-ins liegen im `localStorage` des Geräts. Die
+  Beispieldaten hängen an der laufenden Woche; beginnt eine neue Woche,
+  startet die Demo wieder beim Ausgangszustand. «Demo zurücksetzen» im
+  Profil tut dasselbe von Hand.
+- Hallen, Stadien, Vereine und Ligen gibt es wirklich. Spielpaarungen,
+  Anspielzeiten, Resultate und teils die Liga-Zuteilung sind erfunden.
+- Die Koordinaten der 31 Hallen sind von Hand erfasst und können einige
+  hundert Meter danebenliegen.
+- Rund 60 Spiele in den nächsten 14 Tagen, dazu acht Wochen Vergangenheit
+  für Feed, Rangliste und Sammlung.
+- Mit `?now=2026-12-15T10:00` in der Adresse lässt sich die Uhr der App
+  stellen, zum Beispiel für Screenshots.
+
+Check-in und Punkte
+
+- Der Standort wird nicht gemessen. Der Schalter «Standort simulieren»
+  ersetzt die Prüfung «in Hallennähe».
+- Es gibt kein Zeitfenster: Einchecken geht auch Tage vor dem Spiel, damit
+  sich die Demo jederzeit zeigen lässt. Im Feed steht dann die Zeit des
+  Check-ins, nicht die des Spiels.
+- Checke ich ein, gelten Freunde, die für dieses Spiel zugesagt haben, als
+  ebenfalls eingecheckt. So lässt sich der Bonus «Freunde vor Ort» zeigen.
+- Der Bonus «Spiel eines Freundes» zählt einmal pro Spiel, auch wenn
+  mehrere Freunde spielen.
+- Das vierte Spiel eines Tages gibt keine Punkte, auch keine Boni. Halle,
+  Liga, Kanton und Sportart zählen trotzdem für die Sammlung.
+- Die Saison ist nicht abgegrenzt: Die Rangliste zählt alle Check-ins der
+  Beispieldaten.
+- Ein Check-in lässt sich nicht zurücknehmen, ausser über «Demo
+  zurücksetzen».
+
+Oberfläche
+
+- Vier Tabs: Karte, Spiele, Feed, Profil. Das Spiel-Detail ist kein Tab,
+  sondern ein Sheet über dem jeweiligen Screen.
+- Die drei Filter der Karte sind mit «oder» verknüpft.
+- Ein Pin steht für eine Halle an einem Tag. Pins, die sich überdecken
+  würden, werden zusammengefasst; Antippen zoomt hinein.
+- Die Karte nutzt die freien Kacheln von OpenFreeMap. Ortsnamen in der
+  Karte stehen in Noto Sans, weil die Kacheln nur diese Schrift liefern.
+  Ohne Netz bleibt die Karte ausserhalb bereits geladener Ausschnitte leer.
+- Feed ohne Fotos, Kommentare und Reaktionen. Freunde lassen sich nicht
+  hinzufügen oder entfernen.
+- Nur Deutsch, nur helles Farbschema.
+- Abzeichen sind acht feste Regeln in `src/domain/badges.ts`.
+
+Technik
+
+- Das JavaScript-Bündel ist rund 1,6 MB gross (0,4 MB komprimiert), vor
+  allem wegen MapLibre. Es wird nicht in Teile zerlegt und nachgeladen.
+- Getestet sind Punkteregeln und Pin-Gruppierung. Die Screens sind von Hand
+  und mit einem Browser-Skript geprüft, nicht mit automatischen Tests im
+  Repository.
+- Geprüft in Chromium bei 390 × 844. Safari auf dem iPhone und Android-
+  Geräte sind nicht getestet.

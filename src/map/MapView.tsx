@@ -61,8 +61,13 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
   const markers = useRef(new globalThis.Map<string, Marker>())
   const [zoom, setZoom] = useState<number | null>(null)
   const [, setRevision] = useState(0)
-  const latest = useRef({ pins, padding, onSelect })
-  latest.current = { pins, padding, onSelect }
+  const latest = useRef({ pins, padding, onSelect, selectedVenueId })
+  latest.current = { pins, padding, onSelect, selectedVenueId }
+  // Wer die Karte selbst verschiebt, behält seinen Ausschnitt
+  const userMoved = useRef(false)
+  // Startet die App auf einem anderen Tab, ist der Container noch 0 Pixel gross
+  const [visible, setVisible] = useState(false)
+  const framed = useRef(false)
 
   useEffect(() => {
     const instance = new MapLibreMap({
@@ -86,15 +91,33 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
     })
     instance.on('click', () => latest.current.onSelect(null))
     instance.on('zoomend', () => setZoom(instance.getZoom()))
+    instance.on('movestart', (event) => {
+      if ('originalEvent' in event && event.originalEvent) userMoved.current = true
+    })
     map.current = instance
     setZoom(instance.getZoom())
+    const element = container.current!
+    framed.current = element.clientHeight > 0
+    const observer = new ResizeObserver(() => setVisible(element.clientWidth > 0 && element.clientHeight > 0))
+    observer.observe(element)
     const registry = markers.current
     return () => {
+      observer.disconnect()
       registry.clear()
       instance.remove()
       map.current = null
     }
   }, [])
+
+  // Der Startausschnitt lässt sich erst berechnen, wenn die Karte eine Grösse hat
+  useEffect(() => {
+    const instance = map.current
+    if (!instance || !visible || framed.current) return
+    framed.current = true
+    const { top, bottom } = latest.current.padding
+    instance.resize()
+    instance.fitBounds(HOME_BOUNDS, { padding: { top: top + 8, bottom: bottom + 20, left: 24, right: 24 }, animate: false })
+  }, [visible])
 
   const groups = useMemo(
     () => (zoom === null ? [] : groupPins(pins, zoom, selectedVenueId)),
@@ -123,27 +146,29 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
     setRevision((n) => n + 1)
   }, [groups])
 
-  // Liegt nach einem Tag- oder Filterwechsel kein Pin mehr im Ausschnitt,
-  // kehrt die Karte zum Startausschnitt zurück. Wird auch dort nicht
-  // gespielt, zeigt sie alle Pins des Tages.
+  // Nach einem Tag- oder Filterwechsel zeigt die Karte den Startausschnitt.
+  // Wird dort nicht gespielt, kommen alle Pins des Tages dazu. Wer die Karte
+  // selbst verschoben hat, behält seinen Ausschnitt, solange darin ein Pin liegt.
   useEffect(() => {
     const instance = map.current
-    if (!instance || pins.length === 0) return
-    if (pins.some((p) => instance.getBounds().contains([p.lng, p.lat]))) return
+    if (!instance || !framed.current || pins.length === 0 || latest.current.selectedVenueId) return
+    if (userMoved.current && pins.some((p) => instance.getBounds().contains([p.lng, p.lat]))) return
+    userMoved.current = false
+    const { top, bottom } = latest.current.padding
     const home = new LngLatBounds(HOME_BOUNDS[0], HOME_BOUNDS[1])
     if (pins.some((p) => home.contains([p.lng, p.lat]))) {
-      const { top, bottom } = latest.current.padding
       instance.fitBounds(home, { padding: { top: top + 8, bottom: bottom + 20, left: 24, right: 24 }, duration: 500 })
     } else {
-      fitTo(instance, pins, latest.current.padding)
+      for (const pin of pins) home.extend([pin.lng, pin.lat])
+      instance.fitBounds(home, { padding: { top: top + 32, bottom: bottom + 32, left: 48, right: 48 }, duration: 500 })
     }
-  }, [pins])
+  }, [pins, visible])
 
   // Gewählte Halle in den freien Bereich über dem Sheet holen
   useEffect(() => {
     const instance = map.current
     const pin = latest.current.pins.find((p) => p.venueId === selectedVenueId)
-    if (!instance || !pin) return
+    if (!instance || !pin || !framed.current) return
     instance.easeTo({
       center: [pin.lng, pin.lat],
       zoom: Math.max(instance.getZoom(), 11),
@@ -155,7 +180,9 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
 
   useImperativeHandle(ref, () => ({
     fitPins() {
-      if (map.current) fitTo(map.current, latest.current.pins, latest.current.padding)
+      if (!map.current) return
+      userMoved.current = true
+      fitTo(map.current, latest.current.pins, latest.current.padding)
     },
   }))
 
@@ -185,7 +212,10 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
             selected={selected}
             onSelect={() => {
               if (single) onSelect(anchor.venueId)
-              else if (map.current) fitTo(map.current, members, latest.current.padding, 15)
+              else if (map.current) {
+                userMoved.current = true
+                fitTo(map.current, members, latest.current.padding, 15)
+              }
             }}
           />,
           element,

@@ -33,8 +33,14 @@ export interface MatchInfo {
   friendsPlaying: User[]
   /** Freunde, die zugesagt haben */
   friendsGoing: User[]
+  /** Freunde, die an diesem Spiel eingecheckt haben */
+  friendsCheckedIn: User[]
   iGo: boolean
   iCheckedIn: boolean
+  /** Ich spiele selbst in einem der beiden Teams */
+  ownMatch: boolean
+  /** Meine Wertung, falls ich eingecheckt habe */
+  myScore: ScoreResult | null
   /** Was dieses Spiel für mich neu freischalten würde */
   fresh: { venue: boolean; league: boolean; canton: boolean; sport: boolean }
   isNew: boolean
@@ -43,6 +49,16 @@ export interface MatchInfo {
 export interface ScoredCheckIn {
   checkIn: CheckIn
   score: ScoreResult
+}
+
+/** Ein Check-in, wie er im Feed erscheint */
+export interface FeedItem {
+  user: User
+  info: MatchInfo
+  score: ScoreResult
+  at: Date
+  /** Andere aus dem Freundeskreis am selben Spiel */
+  companions: User[]
 }
 
 export interface UserStanding {
@@ -60,6 +76,12 @@ export interface World {
   matches: MatchInfo[]
   matchById: Map<string, MatchInfo>
   standings: Map<string, UserStanding>
+  /** Rangliste der Saison, beste zuerst */
+  ranking: UserStanding[]
+  /** Check-ins aller, neueste zuerst */
+  feed: FeedItem[]
+  /** Anzahl meiner gewerteten Spiele je Tag */
+  myScoredPerDay: Map<string, number>
 }
 
 function byId<T extends { id: string }>(items: T[]): Map<string, T> {
@@ -87,6 +109,7 @@ export function buildWorld(raw: RawData): World {
   // Punkte und Sammlung jeder Person entstehen aus ihren Check-ins in
   // zeitlicher Reihenfolge. So gibt es genau eine Stelle für die Regeln.
   const standings = new Map<string, UserStanding>()
+  const myScoredPerDay = new Map<string, number>()
   for (const user of raw.users) {
     const collection = emptyCollection()
     const scoredPerDay = new Map<string, number>()
@@ -112,7 +135,10 @@ export function buildWorld(raw: RawData): World {
         scoredToday: scoredPerDay.get(day) ?? 0,
       })
       if (score.unscored !== 'ownMatch') collect(collection, item)
-      if (!score.unscored) scoredPerDay.set(day, (scoredPerDay.get(day) ?? 0) + 1)
+      if (!score.unscored) {
+        scoredPerDay.set(day, (scoredPerDay.get(day) ?? 0) + 1)
+        if (user.id === me.id) myScoredPerDay.set(day, scoredPerDay.get(day)!)
+      }
       points += score.total
       scored.push({ checkIn, score })
     }
@@ -133,6 +159,7 @@ export function buildWorld(raw: RawData): World {
       const venue = venues.get(match.venueId)!
       const start = new Date(match.start)
       const attending = going.get(match.id) ?? []
+      const present = checkInsByMatch.get(match.id) ?? []
       const fresh = newItems({
         venueId: venue.id,
         leagueId: league.id,
@@ -151,13 +178,34 @@ export function buildWorld(raw: RawData): World {
         venue,
         friendsPlaying: friends.filter((u) => plays(u, match)),
         friendsGoing: friends.filter((u) => attending.includes(u.id)),
+        friendsCheckedIn: friends.filter((u) => present.some((c) => c.userId === u.id)),
         iGo: attending.includes(me.id),
-        iCheckedIn: (checkInsByMatch.get(match.id) ?? []).some((c) => c.userId === me.id),
+        iCheckedIn: present.some((c) => c.userId === me.id),
+        ownMatch: plays(me, match),
+        myScore: mine.checkIns.find((c) => c.checkIn.matchId === match.id)?.score ?? null,
         fresh,
         isNew: fresh.venue || fresh.league || fresh.canton || fresh.sport,
       }
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime())
+
+  const matchById = new Map(infos.map((i) => [i.match.id, i]))
+  const feed: FeedItem[] = [...standings.values()]
+    .flatMap((standing) =>
+      standing.checkIns.map(({ checkIn, score }) => {
+        const info = matchById.get(checkIn.matchId)!
+        return {
+          user: standing.user,
+          info,
+          score,
+          at: new Date(checkIn.at),
+          companions: raw.users.filter(
+            (u) => u.id !== standing.user.id && (checkInsByMatch.get(info.match.id) ?? []).some((c) => c.userId === u.id),
+          ),
+        }
+      }),
+    )
+    .sort((a, b) => b.at.getTime() - a.at.getTime() || a.user.name.localeCompare(b.user.name))
 
   return {
     me,
@@ -165,7 +213,27 @@ export function buildWorld(raw: RawData): World {
     venues: raw.venues,
     leagues: raw.leagues,
     matches: infos,
-    matchById: new Map(infos.map((i) => [i.match.id, i])),
+    matchById,
     standings,
+    ranking: [...standings.values()].sort((a, b) => b.points - a.points || a.user.name.localeCompare(b.user.name)),
+    feed,
+    myScoredPerDay,
   }
+}
+
+/** Was ein Check-in an diesem Spiel jetzt bringen würde */
+export function previewScore(world: World, info: MatchInfo): ScoreResult {
+  // Bei kommenden Spielen zählen Freunde mit Zusage als voraussichtlich vor Ort
+  const present = new Set([...info.friendsCheckedIn, ...info.friendsGoing].map((u) => u.id))
+  return scoreCheckIn({
+    venueId: info.venue.id,
+    leagueId: info.league.id,
+    canton: info.venue.canton,
+    sport: info.sport,
+    ownMatch: info.ownMatch,
+    friendPlays: info.friendsPlaying.length > 0,
+    friendsPresent: present.size,
+    collection: world.standings.get(world.me.id)!.collection,
+    scoredToday: world.myScoredPerDay.get(info.day) ?? 0,
+  })
 }

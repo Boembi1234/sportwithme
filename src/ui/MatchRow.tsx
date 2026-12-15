@@ -1,4 +1,4 @@
-import { formatTime } from '../domain/dates'
+import { formatDateShort, formatTime } from '../domain/dates'
 import { POINTS } from '../domain/scoring'
 import type { MatchInfo } from '../domain/world'
 import { AvatarStack, type Person } from './Avatar'
@@ -36,13 +36,17 @@ interface MatchRowProps {
   info: MatchInfo
   /** Im Hallen-Sheet steht die Halle schon im Titel */
   hideVenue?: boolean
-  /** Zeigt aus, wer spielt und hingeht, und was neu wäre */
+  /** Schreibt aus, wer spielt und wer hingeht */
   detailed?: boolean
+  /** Zeigt, welche Liga oder Sportart für mich neu wäre */
+  bonuses?: boolean
+  /** Für Listen über mehrere Tage */
+  showDate?: boolean
   onSelect?(): void
 }
 
 /** Spielplan-Zeile: Zeit links, Heim über Gast, Halle und Liga darunter. */
-export function MatchRow({ info, hideVenue = false, detailed = false, onSelect }: MatchRowProps) {
+export function MatchRow({ info, hideVenue = false, detailed = false, bonuses = false, showDate = false, onSelect }: MatchRowProps) {
   const people = matchPeople(info)
   const sentence = detailed ? friendsSentence(info) : ''
   const Tag = onSelect ? 'button' : 'div'
@@ -64,10 +68,11 @@ export function MatchRow({ info, hideVenue = false, detailed = false, onSelect }
         <span className="t-body-strong block truncate">{info.home.name}</span>
         <span className="t-body-strong block truncate">{info.away.name}</span>
         <span className="t-meta mt-0.5 block truncate text-ink-2">
+          {showDate && `${formatDateShort(info.start)}, `}
           {hideVenue ? info.league.name : `${info.venue.name}, ${info.league.name}`}
         </span>
         {sentence && <span className="t-meta mt-1 block text-ink">{sentence}</span>}
-        {detailed && (info.fresh.sport || info.fresh.league) && (
+        {bonuses && (info.fresh.sport || info.fresh.league) && (
           <span className="mt-2 flex flex-wrap gap-2">
             {info.fresh.sport && <BonusTag label="Neue Sportart" points={POINTS.newSport} />}
             {info.fresh.league && <BonusTag label="Neue Liga" points={POINTS.newLeague} />}

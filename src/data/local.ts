@@ -29,6 +29,8 @@ interface StoredState {
   anchor: string
   goingMatchIds: string[]
   checkIns: { matchId: string; at: string }[]
+  /** Freunde, die in der Demo zusammen mit mir eingecheckt haben */
+  friendCheckIns?: CheckIn[]
 }
 
 const STORAGE_KEY = 'sportwithme:v1'
@@ -114,8 +116,9 @@ export class LocalDataSource implements DataSource {
     const friends = (checkinsJson as Attendance[])
       .filter((c) => c.userId !== ME)
       .map((c) => ({ ...c, at: this.startById.get(c.matchId)! }))
-    const mine = this.load().checkIns.map((c) => ({ userId: ME, ...c }))
-    return [...friends, ...mine]
+    const state = this.load()
+    const mine = state.checkIns.map((c) => ({ userId: ME, ...c }))
+    return [...friends, ...(state.friendCheckIns ?? []), ...mine]
   }
 
   async setAttendance(matchId: string, going: boolean) {
@@ -130,7 +133,16 @@ export class LocalDataSource implements DataSource {
   async checkIn(matchId: string, at: Date) {
     const state = this.load()
     if (!state.checkIns.some((c) => c.matchId === matchId)) {
-      this.save({ ...state, checkIns: [...state.checkIns, { matchId, at: at.toISOString() }] })
+      // Ohne Backend checkt niemand sonst ein. Für die Demo gelten Freunde
+      // mit Zusage als ebenfalls eingecheckt, sobald ich einchecke.
+      const companions = (attendancesJson as Attendance[])
+        .filter((a) => a.matchId === matchId && a.userId !== ME)
+        .map((a) => ({ userId: a.userId, matchId, at: at.toISOString() }))
+      this.save({
+        ...state,
+        checkIns: [...state.checkIns, { matchId, at: at.toISOString() }],
+        friendCheckIns: [...(state.friendCheckIns ?? []), ...companions],
+      })
     }
     return this.getCheckIns()
   }

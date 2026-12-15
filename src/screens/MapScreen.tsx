@@ -8,6 +8,7 @@ import type { MatchInfo } from '../domain/world'
 import { MapView, type MapViewHandle } from '../map/MapView'
 import type { PinData } from '../map/Pin'
 import { useAppData } from '../state/AppData'
+import { useUi } from '../state/Ui'
 import type { Person } from '../ui/Avatar'
 import { BonusTag } from '../ui/BonusTag'
 import { BottomSheet } from '../ui/BottomSheet'
@@ -61,6 +62,7 @@ function toPins(infos: MatchInfo[]): PinData[] {
 
 export function MapScreen() {
   const { world } = useAppData()
+  const { openMatch } = useUi()
   const today = useMemo(() => startOfDay(now()), [])
   const days = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)), [today])
 
@@ -239,7 +241,7 @@ export function MapScreen() {
             {venue ? (
               <div ref={venueListRef} className="border-t border-line pb-2">
                 {venueMatches.map((info) => (
-                  <MatchRow key={info.match.id} info={info} hideVenue detailed />
+                  <MatchRow key={info.match.id} info={info} hideVenue detailed bonuses onSelect={() => openMatch(info.match.id)} />
                 ))}
               </div>
             ) : (

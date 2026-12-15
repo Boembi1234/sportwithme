@@ -50,3 +50,20 @@ export function formatDayHeading(d: Date, today: Date): string {
   const lead = diff === 0 ? 'Heute' : diff === 1 ? 'Morgen' : formatWeekdayLong(d)
   return `${lead}, ${dayMonthLong.format(d)}`
 }
+
+const dayMonthShort = new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'short' })
+
+/** "Sa, 19. Dez." */
+export function formatDateShort(d: Date): string {
+  return `${formatWeekdayShort(d)}, ${dayMonthShort.format(d)}`
+}
+
+/** "Samstag, 19. Dezember" */
+export function formatDateLong(d: Date): string {
+  return `${formatWeekdayLong(d)}, ${dayMonthLong.format(d)}`
+}
+
+/** "19.12." */
+export function formatDayMonthNumeric(d: Date): string {
+  return `${d.getDate()}.${d.getMonth() + 1}.`
+}

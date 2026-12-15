@@ -7,6 +7,8 @@ interface AppData {
   world: World
   setGoing(matchId: string, going: boolean): Promise<void>
   checkIn(matchId: string): Promise<void>
+  /** Zusagen und Check-ins auf den Ausgangsstand setzen */
+  reset(): Promise<void>
 }
 
 const Context = createContext<AppData | null>(null)
@@ -47,9 +49,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, checkIns } : prev))
   }, [])
 
+  const reset = useCallback(async () => {
+    await dataSource.reset()
+    setRaw(await loadAll())
+  }, [])
+
   const value = useMemo(
-    () => (raw ? { world: buildWorld(raw), setGoing, checkIn } : null),
-    [raw, setGoing, checkIn],
+    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, reset } : null),
+    [raw, setGoing, checkIn, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem
