@@ -1,0 +1,233 @@
+# Sportwithme – Designsystem
+
+Stand: Entwurf zur Freigabe. Referenzbreite 390 px, mobile-first, nur heller Modus.
+
+## 1. Leitidee
+
+Groundhopping heisst sammeln. Zwei Dinge aus dieser Welt tragen das Design:
+
+- **Der Spielplan.** Spiele stehen überall als Spielplan-Zeile: Anspielzeit
+  links in Tabellenziffern, Heim über Gast, Halle und Liga darunter. Keine
+  Karten, keine Kacheln.
+- **Der Stempel.** Wer eincheckt, stempelt das Spiel ab. Der Stempel ist das
+  einzige Schmuckelement der App und der einzige Ort, an dem die Akzentfarbe
+  gross auftritt. Alles andere bleibt ruhig.
+
+Aus den Referenzen übernommen: Zeilen ohne Container und rechtsbündige
+Kennzahl (Beer With Me 03, Strava 09), Karte mit Sheet und Zähler im
+Sheet-Kopf (Strava 02, 06), Kennzahlen als «Label klein, Wert fett»
+(Strava 03), Datumsstreifen (Playtomic 05).
+
+Bewusst nicht übernommen: Versal-Labels für Sektionen, Mittelpunkte zwischen
+Metadaten, Akzentfarbe als Outline auf aktiven Chips, Foto-Karten im Feed,
+dunkles Kartenthema.
+
+## 2. Farben
+
+Neutrale Basis ohne Farbstich, genau eine Akzentfarbe.
+
+| Token | Hex | Einsatz |
+|---|---|---|
+| `paper` | `#FFFFFF` | Hintergrund aller Screens und Sheets |
+| `surface` | `#F3F4F5` | Chips, Avatare, Eingabefelder, gedrückte Zeile |
+| `line` | `#E6E7E9` | Haarlinien (1 px), Rahmen inaktiver Chips |
+| `ink` | `#000000` | Primärtext, Icons, aktive Chips, aktiver Tab |
+| `ink-2` | `#62666D` | Sekundärtext (Kontrast 5,7:1 auf Weiss) |
+| `ink-3` | `#A3A7AD` | Deaktiviert, Platzhalter, nicht gesammelte Einträge – nie für Lesetext |
+| `accent` | `#E4002B` | Stempelrot (Kontrast 4,8:1 mit weisser Schrift) |
+| `accent-pressed` | `#BC0023` | Gedrückter Zustand der Akzentfläche; rote Schrift auf `accent-tint` (5,8:1) |
+| `accent-tint` | `#FDEBEE` | Fläche hinter Erspieltem (Punktezeile, neuer Bonus) |
+
+Karte (nur im Kartenstil, sonst nirgends): Land `#F5F5F3`, Wasser `#DCE3E8`,
+Grünflächen `#EBEEE8`, Strassen `#FFFFFF`, Beschriftung `#8A8E94`.
+
+**Wofür der Akzent steht.** Stempelrot bedeutet «deins»: die eine
+Hauptaktion pro Screen, der gewählte Pin, alles Gesammelte und Erspielte
+(Stempel, Punkte, freigeschaltete Kantone) und der Live-Punkt. Auswahl und
+Navigation sind schwarz, nicht rot. Fehler und Hinweise stehen in `ink` mit
+Icon – es gibt kein Fehler-Rot und kein Erfolgs-Grün.
+
+Regel: höchstens eine rot gefüllte Fläche pro Bildschirmausschnitt, Stempel
+ausgenommen.
+
+## 3. Schrift
+
+Eine Familie: **Archivo** (variabel, Achsen Stärke und Breite, selbst
+gehostet). Die Breitenachse ersetzt eine zweite Schrift: Titel und Zahlen
+laufen leicht schmal (88 %), Fliesstext normal (100 %). Das hat einen
+Zweck – «Grasshopper Club Zürich» und «Kloten-Dietlikon Jets» passen so bei
+390 px in eine Zeile.
+
+| Rolle | Grösse / Zeile | Stärke | Breite | Einsatz |
+|---|---|---|---|---|
+| `numeral` | 40 / 40 | 700 | 88 | Punktestand, Punktesumme nach Check-in |
+| `display` | 28 / 32 | 700 | 88 | Screen-Titel, Teams im Spiel-Detail |
+| `title` | 20 / 24 | 700 | 88 | Sheet-Titel, Abschnittstitel |
+| `body-strong` | 16 / 22 | 600 | 100 | Teamnamen in Zeilen, Buttons, Namen |
+| `body` | 16 / 22 | 400 | 100 | Fliesstext |
+| `meta` | 14 / 18 | 400 | 100 | Zweite Zeile: Halle, Liga, Zeitstempel (`ink-2`) |
+| `caption` | 12 / 16 | 500 | 100 | Tab-Beschriftung, Wochentag, Bonus-Marke |
+
+Feste Grössen: 12, 14, 16, 20, 28, 40. Keine Zwischenwerte.
+
+- Zahlen immer als Tabellenziffern (`tabular-nums`): Zeiten, Punkte, Ränge.
+- Gross-/Kleinschreibung normal. Keine Versalien, keine Sperrung.
+- Metadaten werden durch Zeile, Spalte oder Komma getrennt, nicht durch
+  Mittelpunkte.
+- Schweizer Rechtschreibung (ss statt ß), Zeit als `18:00`, Datum als
+  `Sa, 19. Dez.`
+
+## 4. Abstände
+
+4-px-Raster. Erlaubte Schritte: **4, 8, 12, 16, 24, 32, 48**.
+
+| Mass | Wert |
+|---|---|
+| Seitenrand | 16 |
+| Abstand Icon/Avatar zu Text | 12 |
+| Zeile einzeilig | min. 56 hoch |
+| Spielplan-Zeile | 76 hoch (12 oben/unten) |
+| Zwischen Abschnitten | 32 |
+| Abschnittstitel zu Inhalt | 12 |
+| Tippfläche | min. 44 × 44, auch wenn das Icon 24 ist |
+| Tab-Leiste | 56 + sichere Zone unten |
+
+Linksbündig, immer. Zentriert sind nur der Stempel und Inhalte in runden
+Elementen.
+
+## 5. Ecken
+
+Radius folgt der Rolle, nicht einer Einheitsgrösse.
+
+| Radius | Wert | Einsatz |
+|---|---|---|
+| keine | 0 | Zeilen, Abschnitte, Kartenfläche, Tab-Leiste |
+| `sm` | 6 | Bonus-Marken, Liga-Kürzel |
+| `md` | 12 | Buttons, Eingabefelder, Punkte-Aufschlüsselung |
+| `lg` | 24 | Nur obere Ecken von Bottom Sheets |
+| `full` | 999 | Chips, Avatare, Pins, Datumswahl, Schalter |
+
+## 6. Tiefe
+
+Trennung entsteht durch Weissraum und Haarlinien. Schatten gibt es genau
+zwei, und nur für Dinge, die wirklich schweben:
+
+- `float` – `0 1px 3px rgba(0,0,0,.16)`: Pins, Chips und Bedienelemente
+  **über der Karte**.
+- `sheet` – `0 -2px 16px rgba(0,0,0,.10)`: Bottom Sheets.
+
+Kein Schatten auf Zeilen, Buttons, Avataren, Tab-Leiste. Keine Verläufe,
+keine Unschärfe, keine Transparenz-Flächen.
+
+## 7. Icons
+
+Eine Bibliothek: **Phosphor Icons**, Gewicht `regular`, 24 px (20 px in
+Chips und Meta-Zeilen). Aktiver Tab: gleiches Icon in `fill`. Farbe `ink`
+oder `ink-2`, rot nur im Rahmen der Akzentregel.
+
+Sportarten: Unihockey `hockey`, Fussball `soccer-ball`, Handball
+`person-simple-throw`, Volleyball `volleyball`.
+
+Keine Emojis, keine zweite Icon-Quelle.
+
+## 8. Bewegung
+
+| Was | Dauer | Kurve |
+|---|---|---|
+| Sheet öffnen/schliessen | 280 ms | `cubic-bezier(.2,.8,.2,1)` |
+| Pin wählen (Grösse, Farbe) | 150 ms | ease-out |
+| Chip, Button gedrückt | 100 ms | ease-out |
+| Stempel nach Check-in | 420 ms, einmalig | Aufsetzen mit leichtem Überschwingen, danach zählen die Punkte hoch |
+
+Tab-Wechsel ohne Animation. Keine Einblend-Effekte beim Scrollen. Bei
+`prefers-reduced-motion` nur Überblenden, der Stempel erscheint direkt.
+
+## 9. Komponenten
+
+**Tab-Leiste.** Vier Tabs mit Icon und Beschriftung (`caption`), weiss,
+Haarlinie oben. Aktiv: `ink`, Icon gefüllt. Inaktiv: `ink-2`.
+
+**Spielplan-Zeile.** Das zentrale Muster, überall gleich aufgebaut:
+
+```
+ 18:00   Grasshopper Club Zürich            (A)(L) +2
+ [ico]   Zug United
+         Sporthalle Hardau, NLA
+```
+
+Zeitspalte 48 breit (`body-strong`, Tabellenziffern, Sport-Icon darunter),
+Teams in `body-strong`, dritte Zeile `meta`. Rechts Avatar-Stapel der
+Freunde. Randlos, Haarlinie ab Textkante. Ganze Zeile ist Tippfläche.
+
+**Pin.** Ein Pin pro Halle und Tag. Weisser Kreis 40 px, Sport-Icon in
+`ink`, Schatten `float`. Mehrere Spiele in der Halle: Zahl statt Icon.
+Freunde dabei: ein Avatar 20 px überlappt unten rechts. Gewählt: rot
+gefüllt, weisses Icon, 48 px.
+
+**Bottom Sheet.** Weiss, Radius `lg` oben, Griff 36 × 4 in `line`. Drei
+Zustände: Peek (Zähler «9 Spiele am Samstag»), halb (Halle mit ihren
+Spielen), voll (Spiel-Detail). Der Hintergrund wird nur im Zustand «voll»
+abgedunkelt (`rgba(0,0,0,.32)`).
+
+**Datumsstreifen.** 14 Tage, horizontal scrollbar. Zelle 48 × 60: Wochentag
+(`caption`, `ink-2`), Tag (`body-strong`). Gewählt: schwarzer Kreis 36 px,
+weisse Zahl. Tage mit Freunden bekommen einen Punkt 4 px in `ink` darunter.
+
+**Filter-Chip.** Höhe 36 (Tippfläche 44), Radius `full`, `meta` in 500.
+Inaktiv: weiss; über der Karte mit Schatten `float`, sonst mit Rahmen
+`line`. Aktiv: `ink` gefüllt, weisse Schrift. Mehrfachauswahl möglich.
+
+**Buttons.** Höhe 52, Radius `md`, `body-strong`, volle Breite.
+Primär: rot gefüllt, weiss – einmal pro Screen («Einchecken»).
+Sekundär: `surface` gefüllt, `ink` («Ich gehe hin»); gewählt: `ink`
+gefüllt mit Häkchen. Still: nur Text in `ink`. Deaktiviert: `surface`,
+Text `ink-3`, mit Begründung in `meta` darunter («Noch 2,4 km bis zur
+Halle»). Beschriftung sagt, was passiert; der Zustand danach heisst gleich
+(«Einchecken» → «Eingecheckt»).
+
+**Avatar.** Kreis, Initialen in `caption` 600 auf `surface`. Grössen 24, 36,
+64. Stapel überlappt um 8, höchstens drei, danach «+2» als Text. Wer selbst
+spielt, trägt einen schwarzen Ring 2 px; wer zuschaut, keinen.
+
+**Kennzahl.** Label in `meta` (`ink-2`), Wert in `title` darunter. In Reihe
+mit gleich breiten Spalten, getrennt durch Weissraum, nicht durch Linien
+oder Kacheln.
+
+**Rangliste.** Zeile 56: Rang (Tabellenziffer, 24 breit), Avatar 36, Name,
+Punkte rechtsbündig in `body-strong`. Die eigene Zeile liegt auf
+`accent-tint`.
+
+**Punkte-Aufschlüsselung.** Liste aus Zeilen «Grund – Punkte rechts»,
+Haarlinien dazwischen, Summe in `numeral`. Nicht gewertete Posten stehen in
+`ink-3` mit Begründung.
+
+**Bonus-Marke.** Höhe 24, Radius `sm`, `caption`, `accent-tint` mit Schrift in
+`accent-pressed`: «Neue Halle +15».
+
+**Stempel.** Kreis 96 px, 2 px Kontur und Schrift in `accent`, keine
+Füllung, um −8° gedreht: Hallenname im Bogen, Datum in der Mitte. In der
+Sammlung 56 px; nicht besuchte Hallen als gestrichelter Kreis in `line`.
+
+**Schweizer Karte.** Kantone als Flächen: freigeschaltet `accent`, offen
+`surface`, Grenzen 1 px `paper`. Keine Beschriftung in der Karte, Liste der
+Kantone darunter.
+
+**Schalter.** 52 × 32, an: `ink`. Für «Standort simulieren».
+
+**Abschnittstitel.** `title`, linksbündig, 32 Abstand nach oben. Optional
+rechts ein stiller Text-Link («Alle 12»).
+
+## 10. Text in der Oberfläche
+
+- Du-Form, kurze Sätze, normale Schreibweise.
+- Aktionen heissen durchgehend gleich: «Ich gehe hin», «Einchecken».
+- Leere Zustände sagen, was zu tun ist: «An diesem Tag spielt niemand, den
+  du kennst. Filter zurücksetzen».
+- Sperren nennen den Grund: «Einchecken geht ab 30 Minuten vor Anpfiff und
+  in Hallennähe.»
+
+## 11. Nicht erlaubt
+
+Farbverläufe, Glaseffekte, Leuchten, Emojis als Icons, Karte-in-Karte,
+Kachelraster, Schatten ausserhalb von Abschnitt 6, zentrierte Titel,
+Werbesprache, Platzhaltertext, eine zweite Akzentfarbe.
