@@ -13,7 +13,7 @@ import { BonusTag } from '../ui/BonusTag'
 import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { MatchRow } from '../ui/MatchRow'
-import { ApplauseButton, ReportNotes, ReportStats } from '../ui/ReportBody'
+import { ApplauseButton, ReportNotes, ReportPhotos, ReportStats } from '../ui/ReportBody'
 import { scoreLabel } from '../ui/ScoreBreakdown'
 import { DayHeading, Screen } from '../ui/Screen'
 import { SportIcon } from '../ui/SportIcon'
@@ -182,6 +182,7 @@ function ReportPost({ item, me, highlights, onOpen, onApplause, onShare }: { ite
           </span>
         </span>
 
+        <ReportPhotos info={info} me={me} />
         <Scoreboard info={info} ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined} />
 
         <span className="mt-4 block">

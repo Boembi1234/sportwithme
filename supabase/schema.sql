@@ -131,6 +131,8 @@ create table public.reports (
   at timestamptz not null default now(),
   stats jsonb not null default '{}',
   note text check (char_length(note) <= 140),
+  -- Pfad des Fotos im Speicher «report-photos»: <user_id>/<match_id>.jpg
+  photo_path text,
   result_home int,
   result_away int,
   result_note text,
@@ -278,3 +280,21 @@ create index if not exists matches_home on public.matches (home_team_id);
 create index if not exists matches_away on public.matches (away_team_id);
 create index if not exists matches_venue on public.matches (venue_id);
 create index if not exists teams_league on public.teams (league_id);
+
+-- Fotos zu Spielberichten: privater Speicher, sichtbar für mich und meine Freunde
+alter table public.reports add column if not exists photo_path text;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('report-photos', 'report-photos', false, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;
+drop policy if exists "Fotos von mir und Freunden" on storage.objects;
+create policy "Fotos von mir und Freunden" on storage.objects for select to authenticated
+  using (bucket_id = 'report-photos' and ((storage.foldername(name))[1] = (select auth.uid())::text or private.is_friend(((storage.foldername(name))[1])::uuid)));
+drop policy if exists "Eigene Fotos hochladen" on storage.objects;
+create policy "Eigene Fotos hochladen" on storage.objects for insert to authenticated
+  with check (bucket_id = 'report-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "Eigene Fotos ersetzen" on storage.objects;
+create policy "Eigene Fotos ersetzen" on storage.objects for update to authenticated
+  using (bucket_id = 'report-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+drop policy if exists "Eigene Fotos löschen" on storage.objects;
+create policy "Eigene Fotos löschen" on storage.objects for delete to authenticated
+  using (bucket_id = 'report-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);

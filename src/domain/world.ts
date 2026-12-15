@@ -31,6 +31,7 @@ export interface ReportEntry {
   at: Date
   stats: Record<string, number>
   note?: string
+  photo?: string
 }
 
 /** Ein Spiel mit allem, was die Oberfläche dazu braucht */
@@ -240,6 +241,7 @@ export function buildWorld(raw: RawData): World {
             team: user.teamIds.includes(away.id) && !user.teamIds.includes(home.id) ? away : home,
             at: new Date(r.at),
             stats: r.stats,
+            photo: r.photo,
             note: r.note,
           }
         })

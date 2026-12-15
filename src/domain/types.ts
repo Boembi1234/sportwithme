@@ -89,6 +89,8 @@ export interface MatchReport {
   /** Persönliche Werte, Schlüssel je Sportart aus `REPORT_STATS` */
   stats: Record<string, number>
   note?: string
+  /** Foto zum Spiel: Adresse des Bilds oder Data-URL */
+  photo?: string
   /** Resultat aus Sicht des Berichts, falls kein offizielles vorliegt */
   result?: MatchResult
 }

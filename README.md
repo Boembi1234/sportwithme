@@ -56,6 +56,10 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Fotos**: Im Spielbericht lässt sich ein Foto anhängen. Es wird auf dem
+  Gerät auf 1280 px verkleinert und erscheint randlos im Feed und im
+  Spieldetail. Mit Konto liegt es im privaten Speicher `report-photos`,
+  sichtbar nur für einen selbst und Freunde; in der Demo bleibt es lokal.
 - **Vereine und Teams**: Im Profil unter «Team hinzufügen» wählt man
   Sportart, Verein und Team. Fehlt Verein oder Team, fügt man bei Unihockey
   den Kalender-Link aus dem Unihockey Hub ein: Verein, Team (Name und Liga

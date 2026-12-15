@@ -101,3 +101,22 @@ export function ApplauseButton({ info, onToggle, onShare }: { info: MatchInfo; o
     </span>
   )
 }
+
+/** Fotos der Berichte, randlos über die ganze Breite; mehrere lassen sich seitlich durchwischen */
+export function ReportPhotos({ info, me }: { info: MatchInfo; me: User }) {
+  const photos = info.reports.filter((r) => r.photo)
+  if (photos.length === 0) return null
+  return (
+    <span className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-1 overflow-x-auto">
+      {photos.map((report) => (
+        <img
+          key={report.user.id}
+          src={report.photo}
+          alt={`Foto von ${report.user.id === me.id ? 'dir' : firstName(report.user)} zum Spiel ${info.home.name} gegen ${info.away.name}`}
+          loading="lazy"
+          className={['aspect-[4/3] shrink-0 snap-center bg-surface object-cover', photos.length === 1 ? 'w-full' : 'w-[88%]'].join(' ')}
+        />
+      ))}
+    </span>
+  )
+}

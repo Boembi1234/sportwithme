@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { Camera, Trash } from '@phosphor-icons/react'
+import { useRef, useState } from 'react'
 import { formatDateShort } from '../domain/dates'
+import { shrinkPhoto } from '../domain/photo'
 import { REPORT_STATS } from '../domain/reports'
 import type { MatchInfo } from '../domain/world'
 import { useAppData } from '../state/AppData'
@@ -21,16 +23,28 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
     Object.fromEntries(defs.map((def) => [def.key, info.myReport?.stats[def.key] ?? 0])),
   )
   const [note, setNote] = useState(info.myReport?.note ?? '')
+  const [photo, setPhoto] = useState(info.myReport?.photo)
+  const [saving, setSaving] = useState(false)
+  const [problem, setProblem] = useState('')
+  const file = useRef<HTMLInputElement>(null)
   const ownTeamId = world.me.teamIds.includes(info.away.id) && !world.me.teamIds.includes(info.home.id) ? info.away.id : info.home.id
 
   async function share() {
     const text = note.trim()
-    await saveReport(info.match.id, {
-      stats,
-      ...(text ? { note: text } : {}),
-      ...(official ? {} : { result: { home, away } }),
-    })
-    onDone()
+    setSaving(true)
+    setProblem('')
+    try {
+      await saveReport(info.match.id, {
+        stats,
+        ...(text ? { note: text } : {}),
+        ...(photo ? { photo } : {}),
+        ...(official ? {} : { result: { home, away } }),
+      })
+      onDone()
+    } catch {
+      setProblem('Der Bericht liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+    }
+    setSaving(false)
   }
 
   const sides = [
@@ -76,6 +90,36 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
           ))}
         </ul>
 
+        <h3 className="t-title mt-8">Foto</h3>
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={async (e) => {
+            const chosen = e.target.files?.[0]
+            e.target.value = ''
+            if (!chosen) return
+            try {
+              setPhoto(await shrinkPhoto(chosen))
+              setProblem('')
+            } catch {
+              setProblem('Dieses Bild lässt sich nicht lesen. Wähle ein anderes Foto.')
+            }
+          }}
+        />
+        {photo && <img src={photo} alt="Dein Foto zum Spiel" className="-mx-4 mt-3 block aspect-[4/3] w-[calc(100%+32px)] max-w-none bg-surface object-cover" />}
+        <div className="mt-3 flex gap-2">
+          <Button icon={<Camera size={20} aria-hidden />} onClick={() => file.current?.click()}>
+            {photo ? 'Anderes Foto' : 'Foto hinzufügen'}
+          </Button>
+          {photo && (
+            <Button icon={<Trash size={20} aria-hidden />} onClick={() => setPhoto(undefined)}>
+              Entfernen
+            </Button>
+          )}
+        </div>
+
         <div className="mt-8 flex items-baseline justify-between">
           <h3 id="report-note" className="t-title">
             Notiz
@@ -98,8 +142,13 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
         </p>
       </div>
       <div className="shrink-0 border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-        <Button variant="primary" onClick={share}>
-          {info.myReport ? 'Änderungen speichern' : 'Spielbericht teilen'}
+        {problem && (
+          <p role="alert" className="t-meta mb-3 text-accent-pressed">
+            {problem}
+          </p>
+        )}
+        <Button variant="primary" disabled={saving} onClick={share}>
+          {saving ? 'Wird gespeichert …' : info.myReport ? 'Änderungen speichern' : 'Spielbericht teilen'}
         </Button>
       </div>
     </>

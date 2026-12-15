@@ -4,6 +4,8 @@ import type { Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, Leag
 export interface ReportInput {
   stats: Record<string, number>
   note?: string
+  /** Bestehende Bildadresse behalten, neue Data-URL hochladen, ohne Angabe kein Foto */
+  photo?: string
   result?: MatchResult
 }
 

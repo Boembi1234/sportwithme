@@ -11,7 +11,7 @@ import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
-import { ApplauseButton, ReportNotes, ReportStats } from '../ui/ReportBody'
+import { ApplauseButton, ReportNotes, ReportPhotos, ReportStats } from '../ui/ReportBody'
 import { ScoreBreakdown } from '../ui/ScoreBreakdown'
 import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
@@ -158,6 +158,9 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
             <ReportStats info={info} me={world.me} />
           </div>
           <ReportNotes info={info} me={world.me} />
+          <div className="flex">
+            <ReportPhotos info={info} me={world.me} />
+          </div>
           <div className="mt-2">
             <ApplauseButton info={info} onToggle={(on) => setApplause(info.match.id, on)} />
           </div>

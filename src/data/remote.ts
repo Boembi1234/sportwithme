@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { dataUrlToBlob } from '../domain/photo'
 import { normalize } from '../domain/ics'
 import type {
   Applause,
@@ -26,6 +27,8 @@ function rows<T = Row>({ data, error }: { data: unknown; error: { message: strin
 const result = (r: Row) => (r.result_home != null && r.result_away != null ? { home: r.result_home, away: r.result_away, note: r.result_note ?? undefined } : undefined)
 
 /** Daten aus Supabase für die angemeldete Person */
+const PHOTOS = 'report-photos'
+
 export class RemoteDataSource implements DataSource {
   constructor(
     private readonly db: SupabaseClient,
@@ -108,8 +111,21 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getReports() {
-    return rows(await this.db.from('reports').select('*')).map(
-      (r): MatchReport => ({ userId: r.user_id, matchId: r.match_id, at: new Date(r.at).toISOString(), stats: r.stats, note: r.note ?? undefined, result: result(r) }),
+    const list = rows(await this.db.from('reports').select('*'))
+    // Fotos liegen privat; die Adressen gelten eine Stunde
+    const paths = list.flatMap((r) => (r.photo_path ? [r.photo_path as string] : []))
+    const signed = paths.length ? ((await this.db.storage.from(PHOTOS).createSignedUrls(paths, 3600)).data ?? []) : []
+    const urls = new Map(signed.flatMap((s) => (s.path && s.signedUrl ? [[s.path, s.signedUrl] as const] : [])))
+    return list.map(
+      (r): MatchReport => ({
+        userId: r.user_id,
+        matchId: r.match_id,
+        at: new Date(r.at).toISOString(),
+        stats: r.stats,
+        note: r.note ?? undefined,
+        photo: urls.get(r.photo_path),
+        result: result(r),
+      }),
     )
   }
 
@@ -141,6 +157,11 @@ export class RemoteDataSource implements DataSource {
   }
 
   async saveReport(matchId: string, input: ReportInput, at: Date) {
+    const path = `${this.me}/${matchId}.jpg`
+    if (input.photo?.startsWith('data:')) {
+      const { error } = await this.db.storage.from(PHOTOS).upload(path, await dataUrlToBlob(input.photo), { contentType: 'image/jpeg', upsert: true })
+      if (error) throw error
+    } else if (!input.photo) await this.db.storage.from(PHOTOS).remove([path])
     rows(
       await this.db.from('reports').upsert({
         user_id: this.me,
@@ -148,6 +169,7 @@ export class RemoteDataSource implements DataSource {
         at: at.toISOString(),
         stats: input.stats,
         note: input.note ?? null,
+        photo_path: input.photo ? path : null,
         result_home: input.result?.home ?? null,
         result_away: input.result?.away ?? null,
         result_note: input.result?.note ?? null,
