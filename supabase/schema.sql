@@ -51,6 +51,8 @@ create table public.teams (
   label text,
   league_id text not null references public.leagues,
   venue_id text references public.venues,
+  -- Kalender-Abo des Verbands, aus dem der Spielplan kommt
+  calendar_url text,
   created_by uuid default auth.uid() references public.profiles on delete set null,
   created_at timestamptz not null default now()
 );
@@ -65,6 +67,8 @@ create table public.matches (
   result_home int,
   result_away int,
   result_note text,
+  -- Kennung beim Verband (z. B. Spielnummer aus dem Kalender-Abo)
+  external_id text unique,
   created_by uuid default auth.uid() references public.profiles on delete set null,
   check (home_team_id <> away_team_id)
 );
@@ -179,6 +183,16 @@ create policy "Alle sehen Ligen" on public.leagues for select to anon, authentic
 create policy "Angemeldete erfassen Ligen" on public.leagues for insert to authenticated with check (created_by = (select auth.uid()));
 create policy "Alle sehen Teams" on public.teams for select to anon, authenticated using (true);
 create policy "Angemeldete erfassen Teams" on public.teams for insert to authenticated with check (created_by = (select auth.uid()));
+-- Teammitglieder hinterlegen das Kalender-Abo und führen verschobene Spiele nach
+create function public.plays_for(team text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.team_members where team_id = team and user_id = auth.uid())
+$$;
+create policy "Mitglieder hinterlegen den Kalender" on public.teams for update to authenticated
+  using (public.plays_for(id)) with check (public.plays_for(id));
+create policy "Mitglieder führen Spiele nach" on public.matches for update to authenticated
+  using (public.plays_for(home_team_id) or public.plays_for(away_team_id))
+  with check (public.plays_for(home_team_id) or public.plays_for(away_team_id));
 create policy "Alle sehen Spiele" on public.matches for select to anon, authenticated using (true);
 create policy "Angemeldete erfassen Spiele" on public.matches for insert to authenticated with check (created_by = (select auth.uid()));
 
@@ -228,6 +242,9 @@ create policy "Auf Team-Einladung antworten" on public.team_invites for update t
 -- Rechte für die Daten-Schnittstelle; was erlaubt ist, entscheiden die Regeln oben
 grant select on public.venues, public.leagues, public.teams, public.matches to anon;
 grant select, insert on public.venues, public.leagues, public.teams, public.matches to authenticated;
+-- Nur diese Spalten lassen sich ändern, Resultate und Teams nicht
+grant update (calendar_url) on public.teams to authenticated;
+grant update (start_at, venue_id) on public.matches to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, delete on public.friendships to authenticated;
 grant select, insert, delete on public.team_members, public.attendances, public.applause to authenticated;

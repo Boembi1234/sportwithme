@@ -1,9 +1,11 @@
 import { ArrowLeft, CaretRight, Check, MagnifyingGlass, Plus } from '@phosphor-icons/react'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
 import { addDays, formatDateShort, formatTime } from '../domain/dates'
-import { findVenue, normalize, parseCalendar, readFixture } from '../domain/ics'
+import { calendarFetchPath, fetchCalendar, normalizeCalendarLink } from '../domain/calendarLink'
+import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
+import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
 import { SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
 import type { World } from '../domain/world'
 import { MapPicker } from '../map/MapPicker'
@@ -94,7 +96,7 @@ const EMPTY_FIXTURE = { opponent: '', home: true, date: '', time: '', venueId: n
 const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['kind'], lat: 0, lng: 0 }
 
 function Flow({ start, onClose }: { start: Step; onClose(): void }) {
-  const { world, createTeam, createVenue, setMyTeam, addFixtures, inviteToTeam } = useAppData()
+  const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam } = useAppData()
   const { openMatch } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
@@ -107,6 +109,13 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   const [venueForm, setVenueForm] = useState(EMPTY_VENUE)
   const [venueQuery, setVenueQuery] = useState('')
   const [calendar, setCalendar] = useState('')
+  const [link, setLink] = useState('')
+  const [loading, setLoading] = useState(false)
+  // Kantonsflächen erst laden, wenn ein Kalender Koordinaten mitbringt
+  const [shapes, setShapes] = useState<CantonShape[] | null>(null)
+  useEffect(() => {
+    if (!shapes && calendar.includes('GEO:')) void loadCantonShapes().then(setShapes)
+  }, [calendar, shapes])
   /** Zuordnung Ortstext aus dem Kalender zu Halle */
   const [assigned, setAssigned] = useState<Record<string, string>>({})
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -328,7 +337,28 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         )}
         {member && (
           <div className="mt-4 flex flex-col gap-2">
-            <Button onClick={() => { setCalendar(''); setAssigned({}); go({ k: 'import', teamId: team.id }) }}>Kalender importieren</Button>
+            <Button
+              variant={team.calendarUrl ? 'selected' : 'secondary'}
+              onClick={async () => {
+                setCalendar('')
+                setAssigned({})
+                setNotice('')
+                setLink(team.calendarUrl ?? '')
+                go({ k: 'import', teamId: team.id })
+                // Mit hinterlegtem Abo gleich die aktuelle Fassung holen
+                if (team.calendarUrl) {
+                  setLoading(true)
+                  try {
+                    setCalendar(await fetchCalendar(team.calendarUrl))
+                  } catch (error) {
+                    setNotice((error as Error).message)
+                  }
+                  setLoading(false)
+                }
+              }}
+            >
+              {team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan importieren'}
+            </Button>
             <Button onClick={() => { setFixture({ ...EMPTY_FIXTURE, venueId: team.venueId }); go({ k: 'fixture', teamId: team.id }) }}>Spiel erfassen</Button>
           </div>
         )}
@@ -434,72 +464,126 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   }
 
   if (step.k === 'import' && team) {
-    title = 'Kalender importieren'
+    title = team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan importieren'
+    const known = new Map(world.matches.flatMap((m) => (m.match.externalId ? [[m.match.externalId, m] as const] : [])))
     const events = parseCalendar(calendar).map((event) => {
-      const venue = assigned[event.location] ? venueById.get(assigned[event.location]) : findVenue(event.location, world.venues)
-      return { ...event, ...readFixture(event.summary, team.name), venue: venue ?? null }
+      const chosen = assigned[event.location] ? venueById.get(assigned[event.location]) : null
+      const venue = chosen ?? findVenue(event.location, world.venues, event.geo)
+      // Unbekannte Halle mit Koordinaten: wird beim Import angelegt
+      const canton = !venue && event.geo && shapes ? cantonAt(event.geo.lat, event.geo.lng, shapes) : null
+      const proposal = !venue && event.geo && canton ? { ...venueFromLocation(event.location), canton, ...event.geo } : null
+      const existing = event.uid ? known.get(event.uid) : undefined
+      const state = !existing
+        ? 'new'
+        : existing.start.getTime() !== event.start.getTime() || (venue && venue.id !== existing.venue.id)
+          ? 'moved'
+          : 'known'
+      return { ...event, ...readFixture(event.summary, team.name), venue: venue ?? null, proposal, state }
     })
-    const ready = events.filter((e) => e.venue)
+    const ready = events.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
+    const unchanged = events.filter((e) => e.state === 'known').length
+    const newVenues = new Set(ready.filter((e) => !e.venue).map((e) => e.location)).size
     body = (
       <>
         <p className="t-meta mt-1 text-ink-2">
-          Die meisten Verbände bieten pro Team einen Kalender an (Datei mit Endung .ics). Wähle die Datei oder füge ihren Inhalt ein.
+          Am einfachsten mit dem Kalender-Abo deines Verbands: Link kopieren (beginnt oft mit webcal://) und hier einfügen. Neue und verschobene
+          Spiele holst du später mit einem Tipp.
         </p>
-        <input
-          ref={file}
-          type="file"
-          accept=".ics,text/calendar"
-          className="hidden"
-          onChange={async (e) => {
-            const chosen = e.target.files?.[0]
-            if (chosen) setCalendar(await chosen.text())
+        <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://…" value={link} onChange={(e) => setLink(e.target.value)} />
+        <Button
+          className="mt-3"
+          disabled={!link.trim() || loading}
+          onClick={async () => {
+            setLoading(true)
+            setNotice('')
+            try {
+              setCalendar(await fetchCalendar(link))
+            } catch (error) {
+              setNotice((error as Error).message)
+            }
+            setLoading(false)
           }}
-        />
-        <div className="mt-4 flex gap-2">
-          <Button onClick={() => file.current?.click()}>Datei wählen</Button>
-          <Button onClick={() => setCalendar(sampleCalendar(world, team))}>Beispiel einfügen</Button>
-        </div>
-        <label className="mt-4 block">
-          <span className="t-meta text-ink-2">Inhalt der Kalenderdatei</span>
-          <textarea
-            className={`${FIELD} mt-1 block h-24 resize-none py-3 font-mono text-[12px] leading-4`}
-            value={calendar}
-            onChange={(e) => setCalendar(e.target.value)}
-            placeholder="BEGIN:VCALENDAR …"
-          />
-        </label>
+        >
+          {loading ? 'Wird abgerufen …' : 'Kalender abrufen'}
+        </Button>
+        {notice && (
+          <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
+            {notice}
+          </p>
+        )}
 
-        {calendar.trim() && events.length === 0 && <p className="t-meta mt-4 text-ink-2">In diesem Text stehen keine Termine. Ist es eine Kalenderdatei?</p>}
+        <details className="mt-6">
+          <summary className="t-meta-strong flex h-11 cursor-pointer items-center">Ohne Link: Datei oder Text</summary>
+          <input
+            ref={file}
+            type="file"
+            accept=".ics,text/calendar"
+            className="hidden"
+            onChange={async (e) => {
+              const chosen = e.target.files?.[0]
+              if (chosen) setCalendar(await chosen.text())
+            }}
+          />
+          <div className="mt-2 flex gap-2">
+            <Button onClick={() => file.current?.click()}>Datei wählen</Button>
+            <Button onClick={() => setCalendar(sampleCalendar(world, team))}>Beispiel einfügen</Button>
+          </div>
+          <label className="mt-4 block">
+            <span className="t-meta text-ink-2">Inhalt der Kalenderdatei</span>
+            <textarea
+              className={`${FIELD} mt-1 block h-24 resize-none py-3 font-mono text-[12px] leading-4`}
+              value={calendar}
+              onChange={(e) => setCalendar(e.target.value)}
+              placeholder="BEGIN:VCALENDAR …"
+            />
+          </label>
+        </details>
+
+        {calendar.trim() && events.length === 0 && <p className="t-meta mt-4 text-ink-2">In diesem Kalender stehen keine Termine.</p>}
         {events.length > 0 && (
           <>
-            <h3 className="t-title mt-8">{events.length} Termine gefunden</h3>
+            <h3 className="t-title mt-8">{events.length === 1 ? '1 Termin' : `${events.length} Termine`}</h3>
+            {unchanged > 0 && (
+              <p className="t-meta mt-1 text-ink-2">{unchanged === events.length ? 'Alle sind schon erfasst und unverändert.' : `${unchanged} davon sind schon erfasst und unverändert.`}</p>
+            )}
             <div className="mt-1">
               {events.map((event, index) => (
-                <div key={index} className="border-b border-line py-3">
-                  <p className="t-body-strong">
-                    {event.home ? `gegen ${event.opponent}` : `bei ${event.opponent}`}
-                  </p>
-                  <p className="t-meta text-ink-2">
+                <div key={event.uid ?? index} className={['border-b border-line py-3', event.state === 'known' ? 'text-ink-3' : ''].join(' ')}>
+                  <p className="t-body-strong">{event.home ? `gegen ${event.opponent}` : `bei ${event.opponent}`}</p>
+                  <p className={['t-meta', event.state === 'known' ? '' : 'text-ink-2'].join(' ')}>
                     {formatDateShort(event.start)}, {formatTime(event.start)}, {event.home ? 'Heimspiel' : 'Auswärtsspiel'}
+                    {event.state === 'moved' && ', verschoben'}
+                    {event.state === 'known' && ', schon erfasst'}
                   </p>
-                  {event.venue ? (
-                    <p className="t-meta text-ink-2">
-                      {event.venue.name}, {event.venue.city}
-                    </p>
-                  ) : (
+                  {event.state !== 'known' &&
+                    (event.venue ? (
+                      <p className="t-meta text-ink-2">
+                        {event.venue.name}, {event.venue.city}
+                      </p>
+                    ) : event.proposal ? (
+                      <p className="t-meta text-ink-2">
+                        Neue Halle: {event.proposal.name}, {event.proposal.city} ({event.proposal.canton})
+                      </p>
+                    ) : null)}
+                  {event.state !== 'known' && !assigned[event.location] && !(event.venue && event.geo) && (
                     <button
                       type="button"
-                      className="t-meta-strong -mb-2 flex h-11 items-center gap-1 text-accent-pressed"
+                      className={['t-meta-strong -mb-2 flex h-11 items-center gap-1', event.venue || event.proposal ? 'text-ink' : 'text-accent-pressed'].join(' ')}
                       onClick={() => chooseVenue((venue) => setAssigned((prev) => ({ ...prev, [event.location]: venue.id })))}
                     >
-                      Halle zuordnen{event.location ? `: ${event.location}` : ''}
+                      {event.venue || event.proposal ? 'Andere Halle wählen' : `Halle zuordnen${event.location ? `: ${event.location}` : ''}`}
                     </button>
                   )}
                 </div>
               ))}
             </div>
-            {ready.length < events.length && (
+            {events.some((e) => !e.venue && !e.proposal && e.state !== 'known') && (
               <p className="t-meta mt-3 text-ink-2">Termine ohne Halle werden nicht importiert. Eine Zuordnung gilt für alle Termine am selben Ort.</p>
+            )}
+            {newVenues > 0 && (
+              <p className="t-meta mt-3 text-ink-2">
+                {newVenues === 1 ? 'Eine Halle fehlt noch und wird' : `${newVenues} Hallen fehlen noch und werden`} mit dem Standort aus dem Kalender angelegt.
+              </p>
             )}
           </>
         )}
@@ -508,17 +592,39 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     footer = (
       <Button
         variant="primary"
-        disabled={ready.length === 0}
+        disabled={ready.length === 0 || loading}
         onClick={async () => {
-          const count = await addFixtures(
+          setLoading(true)
+          // Fehlende Hallen zuerst anlegen, je Ort nur einmal
+          const created = new Map<string, string>()
+          for (const event of ready) {
+            if (event.venue || created.has(event.location)) continue
+            const p = event.proposal!
+            const venue = await createVenue({ name: p.name, city: p.city, canton: p.canton, kind: 'halle', lat: p.lat, lng: p.lng })
+            created.set(event.location, venue.id)
+          }
+          const result = await addFixtures(
             team.id,
-            ready.map((e) => ({ opponent: e.opponent, home: e.home, start: e.start.toISOString(), venueId: e.venue!.id })),
+            ready.map((e) => ({
+              opponent: e.opponent,
+              home: e.home,
+              start: e.start.toISOString(),
+              venueId: e.venue?.id ?? created.get(e.location)!,
+              externalId: e.uid,
+            })),
           )
-          setNotice(count === 1 ? '1 Spiel importiert.' : `${count} Spiele importiert.${count < ready.length ? ' Bereits erfasste wurden übersprungen.' : ''}`)
+          if (link.trim() && calendarFetchPath(link)) await setTeamCalendar(team.id, normalizeCalendarLink(link))
+          setLoading(false)
+          const parts = [
+            result.added === 1 ? '1 Spiel importiert' : result.added ? `${result.added} Spiele importiert` : '',
+            result.moved ? (result.moved === 1 ? '1 verschobenes nachgeführt' : `${result.moved} verschobene nachgeführt`) : '',
+            created.size ? (created.size === 1 ? '1 Halle angelegt' : `${created.size} Hallen angelegt`) : '',
+          ].filter(Boolean)
+          setNotice(parts.length ? `${parts.join(', ')}.` : 'Nichts Neues im Kalender.')
           back()
         }}
       >
-        {ready.length === 1 ? '1 Spiel importieren' : `${ready.length} Spiele importieren`}
+        {ready.length === 1 ? '1 Spiel übernehmen' : `${ready.length} Spiele übernehmen`}
       </Button>
     )
   }
@@ -559,10 +665,10 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         variant="primary"
         disabled={!ready}
         onClick={async () => {
-          const count = await addFixtures(team.id, [
+          const { added } = await addFixtures(team.id, [
             { opponent: fixture.opponent, home: fixture.home, start: new Date(`${fixture.date}T${fixture.time}`).toISOString(), venueId: fixture.venueId! },
           ])
-          setNotice(count ? 'Spiel erfasst.' : 'Zu dieser Zeit ist bereits ein Spiel erfasst.')
+          setNotice(added ? 'Spiel erfasst.' : 'Zu dieser Zeit ist bereits ein Spiel erfasst.')
           back()
         }}
       >

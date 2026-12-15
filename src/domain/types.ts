@@ -34,6 +34,8 @@ export interface Team {
   label?: string
   /** Von einer Nutzerin oder einem Nutzer erfasst, nicht aus Verbandsdaten */
   custom?: boolean
+  /** Kalender-Abo des Verbands, aus dem der Spielplan kommt */
+  calendarUrl?: string
 }
 
 export interface MatchResult {
@@ -52,6 +54,8 @@ export interface Match {
   /** Anspielzeit als ISO-Zeitstempel */
   start: string
   result?: MatchResult
+  /** Kennung beim Verband, z. B. aus dem Kalender-Abo; erkennt verschobene Spiele */
+  externalId?: string
 }
 
 export interface User {

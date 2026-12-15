@@ -1,9 +1,14 @@
+import { metres } from './geo'
 import type { Venue } from './types'
 
 export interface CalendarEvent {
   start: Date
   summary: string
   location: string
+  /** Koordinaten des Orts, falls der Kalender sie mitliefert */
+  geo?: { lat: number; lng: number }
+  /** Eindeutige Kennung des Termins beim Anbieter, z. B. die Spielnummer */
+  uid?: string
 }
 
 function unescape(value: string) {
@@ -27,7 +32,7 @@ export function parseCalendar(text: string): CalendarEvent[] {
   for (const line of lines) {
     if (line === 'BEGIN:VEVENT') current = {}
     else if (line === 'END:VEVENT') {
-      if (current?.start && current.summary) events.push({ start: current.start, summary: current.summary, location: current.location ?? '' })
+      if (current?.start && current.summary) events.push({ ...current, start: current.start, summary: current.summary, location: current.location ?? '' })
       current = null
     } else if (current) {
       const colon = line.indexOf(':')
@@ -37,12 +42,18 @@ export function parseCalendar(text: string): CalendarEvent[] {
       if (name === 'DTSTART') current.start = parseDate(value) ?? undefined
       if (name === 'SUMMARY') current.summary = unescape(value)
       if (name === 'LOCATION') current.location = unescape(value)
+      if (name === 'UID') current.uid = value.trim()
+      if (name === 'GEO') {
+        const [lat, lng] = value.split(/[;,]/).map(Number)
+        if (Number.isFinite(lat) && Number.isFinite(lng)) current.geo = { lat, lng }
+      }
     }
   }
   return events.sort((a, b) => a.start.getTime() - b.start.getTime())
 }
 
-const FILLER = new Set(['fc', 'uhc', 'hc', 'vbc', 'sc', 'tv', 'bsc', 'sg', 'sv', 'the', 'der', 'die', 'und'])
+// Vereinskürzel und allgemeine Hallenwörter sagen nichts darüber, welcher Verein oder welche Halle gemeint ist
+const FILLER = new Set(['fc', 'uhc', 'hc', 'vbc', 'sc', 'tv', 'bsc', 'sg', 'sv', 'the', 'der', 'die', 'und', 'sporthalle', 'turnhalle', 'halle', 'dreifachsporthalle', 'mehrzweckhalle', 'sportanlage', 'sportzentrum', 'stadion', 'arena', 'stiftung'])
 
 export function normalize(text: string) {
   return text
@@ -73,8 +84,21 @@ export function readFixture(summary: string, teamName: string): { opponent: stri
   return { opponent: home ? second : first, home }
 }
 
-/** Sucht die Halle zu einem Ortstext aus dem Kalender */
-export function findVenue(location: string, venues: Venue[]): Venue | null {
+/** Liegt eine bekannte Halle so nahe, ist es dieselbe */
+const SAME_PLACE_M = 150
+/** Bis zu dieser Distanz genügt ein gemeinsames Wort im Namen («Buchholz») */
+const NEARBY_M = 1000
+
+/** Sucht die Halle zu einem Termin: zuerst über die Koordinaten, sonst über den Ortstext */
+export function findVenue(location: string, venues: Venue[], geo?: { lat: number; lng: number }): Venue | null {
+  if (geo) {
+    // Koordinaten verschiedener Quellen liegen oft einige hundert Meter auseinander
+    const near = venues
+      .map((venue) => ({ venue, d: metres(venue, geo) }))
+      .filter((v) => v.d < SAME_PLACE_M || (v.d < NEARBY_M && overlap(v.venue.name, location) > 0))
+      .sort((a, b) => a.d - b.d)[0]
+    if (near) return near.venue
+  }
   if (!location.trim()) return null
   const text = normalize(location)
   let best: Venue | null = null
@@ -90,4 +114,17 @@ export function findVenue(location: string, venues: Venue[]): Venue | null {
     }
   }
   return bestScore >= 1 ? best : null
+}
+
+/** Halle aus einem Ortstext wie «Unihoc Arena, Biglen» */
+export function venueFromLocation(location: string): { name: string; city: string } {
+  const parts = location.split(',').map((p) => p.trim()).filter(Boolean)
+  if (parts.length >= 2) {
+    // Strasse oder Postleitzahl vor dem Ort weglassen
+    const city = parts[parts.length - 1].replace(/^\d{4}\s+/, '')
+    return { name: parts[0], city }
+  }
+  // Ohne Komma: Der Ort steht oft am Ende des Namens («Dreifachsporthalle Kantonsschule Zug»)
+  const words = location.trim().split(/\s+/)
+  return { name: location.trim(), city: words.length > 1 ? words[words.length - 1] : location.trim() }
 }

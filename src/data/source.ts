@@ -32,6 +32,14 @@ export interface FixtureInput {
   home: boolean
   start: string
   venueId: string
+  /** Kennung beim Verband; ein bekanntes Spiel wird nachgeführt statt doppelt erfasst */
+  externalId?: string
+}
+
+export interface FixtureResult {
+  added: number
+  /** Bekannte Spiele mit neuer Zeit oder Halle */
+  moved: number
 }
 
 /**
@@ -73,8 +81,10 @@ export interface DataSource {
   createTeam(input: TeamInput): Promise<Team>
   /** Festhalten, ob die angemeldete Person in einem Team spielt */
   setMyTeam(teamId: string, member: boolean): Promise<void>
-  /** Spiele eines Teams erfassen; gibt die Anzahl neuer Spiele zurück */
-  addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<number>
+  /** Spiele eines Teams erfassen oder nachführen */
+  addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult>
+  /** Kalender-Abo am Team hinterlegen */
+  setTeamCalendar(teamId: string, url: string): Promise<void>
   inviteToTeam(teamId: string, userIds: string[]): Promise<TeamInvite[]>
   /** Auf die Einladung in ein Team antworten; beitreten heisst dort spielen */
   answerTeamInvite(teamId: string, join: boolean): Promise<void>

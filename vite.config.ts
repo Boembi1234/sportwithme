@@ -4,6 +4,16 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  server: {
+    // Wie die Weiterleitung in netlify.toml
+    proxy: {
+      '/kalender/swissunihockey': {
+        target: 'https://swissunihockey-api.azurewebsites.net',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kalender\/swissunihockey/, '/api/ExternalCalendarAPI'),
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

@@ -5,6 +5,14 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Kalender-Abos von Verbänden: Browser dürfen diese Server nicht direkt abfragen.
+# Nur bekannte Anbieter, damit die Seite kein offener Proxy wird.
+[[redirects]]
+  from = "/kalender/swissunihockey/*"
+  to = "https://swissunihockey-api.azurewebsites.net/api/ExternalCalendarAPI/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

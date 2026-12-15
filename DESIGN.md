@@ -362,3 +362,10 @@ Feed belebt:
 - **Kartenwahl**: Karte 240 px hoch, Radius 12, feste Nadel in Stempelrot in der Mitte; man schiebt die Karte, nicht die Nadel.
 - **Hinweis nach einer Aktion** («5 Spiele importiert.»): Meta-Text auf Fläche `surface`, Radius 12, direkt unter dem Kopf. Kein Akzent, kein Icon.
 - **Meine Teams** im Profil: Zeilen mit Sport-Icon, Team und Liga, darunter ein Sekundärknopf «Team hinzufügen». Mitspielende haben wie überall den schwarzen Avatar.
+
+## Änderungen: Kalender-Abo
+
+- **Import-Schritt**: oben das Feld «Kalender-Link» mit Sekundärknopf «Kalender abrufen». Datei und eingefügter Text sind die Ausnahme und liegen eingeklappt darunter («Ohne Link: Datei oder Text»).
+- **Termin-Zeile**: Gegner in `body-strong`, darunter Datum, Zeit, Heim oder Auswärts, dann die Halle. Eine Halle, die angelegt wird, heisst «Neue Halle: Name, Ort (Kanton)» in Tinte-2, mit Textknopf «Andere Halle wählen» in Tinte. Schon erfasste, unveränderte Termine stehen ganz in Tinte-3; verschobene tragen «verschoben» in der Meta-Zeile.
+- **Primärknopf** nennt, was passiert: «12 Spiele übernehmen». Die Rückmeldung danach sagt dasselbe: «12 Spiele importiert, 6 Hallen angelegt.»
+- **Team-Seite**: Mit hinterlegtem Abo wird «Spielplan aktualisieren» zum schwarzen Knopf, weil das die häufigste Handlung ist; «Spiel erfassen» bleibt sekundär.

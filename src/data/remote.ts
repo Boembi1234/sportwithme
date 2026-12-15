@@ -13,7 +13,7 @@ import type {
   User,
   Venue,
 } from '../domain/types'
-import type { DataSource, FixtureInput, ReportInput, TeamInput, VenueInput } from './source'
+import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -41,8 +41,16 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getTeams() {
-    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by').limit(10000)).map(
-      (t): Team => ({ id: t.id, name: t.name, label: t.label ?? undefined, leagueId: t.league_id, venueId: t.venue_id, custom: t.created_by != null }),
+    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url').limit(10000)).map(
+      (t): Team => ({
+        id: t.id,
+        name: t.name,
+        label: t.label ?? undefined,
+        leagueId: t.league_id,
+        venueId: t.venue_id,
+        custom: t.created_by != null,
+        calendarUrl: t.calendar_url ?? undefined,
+      }),
     )
   }
 
@@ -68,7 +76,7 @@ export class RemoteDataSource implements DataSource {
       const page = rows(
         await this.db
           .from('matches')
-          .select('id, league_id, home_team_id, away_team_id, venue_id, start_at, result_home, result_away, result_note')
+          .select('id, league_id, home_team_id, away_team_id, venue_id, start_at, result_home, result_away, result_note, external_id')
           .order('start_at')
           .range(from, from + 999),
       )
@@ -81,6 +89,7 @@ export class RemoteDataSource implements DataSource {
           venueId: m.venue_id,
           start: new Date(m.start_at).toISOString(),
           result: result(m),
+          externalId: m.external_id ?? undefined,
         })),
       )
       if (page.length < 1000) return all
@@ -193,9 +202,27 @@ export class RemoteDataSource implements DataSource {
     else rows(await this.db.from('team_members').delete().eq('team_id', teamId).eq('user_id', this.me))
   }
 
-  async addFixtures(teamId: string, fixtures: FixtureInput[]) {
+  async setTeamCalendar(teamId: string, url: string) {
+    rows(await this.db.from('teams').update({ calendar_url: url }).eq('id', teamId))
+  }
+
+  async addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult> {
     const teams = await this.getTeams()
     const team = teams.find((t) => t.id === teamId)!
+    const ids = fixtures.flatMap((f) => (f.externalId ? [f.externalId] : []))
+    const known = ids.length
+      ? rows(await this.db.from('matches').select('id, external_id, start_at, venue_id').in('external_id', ids))
+      : []
+    // Bekannte Spiele aus dem Abo: Zeit und Halle nachführen
+    let moved = 0
+    for (const match of known) {
+      const again = fixtures.find((f) => f.externalId === match.external_id)!
+      if (new Date(match.start_at).getTime() === new Date(again.start).getTime() && match.venue_id === again.venueId) continue
+      rows(await this.db.from('matches').update({ start_at: again.start, venue_id: again.venueId }).eq('id', match.id))
+      moved += 1
+    }
+    const knownIds = new Set(known.map((m) => m.external_id as string))
+    fixtures = fixtures.filter((f) => !f.externalId || !knownIds.has(f.externalId))
     const existing = rows(await this.db.from('matches').select('start_at').or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)).map((m) =>
       new Date(m.start_at).getTime(),
     )
@@ -221,12 +248,13 @@ export class RemoteDataSource implements DataSource {
         away_team_id: fixture.home ? opponent.id : teamId,
         venue_id: fixture.venueId,
         start_at: fixture.start,
+        external_id: fixture.externalId ?? null,
         created_by: this.me,
       })
     }
     if (newTeams.length) rows(await this.db.from('teams').insert(newTeams))
     if (matches.length) rows(await this.db.from('matches').insert(matches))
-    return matches.length
+    return { added: matches.length, moved }
   }
 
   async inviteToTeam(teamId: string, userIds: string[]) {

@@ -31,6 +31,8 @@ Weitere Befehle:
 | `npm test` | Tests für Punkteregeln, Spielberichte, Kalender-Import und Pin-Gruppierung |
 | `npm run mock` | Spiele, Check-ins, Zusagen und Spielberichte neu erzeugen |
 | `npm run venues` | Sportanlagen des Kantons Zürich aus OpenStreetMap laden |
+| `node scripts/generate-canton-shapes.mjs` | Kantonsflächen für die Kantonsbestimmung aus Koordinaten |
+| `node scripts/generate-setup.mjs` | `supabase/setup.sql` aus Schema und Stammdaten erzeugen |
 | `node scripts/generate-cantons.mjs` | Kantonsumrisse für die Schweizer Karte neu erzeugen |
 
 Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
@@ -180,14 +182,26 @@ Vereine, Teams und Spielplan
   demselben Namen. Es gibt keine Rollen, keine Dublettenprüfung über
   Tippfehler hinweg, kein Bearbeiten und kein Löschen von Erfasstem
   (ausser «Demo zurücksetzen»).
-- Der Kalender-Import liest Datum, Titel («Heim - Gast») und Ort. Ein
-  Kalender-Link lässt sich ohne Backend nicht abrufen, darum Datei oder
-  eingefügter Text. Zeiten ohne Zeitzone gelten als Schweizer Zeit,
-  wiederkehrende Termine werden nicht aufgelöst. Orte werden nur einer
-  Halle zugeordnet, wenn ihr ganzer Name im Ortstext steht; den Rest
-  ordnet man einmal von Hand zu. Einzelne Termine lassen sich
-  vor dem Import nicht abwählen; ein Training im Kalender würde als Spiel
-  importiert.
+- Kalender-Abo: Den Link des Verbands (`webcal://…`) fügt man ein, die
+  App holt den Kalender über die eigene Seite ab (`/kalender/…`,
+  Weiterleitung in `netlify.toml`, im Entwicklungsserver in
+  `vite.config.ts`). Browser dürften den Verbandsserver nicht direkt
+  abfragen. Freigeschaltet ist nur swiss unihockey; weitere Verbände
+  brauchen je eine Regel. Der Link bleibt am Team, «Spielplan
+  aktualisieren» holt ihn erneut. Ein automatischer Abgleich im
+  Hintergrund fehlt.
+- Der Import liest Datum, Titel («Heim - Gast»), Ort, Koordinaten und die
+  Spielnummer. Hallen werden über die Koordinaten zugeordnet (unter 150 m,
+  bis 1 km bei gleichem Namen), sonst über den Namen. Fehlende Hallen
+  legt die App mit Standort und Kanton aus dem Kalender an. Über die
+  Spielnummer erkennt sie schon erfasste und verschobene Spiele; abgesagte
+  Spiele, die aus dem Kalender verschwinden, bleiben stehen.
+- Ohne Link geht es mit Datei oder eingefügtem Text. Zeiten ohne Zeitzone
+  gelten als Schweizer Zeit, wiederkehrende Termine werden nicht
+  aufgelöst. Einzelne Termine lassen sich vor dem Import nicht abwählen;
+  ein Training im Kalender würde als Spiel importiert.
+- Die erfundenen Beispielspiele bleiben neben importierten echten Spielen
+  stehen, auch wenn dieselben Teams beteiligt sind.
 - Hallen aus OpenStreetMap: `npm run venues` lädt die benannten
   Sportanlagen des Kantons Zürich und schreibt sie nach
   `src/data/mock/venues-osm.json` (Daten © OpenStreetMap-Mitwirkende,

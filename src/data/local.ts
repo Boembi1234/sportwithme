@@ -2,7 +2,7 @@ import type { TeamInvite, Applause, Attendance, Invitation, InvitationStatus, Ch
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
-import type { DataSource, FixtureInput, ReportInput, TeamInput, VenueInput } from './source'
+import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -48,6 +48,8 @@ interface StoredState {
   /** Teams, in denen ich spiele; ohne Eintrag gelten die Beispieldaten */
   myTeamIds?: string[]
   teamInvites?: TeamInvite[]
+  /** Kalender-Abos je Team */
+  calendars?: Record<string, string>
 }
 
 interface Custom {
@@ -125,7 +127,7 @@ export class LocalDataSource implements DataSource {
         // beginnt die Demo deshalb mit den Ausgangsdaten.
         if (state.anchor === dayKey(this.anchor)) return state
         // Selbst Erfasstes hängt nicht an der Woche und bleibt erhalten
-        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites }
+        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites, calendars: state.calendars }
         this.save(next)
         return next
       }
@@ -156,7 +158,13 @@ export class LocalDataSource implements DataSource {
     return [...(leaguesJson as League[]), ...this.custom().leagues]
   }
   async getTeams() {
-    return [...(teamsJson as Team[]), ...this.custom().teams]
+    const calendars = this.load().calendars ?? {}
+    return [...(teamsJson as Team[]), ...this.custom().teams].map((t) => (calendars[t.id] ? { ...t, calendarUrl: calendars[t.id] } : t))
+  }
+
+  async setTeamCalendar(teamId: string, url: string) {
+    const state = this.load()
+    this.save({ ...state, calendars: { ...state.calendars, [teamId]: url } })
   }
   async getUsers() {
     const state = this.load()
@@ -211,7 +219,7 @@ export class LocalDataSource implements DataSource {
     this.save({ ...state, myTeamIds: [...ids] })
   }
 
-  async addFixtures(teamId: string, fixtures: FixtureInput[]) {
+  async addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult> {
     const state = this.load()
     const custom = this.custom(state)
     const teams = await this.getTeams()
@@ -219,7 +227,16 @@ export class LocalDataSource implements DataSource {
     const existing = await this.getMatches()
     const newTeams: Team[] = []
     const matches: Match[] = []
+    // Bekannte Spiele aus dem Abo: Zeit und Halle nachführen
+    let moved = 0
+    const updated = custom.matches.map((m) => {
+      const again = fixtures.find((f) => f.externalId && f.externalId === m.externalId)
+      if (!again || (again.start === m.start && again.venueId === m.venueId)) return m
+      moved += 1
+      return { ...m, start: again.start, venueId: again.venueId }
+    })
     for (const fixture of fixtures) {
+      if (fixture.externalId && existing.some((m) => m.externalId === fixture.externalId)) continue
       // Dasselbe Team zur selben Zeit: Das Spiel ist schon erfasst
       const taken = [...existing, ...matches].some(
         (m) => m.start === fixture.start && (m.homeTeamId === teamId || m.awayTeamId === teamId),
@@ -239,10 +256,11 @@ export class LocalDataSource implements DataSource {
         awayTeamId: fixture.home ? opponent.id : teamId,
         venueId: fixture.venueId,
         start: fixture.start,
+        externalId: fixture.externalId,
       })
     }
-    this.save({ ...state, custom: { ...custom, teams: [...custom.teams, ...newTeams], matches: [...custom.matches, ...matches] } })
-    return matches.length
+    this.save({ ...state, custom: { ...custom, teams: [...custom.teams, ...newTeams], matches: [...updated, ...matches] } })
+    return { added: matches.length, moved }
   }
 
   async inviteToTeam(teamId: string, userIds: string[]) {

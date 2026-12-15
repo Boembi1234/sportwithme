@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dataSource } from '../data'
-import type { FixtureInput, ReportInput, TeamInput, VenueInput } from '../data/source'
+import type { FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from '../data/source'
 import type { Team, Venue } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
@@ -18,7 +18,8 @@ interface AppData {
   /** Team erfassen und ihm gleich beitreten */
   createTeam(input: TeamInput): Promise<Team>
   setMyTeam(teamId: string, member: boolean): Promise<void>
-  addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<number>
+  addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult>
+  setTeamCalendar(teamId: string, url: string): Promise<void>
   inviteToTeam(teamId: string, userIds: string[]): Promise<void>
   answerTeamInvite(teamId: string, join: boolean): Promise<void>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
@@ -117,6 +118,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return count
   }, [])
 
+  const setTeamCalendar = useCallback(async (teamId: string, url: string) => {
+    await dataSource.setTeamCalendar(teamId, url)
+    setRaw(await loadAll())
+  }, [])
+
   const inviteToTeam = useCallback(async (teamId: string, userIds: string[]) => {
     await dataSource.inviteToTeam(teamId, userIds)
     setRaw(await loadAll())
@@ -137,8 +143,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, answerTeamInvite, reset } : null),
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, inviteToTeam, answerTeamInvite, reset],
+    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, reset } : null),
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem
