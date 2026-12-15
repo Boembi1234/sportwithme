@@ -254,6 +254,32 @@ grant select, insert, delete on public.team_members, public.attendances, public.
 grant select, insert on public.check_ins to authenticated;
 grant select, insert, update on public.reports, public.invitations, public.team_invites to authenticated;
 
+-- Absicherung: Hilfsfunktionen in ein Schema, das die Daten-Schnittstelle
+-- nicht anbietet. Die Regeln oben verweisen weiter auf dieselben Funktionen.
+create schema if not exists private;
+alter function public.is_friend(uuid) set schema private;
+alter function public.plays_for(text) set schema private;
+alter function public.handle_new_user() set schema private;
+revoke all on function private.is_friend(uuid), private.plays_for(text), private.handle_new_user() from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.is_friend(uuid), private.plays_for(text) to authenticated;
+
+-- Indizes für die häufigsten Abfragen
+create index if not exists attendances_match on public.attendances (match_id);
+create index if not exists check_ins_match on public.check_ins (match_id);
+create index if not exists reports_match on public.reports (match_id);
+create index if not exists applause_match on public.applause (match_id);
+create index if not exists invitations_to on public.invitations (to_user_id);
+create index if not exists invitations_match on public.invitations (match_id);
+create index if not exists team_invites_to on public.team_invites (to_user_id);
+create index if not exists team_invites_from on public.team_invites (from_user_id);
+create index if not exists team_members_user on public.team_members (user_id);
+create index if not exists friendships_friend on public.friendships (friend_id);
+create index if not exists matches_home on public.matches (home_team_id);
+create index if not exists matches_away on public.matches (away_team_id);
+create index if not exists matches_venue on public.matches (venue_id);
+create index if not exists teams_league on public.teams (league_id);
+
 -- Startdaten
 insert into public.venues (id, name, city, canton, kind, lat, lng, created_by) values
   ('letzigrund', 'Stadion Letzigrund', 'Zürich', 'ZH', 'stadion', 47.3828, 8.504, null),
