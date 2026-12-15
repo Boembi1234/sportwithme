@@ -1,0 +1,81 @@
+import { formatTime } from '../domain/dates'
+import { POINTS } from '../domain/scoring'
+import type { MatchInfo } from '../domain/world'
+import { AvatarStack, type Person } from './Avatar'
+import { BonusTag } from './BonusTag'
+import { SportIcon } from './SportIcon'
+
+function firstName(name: string) {
+  return name.split(' ')[0]
+}
+
+function list(names: string[]) {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} und ${names[names.length - 1]}`
+}
+
+/** "Lena spielt. Du und Luca gehen hin." */
+export function friendsSentence(info: MatchInfo): string {
+  const parts: string[] = []
+  const playing = info.friendsPlaying.map((u) => firstName(u.name))
+  if (playing.length > 0) parts.push(`${list(playing)} ${playing.length === 1 ? 'spielt' : 'spielen'}.`)
+  const going = [...(info.iGo ? ['Du'] : []), ...info.friendsGoing.map((u) => firstName(u.name))]
+  if (going.length === 1) parts.push(`${going[0]} ${info.iGo ? 'gehst' : 'geht'} hin.`)
+  if (going.length > 1) parts.push(`${list(going)} gehen hin.`)
+  return parts.join(' ')
+}
+
+export function matchPeople(info: MatchInfo): Person[] {
+  return [
+    ...info.friendsPlaying.map((user) => ({ user, playing: true })),
+    ...info.friendsGoing.map((user) => ({ user, playing: false })),
+  ]
+}
+
+interface MatchRowProps {
+  info: MatchInfo
+  /** Im Hallen-Sheet steht die Halle schon im Titel */
+  hideVenue?: boolean
+  /** Zeigt aus, wer spielt und hingeht, und was neu wäre */
+  detailed?: boolean
+  onSelect?(): void
+}
+
+/** Spielplan-Zeile: Zeit links, Heim über Gast, Halle und Liga darunter. */
+export function MatchRow({ info, hideVenue = false, detailed = false, onSelect }: MatchRowProps) {
+  const people = matchPeople(info)
+  const sentence = detailed ? friendsSentence(info) : ''
+  const Tag = onSelect ? 'button' : 'div'
+
+  return (
+    <Tag
+      {...(onSelect ? { type: 'button' as const, onClick: onSelect } : {})}
+      // Haarlinie beginnt an der Textkante (16 + 48 + 12), nicht am Bildschirmrand
+      className="relative flex w-full items-start gap-3 px-4 py-3 text-left after:absolute after:bottom-0 after:left-19 after:right-0 after:h-px after:bg-line last:after:hidden active:bg-surface"
+    >
+      <span className="flex w-12 shrink-0 flex-col gap-1">
+        <time dateTime={info.match.start} className="t-body-strong tabular">
+          {formatTime(info.start)}
+        </time>
+        <SportIcon sport={info.sport} size={20} className="text-ink-2" />
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span className="t-body-strong block truncate">{info.home.name}</span>
+        <span className="t-body-strong block truncate">{info.away.name}</span>
+        <span className="t-meta mt-0.5 block truncate text-ink-2">
+          {hideVenue ? info.league.name : `${info.venue.name}, ${info.league.name}`}
+        </span>
+        {sentence && <span className="t-meta mt-1 block text-ink">{sentence}</span>}
+        {detailed && (info.fresh.sport || info.fresh.league) && (
+          <span className="mt-2 flex flex-wrap gap-2">
+            {info.fresh.sport && <BonusTag label="Neue Sportart" points={POINTS.newSport} />}
+            {info.fresh.league && <BonusTag label="Neue Liga" points={POINTS.newLeague} />}
+          </span>
+        )}
+      </span>
+
+      <AvatarStack people={people} />
+    </Tag>
+  )
+}

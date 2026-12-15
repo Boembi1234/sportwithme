@@ -1,0 +1,9 @@
+[
+  { "id": "me", "name": "Robin Keller", "initials": "RK", "teamIds": [], "isMe": true },
+  { "id": "lena", "name": "Lena Meier", "initials": "LM", "teamIds": ["jets-f"] },
+  { "id": "jonas", "name": "Jonas Frei", "initials": "JF", "teamIds": ["redstar"] },
+  { "id": "sara", "name": "Sara Hofmann", "initials": "SH", "teamIds": ["volero"] },
+  { "id": "luca", "name": "Luca Baumann", "initials": "LB", "teamIds": [] },
+  { "id": "nina", "name": "Nina Schmid", "initials": "NS", "teamIds": [] },
+  { "id": "tim", "name": "Tim Widmer", "initials": "TW", "teamIds": [] }
+]

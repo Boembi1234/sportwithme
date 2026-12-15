@@ -1,0 +1,36 @@
+[
+  { "id": "letzigrund", "name": "Stadion Letzigrund", "city": "Zürich", "canton": "ZH", "kind": "stadion", "lat": 47.3828, "lng": 8.5040 },
+  { "id": "saalsporthalle", "name": "Saalsporthalle", "city": "Zürich", "canton": "ZH", "kind": "halle", "lat": 47.3577, "lng": 8.5218 },
+  { "id": "hardau", "name": "Sporthalle Hardau", "city": "Zürich", "canton": "ZH", "kind": "halle", "lat": 47.3797, "lng": 8.5080 },
+  { "id": "utogrund", "name": "Sportanlage Utogrund", "city": "Zürich", "canton": "ZH", "kind": "stadion", "lat": 47.3768, "lng": 8.4998 },
+  { "id": "heerenschuerli", "name": "Sportanlage Heerenschürli", "city": "Zürich", "canton": "ZH", "kind": "stadion", "lat": 47.4078, "lng": 8.5818 },
+  { "id": "imbirch", "name": "Sporthalle Im Birch", "city": "Zürich", "canton": "ZH", "kind": "halle", "lat": 47.4146, "lng": 8.5362 },
+  { "id": "brunau", "name": "Sportanlage Allmend Brunau", "city": "Zürich", "canton": "ZH", "kind": "stadion", "lat": 47.3540, "lng": 8.5230 },
+  { "id": "hoenggerberg", "name": "Sportplatz Hönggerberg", "city": "Zürich", "canton": "ZH", "kind": "stadion", "lat": 47.4070, "lng": 8.5010 },
+
+  { "id": "ruebisbach", "name": "Sporthalle Ruebisbach", "city": "Kloten", "canton": "ZH", "kind": "halle", "lat": 47.4480, "lng": 8.5790 },
+  { "id": "hueenerweid", "name": "Sporthalle Hüenerweid", "city": "Dietlikon", "canton": "ZH", "kind": "halle", "lat": 47.4250, "lng": 8.6190 },
+  { "id": "hirslen", "name": "Sporthalle Hirslen", "city": "Bülach", "canton": "ZH", "kind": "halle", "lat": 47.5150, "lng": 8.5370 },
+  { "id": "urdorf", "name": "Zentrumshalle", "city": "Urdorf", "canton": "ZH", "kind": "halle", "lat": 47.3850, "lng": 8.4250 },
+  { "id": "dornau", "name": "Sportanlage Dornau", "city": "Dietikon", "canton": "ZH", "kind": "stadion", "lat": 47.4100, "lng": 8.4080 },
+  { "id": "buchholz", "name": "Sporthalle Buchholz", "city": "Uster", "canton": "ZH", "kind": "halle", "lat": 47.3555, "lng": 8.7275 },
+  { "id": "kirchwies", "name": "Sporthalle Kirchwies", "city": "Egg", "canton": "ZH", "kind": "halle", "lat": 47.3010, "lng": 8.6900 },
+  { "id": "farlifang", "name": "Sporthalle Farlifang", "city": "Zumikon", "canton": "ZH", "kind": "halle", "lat": 47.3320, "lng": 8.6240 },
+  { "id": "frohberg", "name": "Sporthalle Frohberg", "city": "Stäfa", "canton": "ZH", "kind": "halle", "lat": 47.2440, "lng": 8.7300 },
+  { "id": "moos", "name": "Sportanlage Moos", "city": "Wettswil", "canton": "ZH", "kind": "stadion", "lat": 47.3420, "lng": 8.4750 },
+  { "id": "schwarz", "name": "Sporthalle Schwarz", "city": "Rüti", "canton": "ZH", "kind": "halle", "lat": 47.2590, "lng": 8.8510 },
+
+  { "id": "schuetzenwiese", "name": "Stadion Schützenwiese", "city": "Winterthur", "canton": "ZH", "kind": "stadion", "lat": 47.5013, "lng": 8.7178 },
+  { "id": "axa", "name": "AXA Arena", "city": "Winterthur", "canton": "ZH", "kind": "halle", "lat": 47.4958, "lng": 8.7462 },
+  { "id": "eulachhalle", "name": "Eulachhalle", "city": "Winterthur", "canton": "ZH", "kind": "halle", "lat": 47.5027, "lng": 8.7125 },
+  { "id": "oberseen", "name": "Sporthalle Oberseen", "city": "Winterthur", "canton": "ZH", "kind": "halle", "lat": 47.4830, "lng": 8.7640 },
+
+  { "id": "bbc", "name": "BBC Arena", "city": "Schaffhausen", "canton": "SH", "kind": "halle", "lat": 47.7185, "lng": 8.6565 },
+  { "id": "esp", "name": "Stadion Esp", "city": "Baden", "canton": "AG", "kind": "stadion", "lat": 47.4440, "lng": 8.2900 },
+  { "id": "goeasy", "name": "GoEasy Arena", "city": "Siggenthal Station", "canton": "AG", "kind": "halle", "lat": 47.5180, "lng": 8.2390 },
+  { "id": "gruenfeld", "name": "Stadion Grünfeld", "city": "Rapperswil-Jona", "canton": "SG", "kind": "stadion", "lat": 47.2290, "lng": 8.8370 },
+  { "id": "guettingersreuti", "name": "Sporthalle Güttingersreuti", "city": "Weinfelden", "canton": "TG", "kind": "halle", "lat": 47.5700, "lng": 9.0950 },
+  { "id": "loehracker", "name": "Sporthalle Löhracker", "city": "Aadorf", "canton": "TG", "kind": "halle", "lat": 47.4930, "lng": 8.9000 },
+  { "id": "chrummen", "name": "Sportanlage Chrummen", "city": "Freienbach", "canton": "SZ", "kind": "stadion", "lat": 47.2010, "lng": 8.7570 },
+  { "id": "altendorf", "name": "Mehrzweckhalle Altendorf", "city": "Altendorf", "canton": "SZ", "kind": "halle", "lat": 47.1900, "lng": 8.8320 }
+]

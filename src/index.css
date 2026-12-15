@@ -1,0 +1,154 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+/*
+ * Design-Tokens aus DESIGN.md. Die Tailwind-Vorgaben für Farben, Schrift,
+ * Radien und Schatten sind entfernt, damit nur das System verfügbar ist.
+ */
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-surface: #f3f4f5;
+  --color-line: #e6e7e9;
+  --color-ink: #000000;
+  --color-ink-2: #62666d;
+  --color-ink-3: #a3a7ad;
+  --color-accent: #e4002b;
+  --color-accent-pressed: #bc0023;
+  --color-accent-tint: #fdebee;
+  --color-scrim: rgb(0 0 0 / 0.32);
+
+  --font-*: initial;
+  --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.16);
+  --shadow-sheet: 0 -2px 16px rgb(0 0 0 / 0.1);
+
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Schriftrollen: feste Grössen, keine Zwischenwerte */
+@utility t-numeral {
+  font-size: 40px;
+  line-height: 40px;
+  font-weight: 700;
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+}
+@utility t-display {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  font-stretch: 88%;
+}
+@utility t-title {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  font-stretch: 88%;
+}
+@utility t-body-strong {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  font-stretch: 100%;
+}
+@utility t-body {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  font-stretch: 100%;
+}
+@utility t-meta {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+  font-stretch: 100%;
+}
+@utility t-meta-strong {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  font-stretch: 100%;
+}
+@utility t-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  font-stretch: 100%;
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Karte: Bedienelemente von MapLibre an das System angleichen */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 0 8px 8px 0;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-float);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Quellenhinweis der Karte über dem eingeklappten Sheet halten */
+.maplibregl-ctrl-bottom-left {
+  bottom: var(--map-inset-bottom, 0px);
+}

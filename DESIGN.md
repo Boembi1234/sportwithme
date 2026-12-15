@@ -1,6 +1,7 @@
 # Sportwithme – Designsystem
 
-Stand: Entwurf zur Freigabe. Referenzbreite 390 px, mobile-first, nur heller Modus.
+Stand: freigegeben, nach dem Bau des Karten-Screens nachgeführt (siehe
+Abschnitt 12). Referenzbreite 390 px, mobile-first, nur heller Modus.
 
 ## 1. Leitidee
 
@@ -61,8 +62,8 @@ Zweck – «Grasshopper Club Zürich» und «Kloten-Dietlikon Jets» passen so b
 | Rolle | Grösse / Zeile | Stärke | Breite | Einsatz |
 |---|---|---|---|---|
 | `numeral` | 40 / 40 | 700 | 88 | Punktestand, Punktesumme nach Check-in |
-| `display` | 28 / 32 | 700 | 88 | Screen-Titel, Teams im Spiel-Detail |
-| `title` | 20 / 24 | 700 | 88 | Sheet-Titel, Abschnittstitel |
+| `display` | 28 / 32 | 700 | 88 | Screen-Titel (Profil, Feed), Teams im Spiel-Detail |
+| `title` | 20 / 24 | 700 | 88 | Sheet-Titel, Abschnittstitel, Tagesüberschrift über der Karte |
 | `body-strong` | 16 / 22 | 600 | 100 | Teamnamen in Zeilen, Buttons, Namen |
 | `body` | 16 / 22 | 400 | 100 | Fliesstext |
 | `meta` | 14 / 18 | 400 | 100 | Zweite Zeile: Halle, Liga, Zeitstempel (`ink-2`) |
@@ -86,7 +87,7 @@ Feste Grössen: 12, 14, 16, 20, 28, 40. Keine Zwischenwerte.
 | Seitenrand | 16 |
 | Abstand Icon/Avatar zu Text | 12 |
 | Zeile einzeilig | min. 56 hoch |
-| Spielplan-Zeile | 76 hoch (12 oben/unten) |
+| Spielplan-Zeile | 88 hoch (12 oben/unten, drei Textzeilen) |
 | Zwischen Abschnitten | 32 |
 | Abschnittstitel zu Inhalt | 12 |
 | Tippfläche | min. 44 × 44, auch wenn das Icon 24 ist |
@@ -160,16 +161,24 @@ Teams in `body-strong`, dritte Zeile `meta`. Rechts Avatar-Stapel der
 Freunde. Randlos, Haarlinie ab Textkante. Ganze Zeile ist Tippfläche.
 
 **Pin.** Ein Pin pro Halle und Tag. Weisser Kreis 40 px, Sport-Icon in
-`ink`, Schatten `float`. Mehrere Spiele in der Halle: Zahl statt Icon.
-Freunde dabei: ein Avatar 20 px überlappt unten rechts. Gewählt: rot
-gefüllt, weisses Icon, 48 px.
+`ink`, Schatten `float`, Tippfläche 48. Mehrere Spiele in der Halle: Zahl
+statt Icon. Freunde dabei: bis zu zwei Avatare 24 px rechts unten neben dem
+Kreis, damit das Icon frei bleibt. Gewählt: rot gefüllt, weisses Icon, 48 px.
 
-**Bottom Sheet.** Weiss, Radius `lg` oben, Griff 36 × 4 in `line`. Drei
-Zustände: Peek (Zähler «9 Spiele am Samstag»), halb (Halle mit ihren
-Spielen), voll (Spiel-Detail). Der Hintergrund wird nur im Zustand «voll»
+Würden sich Pins beim aktuellen Zoom überdecken (unter 44 px Abstand),
+werden sie zu einem Pin mit der Summe der Spiele zusammengefasst. Antippen
+zoomt hinein, bis die Hallen einzeln stehen. Die gewählte Halle wird nie
+zusammengefasst.
+
+**Bottom Sheet.** Weiss, Radius `lg` oben, Griff 36 × 4 in `line`. Über der
+Karte drei Zustände: Peek 76 px (Zähler «13 Spiele», darunter «in 12 Hallen,
+5 mit Freunden»), Liste (78 % der Kartenhöhe) und Halle (so hoch wie ihr
+Inhalt, höchstens 72 %). Gezogen wird am Kopf, der Inhalt scrollt selbst.
+Das Spiel-Detail öffnet sich als volles Sheet; nur dann wird der Hintergrund
 abgedunkelt (`rgba(0,0,0,.32)`).
 
-**Datumsstreifen.** 14 Tage, horizontal scrollbar. Zelle 48 × 60: Wochentag
+**Datumsstreifen.** 14 Tage, horizontal scrollbar. Zelle 52 × 64 (bei 390 px
+ist der achte Tag angeschnitten und zeigt, dass es weitergeht): Wochentag
 (`caption`, `ink-2`), Tag (`body-strong`). Gewählt: schwarzer Kreis 36 px,
 weisse Zahl. Tage mit Freunden bekommen einen Punkt 4 px in `ink` darunter.
 
@@ -186,8 +195,9 @@ Halle»). Beschriftung sagt, was passiert; der Zustand danach heisst gleich
 («Einchecken» → «Eingecheckt»).
 
 **Avatar.** Kreis, Initialen in `caption` 600 auf `surface`. Grössen 24, 36,
-64. Stapel überlappt um 8, höchstens drei, danach «+2» als Text. Wer selbst
-spielt, trägt einen schwarzen Ring 2 px; wer zuschaut, keinen.
+64. Stapel überlappt um 8 (auf Pins um 4), höchstens drei, danach «+2» als
+Text. Wer selbst spielt, ist invertiert (schwarz, weisse Initialen); wer
+zuschaut, grau. Ein Ring war bei 24 px auf der Karte nicht zu erkennen.
 
 **Kennzahl.** Label in `meta` (`ink-2`), Wert in `title` darunter. In Reihe
 mit gleich breiten Spalten, getrennt durch Weissraum, nicht durch Linien
@@ -231,3 +241,20 @@ rechts ein stiller Text-Link («Alle 12»).
 Farbverläufe, Glaseffekte, Leuchten, Emojis als Icons, Karte-in-Karte,
 Kachelraster, Schatten ausserhalb von Abschnitt 6, zentrierte Titel,
 Werbesprache, Platzhaltertext, eine zweite Akzentfarbe.
+
+## 12. Änderungen seit dem Entwurf
+
+Beim Bau des Karten-Screens angepasst, jeweils mit Grund:
+
+- Spielplan-Zeile 88 statt 76 hoch: drei Textzeilen brauchen 62 px plus
+  Innenabstand.
+- «Spielt selbst» als invertierter Avatar statt als Ring (Lesbarkeit bei
+  24 px).
+- Avatare am Pin 24 statt 20 px und neben statt auf dem Kreis.
+- Zusammengefasste Pins für Hallen, die sich überdecken würden (neu).
+- Datumszelle 52 × 64 statt 48 × 60 (Scroll-Hinweis, Punkt unter dem Kreis).
+- Tagesüberschrift über der Karte in `title` statt `display`, damit die
+  Karte mehr Höhe bekommt.
+- Beschriftungen in der Karte stehen in Noto Sans, weil die Kacheln nur
+  diese Schrift liefern.
+
