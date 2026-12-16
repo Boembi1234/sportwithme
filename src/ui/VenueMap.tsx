@@ -49,7 +49,7 @@ export function VenueMap({
           strokeWidth="0.8"
         />
       </svg>
-      <span className="t-meta-strong absolute bottom-3 left-4 max-w-[60%] truncate rounded-sm bg-paper px-2 py-1">
+      <span className="t-meta-strong absolute left-4 top-3 max-w-[60%] truncate rounded-sm bg-paper px-2 py-1">
         {venue.name}
       </span>
       {children}

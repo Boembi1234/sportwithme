@@ -70,6 +70,29 @@ function context(item: CheckInItem, me: User): string {
   return parts.join(" ");
 }
 
+/** Resultat gross über dem Bild, auf einem Schleier von unten */
+function ScoreOverlay({ info }: { info: MatchInfo }) {
+  const r = info.result;
+  if (!r) return null;
+  const tone = (a: number, b: number) =>
+    a > b ? "text-paper" : a < b ? "text-paper/60" : "text-paper";
+  return (
+    <span
+      aria-label={`Resultat ${r.home} zu ${r.away}`}
+      className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-accent/90 via-accent/45 to-transparent pb-3 pt-16"
+    >
+      <span className="t-numeral tabular flex items-baseline gap-3 text-[56px] leading-none">
+        <span className={tone(r.home, r.away)}>{r.home}</span>
+        <span className="text-paper/70">:</span>
+        <span className={tone(r.away, r.home)}>{r.away}</span>
+      </span>
+      {r.note && (
+        <span className="t-meta-strong mb-1 ml-2 text-paper/80">{r.note}</span>
+      )}
+    </span>
+  );
+}
+
 /** Der Stempel klebt schräg in der Ecke des Bildes */
 function PostStamp({ info, mine }: { info: MatchInfo; mine: boolean }) {
   return (
@@ -136,17 +159,19 @@ function Post({
               className="block aspect-[4/3] w-full bg-surface object-cover"
             />
             <PostStamp info={info} mine={isMe} />
+            <ScoreOverlay info={info} />
           </span>
         ) : (
           <VenueMap venue={info.venue}>
             <PostStamp info={info} mine={isMe} />
+            <ScoreOverlay info={info} />
           </VenueMap>
         )}
 
         {item.note && (
           <span className="t-body-strong mt-4 block">{item.note}</span>
         )}
-        <Scoreboard info={info} />
+        <Scoreboard info={info} hideScore />
 
         {note && <span className="t-meta mt-2 block">{note}</span>}
 
@@ -198,9 +223,12 @@ const OUTCOME_LABEL = {
 function Scoreboard({
   info,
   ownTeamId,
+  hideScore = false,
 }: {
   info: MatchInfo;
   ownTeamId?: string;
+  /** Das Resultat steht schon gross über dem Bild */
+  hideScore?: boolean;
 }) {
   const result = info.result;
   const ended = ownTeamId ? outcome(info, ownTeamId) : null;
@@ -235,7 +263,7 @@ function Scoreboard({
           >
             {team.name}
           </span>
-          {score !== undefined && (
+          {!hideScore && score !== undefined && (
             <span
               className={[
                 "t-numeral tabular",
@@ -302,11 +330,17 @@ function ReportPost({
         </span>
 
         {info.reports.some((r) => r.photo) ? (
-          <ReportPhotos info={info} me={me} />
+          <span className="relative -mx-4 block px-4">
+            <ReportPhotos info={info} me={me} />
+            <ScoreOverlay info={info} />
+          </span>
         ) : (
-          <VenueMap venue={info.venue} />
+          <VenueMap venue={info.venue}>
+            <ScoreOverlay info={info} />
+          </VenueMap>
         )}
         <Scoreboard
+          hideScore
           info={info}
           ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined}
         />
