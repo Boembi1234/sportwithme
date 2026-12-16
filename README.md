@@ -56,8 +56,9 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
-- **Tabs**: Crew (Freunde), Fanzone (zuschauen: Liste oder Karte), Profil
-  (Punkte, Sammlung, Teams, Konto). In der Mitte das grosse Plus zum Posten:
+- **Tabs**: Crew links, Fanzone (zuschauen: Liste oder Karte) rechts. Das
+  Profil (Punkte, Sammlung, Teams, Konto) öffnet der eigene Avatar oben
+  rechts. Genau in der Mitte das grosse Plus zum Posten:
   als Fan einchecken mit Foto vom Stadion oder Selfie und einem Satz, oder
   das eigene Spiel mit Spielbericht. Beides erscheint in der Crew. Alte Links
   `#/karte`, `#/spiele` und `#/team` werden umgeleitet.
