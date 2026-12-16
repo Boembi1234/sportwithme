@@ -31,7 +31,7 @@ export function crewLine(info: MatchInfo): string {
   if (info.mePlayer) parts.push("Du spielst");
   if (players.length)
     parts.push(`${names(players)} ${players.length > 1 ? "spielen" : "spielt"}`);
-  if (info.iGo && !info.mePlayer) parts.push("Du gehst hin");
+  if (info.iGo && !info.mePlayer) parts.push("Du kommst");
   if (fans.length)
     parts.push(`${names(fans)} ${fans.length > 1 ? "schauen zu" : "schaut zu"}`);
   return parts.join(", ");

@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 import {
   CalendarCheck,
+  Ticket,
   ListBullets,
   MapTrifold,
   NavigationArrow,
@@ -26,7 +27,7 @@ import { PlanCard } from "./Plan";
 const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey"];
 const DAYS_AHEAD = 14;
 
-export type Who = "meine" | "freunde" | "naehe";
+export type Who = "geplant" | "meine" | "freunde" | "naehe";
 /** Bei Freunden: alle, nur wo sie spielen, nur wo sie zuschauen */
 export type Role = "alle" | "spielen" | "zuschauen";
 
@@ -49,6 +50,11 @@ export function useFanzoneFilter(): FanzoneFilter {
 }
 
 /** Meine Spiele: mein Team spielt, ich spiele, gehe hin oder war dort */
+/** Spiele, zu denen ich zugesagt habe: als Fan oder angesagt als Spieler */
+export function planned(i: MatchInfo): boolean {
+  return i.iGo || i.iPlay;
+}
+
 export function mine(i: MatchInfo): boolean {
   return i.ownMatch || i.iGo || i.iPlay || i.iCheckedIn;
 }
@@ -73,12 +79,14 @@ export function withFriends(i: MatchInfo): boolean {
 
 /** Spiele in den nächsten Tagen, wie sie die aktuelle Auswahl zeigt (ohne Sportart) */
 function shown(i: MatchInfo, who: Who, role: Role): boolean {
+  if (who === "geplant") return planned(i);
   if (who === "meine") return mine(i);
   if (who === "freunde") return !i.ownMatch && (i.iGo || byRole(i, role));
   return !i.ownMatch;
 }
 
 const WHO_ICON: Record<Who, ReactNode> = {
+  geplant: <Ticket size={18} aria-hidden />,
   meine: <CalendarCheck size={18} aria-hidden />,
   freunde: <UsersThree size={18} aria-hidden />,
   naehe: <NavigationArrow size={18} aria-hidden />,
@@ -109,6 +117,7 @@ function FilterBar({ onDay }: { onDay(day: string): void }) {
           active
           onChange={setWho}
           options={[
+            { value: "geplant", label: "Geplant", icon: WHO_ICON.geplant },
             { value: "meine", label: t("games.mine"), icon: WHO_ICON.meine },
             { value: "freunde", label: t("games.friends"), icon: WHO_ICON.freunde },
             { value: "naehe", label: t("games.nearby"), icon: WHO_ICON.naehe },
@@ -238,7 +247,9 @@ export function FanzoneList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement
           )}
           {friendGroups.length === 0 && !hero ? (
             <p className="t-meta mt-6 px-4 text-ink-2">
-              {who === "meine"
+              {who === "geplant"
+                ? "Du hast noch kein Spiel geplant. Tippe bei einem Spiel auf «Ich komme», dann steht es hier."
+                : who === "meine"
                 ? "In den nächsten 14 Tagen hast du nichts vor. Unter «Freunde» und «In der Nähe» findest du Spiele."
                 : `In den nächsten 14 Tagen spielt niemand aus deiner Crew${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
             </p>

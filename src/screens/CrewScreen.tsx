@@ -36,6 +36,7 @@ import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
+import { PlannedRow } from "../ui/Planned";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
@@ -978,6 +979,14 @@ export function CrewScreen() {
 
   const requests = world.friendRequests.incoming.length;
   const weekend = active === null ? crewWeekend(world, at) : null;
+  // Was ich vorhabe: zugesagt als Fan oder angesagt als Spieler, noch nicht vorbei
+  const planned = world.matches
+    .filter((i) => (i.iGo || i.iPlay) && !isOver(i, at))
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  const myPlan = (info: MatchInfo) =>
+    world.plans.find(
+      (p) => p.info.match.id === info.match.id && (p.mine === "organizer" || p.mine === "going"),
+    );
   const banners = [
     ...(gameDay
       ? [
@@ -1107,6 +1116,38 @@ export function CrewScreen() {
       {news && <SinceLine news={news} at={at} />}
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
+
+      {planned.length > 0 && (
+        <section aria-labelledby="planned-title">
+          <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-4">
+            Geplant
+            <span className="t-meta text-ink-2">
+              {plural(planned.length, "Spiel", "Spiele")}
+            </span>
+          </h2>
+          <div className="mt-1">
+            {planned.slice(0, 3).map((info) => (
+              <PlannedRow
+                key={info.match.id}
+                info={info}
+                plan={myPlan(info)}
+                today={today}
+                onOpen={() => openMatch(info.match.id)}
+              />
+            ))}
+          </div>
+          {planned.length > 3 && (
+            <button
+              type="button"
+              onClick={() => showSpiele("geplant")}
+              className="t-body-strong flex h-12 w-full items-center gap-1 px-4 active:bg-surface"
+            >
+              Alle {planned.length} geplanten Spiele
+              <CaretRight size={16} aria-hidden />
+            </button>
+          )}
+        </section>
+      )}
 
       {live.length > 0 && (
         <>

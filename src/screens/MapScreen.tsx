@@ -75,7 +75,7 @@ export function MapScreen() {
     [upcoming, selectedDay, sport],
   )
   const visible = useMemo(
-    () => (who === 'freunde' ? dayMatches.filter((i) => i.iGo || byRole(i, role)) : who === 'meine' ? dayMatches.filter(mine) : dayMatches),
+    () => (who === 'freunde' ? dayMatches.filter((i) => i.iGo || byRole(i, role)) : who === 'meine' ? dayMatches.filter(mine) : who === 'geplant' ? dayMatches.filter((i) => i.iGo || i.iPlay) : dayMatches),
     [dayMatches, who, role],
   )
   const pins = useMemo(() => toPins(visible), [visible])
@@ -106,7 +106,7 @@ export function MapScreen() {
     dayMatches.length === 0
       ? 'An diesem Tag ist nichts angesetzt.'
       : visible.length === 0
-        ? who === 'meine' ? 'An diesem Tag spielt dein Team nicht.' : 'An diesem Tag spielt niemand aus deiner Crew.'
+        ? who === 'geplant' ? 'An diesem Tag hast du nichts geplant.' : who === 'meine' ? 'An diesem Tag spielt dein Team nicht.' : 'An diesem Tag spielt niemand aus deiner Crew.'
         : [
             `in ${plural(pins.length, 'Halle', 'Hallen')}`,
             ...(withFriends > 0 ? [`${withFriends} mit Freunden`] : []),
