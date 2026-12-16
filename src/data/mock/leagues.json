@@ -1,14 +1,77 @@
 [
-  { "id": "uh-lupl-m", "sport": "unihockey", "name": "L-UPL Männer" },
-  { "id": "uh-lupl-f", "sport": "unihockey", "name": "L-UPL Frauen" },
-  { "id": "uh-nlb-m", "sport": "unihockey", "name": "NLB Männer" },
-  { "id": "fb-sl", "sport": "fussball", "name": "Super League" },
-  { "id": "fb-chl", "sport": "fussball", "name": "Challenge League" },
-  { "id": "fb-pl", "sport": "fussball", "name": "Promotion League" },
-  { "id": "fb-1l", "sport": "fussball", "name": "1. Liga" },
-  { "id": "hb-qhl", "sport": "handball", "name": "QHL Männer" },
-  { "id": "hb-spl1", "sport": "handball", "name": "SPL1 Frauen" },
-  { "id": "hb-nlb-m", "sport": "handball", "name": "NLB Männer" },
-  { "id": "vb-nla-f", "sport": "volleyball", "name": "NLA Frauen" },
-  { "id": "vb-nlb-f", "sport": "volleyball", "name": "NLB Frauen" }
+  {
+    "id": "uh-lupl-m",
+    "sport": "unihockey",
+    "name": "L-UPL Männer"
+  },
+  {
+    "id": "uh-lupl-f",
+    "sport": "unihockey",
+    "name": "L-UPL Frauen"
+  },
+  {
+    "id": "uh-nlb-m",
+    "sport": "unihockey",
+    "name": "NLB Männer"
+  },
+  {
+    "id": "fb-sl",
+    "sport": "fussball",
+    "name": "Super League"
+  },
+  {
+    "id": "fb-chl",
+    "sport": "fussball",
+    "name": "Challenge League"
+  },
+  {
+    "id": "fb-pl",
+    "sport": "fussball",
+    "name": "Promotion League"
+  },
+  {
+    "id": "fb-1l",
+    "sport": "fussball",
+    "name": "1. Liga"
+  },
+  {
+    "id": "hb-qhl",
+    "sport": "handball",
+    "name": "QHL Männer"
+  },
+  {
+    "id": "hb-spl1",
+    "sport": "handball",
+    "name": "SPL1 Frauen"
+  },
+  {
+    "id": "hb-nlb-m",
+    "sport": "handball",
+    "name": "NLB Männer"
+  },
+  {
+    "id": "vb-nla-f",
+    "sport": "volleyball",
+    "name": "NLA Frauen"
+  },
+  {
+    "id": "vb-nlb-f",
+    "sport": "volleyball",
+    "name": "NLB Frauen"
+  },
+  {
+    "id": "fb-bl",
+    "sport": "fussball",
+    "name": "Bundesliga"
+  },
+  {
+    "id": "hb-hbl",
+    "sport": "handball",
+    "name": "Handball-Bundesliga"
+  },
+  {
+    "id": "fb-sa",
+    "sport": "fussball",
+    "name": "Serie A"
+  }
 ]

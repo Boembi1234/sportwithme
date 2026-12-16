@@ -26,9 +26,11 @@
     "@vitejs/plugin-react": "^6.3.1",
     "swiss-maps": "^4.7.0",
     "tailwindcss": "^4.3.5",
+    "topojson-client": "^3.1.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
   }
 }

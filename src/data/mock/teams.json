@@ -1,117 +1,662 @@
 [
-  { "id": "fcz", "name": "FC Zürich", "leagueId": "fb-sl", "venueId": "letzigrund" },
-  { "id": "gcz", "name": "Grasshopper Club Zürich", "leagueId": "fb-sl", "venueId": "letzigrund" },
-  { "id": "fcw", "name": "FC Winterthur", "leagueId": "fb-sl", "venueId": "schuetzenwiese" },
-  { "id": "fcb", "name": "FC Basel 1893", "leagueId": "fb-sl", "venueId": null },
-  { "id": "yb", "name": "BSC Young Boys", "leagueId": "fb-sl", "venueId": null },
-  { "id": "fcsg", "name": "FC St. Gallen 1879", "leagueId": "fb-sl", "venueId": null },
-  { "id": "fcl", "name": "FC Luzern", "leagueId": "fb-sl", "venueId": null },
-  { "id": "servette", "name": "Servette FC", "leagueId": "fb-sl", "venueId": null },
-  { "id": "lugano", "name": "FC Lugano", "leagueId": "fb-sl", "venueId": null },
-  { "id": "lausanne", "name": "FC Lausanne-Sport", "leagueId": "fb-sl", "venueId": null },
-  { "id": "sion", "name": "FC Sion", "leagueId": "fb-sl", "venueId": null },
-  { "id": "thun", "name": "FC Thun", "leagueId": "fb-sl", "venueId": null },
-
-  { "id": "fcrj", "name": "FC Rapperswil-Jona", "leagueId": "fb-chl", "venueId": "gruenfeld" },
-  { "id": "aarau", "name": "FC Aarau", "leagueId": "fb-chl", "venueId": null },
-  { "id": "wil", "name": "FC Wil 1900", "leagueId": "fb-chl", "venueId": null },
-  { "id": "vaduz", "name": "FC Vaduz", "leagueId": "fb-chl", "venueId": null },
-  { "id": "xamax", "name": "Neuchâtel Xamax FCS", "leagueId": "fb-chl", "venueId": null },
-  { "id": "yverdon", "name": "Yverdon Sport FC", "leagueId": "fb-chl", "venueId": null },
-
-  { "id": "fczu21", "name": "FC Zürich U21", "leagueId": "fb-pl", "venueId": "heerenschuerli" },
-  { "id": "fcbaden", "name": "FC Baden", "leagueId": "fb-pl", "venueId": "esp" },
-  { "id": "bruehl", "name": "SC Brühl", "leagueId": "fb-pl", "venueId": null },
-  { "id": "cham", "name": "SC Cham", "leagueId": "fb-pl", "venueId": null },
-  { "id": "kriens", "name": "SC Kriens", "leagueId": "fb-pl", "venueId": null },
-  { "id": "breitenrain", "name": "FC Breitenrain", "leagueId": "fb-pl", "venueId": null },
-  { "id": "biel", "name": "FC Biel-Bienne", "leagueId": "fb-pl", "venueId": null },
-
-  { "id": "yf", "name": "SC YF Juventus", "leagueId": "fb-1l", "venueId": "utogrund" },
-  { "id": "redstar", "name": "FC Red Star Zürich", "leagueId": "fb-1l", "venueId": "brunau" },
-  { "id": "hoengg", "name": "SV Höngg", "leagueId": "fb-1l", "venueId": "hoenggerberg" },
-  { "id": "dietikon", "name": "FC Dietikon", "leagueId": "fb-1l", "venueId": "dornau" },
-  { "id": "wb", "name": "FC Wettswil-Bonstetten", "leagueId": "fb-1l", "venueId": "moos" },
-  { "id": "freienbach", "name": "FC Freienbach", "leagueId": "fb-1l", "venueId": "chrummen" },
-  { "id": "tuggen", "name": "FC Tuggen", "leagueId": "fb-1l", "venueId": null },
-  { "id": "kosova", "name": "FC Kosova", "leagueId": "fb-1l", "venueId": null },
-  { "id": "linth", "name": "FC Linth 04", "leagueId": "fb-1l", "venueId": null },
-  { "id": "uzwil", "name": "FC Uzwil", "leagueId": "fb-1l", "venueId": null },
-  { "id": "thalwil", "name": "FC Thalwil", "leagueId": "fb-1l", "venueId": null },
-
-  { "id": "gc-uh", "name": "Grasshopper Club Zürich", "leagueId": "uh-lupl-m", "venueId": "hardau" },
-  { "id": "hcr", "name": "HC Rychenberg Winterthur", "leagueId": "uh-lupl-m", "venueId": "axa" },
-  { "id": "uster", "name": "UHC Uster", "leagueId": "uh-lupl-m", "venueId": "buchholz" },
-  { "id": "jets-m", "name": "Kloten-Dietlikon Jets", "leagueId": "uh-lupl-m", "venueId": "ruebisbach" },
-  { "id": "thurgau", "name": "Floorball Thurgau", "leagueId": "uh-lupl-m", "venueId": "guettingersreuti" },
-  { "id": "zug-m", "name": "Zug United", "leagueId": "uh-lupl-m", "venueId": null },
-  { "id": "koeniz", "name": "Floorball Köniz Bern", "leagueId": "uh-lupl-m", "venueId": null },
-  { "id": "wiler", "name": "SV Wiler-Ersigen", "leagueId": "uh-lupl-m", "venueId": null },
-  { "id": "malans", "name": "UHC Alligator Malans", "leagueId": "uh-lupl-m", "venueId": null },
-  { "id": "chur", "name": "Chur Unihockey", "leagueId": "uh-lupl-m", "venueId": null },
-  { "id": "tigers", "name": "Tigers Langnau", "leagueId": "uh-lupl-m", "venueId": null },
-  { "id": "wasa-m", "name": "UHC Waldkirch-St. Gallen", "leagueId": "uh-lupl-m", "venueId": null },
-
-  { "id": "jets-f", "name": "Kloten-Dietlikon Jets", "leagueId": "uh-lupl-f", "venueId": "hueenerweid" },
-  { "id": "redants", "name": "Red Ants Winterthur", "leagueId": "uh-lupl-f", "venueId": "oberseen" },
-  { "id": "riders", "name": "Floorball Riders DBR", "leagueId": "uh-lupl-f", "venueId": "schwarz" },
-  { "id": "zug-f", "name": "Zug United", "leagueId": "uh-lupl-f", "venueId": null },
-  { "id": "piranha", "name": "piranha chur", "leagueId": "uh-lupl-f", "venueId": null },
-  { "id": "skorpion", "name": "Skorpion Emmental Zollbrück", "leagueId": "uh-lupl-f", "venueId": null },
-  { "id": "wizards", "name": "Wizards Bern Burgdorf", "leagueId": "uh-lupl-f", "venueId": null },
-  { "id": "laupen", "name": "UHC Laupen ZH", "leagueId": "uh-lupl-f", "venueId": null },
-  { "id": "beo", "name": "Unihockey Berner Oberland", "leagueId": "uh-lupl-f", "venueId": null },
-
-  { "id": "buelach", "name": "Bülach Floorball", "leagueId": "uh-nlb-m", "venueId": "hirslen" },
-  { "id": "limmattal", "name": "Unihockey Limmattal", "leagueId": "uh-nlb-m", "venueId": "urdorf" },
-  { "id": "pfanni", "name": "UHC Pfannenstiel Egg", "leagueId": "uh-nlb-m", "venueId": "kirchwies" },
-  { "id": "zuerisee", "name": "Zürisee Unihockey ZKB", "leagueId": "uh-nlb-m", "venueId": "farlifang" },
-  { "id": "reddevils", "name": "Red Devils March-Höfe", "leagueId": "uh-nlb-m", "venueId": "altendorf" },
-  { "id": "fribourg", "name": "Floorball Fribourg", "leagueId": "uh-nlb-m", "venueId": null },
-  { "id": "ticino", "name": "Ticino Unihockey", "leagueId": "uh-nlb-m", "venueId": null },
-  { "id": "sarganserland", "name": "UHC Sarganserland", "leagueId": "uh-nlb-m", "venueId": null },
-  { "id": "uhcthun", "name": "UHC Thun", "leagueId": "uh-nlb-m", "venueId": null },
-  { "id": "adastra", "name": "Ad Astra Obwalden", "leagueId": "uh-nlb-m", "venueId": null },
-
-  { "id": "pfadi", "name": "Pfadi Winterthur", "leagueId": "hb-qhl", "venueId": "axa" },
-  { "id": "gca-m", "name": "GC Amicitia Zürich", "leagueId": "hb-qhl", "venueId": "saalsporthalle" },
-  { "id": "kadetten", "name": "Kadetten Schaffhausen", "leagueId": "hb-qhl", "venueId": "bbc" },
-  { "id": "hckl", "name": "HC Kriens-Luzern", "leagueId": "hb-qhl", "venueId": null },
-  { "id": "bsv", "name": "BSV Bern", "leagueId": "hb-qhl", "venueId": null },
-  { "id": "wacker", "name": "Wacker Thun", "leagueId": "hb-qhl", "venueId": null },
-  { "id": "suhr", "name": "HSC Suhr Aarau", "leagueId": "hb-qhl", "venueId": null },
-  { "id": "otmar", "name": "TSV St. Otmar St. Gallen", "leagueId": "hb-qhl", "venueId": null },
-  { "id": "rtv", "name": "RTV 1879 Basel", "leagueId": "hb-qhl", "venueId": null },
-
-  { "id": "gca-f", "name": "GC Amicitia Zürich", "leagueId": "hb-spl1", "venueId": "saalsporthalle" },
-  { "id": "yellow", "name": "Yellow Winterthur", "leagueId": "hb-spl1", "venueId": "eulachhalle" },
-  { "id": "lcbruehl", "name": "LC Brühl Handball", "leagueId": "hb-spl1", "venueId": null },
-  { "id": "spono", "name": "Spono Eagles", "leagueId": "hb-spl1", "venueId": null },
-  { "id": "lkzug", "name": "LK Zug", "leagueId": "hb-spl1", "venueId": null },
-  { "id": "rotweiss", "name": "DHB Rotweiss Thun", "leagueId": "hb-spl1", "venueId": null },
-  { "id": "kreuzlingen", "name": "HSC Kreuzlingen", "leagueId": "hb-spl1", "venueId": null },
-
-  { "id": "lakers", "name": "Lakers Stäfa", "leagueId": "hb-nlb-m", "venueId": "frohberg" },
-  { "id": "endingen", "name": "Handball Endingen", "leagueId": "hb-nlb-m", "venueId": "goeasy" },
-  { "id": "waedihorgen", "name": "SG Wädenswil/Horgen", "leagueId": "hb-nlb-m", "venueId": null },
-  { "id": "hsbiel", "name": "HS Biel", "leagueId": "hb-nlb-m", "venueId": null },
-  { "id": "stvbaden", "name": "STV Baden", "leagueId": "hb-nlb-m", "venueId": null },
-  { "id": "moehlin", "name": "TV Möhlin", "leagueId": "hb-nlb-m", "venueId": null },
-  { "id": "gossau", "name": "Fortitudo Gossau", "leagueId": "hb-nlb-m", "venueId": null },
-
-  { "id": "kanti", "name": "VC Kanti Schaffhausen", "leagueId": "vb-nla-f", "venueId": "bbc" },
-  { "id": "aesch", "name": "Sm'Aesch Pfeffingen", "leagueId": "vb-nla-f", "venueId": null },
-  { "id": "nuc", "name": "NUC Volleyball", "leagueId": "vb-nla-f", "venueId": null },
-  { "id": "duedingen", "name": "Volley Düdingen", "leagueId": "vb-nla-f", "venueId": null },
-  { "id": "toggenburg", "name": "Volley Toggenburg", "leagueId": "vb-nla-f", "venueId": null },
-  { "id": "geneve", "name": "Genève Volley", "leagueId": "vb-nla-f", "venueId": null },
-  { "id": "vblugano", "name": "Volley Lugano", "leagueId": "vb-nla-f", "venueId": null },
-
-  { "id": "volero", "name": "Volero Zürich", "leagueId": "vb-nlb-f", "venueId": "imbirch" },
-  { "id": "zuriunterland", "name": "VBC Züri Unterland", "leagueId": "vb-nlb-f", "venueId": "ruebisbach" },
-  { "id": "aadorf", "name": "VBC Aadorf", "leagueId": "vb-nlb-f", "venueId": "loehracker" },
-  { "id": "vbluzern", "name": "Volley Luzern", "leagueId": "vb-nlb-f", "venueId": null },
-  { "id": "glaronia", "name": "VBC Glaronia", "leagueId": "vb-nlb-f", "venueId": null },
-  { "id": "steinhausen", "name": "VBC Steinhausen", "leagueId": "vb-nlb-f", "venueId": null },
-  { "id": "vbmoehlin", "name": "Volley Möhlin", "leagueId": "vb-nlb-f", "venueId": null }
+  {
+    "id": "fcz",
+    "name": "FC Zürich",
+    "leagueId": "fb-sl",
+    "venueId": "letzigrund"
+  },
+  {
+    "id": "gcz",
+    "name": "Grasshopper Club Zürich",
+    "leagueId": "fb-sl",
+    "venueId": "letzigrund"
+  },
+  {
+    "id": "fcw",
+    "name": "FC Winterthur",
+    "leagueId": "fb-sl",
+    "venueId": "schuetzenwiese"
+  },
+  {
+    "id": "fcb",
+    "name": "FC Basel 1893",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "yb",
+    "name": "BSC Young Boys",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "fcsg",
+    "name": "FC St. Gallen 1879",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "fcl",
+    "name": "FC Luzern",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "servette",
+    "name": "Servette FC",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "lugano",
+    "name": "FC Lugano",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "lausanne",
+    "name": "FC Lausanne-Sport",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "sion",
+    "name": "FC Sion",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "thun",
+    "name": "FC Thun",
+    "leagueId": "fb-sl",
+    "venueId": null
+  },
+  {
+    "id": "fcrj",
+    "name": "FC Rapperswil-Jona",
+    "leagueId": "fb-chl",
+    "venueId": "gruenfeld"
+  },
+  {
+    "id": "aarau",
+    "name": "FC Aarau",
+    "leagueId": "fb-chl",
+    "venueId": null
+  },
+  {
+    "id": "wil",
+    "name": "FC Wil 1900",
+    "leagueId": "fb-chl",
+    "venueId": null
+  },
+  {
+    "id": "vaduz",
+    "name": "FC Vaduz",
+    "leagueId": "fb-chl",
+    "venueId": null
+  },
+  {
+    "id": "xamax",
+    "name": "Neuchâtel Xamax FCS",
+    "leagueId": "fb-chl",
+    "venueId": null
+  },
+  {
+    "id": "yverdon",
+    "name": "Yverdon Sport FC",
+    "leagueId": "fb-chl",
+    "venueId": null
+  },
+  {
+    "id": "fczu21",
+    "name": "FC Zürich U21",
+    "leagueId": "fb-pl",
+    "venueId": "heerenschuerli"
+  },
+  {
+    "id": "fcbaden",
+    "name": "FC Baden",
+    "leagueId": "fb-pl",
+    "venueId": "esp"
+  },
+  {
+    "id": "bruehl",
+    "name": "SC Brühl",
+    "leagueId": "fb-pl",
+    "venueId": null
+  },
+  {
+    "id": "cham",
+    "name": "SC Cham",
+    "leagueId": "fb-pl",
+    "venueId": null
+  },
+  {
+    "id": "kriens",
+    "name": "SC Kriens",
+    "leagueId": "fb-pl",
+    "venueId": null
+  },
+  {
+    "id": "breitenrain",
+    "name": "FC Breitenrain",
+    "leagueId": "fb-pl",
+    "venueId": null
+  },
+  {
+    "id": "biel",
+    "name": "FC Biel-Bienne",
+    "leagueId": "fb-pl",
+    "venueId": null
+  },
+  {
+    "id": "yf",
+    "name": "SC YF Juventus",
+    "leagueId": "fb-1l",
+    "venueId": "utogrund"
+  },
+  {
+    "id": "redstar",
+    "name": "FC Red Star Zürich",
+    "leagueId": "fb-1l",
+    "venueId": "brunau"
+  },
+  {
+    "id": "hoengg",
+    "name": "SV Höngg",
+    "leagueId": "fb-1l",
+    "venueId": "hoenggerberg"
+  },
+  {
+    "id": "dietikon",
+    "name": "FC Dietikon",
+    "leagueId": "fb-1l",
+    "venueId": "dornau"
+  },
+  {
+    "id": "wb",
+    "name": "FC Wettswil-Bonstetten",
+    "leagueId": "fb-1l",
+    "venueId": "moos"
+  },
+  {
+    "id": "freienbach",
+    "name": "FC Freienbach",
+    "leagueId": "fb-1l",
+    "venueId": "chrummen"
+  },
+  {
+    "id": "tuggen",
+    "name": "FC Tuggen",
+    "leagueId": "fb-1l",
+    "venueId": null
+  },
+  {
+    "id": "kosova",
+    "name": "FC Kosova",
+    "leagueId": "fb-1l",
+    "venueId": null
+  },
+  {
+    "id": "linth",
+    "name": "FC Linth 04",
+    "leagueId": "fb-1l",
+    "venueId": null
+  },
+  {
+    "id": "uzwil",
+    "name": "FC Uzwil",
+    "leagueId": "fb-1l",
+    "venueId": null
+  },
+  {
+    "id": "thalwil",
+    "name": "FC Thalwil",
+    "leagueId": "fb-1l",
+    "venueId": null
+  },
+  {
+    "id": "gc-uh",
+    "name": "Grasshopper Club Zürich",
+    "leagueId": "uh-lupl-m",
+    "venueId": "hardau"
+  },
+  {
+    "id": "hcr",
+    "name": "HC Rychenberg Winterthur",
+    "leagueId": "uh-lupl-m",
+    "venueId": "axa"
+  },
+  {
+    "id": "uster",
+    "name": "UHC Uster",
+    "leagueId": "uh-lupl-m",
+    "venueId": "buchholz"
+  },
+  {
+    "id": "jets-m",
+    "name": "Kloten-Dietlikon Jets",
+    "leagueId": "uh-lupl-m",
+    "venueId": "ruebisbach"
+  },
+  {
+    "id": "thurgau",
+    "name": "Floorball Thurgau",
+    "leagueId": "uh-lupl-m",
+    "venueId": "guettingersreuti"
+  },
+  {
+    "id": "zug-m",
+    "name": "Zug United",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "koeniz",
+    "name": "Floorball Köniz Bern",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "wiler",
+    "name": "SV Wiler-Ersigen",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "malans",
+    "name": "UHC Alligator Malans",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "chur",
+    "name": "Chur Unihockey",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "tigers",
+    "name": "Tigers Langnau",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "wasa-m",
+    "name": "UHC Waldkirch-St. Gallen",
+    "leagueId": "uh-lupl-m",
+    "venueId": null
+  },
+  {
+    "id": "jets-f",
+    "name": "Kloten-Dietlikon Jets",
+    "leagueId": "uh-lupl-f",
+    "venueId": "hueenerweid"
+  },
+  {
+    "id": "redants",
+    "name": "Red Ants Winterthur",
+    "leagueId": "uh-lupl-f",
+    "venueId": "oberseen"
+  },
+  {
+    "id": "riders",
+    "name": "Floorball Riders DBR",
+    "leagueId": "uh-lupl-f",
+    "venueId": "schwarz"
+  },
+  {
+    "id": "zug-f",
+    "name": "Zug United",
+    "leagueId": "uh-lupl-f",
+    "venueId": null
+  },
+  {
+    "id": "piranha",
+    "name": "piranha chur",
+    "leagueId": "uh-lupl-f",
+    "venueId": null
+  },
+  {
+    "id": "skorpion",
+    "name": "Skorpion Emmental Zollbrück",
+    "leagueId": "uh-lupl-f",
+    "venueId": null
+  },
+  {
+    "id": "wizards",
+    "name": "Wizards Bern Burgdorf",
+    "leagueId": "uh-lupl-f",
+    "venueId": null
+  },
+  {
+    "id": "laupen",
+    "name": "UHC Laupen ZH",
+    "leagueId": "uh-lupl-f",
+    "venueId": null
+  },
+  {
+    "id": "beo",
+    "name": "Unihockey Berner Oberland",
+    "leagueId": "uh-lupl-f",
+    "venueId": null
+  },
+  {
+    "id": "buelach",
+    "name": "Bülach Floorball",
+    "leagueId": "uh-nlb-m",
+    "venueId": "hirslen"
+  },
+  {
+    "id": "limmattal",
+    "name": "Unihockey Limmattal",
+    "leagueId": "uh-nlb-m",
+    "venueId": "urdorf"
+  },
+  {
+    "id": "pfanni",
+    "name": "UHC Pfannenstiel Egg",
+    "leagueId": "uh-nlb-m",
+    "venueId": "kirchwies"
+  },
+  {
+    "id": "zuerisee",
+    "name": "Zürisee Unihockey ZKB",
+    "leagueId": "uh-nlb-m",
+    "venueId": "farlifang"
+  },
+  {
+    "id": "reddevils",
+    "name": "Red Devils March-Höfe",
+    "leagueId": "uh-nlb-m",
+    "venueId": "altendorf"
+  },
+  {
+    "id": "fribourg",
+    "name": "Floorball Fribourg",
+    "leagueId": "uh-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "ticino",
+    "name": "Ticino Unihockey",
+    "leagueId": "uh-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "sarganserland",
+    "name": "UHC Sarganserland",
+    "leagueId": "uh-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "uhcthun",
+    "name": "UHC Thun",
+    "leagueId": "uh-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "adastra",
+    "name": "Ad Astra Obwalden",
+    "leagueId": "uh-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "pfadi",
+    "name": "Pfadi Winterthur",
+    "leagueId": "hb-qhl",
+    "venueId": "axa"
+  },
+  {
+    "id": "gca-m",
+    "name": "GC Amicitia Zürich",
+    "leagueId": "hb-qhl",
+    "venueId": "saalsporthalle"
+  },
+  {
+    "id": "kadetten",
+    "name": "Kadetten Schaffhausen",
+    "leagueId": "hb-qhl",
+    "venueId": "bbc"
+  },
+  {
+    "id": "hckl",
+    "name": "HC Kriens-Luzern",
+    "leagueId": "hb-qhl",
+    "venueId": null
+  },
+  {
+    "id": "bsv",
+    "name": "BSV Bern",
+    "leagueId": "hb-qhl",
+    "venueId": null
+  },
+  {
+    "id": "wacker",
+    "name": "Wacker Thun",
+    "leagueId": "hb-qhl",
+    "venueId": null
+  },
+  {
+    "id": "suhr",
+    "name": "HSC Suhr Aarau",
+    "leagueId": "hb-qhl",
+    "venueId": null
+  },
+  {
+    "id": "otmar",
+    "name": "TSV St. Otmar St. Gallen",
+    "leagueId": "hb-qhl",
+    "venueId": null
+  },
+  {
+    "id": "rtv",
+    "name": "RTV 1879 Basel",
+    "leagueId": "hb-qhl",
+    "venueId": null
+  },
+  {
+    "id": "gca-f",
+    "name": "GC Amicitia Zürich",
+    "leagueId": "hb-spl1",
+    "venueId": "saalsporthalle"
+  },
+  {
+    "id": "yellow",
+    "name": "Yellow Winterthur",
+    "leagueId": "hb-spl1",
+    "venueId": "eulachhalle"
+  },
+  {
+    "id": "lcbruehl",
+    "name": "LC Brühl Handball",
+    "leagueId": "hb-spl1",
+    "venueId": null
+  },
+  {
+    "id": "spono",
+    "name": "Spono Eagles",
+    "leagueId": "hb-spl1",
+    "venueId": null
+  },
+  {
+    "id": "lkzug",
+    "name": "LK Zug",
+    "leagueId": "hb-spl1",
+    "venueId": null
+  },
+  {
+    "id": "rotweiss",
+    "name": "DHB Rotweiss Thun",
+    "leagueId": "hb-spl1",
+    "venueId": null
+  },
+  {
+    "id": "kreuzlingen",
+    "name": "HSC Kreuzlingen",
+    "leagueId": "hb-spl1",
+    "venueId": null
+  },
+  {
+    "id": "lakers",
+    "name": "Lakers Stäfa",
+    "leagueId": "hb-nlb-m",
+    "venueId": "frohberg"
+  },
+  {
+    "id": "endingen",
+    "name": "Handball Endingen",
+    "leagueId": "hb-nlb-m",
+    "venueId": "goeasy"
+  },
+  {
+    "id": "waedihorgen",
+    "name": "SG Wädenswil/Horgen",
+    "leagueId": "hb-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "hsbiel",
+    "name": "HS Biel",
+    "leagueId": "hb-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "stvbaden",
+    "name": "STV Baden",
+    "leagueId": "hb-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "moehlin",
+    "name": "TV Möhlin",
+    "leagueId": "hb-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "gossau",
+    "name": "Fortitudo Gossau",
+    "leagueId": "hb-nlb-m",
+    "venueId": null
+  },
+  {
+    "id": "kanti",
+    "name": "VC Kanti Schaffhausen",
+    "leagueId": "vb-nla-f",
+    "venueId": "bbc"
+  },
+  {
+    "id": "aesch",
+    "name": "Sm'Aesch Pfeffingen",
+    "leagueId": "vb-nla-f",
+    "venueId": null
+  },
+  {
+    "id": "nuc",
+    "name": "NUC Volleyball",
+    "leagueId": "vb-nla-f",
+    "venueId": null
+  },
+  {
+    "id": "duedingen",
+    "name": "Volley Düdingen",
+    "leagueId": "vb-nla-f",
+    "venueId": null
+  },
+  {
+    "id": "toggenburg",
+    "name": "Volley Toggenburg",
+    "leagueId": "vb-nla-f",
+    "venueId": null
+  },
+  {
+    "id": "geneve",
+    "name": "Genève Volley",
+    "leagueId": "vb-nla-f",
+    "venueId": null
+  },
+  {
+    "id": "vblugano",
+    "name": "Volley Lugano",
+    "leagueId": "vb-nla-f",
+    "venueId": null
+  },
+  {
+    "id": "volero",
+    "name": "Volero Zürich",
+    "leagueId": "vb-nlb-f",
+    "venueId": "imbirch"
+  },
+  {
+    "id": "zuriunterland",
+    "name": "VBC Züri Unterland",
+    "leagueId": "vb-nlb-f",
+    "venueId": "ruebisbach"
+  },
+  {
+    "id": "aadorf",
+    "name": "VBC Aadorf",
+    "leagueId": "vb-nlb-f",
+    "venueId": "loehracker"
+  },
+  {
+    "id": "vbluzern",
+    "name": "Volley Luzern",
+    "leagueId": "vb-nlb-f",
+    "venueId": null
+  },
+  {
+    "id": "glaronia",
+    "name": "VBC Glaronia",
+    "leagueId": "vb-nlb-f",
+    "venueId": null
+  },
+  {
+    "id": "steinhausen",
+    "name": "VBC Steinhausen",
+    "leagueId": "vb-nlb-f",
+    "venueId": null
+  },
+  {
+    "id": "vbmoehlin",
+    "name": "Volley Möhlin",
+    "leagueId": "vb-nlb-f",
+    "venueId": null
+  },
+  {
+    "id": "bayern",
+    "name": "FC Bayern München",
+    "leagueId": "fb-bl",
+    "venueId": "allianz-arena"
+  },
+  {
+    "id": "bvb",
+    "name": "Borussia Dortmund",
+    "leagueId": "fb-bl",
+    "venueId": "signal-iduna"
+  },
+  {
+    "id": "rnl",
+    "name": "Rhein-Neckar Löwen",
+    "leagueId": "hb-hbl",
+    "venueId": "sap-arena"
+  },
+  {
+    "id": "thw",
+    "name": "THW Kiel",
+    "leagueId": "hb-hbl",
+    "venueId": "sap-arena"
+  },
+  {
+    "id": "milan",
+    "name": "AC Milan",
+    "leagueId": "fb-sa",
+    "venueId": "san-siro"
+  },
+  {
+    "id": "inter",
+    "name": "Inter",
+    "leagueId": "fb-sa",
+    "venueId": "san-siro"
+  }
 ]

@@ -1,4087 +1,4139 @@
 [
- {
-  "id": "p8-05",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "otmar",
-  "venueId": "bbc",
-  "week": -8,
-  "weekday": 2,
-  "time": "19:30",
-  "result": {
-   "home": 30,
-   "away": 25
+  {
+    "id": "p8-05",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "otmar",
+    "venueId": "bbc",
+    "week": -8,
+    "weekday": 2,
+    "time": "19:30",
+    "result": {
+      "home": 30,
+      "away": 25
+    }
+  },
+  {
+    "id": "p8-28",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "bruehl",
+    "venueId": "esp",
+    "week": -8,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 0,
+      "away": 1
+    }
+  },
+  {
+    "id": "p8-29",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "lcbruehl",
+    "venueId": "eulachhalle",
+    "week": -8,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 28,
+      "away": 33
+    }
+  },
+  {
+    "id": "p8-19",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "wacker",
+    "venueId": "axa",
+    "week": -8,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 28,
+      "away": 27
+    }
+  },
+  {
+    "id": "p8-26",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "steinhausen",
+    "venueId": "loehracker",
+    "week": -8,
+    "weekday": 3,
+    "time": "20:15",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p8-22",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "ticino",
+    "venueId": "hirslen",
+    "week": -8,
+    "weekday": 4,
+    "time": "20:00",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-01",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "vaduz",
+    "venueId": "gruenfeld",
+    "week": -8,
+    "weekday": 4,
+    "time": "20:15",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-07",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "rotweiss",
+    "venueId": "saalsporthalle",
+    "week": -8,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 28,
+      "away": 28
+    }
+  },
+  {
+    "id": "p8-10",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "wb",
+    "venueId": "brunau",
+    "week": -8,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p8-18",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "thalwil",
+    "venueId": "utogrund",
+    "week": -8,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 1,
+      "away": 2
+    }
+  },
+  {
+    "id": "p8-04",
+    "leagueId": "fb-1l",
+    "homeTeamId": "freienbach",
+    "awayTeamId": "linth",
+    "venueId": "chrummen",
+    "week": -8,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-25",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "wiler",
+    "venueId": "ruebisbach",
+    "week": -8,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 4,
+      "away": 6
+    }
+  },
+  {
+    "id": "p8-21",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "waedihorgen",
+    "venueId": "goeasy",
+    "week": -8,
+    "weekday": 5,
+    "time": "17:30",
+    "result": {
+      "home": 33,
+      "away": 36
+    }
+  },
+  {
+    "id": "p8-12",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "lugano",
+    "venueId": "letzigrund",
+    "week": -8,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 2,
+      "away": 1
+    }
+  },
+  {
+    "id": "p8-23",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "zuerisee",
+    "venueId": "kirchwies",
+    "week": -8,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 7,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-09",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "sarganserland",
+    "venueId": "urdorf",
+    "week": -8,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 8
+    }
+  },
+  {
+    "id": "p8-11",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "wasa-m",
+    "venueId": "axa",
+    "week": -8,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 5,
+      "away": 2
+    }
+  },
+  {
+    "id": "p8-24",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "gossau",
+    "venueId": "frohberg",
+    "week": -8,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 35,
+      "away": 28
+    }
+  },
+  {
+    "id": "p8-06",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "thun",
+    "venueId": "schuetzenwiese",
+    "week": -8,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p8-15",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "redants",
+    "venueId": "hueenerweid",
+    "week": -8,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 6,
+      "away": 4
+    }
+  },
+  {
+    "id": "p8-20",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "lausanne",
+    "venueId": "letzigrund",
+    "week": -8,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-03",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "breitenrain",
+    "venueId": "heerenschuerli",
+    "week": -8,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-08",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "hoengg",
+    "venueId": "dornau",
+    "week": -8,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-16",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "toggenburg",
+    "venueId": "bbc",
+    "week": -8,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p8-02",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "fribourg",
+    "venueId": "altendorf",
+    "week": -8,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 5,
+      "away": 3
+    }
+  },
+  {
+    "id": "p8-17",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "volero",
+    "venueId": "ruebisbach",
+    "week": -8,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p8-27",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "bsv",
+    "venueId": "saalsporthalle",
+    "week": -8,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 30,
+      "away": 28
+    }
+  },
+  {
+    "id": "p8-30",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "gc-uh",
+    "awayTeamId": "thurgau",
+    "venueId": "hardau",
+    "week": -8,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 4
+    }
+  },
+  {
+    "id": "p8-13",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "zug-f",
+    "venueId": "schwarz",
+    "week": -8,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 5
+    }
+  },
+  {
+    "id": "p8-14",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "zug-m",
+    "venueId": "buchholz",
+    "week": -8,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 9,
+      "away": 10,
+      "note": "n.V."
+    }
+  },
+  {
+    "id": "p7-21",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "stvbaden",
+    "venueId": "goeasy",
+    "week": -7,
+    "weekday": 1,
+    "time": "20:15",
+    "result": {
+      "home": 36,
+      "away": 31
+    }
+  },
+  {
+    "id": "p7-22",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "gca-m",
+    "venueId": "bbc",
+    "week": -7,
+    "weekday": 2,
+    "time": "19:30",
+    "result": {
+      "home": 30,
+      "away": 25
+    }
+  },
+  {
+    "id": "p7-17",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "kosova",
+    "venueId": "dornau",
+    "week": -7,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 0,
+      "away": 1
+    }
+  },
+  {
+    "id": "p7-20",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "cham",
+    "venueId": "heerenschuerli",
+    "week": -7,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 2,
+      "away": 2
+    }
+  },
+  {
+    "id": "p7-24",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "bruehl",
+    "venueId": "esp",
+    "week": -7,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p7-12",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "nuc",
+    "venueId": "bbc",
+    "week": -7,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p7-13",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "wizards",
+    "venueId": "hueenerweid",
+    "week": -7,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 6,
+      "away": 5
+    }
+  },
+  {
+    "id": "p7-15",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "wacker",
+    "venueId": "axa",
+    "week": -7,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 27,
+      "away": 26
+    }
+  },
+  {
+    "id": "p7-14",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "yverdon",
+    "venueId": "gruenfeld",
+    "week": -7,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p7-30",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "koeniz",
+    "venueId": "buchholz",
+    "week": -7,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 6,
+      "away": 8
+    }
+  },
+  {
+    "id": "p7-04",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "uhcthun",
+    "venueId": "urdorf",
+    "week": -7,
+    "weekday": 4,
+    "time": "20:00",
+    "result": {
+      "home": 6,
+      "away": 2
+    }
+  },
+  {
+    "id": "p7-28",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbluzern",
+    "venueId": "imbirch",
+    "week": -7,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p7-07",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "waedihorgen",
+    "venueId": "frohberg",
+    "week": -7,
+    "weekday": 5,
+    "time": "17:30",
+    "result": {
+      "home": 32,
+      "away": 35
+    }
+  },
+  {
+    "id": "p7-10",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "fcl",
+    "venueId": "letzigrund",
+    "week": -7,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p7-16",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "sion",
+    "venueId": "schuetzenwiese",
+    "week": -7,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 0,
+      "away": 1
+    }
+  },
+  {
+    "id": "p7-19",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "sarganserland",
+    "venueId": "kirchwies",
+    "week": -7,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 7,
+      "away": 9
+    }
+  },
+  {
+    "id": "p7-23",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "tigers",
+    "venueId": "ruebisbach",
+    "week": -7,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 9,
+      "away": 6
+    }
+  },
+  {
+    "id": "p7-27",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "ticino",
+    "venueId": "hirslen",
+    "week": -7,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 6
+    }
+  },
+  {
+    "id": "p7-01",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "yf",
+    "venueId": "moos",
+    "week": -7,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p7-03",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "yellow",
+    "venueId": "saalsporthalle",
+    "week": -7,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 23,
+      "away": 25
+    }
+  },
+  {
+    "id": "p7-05",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "hoengg",
+    "venueId": "brunau",
+    "week": -7,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p7-08",
+    "leagueId": "fb-1l",
+    "homeTeamId": "freienbach",
+    "awayTeamId": "uzwil",
+    "venueId": "chrummen",
+    "week": -7,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p7-02",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "chur",
+    "venueId": "guettingersreuti",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 8,
+      "away": 5
+    }
+  },
+  {
+    "id": "p7-06",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "aadorf",
+    "venueId": "ruebisbach",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p7-11",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "gc-uh",
+    "awayTeamId": "wasa-m",
+    "venueId": "hardau",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 9
+    }
+  },
+  {
+    "id": "p7-25",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "zuerisee",
+    "awayTeamId": "fribourg",
+    "venueId": "farlifang",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 6,
+      "away": 4
+    }
+  },
+  {
+    "id": "p7-26",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "adastra",
+    "venueId": "altendorf",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p7-29",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "malans",
+    "venueId": "axa",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 7
+    }
+  },
+  {
+    "id": "p7-18",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "fcb",
+    "venueId": "letzigrund",
+    "week": -7,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 2,
+      "away": 2
+    }
+  },
+  {
+    "id": "p7-09",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "beo",
+    "venueId": "oberseen",
+    "week": -7,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 5,
+      "away": 2
+    }
+  },
+  {
+    "id": "p6-01",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "rotweiss",
+    "venueId": "saalsporthalle",
+    "week": -6,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 34,
+      "away": 35
+    }
+  },
+  {
+    "id": "p6-08",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "suhr",
+    "venueId": "saalsporthalle",
+    "week": -6,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 24,
+      "away": 28
+    }
+  },
+  {
+    "id": "p6-31",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "bsv",
+    "venueId": "bbc",
+    "week": -6,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 32,
+      "away": 26
+    }
+  },
+  {
+    "id": "p6-06",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbmoehlin",
+    "venueId": "ruebisbach",
+    "week": -6,
+    "weekday": 3,
+    "time": "20:15",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-21",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "zuerisee",
+    "awayTeamId": "fribourg",
+    "venueId": "farlifang",
+    "week": -6,
+    "weekday": 4,
+    "time": "20:00",
+    "result": {
+      "home": 9,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-03",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "kriens",
+    "venueId": "esp",
+    "week": -6,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p6-30",
+    "leagueId": "fb-1l",
+    "homeTeamId": "freienbach",
+    "awayTeamId": "thalwil",
+    "venueId": "chrummen",
+    "week": -6,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-32",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "beo",
+    "venueId": "schwarz",
+    "week": -6,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 6,
+      "away": 7,
+      "note": "n.V."
+    }
+  },
+  {
+    "id": "p6-12",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbluzern",
+    "venueId": "imbirch",
+    "week": -6,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-24",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "tuggen",
+    "venueId": "dornau",
+    "week": -6,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 2,
+      "away": 1
+    }
+  },
+  {
+    "id": "p6-26",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "uzwil",
+    "venueId": "brunau",
+    "week": -6,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p6-20",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "lakers",
+    "venueId": "goeasy",
+    "week": -6,
+    "weekday": 5,
+    "time": "17:30",
+    "result": {
+      "home": 31,
+      "away": 36
+    }
+  },
+  {
+    "id": "p6-13",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "aarau",
+    "venueId": "gruenfeld",
+    "week": -6,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p6-22",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "kreuzlingen",
+    "venueId": "eulachhalle",
+    "week": -6,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 33,
+      "away": 33
+    }
+  },
+  {
+    "id": "p6-04",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "reddevils",
+    "venueId": "hirslen",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 9,
+      "away": 4
+    }
+  },
+  {
+    "id": "p6-07",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "tigers",
+    "venueId": "buchholz",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 4
+    }
+  },
+  {
+    "id": "p6-11",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "zug-m",
+    "venueId": "guettingersreuti",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 9,
+      "away": 10,
+      "note": "n.V."
+    }
+  },
+  {
+    "id": "p6-19",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "adastra",
+    "venueId": "urdorf",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-28",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "ticino",
+    "venueId": "kirchwies",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 4
+    }
+  },
+  {
+    "id": "p6-29",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "malans",
+    "venueId": "ruebisbach",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p6-16",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "otmar",
+    "venueId": "axa",
+    "week": -6,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 31,
+      "away": 29
+    }
+  },
+  {
+    "id": "p6-14",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "fcsg",
+    "venueId": "letzigrund",
+    "week": -6,
+    "weekday": 5,
+    "time": "20:30",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p6-09",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "laupen",
+    "venueId": "oberseen",
+    "week": -6,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 4,
+      "away": 7
+    }
+  },
+  {
+    "id": "p6-18",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "steinhausen",
+    "venueId": "loehracker",
+    "week": -6,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-27",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "breitenrain",
+    "venueId": "heerenschuerli",
+    "week": -6,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p6-15",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "linth",
+    "venueId": "moos",
+    "week": -6,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 1,
+      "away": 0
+    }
+  },
+  {
+    "id": "p6-25",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "kosova",
+    "venueId": "utogrund",
+    "week": -6,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p6-10",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "nuc",
+    "venueId": "bbc",
+    "week": -6,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p6-17",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "gc-uh",
+    "awayTeamId": "hcr",
+    "venueId": "hardau",
+    "week": -6,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 6,
+      "away": 8
+    }
+  },
+  {
+    "id": "p6-02",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "thun",
+    "venueId": "letzigrund",
+    "week": -6,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p6-05",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "sion",
+    "venueId": "schuetzenwiese",
+    "week": -6,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p6-23",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "skorpion",
+    "venueId": "hueenerweid",
+    "week": -6,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 6,
+      "away": 7
+    }
+  },
+  {
+    "id": "p5-27",
+    "leagueId": "fb-1l",
+    "homeTeamId": "freienbach",
+    "awayTeamId": "tuggen",
+    "venueId": "chrummen",
+    "week": -5,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p5-12",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "gca-m",
+    "venueId": "bbc",
+    "week": -5,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 31,
+      "away": 23
+    }
+  },
+  {
+    "id": "p5-15",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "rtv",
+    "venueId": "axa",
+    "week": -5,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 36,
+      "away": 34
+    }
+  },
+  {
+    "id": "p5-22",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbluzern",
+    "venueId": "imbirch",
+    "week": -5,
+    "weekday": 3,
+    "time": "20:15",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p5-09",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "wil",
+    "venueId": "gruenfeld",
+    "week": -5,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 1,
+      "away": 2
+    }
+  },
+  {
+    "id": "p5-24",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbmoehlin",
+    "venueId": "ruebisbach",
+    "week": -5,
+    "weekday": 5,
+    "time": "15:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p5-03",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "hoengg",
+    "venueId": "dornau",
+    "week": -5,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p5-05",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "riders",
+    "venueId": "oberseen",
+    "week": -5,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 6,
+      "away": 2
+    }
+  },
+  {
+    "id": "p5-25",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "lkzug",
+    "venueId": "saalsporthalle",
+    "week": -5,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 31,
+      "away": 35
+    }
+  },
+  {
+    "id": "p5-14",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "kosova",
+    "venueId": "utogrund",
+    "week": -5,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 2,
+      "away": 0
+    }
+  },
+  {
+    "id": "p5-19",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "steinhausen",
+    "venueId": "loehracker",
+    "week": -5,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p5-20",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "aesch",
+    "venueId": "bbc",
+    "week": -5,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p5-01",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "adastra",
+    "venueId": "urdorf",
+    "week": -5,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 8,
+      "away": 7
+    }
+  },
+  {
+    "id": "p5-06",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "ticino",
+    "venueId": "altendorf",
+    "week": -5,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 8,
+      "away": 3
+    }
+  },
+  {
+    "id": "p5-18",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "servette",
+    "venueId": "letzigrund",
+    "week": -5,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 2,
+      "away": 1
+    }
+  },
+  {
+    "id": "p5-02",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "wiler",
+    "venueId": "axa",
+    "week": -5,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 7
+    }
+  },
+  {
+    "id": "p5-17",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "wasa-m",
+    "venueId": "guettingersreuti",
+    "week": -5,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 9,
+      "away": 4
+    }
+  },
+  {
+    "id": "p5-04",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "waedihorgen",
+    "venueId": "goeasy",
+    "week": -5,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 33,
+      "away": 23
+    }
+  },
+  {
+    "id": "p5-16",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "lugano",
+    "venueId": "schuetzenwiese",
+    "week": -5,
+    "weekday": 5,
+    "time": "20:30",
+    "result": {
+      "home": 0,
+      "away": 2
+    }
+  },
+  {
+    "id": "p5-11",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "wb",
+    "venueId": "brunau",
+    "week": -5,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p5-26",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "cham",
+    "venueId": "heerenschuerli",
+    "week": -5,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 2,
+      "away": 1
+    }
+  },
+  {
+    "id": "p5-07",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "rotweiss",
+    "venueId": "eulachhalle",
+    "week": -5,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 29,
+      "away": 30
+    }
+  },
+  {
+    "id": "p5-10",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "gc-uh",
+    "awayTeamId": "zug-m",
+    "venueId": "hardau",
+    "week": -5,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 5,
+      "away": 8
+    }
+  },
+  {
+    "id": "p5-13",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "tigers",
+    "venueId": "buchholz",
+    "week": -5,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 6,
+      "away": 4
+    }
+  },
+  {
+    "id": "p5-21",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "sarganserland",
+    "venueId": "kirchwies",
+    "week": -5,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 7,
+      "away": 8
+    }
+  },
+  {
+    "id": "p5-08",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "fcl",
+    "venueId": "letzigrund",
+    "week": -5,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p5-23",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "beo",
+    "venueId": "hueenerweid",
+    "week": -5,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 5,
+      "away": 6
+    }
+  },
+  {
+    "id": "p4-12",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "hsbiel",
+    "venueId": "goeasy",
+    "week": -4,
+    "weekday": 1,
+    "time": "20:15",
+    "result": {
+      "home": 27,
+      "away": 24
+    }
+  },
+  {
+    "id": "p4-24",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "kosova",
+    "venueId": "utogrund",
+    "week": -4,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p4-02",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "fcl",
+    "venueId": "letzigrund",
+    "week": -4,
+    "weekday": 2,
+    "time": "20:30",
+    "result": {
+      "home": 2,
+      "away": 0
+    }
+  },
+  {
+    "id": "p4-13",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "suhr",
+    "venueId": "bbc",
+    "week": -4,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 34,
+      "away": 29
+    }
+  },
+  {
+    "id": "p4-18",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "zuriunterland",
+    "venueId": "loehracker",
+    "week": -4,
+    "weekday": 3,
+    "time": "20:15",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p4-15",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "wiler",
+    "venueId": "buchholz",
+    "week": -4,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 6,
+      "away": 7
+    }
+  },
+  {
+    "id": "p4-20",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "xamax",
+    "venueId": "gruenfeld",
+    "week": -4,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p4-28",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "tigers",
+    "venueId": "axa",
+    "week": -4,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 6,
+      "away": 7
+    }
+  },
+  {
+    "id": "p4-17",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbluzern",
+    "venueId": "imbirch",
+    "week": -4,
+    "weekday": 5,
+    "time": "15:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p4-23",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "fcbaden",
+    "venueId": "heerenschuerli",
+    "week": -4,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 2,
+      "away": 0
+    }
+  },
+  {
+    "id": "p4-14",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "redstar",
+    "venueId": "moos",
+    "week": -4,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p4-01",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "laupen",
+    "venueId": "hueenerweid",
+    "week": -4,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 9,
+      "away": 7
+    }
+  },
+  {
+    "id": "p4-04",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "pfadi",
+    "venueId": "saalsporthalle",
+    "week": -4,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 23,
+      "away": 24
+    }
+  },
+  {
+    "id": "p4-05",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "piranha",
+    "venueId": "schwarz",
+    "week": -4,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 3,
+      "away": 4
+    }
+  },
+  {
+    "id": "p4-19",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "yb",
+    "venueId": "letzigrund",
+    "week": -4,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 1,
+      "away": 0
+    }
+  },
+  {
+    "id": "p4-26",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "sarganserland",
+    "venueId": "kirchwies",
+    "week": -4,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 8,
+      "away": 7
+    }
+  },
+  {
+    "id": "p4-07",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "stvbaden",
+    "venueId": "frohberg",
+    "week": -4,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 23,
+      "away": 34
+    }
+  },
+  {
+    "id": "p4-03",
+    "leagueId": "fb-1l",
+    "homeTeamId": "freienbach",
+    "awayTeamId": "uzwil",
+    "venueId": "chrummen",
+    "week": -4,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 1,
+      "away": 1
+    }
+  },
+  {
+    "id": "p4-06",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "lkzug",
+    "venueId": "saalsporthalle",
+    "week": -4,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 33,
+      "away": 24
+    }
+  },
+  {
+    "id": "p4-08",
+    "leagueId": "fb-1l",
+    "homeTeamId": "hoengg",
+    "awayTeamId": "linth",
+    "venueId": "hoenggerberg",
+    "week": -4,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 2,
+      "away": 0
+    }
+  },
+  {
+    "id": "p4-10",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "rotweiss",
+    "venueId": "eulachhalle",
+    "week": -4,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 32,
+      "away": 33
+    }
+  },
+  {
+    "id": "p4-11",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "ticino",
+    "venueId": "urdorf",
+    "week": -4,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 8,
+      "away": 7
+    }
+  },
+  {
+    "id": "p4-16",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "zuerisee",
+    "venueId": "altendorf",
+    "week": -4,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 8,
+      "away": 3
+    }
+  },
+  {
+    "id": "p4-21",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "uhcthun",
+    "venueId": "hirslen",
+    "week": -4,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 8,
+      "away": 9,
+      "note": "n.V."
+    }
+  },
+  {
+    "id": "p4-22",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "toggenburg",
+    "venueId": "bbc",
+    "week": -4,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p4-25",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "malans",
+    "venueId": "guettingersreuti",
+    "week": -4,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 5
+    }
+  },
+  {
+    "id": "p4-09",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "gc-uh",
+    "venueId": "ruebisbach",
+    "week": -4,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 9,
+      "away": 4
+    }
+  },
+  {
+    "id": "p4-27",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "wizards",
+    "venueId": "oberseen",
+    "week": -4,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 8,
+      "away": 5
+    }
+  },
+  {
+    "id": "p3-27",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "suhr",
+    "venueId": "axa",
+    "week": -3,
+    "weekday": 2,
+    "time": "19:30",
+    "result": {
+      "home": 25,
+      "away": 29
+    }
+  },
+  {
+    "id": "p3-13",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "uzwil",
+    "venueId": "moos",
+    "week": -3,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-16",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "thalwil",
+    "venueId": "utogrund",
+    "week": -3,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 2,
+      "away": 1
+    }
+  },
+  {
+    "id": "p3-26",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "linth",
+    "venueId": "brunau",
+    "week": -3,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-18",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "fcsg",
+    "venueId": "letzigrund",
+    "week": -3,
+    "weekday": 2,
+    "time": "20:30",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-05",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "skorpion",
+    "venueId": "hueenerweid",
+    "week": -3,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 4,
+      "away": 5
+    }
+  },
+  {
+    "id": "p3-08",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "duedingen",
+    "venueId": "bbc",
+    "week": -3,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p3-03",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "wil",
+    "venueId": "gruenfeld",
+    "week": -3,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-06",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "zug-m",
+    "venueId": "buchholz",
+    "week": -3,
+    "weekday": 4,
+    "time": "19:30",
+    "result": {
+      "home": 8,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-30",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "ticino",
+    "venueId": "urdorf",
+    "week": -3,
+    "weekday": 4,
+    "time": "20:00",
+    "result": {
+      "home": 4,
+      "away": 5,
+      "note": "n.P."
+    }
+  },
+  {
+    "id": "p3-04",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "beo",
+    "venueId": "schwarz",
+    "week": -3,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 9
+    }
+  },
+  {
+    "id": "p3-15",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "freienbach",
+    "venueId": "dornau",
+    "week": -3,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 1,
+      "away": 1
+    }
+  },
+  {
+    "id": "p3-22",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "biel",
+    "venueId": "heerenschuerli",
+    "week": -3,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 1,
+      "away": 2
+    }
+  },
+  {
+    "id": "p3-25",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "lkzug",
+    "venueId": "eulachhalle",
+    "week": -3,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 25,
+      "away": 32
+    }
+  },
+  {
+    "id": "p3-20",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "koeniz",
+    "venueId": "axa",
+    "week": -3,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 7
+    }
+  },
+  {
+    "id": "p3-29",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "steinhausen",
+    "venueId": "loehracker",
+    "week": -3,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-07",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "endingen",
+    "venueId": "frohberg",
+    "week": -3,
+    "weekday": 5,
+    "time": "17:30",
+    "result": {
+      "home": 23,
+      "away": 32
+    }
+  },
+  {
+    "id": "p3-01",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "rtv",
+    "venueId": "saalsporthalle",
+    "week": -3,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 36,
+      "away": 28
+    }
+  },
+  {
+    "id": "p3-14",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "zuerisee",
+    "venueId": "altendorf",
+    "week": -3,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 3,
+      "away": 7
+    }
+  },
+  {
+    "id": "p3-17",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "sarganserland",
+    "venueId": "kirchwies",
+    "week": -3,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 6,
+      "away": 8
+    }
+  },
+  {
+    "id": "p3-12",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbluzern",
+    "venueId": "imbirch",
+    "week": -3,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p3-23",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbmoehlin",
+    "venueId": "ruebisbach",
+    "week": -3,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p3-21",
+    "leagueId": "fb-1l",
+    "homeTeamId": "hoengg",
+    "awayTeamId": "tuggen",
+    "venueId": "hoenggerberg",
+    "week": -3,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p3-09",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "gc-uh",
+    "venueId": "guettingersreuti",
+    "week": -3,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 8,
+      "away": 2
+    }
+  },
+  {
+    "id": "p3-10",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "uhcthun",
+    "venueId": "hirslen",
+    "week": -3,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 9,
+      "away": 5
+    }
+  },
+  {
+    "id": "p3-28",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "wacker",
+    "venueId": "bbc",
+    "week": -3,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 24,
+      "away": 33
+    }
+  },
+  {
+    "id": "p3-02",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "yb",
+    "venueId": "schuetzenwiese",
+    "week": -3,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p3-11",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "lugano",
+    "venueId": "letzigrund",
+    "week": -3,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 1,
+      "away": 0
+    }
+  },
+  {
+    "id": "p3-19",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "chur",
+    "venueId": "ruebisbach",
+    "week": -3,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 5
+    }
+  },
+  {
+    "id": "p3-24",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "laupen",
+    "venueId": "oberseen",
+    "week": -3,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 6,
+      "away": 8
+    }
+  },
+  {
+    "id": "p2-25",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "gossau",
+    "venueId": "frohberg",
+    "week": -2,
+    "weekday": 1,
+    "time": "20:15",
+    "result": {
+      "home": 25,
+      "away": 28
+    }
+  },
+  {
+    "id": "p2-22",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "wacker",
+    "venueId": "saalsporthalle",
+    "week": -2,
+    "weekday": 2,
+    "time": "19:30",
+    "result": {
+      "home": 31,
+      "away": 25
+    }
+  },
+  {
+    "id": "p2-21",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "suhr",
+    "venueId": "bbc",
+    "week": -2,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 33,
+      "away": 31
+    }
+  },
+  {
+    "id": "p2-07",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "volero",
+    "venueId": "loehracker",
+    "week": -2,
+    "weekday": 5,
+    "time": "15:00",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-12",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "tuggen",
+    "venueId": "brunau",
+    "week": -2,
+    "weekday": 5,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p2-05",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "linth",
+    "venueId": "moos",
+    "week": -2,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 1,
+      "away": 1
+    }
+  },
+  {
+    "id": "p2-06",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "uzwil",
+    "venueId": "utogrund",
+    "week": -2,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p2-08",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "toggenburg",
+    "venueId": "bbc",
+    "week": -2,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-27",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "kosova",
+    "venueId": "dornau",
+    "week": -2,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-01",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "kriens",
+    "venueId": "heerenschuerli",
+    "week": -2,
+    "weekday": 5,
+    "time": "17:30",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p2-03",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "fcl",
+    "venueId": "letzigrund",
+    "week": -2,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 2,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-09",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "lkzug",
+    "venueId": "eulachhalle",
+    "week": -2,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 34,
+      "away": 23
+    }
+  },
+  {
+    "id": "p2-29",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "vaduz",
+    "venueId": "gruenfeld",
+    "week": -2,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 3,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-10",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "fribourg",
+    "venueId": "hirslen",
+    "week": -2,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 6,
+      "away": 2
+    }
+  },
+  {
+    "id": "p2-18",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "koeniz",
+    "venueId": "ruebisbach",
+    "week": -2,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 6,
+      "away": 9
+    }
+  },
+  {
+    "id": "p2-23",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "uster",
+    "venueId": "guettingersreuti",
+    "week": -2,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 2,
+      "away": 9
+    }
+  },
+  {
+    "id": "p2-13",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "bsv",
+    "venueId": "axa",
+    "week": -2,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 25,
+      "away": 34
+    }
+  },
+  {
+    "id": "p2-11",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "zug-f",
+    "venueId": "oberseen",
+    "week": -2,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 7,
+      "away": 8
+    }
+  },
+  {
+    "id": "p2-19",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "lausanne",
+    "venueId": "letzigrund",
+    "week": -2,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 2,
+      "away": 0
+    }
+  },
+  {
+    "id": "p2-15",
+    "leagueId": "fb-1l",
+    "homeTeamId": "hoengg",
+    "awayTeamId": "thalwil",
+    "venueId": "hoenggerberg",
+    "week": -2,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 1,
+      "away": 0
+    }
+  },
+  {
+    "id": "p2-30",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "bruehl",
+    "venueId": "esp",
+    "week": -2,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  {
+    "id": "p2-14",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "spono",
+    "venueId": "saalsporthalle",
+    "week": -2,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 34,
+      "away": 35
+    }
+  },
+  {
+    "id": "p2-16",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbmoehlin",
+    "venueId": "ruebisbach",
+    "week": -2,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 0,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-17",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "sarganserland",
+    "venueId": "urdorf",
+    "week": -2,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 5,
+      "away": 6,
+      "note": "n.P."
+    }
+  },
+  {
+    "id": "p2-20",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "ticino",
+    "venueId": "altendorf",
+    "week": -2,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 4,
+      "away": 6
+    }
+  },
+  {
+    "id": "p2-26",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "zuerisee",
+    "awayTeamId": "adastra",
+    "venueId": "farlifang",
+    "week": -2,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 8,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-28",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "uhcthun",
+    "venueId": "kirchwies",
+    "week": -2,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 4,
+      "away": 3
+    }
+  },
+  {
+    "id": "p2-02",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "gc-uh",
+    "awayTeamId": "hcr",
+    "venueId": "hardau",
+    "week": -2,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 9,
+      "away": 8
+    }
+  },
+  {
+    "id": "p2-04",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "skorpion",
+    "venueId": "hueenerweid",
+    "week": -2,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 2,
+      "away": 7
+    }
+  },
+  {
+    "id": "p2-24",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "beo",
+    "venueId": "schwarz",
+    "week": -2,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 8,
+      "away": 2
+    }
+  },
+  {
+    "id": "p1-11",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "otmar",
+    "venueId": "bbc",
+    "week": -1,
+    "weekday": 2,
+    "time": "19:30",
+    "result": {
+      "home": 32,
+      "away": 30
+    }
+  },
+  {
+    "id": "p1-02",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "gca-f",
+    "venueId": "eulachhalle",
+    "week": -1,
+    "weekday": 2,
+    "time": "20:00",
+    "result": {
+      "home": 36,
+      "away": 25
+    }
+  },
+  {
+    "id": "p1-09",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "wizards",
+    "venueId": "hueenerweid",
+    "week": -1,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 5,
+      "away": 4
+    }
+  },
+  {
+    "id": "p1-24",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "gca-m",
+    "venueId": "axa",
+    "week": -1,
+    "weekday": 3,
+    "time": "19:30",
+    "result": {
+      "home": 32,
+      "away": 27
+    }
+  },
+  {
+    "id": "p1-23",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbmoehlin",
+    "venueId": "ruebisbach",
+    "week": -1,
+    "weekday": 3,
+    "time": "20:15",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p1-07",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "sarganserland",
+    "venueId": "urdorf",
+    "week": -1,
+    "weekday": 4,
+    "time": "20:00",
+    "result": {
+      "home": 3,
+      "away": 5
+    }
+  },
+  {
+    "id": "p1-17",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "vaduz",
+    "venueId": "gruenfeld",
+    "week": -1,
+    "weekday": 4,
+    "time": "20:15",
+    "result": {
+      "home": 2,
+      "away": 2
+    }
+  },
+  {
+    "id": "p1-10",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "hoengg",
+    "venueId": "dornau",
+    "week": -1,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 0,
+      "away": 1
+    }
+  },
+  {
+    "id": "p1-21",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "toggenburg",
+    "venueId": "bbc",
+    "week": -1,
+    "weekday": 5,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p1-22",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "sion",
+    "venueId": "schuetzenwiese",
+    "week": -1,
+    "weekday": 5,
+    "time": "18:00",
+    "result": {
+      "home": 1,
+      "away": 3
+    }
+  },
+  {
+    "id": "p1-13",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "zug-m",
+    "venueId": "buchholz",
+    "week": -1,
+    "weekday": 5,
+    "time": "19:00",
+    "result": {
+      "home": 5,
+      "away": 9
+    }
+  },
+  {
+    "id": "p1-01",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "gossau",
+    "venueId": "frohberg",
+    "week": -1,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 31,
+      "away": 32
+    }
+  },
+  {
+    "id": "p1-05",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "waedihorgen",
+    "venueId": "goeasy",
+    "week": -1,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 32,
+      "away": 31
+    }
+  },
+  {
+    "id": "p1-19",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "koeniz",
+    "venueId": "guettingersreuti",
+    "week": -1,
+    "weekday": 5,
+    "time": "19:30",
+    "result": {
+      "home": 8,
+      "away": 5
+    }
+  },
+  {
+    "id": "p1-03",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbluzern",
+    "venueId": "imbirch",
+    "week": -1,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p1-25",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "steinhausen",
+    "venueId": "loehracker",
+    "week": -1,
+    "weekday": 6,
+    "time": "14:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "p1-04",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "fcbaden",
+    "venueId": "heerenschuerli",
+    "week": -1,
+    "weekday": 6,
+    "time": "14:30",
+    "result": {
+      "home": 3,
+      "away": 0
+    }
+  },
+  {
+    "id": "p1-08",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "wb",
+    "venueId": "utogrund",
+    "week": -1,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 2,
+      "away": 2
+    }
+  },
+  {
+    "id": "p1-16",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "uzwil",
+    "venueId": "brunau",
+    "week": -1,
+    "weekday": 6,
+    "time": "15:00",
+    "result": {
+      "home": 2,
+      "away": 0
+    }
+  },
+  {
+    "id": "p1-14",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "wasa-m",
+    "venueId": "ruebisbach",
+    "week": -1,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 3,
+      "away": 4
+    }
+  },
+  {
+    "id": "p1-18",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "zuerisee",
+    "awayTeamId": "pfanni",
+    "venueId": "farlifang",
+    "week": -1,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 2,
+      "away": 3,
+      "note": "n.V."
+    }
+  },
+  {
+    "id": "p1-20",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "fribourg",
+    "venueId": "altendorf",
+    "week": -1,
+    "weekday": 6,
+    "time": "16:00",
+    "result": {
+      "home": 5,
+      "away": 8
+    }
+  },
+  {
+    "id": "p1-12",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "gcz",
+    "venueId": "letzigrund",
+    "week": -1,
+    "weekday": 6,
+    "time": "16:30",
+    "result": {
+      "home": 3,
+      "away": 1
+    }
+  },
+  {
+    "id": "p1-06",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "malans",
+    "venueId": "axa",
+    "week": -1,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 7,
+      "away": 6
+    }
+  },
+  {
+    "id": "p1-15",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "riders",
+    "venueId": "oberseen",
+    "week": -1,
+    "weekday": 6,
+    "time": "17:00",
+    "result": {
+      "home": 3,
+      "away": 2
+    }
+  },
+  {
+    "id": "w0-11",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "stvbaden",
+    "venueId": "goeasy",
+    "week": 0,
+    "weekday": 1,
+    "time": "20:15"
+  },
+  {
+    "id": "w0-18",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "rtv",
+    "venueId": "saalsporthalle",
+    "week": 0,
+    "weekday": 2,
+    "time": "19:30"
+  },
+  {
+    "id": "w0-06",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "tigers",
+    "venueId": "axa",
+    "week": 0,
+    "weekday": 4,
+    "time": "19:30"
+  },
+  {
+    "id": "w0-09",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "aarau",
+    "venueId": "gruenfeld",
+    "week": 0,
+    "weekday": 4,
+    "time": "20:15"
+  },
+  {
+    "id": "w0-23",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "vbmoehlin",
+    "venueId": "imbirch",
+    "week": 0,
+    "weekday": 5,
+    "time": "15:00"
+  },
+  {
+    "id": "w0-26",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbluzern",
+    "venueId": "ruebisbach",
+    "week": 0,
+    "weekday": 5,
+    "time": "15:00"
+  },
+  {
+    "id": "w0-07",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "kreuzlingen",
+    "venueId": "eulachhalle",
+    "week": 0,
+    "weekday": 5,
+    "time": "16:00"
+  },
+  {
+    "id": "w0-12",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "hoengg",
+    "venueId": "moos",
+    "week": 0,
+    "weekday": 5,
+    "time": "17:00"
+  },
+  {
+    "id": "w0-13",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "breitenrain",
+    "venueId": "heerenschuerli",
+    "week": 0,
+    "weekday": 5,
+    "time": "17:30"
+  },
+  {
+    "id": "w0-02",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "lausanne",
+    "venueId": "letzigrund",
+    "week": 0,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w0-16",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "spono",
+    "venueId": "saalsporthalle",
+    "week": 0,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w0-17",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "kadetten",
+    "venueId": "axa",
+    "week": 0,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w0-20",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "sarganserland",
+    "venueId": "urdorf",
+    "week": 0,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w0-22",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "jets-f",
+    "venueId": "schwarz",
+    "week": 0,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w0-04",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "gc-uh",
+    "venueId": "ruebisbach",
+    "week": 0,
+    "weekday": 5,
+    "time": "19:00"
+  },
+  {
+    "id": "w0-29",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "zuerisee",
+    "awayTeamId": "ticino",
+    "venueId": "farlifang",
+    "week": 0,
+    "weekday": 5,
+    "time": "19:00"
+  },
+  {
+    "id": "w0-24",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "chur",
+    "venueId": "buchholz",
+    "week": 0,
+    "weekday": 5,
+    "time": "19:30"
+  },
+  {
+    "id": "w0-21",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "yb",
+    "venueId": "letzigrund",
+    "week": 0,
+    "weekday": 6,
+    "time": "14:00"
+  },
+  {
+    "id": "w0-03",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "redstar",
+    "venueId": "utogrund",
+    "week": 0,
+    "weekday": 6,
+    "time": "14:30"
+  },
+  {
+    "id": "w0-05",
+    "leagueId": "fb-1l",
+    "homeTeamId": "freienbach",
+    "awayTeamId": "tuggen",
+    "venueId": "chrummen",
+    "week": 0,
+    "weekday": 6,
+    "time": "14:30"
+  },
+  {
+    "id": "w0-27",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "kriens",
+    "venueId": "esp",
+    "week": 0,
+    "weekday": 6,
+    "time": "14:30"
+  },
+  {
+    "id": "w0-15",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "nuc",
+    "venueId": "bbc",
+    "week": 0,
+    "weekday": 6,
+    "time": "15:00"
+  },
+  {
+    "id": "w0-19",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "thalwil",
+    "venueId": "dornau",
+    "week": 0,
+    "weekday": 6,
+    "time": "15:00"
+  },
+  {
+    "id": "w0-01",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "buelach",
+    "venueId": "altendorf",
+    "week": 0,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w0-08",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "glaronia",
+    "venueId": "loehracker",
+    "week": 0,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w0-28",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "sion",
+    "venueId": "schuetzenwiese",
+    "week": 0,
+    "weekday": 6,
+    "time": "16:30"
+  },
+  {
+    "id": "w0-10",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "wasa-m",
+    "venueId": "guettingersreuti",
+    "week": 0,
+    "weekday": 6,
+    "time": "17:00"
+  },
+  {
+    "id": "w0-14",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "moehlin",
+    "venueId": "frohberg",
+    "week": 0,
+    "weekday": 6,
+    "time": "17:00"
+  },
+  {
+    "id": "w0-25",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "wizards",
+    "venueId": "oberseen",
+    "week": 0,
+    "weekday": 6,
+    "time": "17:00"
+  },
+  {
+    "id": "w1-16",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "redstar",
+    "venueId": "utogrund",
+    "week": 1,
+    "weekday": 2,
+    "time": "20:00"
+  },
+  {
+    "id": "w1-21",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "breitenrain",
+    "venueId": "esp",
+    "week": 1,
+    "weekday": 2,
+    "time": "20:00"
+  },
+  {
+    "id": "w1-09",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "fcw",
+    "venueId": "letzigrund",
+    "week": 1,
+    "weekday": 2,
+    "time": "20:30"
+  },
+  {
+    "id": "w1-08",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "hckl",
+    "venueId": "axa",
+    "week": 1,
+    "weekday": 3,
+    "time": "19:30"
+  },
+  {
+    "id": "w1-17",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "volero",
+    "venueId": "ruebisbach",
+    "week": 1,
+    "weekday": 3,
+    "time": "20:15"
+  },
+  {
+    "id": "w1-18",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "vbluzern",
+    "venueId": "loehracker",
+    "week": 1,
+    "weekday": 3,
+    "time": "20:15"
+  },
+  {
+    "id": "w1-13",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "uhcthun",
+    "venueId": "urdorf",
+    "week": 1,
+    "weekday": 4,
+    "time": "20:00"
+  },
+  {
+    "id": "w1-03",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "xamax",
+    "venueId": "gruenfeld",
+    "week": 1,
+    "weekday": 4,
+    "time": "20:15"
+  },
+  {
+    "id": "w1-06",
+    "leagueId": "fb-1l",
+    "homeTeamId": "wb",
+    "awayTeamId": "hoengg",
+    "venueId": "moos",
+    "week": 1,
+    "weekday": 5,
+    "time": "16:00"
+  },
+  {
+    "id": "w1-10",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "freienbach",
+    "venueId": "dornau",
+    "week": 1,
+    "weekday": 5,
+    "time": "17:00"
+  },
+  {
+    "id": "w1-19",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "gc-uh",
+    "venueId": "buchholz",
+    "week": 1,
+    "weekday": 5,
+    "time": "17:00"
+  },
+  {
+    "id": "w1-01",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "hsbiel",
+    "venueId": "frohberg",
+    "week": 1,
+    "weekday": 5,
+    "time": "17:30"
+  },
+  {
+    "id": "w1-02",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "adastra",
+    "venueId": "hirslen",
+    "week": 1,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w1-05",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "fcb",
+    "venueId": "letzigrund",
+    "week": 1,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w1-15",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "vblugano",
+    "venueId": "bbc",
+    "week": 1,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w1-23",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "lcbruehl",
+    "venueId": "eulachhalle",
+    "week": 1,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w1-07",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "thurgau",
+    "awayTeamId": "koeniz",
+    "venueId": "guettingersreuti",
+    "week": 1,
+    "weekday": 5,
+    "time": "19:00"
+  },
+  {
+    "id": "w1-14",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "zuerisee",
+    "awayTeamId": "reddevils",
+    "venueId": "farlifang",
+    "week": 1,
+    "weekday": 5,
+    "time": "19:00"
+  },
+  {
+    "id": "w1-22",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "jets-m",
+    "venueId": "axa",
+    "week": 1,
+    "weekday": 5,
+    "time": "19:00"
+  },
+  {
+    "id": "w1-12",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "gossau",
+    "venueId": "goeasy",
+    "week": 1,
+    "weekday": 5,
+    "time": "19:30"
+  },
+  {
+    "id": "w1-04",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "kadetten",
+    "venueId": "saalsporthalle",
+    "week": 1,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w1-20",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "ticino",
+    "venueId": "kirchwies",
+    "week": 1,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w1-11",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "riders",
+    "venueId": "hueenerweid",
+    "week": 1,
+    "weekday": 6,
+    "time": "17:00"
+  },
+  {
+    "id": "w2-08",
+    "leagueId": "fb-1l",
+    "homeTeamId": "dietikon",
+    "awayTeamId": "freienbach",
+    "venueId": "dornau",
+    "week": 2,
+    "weekday": 2,
+    "time": "20:00"
+  },
+  {
+    "id": "w2-11",
+    "leagueId": "fb-sl",
+    "homeTeamId": "gcz",
+    "awayTeamId": "fcl",
+    "venueId": "letzigrund",
+    "week": 2,
+    "weekday": 2,
+    "time": "20:30"
+  },
+  {
+    "id": "w2-16",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "pfadi",
+    "awayTeamId": "rtv",
+    "venueId": "axa",
+    "week": 2,
+    "weekday": 3,
+    "time": "19:30"
+  },
+  {
+    "id": "w2-09",
+    "leagueId": "fb-1l",
+    "homeTeamId": "yf",
+    "awayTeamId": "tuggen",
+    "venueId": "utogrund",
+    "week": 2,
+    "weekday": 5,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-15",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "gca-f",
+    "awayTeamId": "spono",
+    "venueId": "saalsporthalle",
+    "week": 2,
+    "weekday": 5,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-28",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fcbaden",
+    "awayTeamId": "cham",
+    "venueId": "esp",
+    "week": 2,
+    "weekday": 5,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-14",
+    "leagueId": "fb-1l",
+    "homeTeamId": "hoengg",
+    "awayTeamId": "kosova",
+    "venueId": "hoenggerberg",
+    "week": 2,
+    "weekday": 5,
+    "time": "17:00"
+  },
+  {
+    "id": "w2-24",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "aadorf",
+    "awayTeamId": "glaronia",
+    "venueId": "loehracker",
+    "week": 2,
+    "weekday": 5,
+    "time": "17:00"
+  },
+  {
+    "id": "w2-25",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "endingen",
+    "awayTeamId": "stvbaden",
+    "venueId": "goeasy",
+    "week": 2,
+    "weekday": 5,
+    "time": "17:30"
+  },
+  {
+    "id": "w2-04",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "reddevils",
+    "awayTeamId": "sarganserland",
+    "venueId": "altendorf",
+    "week": 2,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w2-05",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcz",
+    "awayTeamId": "lausanne",
+    "venueId": "letzigrund",
+    "week": 2,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w2-22",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "kadetten",
+    "awayTeamId": "otmar",
+    "venueId": "bbc",
+    "week": 2,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w2-23",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "pfanni",
+    "awayTeamId": "adastra",
+    "venueId": "kirchwies",
+    "week": 2,
+    "weekday": 5,
+    "time": "18:00"
+  },
+  {
+    "id": "w2-17",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "jets-m",
+    "awayTeamId": "thurgau",
+    "venueId": "ruebisbach",
+    "week": 2,
+    "weekday": 5,
+    "time": "19:00"
+  },
+  {
+    "id": "w2-27",
+    "leagueId": "hb-nlb-m",
+    "homeTeamId": "lakers",
+    "awayTeamId": "gossau",
+    "venueId": "frohberg",
+    "week": 2,
+    "weekday": 5,
+    "time": "19:30"
+  },
+  {
+    "id": "w2-02",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "jets-f",
+    "awayTeamId": "skorpion",
+    "venueId": "hueenerweid",
+    "week": 2,
+    "weekday": 6,
+    "time": "14:00"
+  },
+  {
+    "id": "w2-26",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "redants",
+    "awayTeamId": "beo",
+    "venueId": "oberseen",
+    "week": 2,
+    "weekday": 6,
+    "time": "14:00"
+  },
+  {
+    "id": "w2-21",
+    "leagueId": "fb-chl",
+    "homeTeamId": "fcrj",
+    "awayTeamId": "vaduz",
+    "venueId": "gruenfeld",
+    "week": 2,
+    "weekday": 6,
+    "time": "14:15"
+  },
+  {
+    "id": "w2-03",
+    "leagueId": "fb-pl",
+    "homeTeamId": "fczu21",
+    "awayTeamId": "breitenrain",
+    "venueId": "heerenschuerli",
+    "week": 2,
+    "weekday": 6,
+    "time": "14:30"
+  },
+  {
+    "id": "w2-13",
+    "leagueId": "fb-1l",
+    "homeTeamId": "redstar",
+    "awayTeamId": "linth",
+    "venueId": "brunau",
+    "week": 2,
+    "weekday": 6,
+    "time": "14:30"
+  },
+  {
+    "id": "w2-10",
+    "leagueId": "vb-nla-f",
+    "homeTeamId": "kanti",
+    "awayTeamId": "geneve",
+    "venueId": "bbc",
+    "week": 2,
+    "weekday": 6,
+    "time": "15:00"
+  },
+  {
+    "id": "w2-30",
+    "leagueId": "hb-spl1",
+    "homeTeamId": "yellow",
+    "awayTeamId": "lkzug",
+    "venueId": "eulachhalle",
+    "week": 2,
+    "weekday": 6,
+    "time": "15:00"
+  },
+  {
+    "id": "w2-01",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "buelach",
+    "awayTeamId": "ticino",
+    "venueId": "hirslen",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-07",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "uster",
+    "awayTeamId": "tigers",
+    "venueId": "buchholz",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-12",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "zuriunterland",
+    "awayTeamId": "vbluzern",
+    "venueId": "ruebisbach",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-18",
+    "leagueId": "vb-nlb-f",
+    "homeTeamId": "volero",
+    "awayTeamId": "steinhausen",
+    "venueId": "imbirch",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-19",
+    "leagueId": "uh-lupl-m",
+    "homeTeamId": "hcr",
+    "awayTeamId": "gc-uh",
+    "venueId": "axa",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-20",
+    "leagueId": "uh-nlb-m",
+    "homeTeamId": "limmattal",
+    "awayTeamId": "zuerisee",
+    "venueId": "urdorf",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-29",
+    "leagueId": "hb-qhl",
+    "homeTeamId": "gca-m",
+    "awayTeamId": "wacker",
+    "venueId": "saalsporthalle",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:00"
+  },
+  {
+    "id": "w2-06",
+    "leagueId": "fb-sl",
+    "homeTeamId": "fcw",
+    "awayTeamId": "yb",
+    "venueId": "schuetzenwiese",
+    "week": 2,
+    "weekday": 6,
+    "time": "16:30"
+  },
+  {
+    "id": "w2-31",
+    "leagueId": "uh-lupl-f",
+    "homeTeamId": "riders",
+    "awayTeamId": "zug-f",
+    "venueId": "schwarz",
+    "week": 2,
+    "weekday": 6,
+    "time": "17:00"
+  },
+  {
+    "id": "ab-01",
+    "leagueId": "fb-bl",
+    "homeTeamId": "bayern",
+    "awayTeamId": "bvb",
+    "venueId": "allianz-arena",
+    "week": -3,
+    "weekday": 5,
+    "time": "18:30",
+    "result": {
+      "home": 2,
+      "away": 1
+    }
+  },
+  {
+    "id": "ab-02",
+    "leagueId": "hb-hbl",
+    "homeTeamId": "rnl",
+    "awayTeamId": "thw",
+    "venueId": "sap-arena",
+    "week": -5,
+    "weekday": 6,
+    "time": "16:05",
+    "result": {
+      "home": 31,
+      "away": 29
+    }
+  },
+  {
+    "id": "ab-03",
+    "leagueId": "fb-sa",
+    "homeTeamId": "milan",
+    "awayTeamId": "inter",
+    "venueId": "san-siro",
+    "week": -6,
+    "weekday": 6,
+    "time": "20:45",
+    "result": {
+      "home": 2,
+      "away": 2
+    }
+  },
+  {
+    "id": "ab-04",
+    "leagueId": "fb-bl",
+    "homeTeamId": "bvb",
+    "awayTeamId": "bayern",
+    "venueId": "signal-iduna",
+    "week": 2,
+    "weekday": 5,
+    "time": "18:30"
   }
- },
- {
-  "id": "p8-28",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "bruehl",
-  "venueId": "esp",
-  "week": -8,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 0,
-   "away": 1
-  }
- },
- {
-  "id": "p8-29",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "lcbruehl",
-  "venueId": "eulachhalle",
-  "week": -8,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 28,
-   "away": 33
-  }
- },
- {
-  "id": "p8-19",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "wacker",
-  "venueId": "axa",
-  "week": -8,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 28,
-   "away": 27
-  }
- },
- {
-  "id": "p8-26",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "steinhausen",
-  "venueId": "loehracker",
-  "week": -8,
-  "weekday": 3,
-  "time": "20:15",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p8-22",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "ticino",
-  "venueId": "hirslen",
-  "week": -8,
-  "weekday": 4,
-  "time": "20:00",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p8-01",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "vaduz",
-  "venueId": "gruenfeld",
-  "week": -8,
-  "weekday": 4,
-  "time": "20:15",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p8-07",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "rotweiss",
-  "venueId": "saalsporthalle",
-  "week": -8,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 28,
-   "away": 28
-  }
- },
- {
-  "id": "p8-10",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "wb",
-  "venueId": "brunau",
-  "week": -8,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p8-18",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "thalwil",
-  "venueId": "utogrund",
-  "week": -8,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 1,
-   "away": 2
-  }
- },
- {
-  "id": "p8-04",
-  "leagueId": "fb-1l",
-  "homeTeamId": "freienbach",
-  "awayTeamId": "linth",
-  "venueId": "chrummen",
-  "week": -8,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p8-25",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "wiler",
-  "venueId": "ruebisbach",
-  "week": -8,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 4,
-   "away": 6
-  }
- },
- {
-  "id": "p8-21",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "waedihorgen",
-  "venueId": "goeasy",
-  "week": -8,
-  "weekday": 5,
-  "time": "17:30",
-  "result": {
-   "home": 33,
-   "away": 36
-  }
- },
- {
-  "id": "p8-12",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "lugano",
-  "venueId": "letzigrund",
-  "week": -8,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 2,
-   "away": 1
-  }
- },
- {
-  "id": "p8-23",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "zuerisee",
-  "venueId": "kirchwies",
-  "week": -8,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 7,
-   "away": 3
-  }
- },
- {
-  "id": "p8-09",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "sarganserland",
-  "venueId": "urdorf",
-  "week": -8,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 8
-  }
- },
- {
-  "id": "p8-11",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "wasa-m",
-  "venueId": "axa",
-  "week": -8,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 5,
-   "away": 2
-  }
- },
- {
-  "id": "p8-24",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "gossau",
-  "venueId": "frohberg",
-  "week": -8,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 35,
-   "away": 28
-  }
- },
- {
-  "id": "p8-06",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "thun",
-  "venueId": "schuetzenwiese",
-  "week": -8,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p8-15",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "redants",
-  "venueId": "hueenerweid",
-  "week": -8,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 6,
-   "away": 4
-  }
- },
- {
-  "id": "p8-20",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "lausanne",
-  "venueId": "letzigrund",
-  "week": -8,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p8-03",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "breitenrain",
-  "venueId": "heerenschuerli",
-  "week": -8,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p8-08",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "hoengg",
-  "venueId": "dornau",
-  "week": -8,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p8-16",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "toggenburg",
-  "venueId": "bbc",
-  "week": -8,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p8-02",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "fribourg",
-  "venueId": "altendorf",
-  "week": -8,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 5,
-   "away": 3
-  }
- },
- {
-  "id": "p8-17",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "volero",
-  "venueId": "ruebisbach",
-  "week": -8,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p8-27",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "bsv",
-  "venueId": "saalsporthalle",
-  "week": -8,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 30,
-   "away": 28
-  }
- },
- {
-  "id": "p8-30",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "gc-uh",
-  "awayTeamId": "thurgau",
-  "venueId": "hardau",
-  "week": -8,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 4
-  }
- },
- {
-  "id": "p8-13",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "zug-f",
-  "venueId": "schwarz",
-  "week": -8,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 5
-  }
- },
- {
-  "id": "p8-14",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "zug-m",
-  "venueId": "buchholz",
-  "week": -8,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 9,
-   "away": 10,
-   "note": "n.V."
-  }
- },
- {
-  "id": "p7-21",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "stvbaden",
-  "venueId": "goeasy",
-  "week": -7,
-  "weekday": 1,
-  "time": "20:15",
-  "result": {
-   "home": 36,
-   "away": 31
-  }
- },
- {
-  "id": "p7-22",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "gca-m",
-  "venueId": "bbc",
-  "week": -7,
-  "weekday": 2,
-  "time": "19:30",
-  "result": {
-   "home": 30,
-   "away": 25
-  }
- },
- {
-  "id": "p7-17",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "kosova",
-  "venueId": "dornau",
-  "week": -7,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 0,
-   "away": 1
-  }
- },
- {
-  "id": "p7-20",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "cham",
-  "venueId": "heerenschuerli",
-  "week": -7,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 2,
-   "away": 2
-  }
- },
- {
-  "id": "p7-24",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "bruehl",
-  "venueId": "esp",
-  "week": -7,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p7-12",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "nuc",
-  "venueId": "bbc",
-  "week": -7,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p7-13",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "wizards",
-  "venueId": "hueenerweid",
-  "week": -7,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 6,
-   "away": 5
-  }
- },
- {
-  "id": "p7-15",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "wacker",
-  "venueId": "axa",
-  "week": -7,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 27,
-   "away": 26
-  }
- },
- {
-  "id": "p7-14",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "yverdon",
-  "venueId": "gruenfeld",
-  "week": -7,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p7-30",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "koeniz",
-  "venueId": "buchholz",
-  "week": -7,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 6,
-   "away": 8
-  }
- },
- {
-  "id": "p7-04",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "uhcthun",
-  "venueId": "urdorf",
-  "week": -7,
-  "weekday": 4,
-  "time": "20:00",
-  "result": {
-   "home": 6,
-   "away": 2
-  }
- },
- {
-  "id": "p7-28",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbluzern",
-  "venueId": "imbirch",
-  "week": -7,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p7-07",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "waedihorgen",
-  "venueId": "frohberg",
-  "week": -7,
-  "weekday": 5,
-  "time": "17:30",
-  "result": {
-   "home": 32,
-   "away": 35
-  }
- },
- {
-  "id": "p7-10",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "fcl",
-  "venueId": "letzigrund",
-  "week": -7,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p7-16",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "sion",
-  "venueId": "schuetzenwiese",
-  "week": -7,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 0,
-   "away": 1
-  }
- },
- {
-  "id": "p7-19",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "sarganserland",
-  "venueId": "kirchwies",
-  "week": -7,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 7,
-   "away": 9
-  }
- },
- {
-  "id": "p7-23",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "tigers",
-  "venueId": "ruebisbach",
-  "week": -7,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 9,
-   "away": 6
-  }
- },
- {
-  "id": "p7-27",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "ticino",
-  "venueId": "hirslen",
-  "week": -7,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 6
-  }
- },
- {
-  "id": "p7-01",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "yf",
-  "venueId": "moos",
-  "week": -7,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p7-03",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "yellow",
-  "venueId": "saalsporthalle",
-  "week": -7,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 23,
-   "away": 25
-  }
- },
- {
-  "id": "p7-05",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "hoengg",
-  "venueId": "brunau",
-  "week": -7,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p7-08",
-  "leagueId": "fb-1l",
-  "homeTeamId": "freienbach",
-  "awayTeamId": "uzwil",
-  "venueId": "chrummen",
-  "week": -7,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p7-02",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "chur",
-  "venueId": "guettingersreuti",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 8,
-   "away": 5
-  }
- },
- {
-  "id": "p7-06",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "aadorf",
-  "venueId": "ruebisbach",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p7-11",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "gc-uh",
-  "awayTeamId": "wasa-m",
-  "venueId": "hardau",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 9
-  }
- },
- {
-  "id": "p7-25",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "zuerisee",
-  "awayTeamId": "fribourg",
-  "venueId": "farlifang",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 6,
-   "away": 4
-  }
- },
- {
-  "id": "p7-26",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "adastra",
-  "venueId": "altendorf",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p7-29",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "malans",
-  "venueId": "axa",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 7
-  }
- },
- {
-  "id": "p7-18",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "fcb",
-  "venueId": "letzigrund",
-  "week": -7,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 2,
-   "away": 2
-  }
- },
- {
-  "id": "p7-09",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "beo",
-  "venueId": "oberseen",
-  "week": -7,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 5,
-   "away": 2
-  }
- },
- {
-  "id": "p6-01",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "rotweiss",
-  "venueId": "saalsporthalle",
-  "week": -6,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 34,
-   "away": 35
-  }
- },
- {
-  "id": "p6-08",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "suhr",
-  "venueId": "saalsporthalle",
-  "week": -6,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 24,
-   "away": 28
-  }
- },
- {
-  "id": "p6-31",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "bsv",
-  "venueId": "bbc",
-  "week": -6,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 32,
-   "away": 26
-  }
- },
- {
-  "id": "p6-06",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbmoehlin",
-  "venueId": "ruebisbach",
-  "week": -6,
-  "weekday": 3,
-  "time": "20:15",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p6-21",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "zuerisee",
-  "awayTeamId": "fribourg",
-  "venueId": "farlifang",
-  "week": -6,
-  "weekday": 4,
-  "time": "20:00",
-  "result": {
-   "home": 9,
-   "away": 3
-  }
- },
- {
-  "id": "p6-03",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "kriens",
-  "venueId": "esp",
-  "week": -6,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p6-30",
-  "leagueId": "fb-1l",
-  "homeTeamId": "freienbach",
-  "awayTeamId": "thalwil",
-  "venueId": "chrummen",
-  "week": -6,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p6-32",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "beo",
-  "venueId": "schwarz",
-  "week": -6,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 6,
-   "away": 7,
-   "note": "n.V."
-  }
- },
- {
-  "id": "p6-12",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbluzern",
-  "venueId": "imbirch",
-  "week": -6,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p6-24",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "tuggen",
-  "venueId": "dornau",
-  "week": -6,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 2,
-   "away": 1
-  }
- },
- {
-  "id": "p6-26",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "uzwil",
-  "venueId": "brunau",
-  "week": -6,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p6-20",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "lakers",
-  "venueId": "goeasy",
-  "week": -6,
-  "weekday": 5,
-  "time": "17:30",
-  "result": {
-   "home": 31,
-   "away": 36
-  }
- },
- {
-  "id": "p6-13",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "aarau",
-  "venueId": "gruenfeld",
-  "week": -6,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p6-22",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "kreuzlingen",
-  "venueId": "eulachhalle",
-  "week": -6,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 33,
-   "away": 33
-  }
- },
- {
-  "id": "p6-04",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "reddevils",
-  "venueId": "hirslen",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 9,
-   "away": 4
-  }
- },
- {
-  "id": "p6-07",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "tigers",
-  "venueId": "buchholz",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 4
-  }
- },
- {
-  "id": "p6-11",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "zug-m",
-  "venueId": "guettingersreuti",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 9,
-   "away": 10,
-   "note": "n.V."
-  }
- },
- {
-  "id": "p6-19",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "adastra",
-  "venueId": "urdorf",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 3
-  }
- },
- {
-  "id": "p6-28",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "ticino",
-  "venueId": "kirchwies",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 4
-  }
- },
- {
-  "id": "p6-29",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "malans",
-  "venueId": "ruebisbach",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p6-16",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "otmar",
-  "venueId": "axa",
-  "week": -6,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 31,
-   "away": 29
-  }
- },
- {
-  "id": "p6-14",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "fcsg",
-  "venueId": "letzigrund",
-  "week": -6,
-  "weekday": 5,
-  "time": "20:30",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p6-09",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "laupen",
-  "venueId": "oberseen",
-  "week": -6,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 4,
-   "away": 7
-  }
- },
- {
-  "id": "p6-18",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "steinhausen",
-  "venueId": "loehracker",
-  "week": -6,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p6-27",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "breitenrain",
-  "venueId": "heerenschuerli",
-  "week": -6,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p6-15",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "linth",
-  "venueId": "moos",
-  "week": -6,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 1,
-   "away": 0
-  }
- },
- {
-  "id": "p6-25",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "kosova",
-  "venueId": "utogrund",
-  "week": -6,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p6-10",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "nuc",
-  "venueId": "bbc",
-  "week": -6,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p6-17",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "gc-uh",
-  "awayTeamId": "hcr",
-  "venueId": "hardau",
-  "week": -6,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 6,
-   "away": 8
-  }
- },
- {
-  "id": "p6-02",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "thun",
-  "venueId": "letzigrund",
-  "week": -6,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p6-05",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "sion",
-  "venueId": "schuetzenwiese",
-  "week": -6,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p6-23",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "skorpion",
-  "venueId": "hueenerweid",
-  "week": -6,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 6,
-   "away": 7
-  }
- },
- {
-  "id": "p5-27",
-  "leagueId": "fb-1l",
-  "homeTeamId": "freienbach",
-  "awayTeamId": "tuggen",
-  "venueId": "chrummen",
-  "week": -5,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p5-12",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "gca-m",
-  "venueId": "bbc",
-  "week": -5,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 31,
-   "away": 23
-  }
- },
- {
-  "id": "p5-15",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "rtv",
-  "venueId": "axa",
-  "week": -5,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 36,
-   "away": 34
-  }
- },
- {
-  "id": "p5-22",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbluzern",
-  "venueId": "imbirch",
-  "week": -5,
-  "weekday": 3,
-  "time": "20:15",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p5-09",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "wil",
-  "venueId": "gruenfeld",
-  "week": -5,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 1,
-   "away": 2
-  }
- },
- {
-  "id": "p5-24",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbmoehlin",
-  "venueId": "ruebisbach",
-  "week": -5,
-  "weekday": 5,
-  "time": "15:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p5-03",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "hoengg",
-  "venueId": "dornau",
-  "week": -5,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p5-05",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "riders",
-  "venueId": "oberseen",
-  "week": -5,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 6,
-   "away": 2
-  }
- },
- {
-  "id": "p5-25",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "lkzug",
-  "venueId": "saalsporthalle",
-  "week": -5,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 31,
-   "away": 35
-  }
- },
- {
-  "id": "p5-14",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "kosova",
-  "venueId": "utogrund",
-  "week": -5,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 2,
-   "away": 0
-  }
- },
- {
-  "id": "p5-19",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "steinhausen",
-  "venueId": "loehracker",
-  "week": -5,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p5-20",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "aesch",
-  "venueId": "bbc",
-  "week": -5,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p5-01",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "adastra",
-  "venueId": "urdorf",
-  "week": -5,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 8,
-   "away": 7
-  }
- },
- {
-  "id": "p5-06",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "ticino",
-  "venueId": "altendorf",
-  "week": -5,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 8,
-   "away": 3
-  }
- },
- {
-  "id": "p5-18",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "servette",
-  "venueId": "letzigrund",
-  "week": -5,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 2,
-   "away": 1
-  }
- },
- {
-  "id": "p5-02",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "wiler",
-  "venueId": "axa",
-  "week": -5,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 7
-  }
- },
- {
-  "id": "p5-17",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "wasa-m",
-  "venueId": "guettingersreuti",
-  "week": -5,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 9,
-   "away": 4
-  }
- },
- {
-  "id": "p5-04",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "waedihorgen",
-  "venueId": "goeasy",
-  "week": -5,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 33,
-   "away": 23
-  }
- },
- {
-  "id": "p5-16",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "lugano",
-  "venueId": "schuetzenwiese",
-  "week": -5,
-  "weekday": 5,
-  "time": "20:30",
-  "result": {
-   "home": 0,
-   "away": 2
-  }
- },
- {
-  "id": "p5-11",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "wb",
-  "venueId": "brunau",
-  "week": -5,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p5-26",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "cham",
-  "venueId": "heerenschuerli",
-  "week": -5,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 2,
-   "away": 1
-  }
- },
- {
-  "id": "p5-07",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "rotweiss",
-  "venueId": "eulachhalle",
-  "week": -5,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 29,
-   "away": 30
-  }
- },
- {
-  "id": "p5-10",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "gc-uh",
-  "awayTeamId": "zug-m",
-  "venueId": "hardau",
-  "week": -5,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 5,
-   "away": 8
-  }
- },
- {
-  "id": "p5-13",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "tigers",
-  "venueId": "buchholz",
-  "week": -5,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 6,
-   "away": 4
-  }
- },
- {
-  "id": "p5-21",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "sarganserland",
-  "venueId": "kirchwies",
-  "week": -5,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 7,
-   "away": 8
-  }
- },
- {
-  "id": "p5-08",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "fcl",
-  "venueId": "letzigrund",
-  "week": -5,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p5-23",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "beo",
-  "venueId": "hueenerweid",
-  "week": -5,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 5,
-   "away": 6
-  }
- },
- {
-  "id": "p4-12",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "hsbiel",
-  "venueId": "goeasy",
-  "week": -4,
-  "weekday": 1,
-  "time": "20:15",
-  "result": {
-   "home": 27,
-   "away": 24
-  }
- },
- {
-  "id": "p4-24",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "kosova",
-  "venueId": "utogrund",
-  "week": -4,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p4-02",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "fcl",
-  "venueId": "letzigrund",
-  "week": -4,
-  "weekday": 2,
-  "time": "20:30",
-  "result": {
-   "home": 2,
-   "away": 0
-  }
- },
- {
-  "id": "p4-13",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "suhr",
-  "venueId": "bbc",
-  "week": -4,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 34,
-   "away": 29
-  }
- },
- {
-  "id": "p4-18",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "zuriunterland",
-  "venueId": "loehracker",
-  "week": -4,
-  "weekday": 3,
-  "time": "20:15",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p4-15",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "wiler",
-  "venueId": "buchholz",
-  "week": -4,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 6,
-   "away": 7
-  }
- },
- {
-  "id": "p4-20",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "xamax",
-  "venueId": "gruenfeld",
-  "week": -4,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p4-28",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "tigers",
-  "venueId": "axa",
-  "week": -4,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 6,
-   "away": 7
-  }
- },
- {
-  "id": "p4-17",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbluzern",
-  "venueId": "imbirch",
-  "week": -4,
-  "weekday": 5,
-  "time": "15:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p4-23",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "fcbaden",
-  "venueId": "heerenschuerli",
-  "week": -4,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 2,
-   "away": 0
-  }
- },
- {
-  "id": "p4-14",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "redstar",
-  "venueId": "moos",
-  "week": -4,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p4-01",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "laupen",
-  "venueId": "hueenerweid",
-  "week": -4,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 9,
-   "away": 7
-  }
- },
- {
-  "id": "p4-04",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "pfadi",
-  "venueId": "saalsporthalle",
-  "week": -4,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 23,
-   "away": 24
-  }
- },
- {
-  "id": "p4-05",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "piranha",
-  "venueId": "schwarz",
-  "week": -4,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 3,
-   "away": 4
-  }
- },
- {
-  "id": "p4-19",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "yb",
-  "venueId": "letzigrund",
-  "week": -4,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 1,
-   "away": 0
-  }
- },
- {
-  "id": "p4-26",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "sarganserland",
-  "venueId": "kirchwies",
-  "week": -4,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 8,
-   "away": 7
-  }
- },
- {
-  "id": "p4-07",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "stvbaden",
-  "venueId": "frohberg",
-  "week": -4,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 23,
-   "away": 34
-  }
- },
- {
-  "id": "p4-03",
-  "leagueId": "fb-1l",
-  "homeTeamId": "freienbach",
-  "awayTeamId": "uzwil",
-  "venueId": "chrummen",
-  "week": -4,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 1,
-   "away": 1
-  }
- },
- {
-  "id": "p4-06",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "lkzug",
-  "venueId": "saalsporthalle",
-  "week": -4,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 33,
-   "away": 24
-  }
- },
- {
-  "id": "p4-08",
-  "leagueId": "fb-1l",
-  "homeTeamId": "hoengg",
-  "awayTeamId": "linth",
-  "venueId": "hoenggerberg",
-  "week": -4,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 2,
-   "away": 0
-  }
- },
- {
-  "id": "p4-10",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "rotweiss",
-  "venueId": "eulachhalle",
-  "week": -4,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 32,
-   "away": 33
-  }
- },
- {
-  "id": "p4-11",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "ticino",
-  "venueId": "urdorf",
-  "week": -4,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 8,
-   "away": 7
-  }
- },
- {
-  "id": "p4-16",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "zuerisee",
-  "venueId": "altendorf",
-  "week": -4,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 8,
-   "away": 3
-  }
- },
- {
-  "id": "p4-21",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "uhcthun",
-  "venueId": "hirslen",
-  "week": -4,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 8,
-   "away": 9,
-   "note": "n.V."
-  }
- },
- {
-  "id": "p4-22",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "toggenburg",
-  "venueId": "bbc",
-  "week": -4,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p4-25",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "malans",
-  "venueId": "guettingersreuti",
-  "week": -4,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 5
-  }
- },
- {
-  "id": "p4-09",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "gc-uh",
-  "venueId": "ruebisbach",
-  "week": -4,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 9,
-   "away": 4
-  }
- },
- {
-  "id": "p4-27",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "wizards",
-  "venueId": "oberseen",
-  "week": -4,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 8,
-   "away": 5
-  }
- },
- {
-  "id": "p3-27",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "suhr",
-  "venueId": "axa",
-  "week": -3,
-  "weekday": 2,
-  "time": "19:30",
-  "result": {
-   "home": 25,
-   "away": 29
-  }
- },
- {
-  "id": "p3-13",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "uzwil",
-  "venueId": "moos",
-  "week": -3,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p3-16",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "thalwil",
-  "venueId": "utogrund",
-  "week": -3,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 2,
-   "away": 1
-  }
- },
- {
-  "id": "p3-26",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "linth",
-  "venueId": "brunau",
-  "week": -3,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p3-18",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "fcsg",
-  "venueId": "letzigrund",
-  "week": -3,
-  "weekday": 2,
-  "time": "20:30",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p3-05",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "skorpion",
-  "venueId": "hueenerweid",
-  "week": -3,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 4,
-   "away": 5
-  }
- },
- {
-  "id": "p3-08",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "duedingen",
-  "venueId": "bbc",
-  "week": -3,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p3-03",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "wil",
-  "venueId": "gruenfeld",
-  "week": -3,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p3-06",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "zug-m",
-  "venueId": "buchholz",
-  "week": -3,
-  "weekday": 4,
-  "time": "19:30",
-  "result": {
-   "home": 8,
-   "away": 3
-  }
- },
- {
-  "id": "p3-30",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "ticino",
-  "venueId": "urdorf",
-  "week": -3,
-  "weekday": 4,
-  "time": "20:00",
-  "result": {
-   "home": 4,
-   "away": 5,
-   "note": "n.P."
-  }
- },
- {
-  "id": "p3-04",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "beo",
-  "venueId": "schwarz",
-  "week": -3,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 9
-  }
- },
- {
-  "id": "p3-15",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "freienbach",
-  "venueId": "dornau",
-  "week": -3,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 1,
-   "away": 1
-  }
- },
- {
-  "id": "p3-22",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "biel",
-  "venueId": "heerenschuerli",
-  "week": -3,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 1,
-   "away": 2
-  }
- },
- {
-  "id": "p3-25",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "lkzug",
-  "venueId": "eulachhalle",
-  "week": -3,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 25,
-   "away": 32
-  }
- },
- {
-  "id": "p3-20",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "koeniz",
-  "venueId": "axa",
-  "week": -3,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 7
-  }
- },
- {
-  "id": "p3-29",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "steinhausen",
-  "venueId": "loehracker",
-  "week": -3,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p3-07",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "endingen",
-  "venueId": "frohberg",
-  "week": -3,
-  "weekday": 5,
-  "time": "17:30",
-  "result": {
-   "home": 23,
-   "away": 32
-  }
- },
- {
-  "id": "p3-01",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "rtv",
-  "venueId": "saalsporthalle",
-  "week": -3,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 36,
-   "away": 28
-  }
- },
- {
-  "id": "p3-14",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "zuerisee",
-  "venueId": "altendorf",
-  "week": -3,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 3,
-   "away": 7
-  }
- },
- {
-  "id": "p3-17",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "sarganserland",
-  "venueId": "kirchwies",
-  "week": -3,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 6,
-   "away": 8
-  }
- },
- {
-  "id": "p3-12",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbluzern",
-  "venueId": "imbirch",
-  "week": -3,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p3-23",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbmoehlin",
-  "venueId": "ruebisbach",
-  "week": -3,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p3-21",
-  "leagueId": "fb-1l",
-  "homeTeamId": "hoengg",
-  "awayTeamId": "tuggen",
-  "venueId": "hoenggerberg",
-  "week": -3,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p3-09",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "gc-uh",
-  "venueId": "guettingersreuti",
-  "week": -3,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 8,
-   "away": 2
-  }
- },
- {
-  "id": "p3-10",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "uhcthun",
-  "venueId": "hirslen",
-  "week": -3,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 9,
-   "away": 5
-  }
- },
- {
-  "id": "p3-28",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "wacker",
-  "venueId": "bbc",
-  "week": -3,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 24,
-   "away": 33
-  }
- },
- {
-  "id": "p3-02",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "yb",
-  "venueId": "schuetzenwiese",
-  "week": -3,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p3-11",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "lugano",
-  "venueId": "letzigrund",
-  "week": -3,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 1,
-   "away": 0
-  }
- },
- {
-  "id": "p3-19",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "chur",
-  "venueId": "ruebisbach",
-  "week": -3,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 5
-  }
- },
- {
-  "id": "p3-24",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "laupen",
-  "venueId": "oberseen",
-  "week": -3,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 6,
-   "away": 8
-  }
- },
- {
-  "id": "p2-25",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "gossau",
-  "venueId": "frohberg",
-  "week": -2,
-  "weekday": 1,
-  "time": "20:15",
-  "result": {
-   "home": 25,
-   "away": 28
-  }
- },
- {
-  "id": "p2-22",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "wacker",
-  "venueId": "saalsporthalle",
-  "week": -2,
-  "weekday": 2,
-  "time": "19:30",
-  "result": {
-   "home": 31,
-   "away": 25
-  }
- },
- {
-  "id": "p2-21",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "suhr",
-  "venueId": "bbc",
-  "week": -2,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 33,
-   "away": 31
-  }
- },
- {
-  "id": "p2-07",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "volero",
-  "venueId": "loehracker",
-  "week": -2,
-  "weekday": 5,
-  "time": "15:00",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p2-12",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "tuggen",
-  "venueId": "brunau",
-  "week": -2,
-  "weekday": 5,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p2-05",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "linth",
-  "venueId": "moos",
-  "week": -2,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 1,
-   "away": 1
-  }
- },
- {
-  "id": "p2-06",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "uzwil",
-  "venueId": "utogrund",
-  "week": -2,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p2-08",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "toggenburg",
-  "venueId": "bbc",
-  "week": -2,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p2-27",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "kosova",
-  "venueId": "dornau",
-  "week": -2,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p2-01",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "kriens",
-  "venueId": "heerenschuerli",
-  "week": -2,
-  "weekday": 5,
-  "time": "17:30",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p2-03",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "fcl",
-  "venueId": "letzigrund",
-  "week": -2,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 2,
-   "away": 3
-  }
- },
- {
-  "id": "p2-09",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "lkzug",
-  "venueId": "eulachhalle",
-  "week": -2,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 34,
-   "away": 23
-  }
- },
- {
-  "id": "p2-29",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "vaduz",
-  "venueId": "gruenfeld",
-  "week": -2,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 3,
-   "away": 3
-  }
- },
- {
-  "id": "p2-10",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "fribourg",
-  "venueId": "hirslen",
-  "week": -2,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 6,
-   "away": 2
-  }
- },
- {
-  "id": "p2-18",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "koeniz",
-  "venueId": "ruebisbach",
-  "week": -2,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 6,
-   "away": 9
-  }
- },
- {
-  "id": "p2-23",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "uster",
-  "venueId": "guettingersreuti",
-  "week": -2,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 2,
-   "away": 9
-  }
- },
- {
-  "id": "p2-13",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "bsv",
-  "venueId": "axa",
-  "week": -2,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 25,
-   "away": 34
-  }
- },
- {
-  "id": "p2-11",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "zug-f",
-  "venueId": "oberseen",
-  "week": -2,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 7,
-   "away": 8
-  }
- },
- {
-  "id": "p2-19",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "lausanne",
-  "venueId": "letzigrund",
-  "week": -2,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 2,
-   "away": 0
-  }
- },
- {
-  "id": "p2-15",
-  "leagueId": "fb-1l",
-  "homeTeamId": "hoengg",
-  "awayTeamId": "thalwil",
-  "venueId": "hoenggerberg",
-  "week": -2,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 1,
-   "away": 0
-  }
- },
- {
-  "id": "p2-30",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "bruehl",
-  "venueId": "esp",
-  "week": -2,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 0,
-   "away": 0
-  }
- },
- {
-  "id": "p2-14",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "spono",
-  "venueId": "saalsporthalle",
-  "week": -2,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 34,
-   "away": 35
-  }
- },
- {
-  "id": "p2-16",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbmoehlin",
-  "venueId": "ruebisbach",
-  "week": -2,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 0,
-   "away": 3
-  }
- },
- {
-  "id": "p2-17",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "sarganserland",
-  "venueId": "urdorf",
-  "week": -2,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 5,
-   "away": 6,
-   "note": "n.P."
-  }
- },
- {
-  "id": "p2-20",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "ticino",
-  "venueId": "altendorf",
-  "week": -2,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 4,
-   "away": 6
-  }
- },
- {
-  "id": "p2-26",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "zuerisee",
-  "awayTeamId": "adastra",
-  "venueId": "farlifang",
-  "week": -2,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 8,
-   "away": 3
-  }
- },
- {
-  "id": "p2-28",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "uhcthun",
-  "venueId": "kirchwies",
-  "week": -2,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 4,
-   "away": 3
-  }
- },
- {
-  "id": "p2-02",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "gc-uh",
-  "awayTeamId": "hcr",
-  "venueId": "hardau",
-  "week": -2,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 9,
-   "away": 8
-  }
- },
- {
-  "id": "p2-04",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "skorpion",
-  "venueId": "hueenerweid",
-  "week": -2,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 2,
-   "away": 7
-  }
- },
- {
-  "id": "p2-24",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "beo",
-  "venueId": "schwarz",
-  "week": -2,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 8,
-   "away": 2
-  }
- },
- {
-  "id": "p1-11",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "otmar",
-  "venueId": "bbc",
-  "week": -1,
-  "weekday": 2,
-  "time": "19:30",
-  "result": {
-   "home": 32,
-   "away": 30
-  }
- },
- {
-  "id": "p1-02",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "gca-f",
-  "venueId": "eulachhalle",
-  "week": -1,
-  "weekday": 2,
-  "time": "20:00",
-  "result": {
-   "home": 36,
-   "away": 25
-  }
- },
- {
-  "id": "p1-09",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "wizards",
-  "venueId": "hueenerweid",
-  "week": -1,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 5,
-   "away": 4
-  }
- },
- {
-  "id": "p1-24",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "gca-m",
-  "venueId": "axa",
-  "week": -1,
-  "weekday": 3,
-  "time": "19:30",
-  "result": {
-   "home": 32,
-   "away": 27
-  }
- },
- {
-  "id": "p1-23",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbmoehlin",
-  "venueId": "ruebisbach",
-  "week": -1,
-  "weekday": 3,
-  "time": "20:15",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p1-07",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "sarganserland",
-  "venueId": "urdorf",
-  "week": -1,
-  "weekday": 4,
-  "time": "20:00",
-  "result": {
-   "home": 3,
-   "away": 5
-  }
- },
- {
-  "id": "p1-17",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "vaduz",
-  "venueId": "gruenfeld",
-  "week": -1,
-  "weekday": 4,
-  "time": "20:15",
-  "result": {
-   "home": 2,
-   "away": 2
-  }
- },
- {
-  "id": "p1-10",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "hoengg",
-  "venueId": "dornau",
-  "week": -1,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 0,
-   "away": 1
-  }
- },
- {
-  "id": "p1-21",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "toggenburg",
-  "venueId": "bbc",
-  "week": -1,
-  "weekday": 5,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p1-22",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "sion",
-  "venueId": "schuetzenwiese",
-  "week": -1,
-  "weekday": 5,
-  "time": "18:00",
-  "result": {
-   "home": 1,
-   "away": 3
-  }
- },
- {
-  "id": "p1-13",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "zug-m",
-  "venueId": "buchholz",
-  "week": -1,
-  "weekday": 5,
-  "time": "19:00",
-  "result": {
-   "home": 5,
-   "away": 9
-  }
- },
- {
-  "id": "p1-01",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "gossau",
-  "venueId": "frohberg",
-  "week": -1,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 31,
-   "away": 32
-  }
- },
- {
-  "id": "p1-05",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "waedihorgen",
-  "venueId": "goeasy",
-  "week": -1,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 32,
-   "away": 31
-  }
- },
- {
-  "id": "p1-19",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "koeniz",
-  "venueId": "guettingersreuti",
-  "week": -1,
-  "weekday": 5,
-  "time": "19:30",
-  "result": {
-   "home": 8,
-   "away": 5
-  }
- },
- {
-  "id": "p1-03",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbluzern",
-  "venueId": "imbirch",
-  "week": -1,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p1-25",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "steinhausen",
-  "venueId": "loehracker",
-  "week": -1,
-  "weekday": 6,
-  "time": "14:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "p1-04",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "fcbaden",
-  "venueId": "heerenschuerli",
-  "week": -1,
-  "weekday": 6,
-  "time": "14:30",
-  "result": {
-   "home": 3,
-   "away": 0
-  }
- },
- {
-  "id": "p1-08",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "wb",
-  "venueId": "utogrund",
-  "week": -1,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 2,
-   "away": 2
-  }
- },
- {
-  "id": "p1-16",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "uzwil",
-  "venueId": "brunau",
-  "week": -1,
-  "weekday": 6,
-  "time": "15:00",
-  "result": {
-   "home": 2,
-   "away": 0
-  }
- },
- {
-  "id": "p1-14",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "wasa-m",
-  "venueId": "ruebisbach",
-  "week": -1,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 3,
-   "away": 4
-  }
- },
- {
-  "id": "p1-18",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "zuerisee",
-  "awayTeamId": "pfanni",
-  "venueId": "farlifang",
-  "week": -1,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 2,
-   "away": 3,
-   "note": "n.V."
-  }
- },
- {
-  "id": "p1-20",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "fribourg",
-  "venueId": "altendorf",
-  "week": -1,
-  "weekday": 6,
-  "time": "16:00",
-  "result": {
-   "home": 5,
-   "away": 8
-  }
- },
- {
-  "id": "p1-12",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "gcz",
-  "venueId": "letzigrund",
-  "week": -1,
-  "weekday": 6,
-  "time": "16:30",
-  "result": {
-   "home": 3,
-   "away": 1
-  }
- },
- {
-  "id": "p1-06",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "malans",
-  "venueId": "axa",
-  "week": -1,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 7,
-   "away": 6
-  }
- },
- {
-  "id": "p1-15",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "riders",
-  "venueId": "oberseen",
-  "week": -1,
-  "weekday": 6,
-  "time": "17:00",
-  "result": {
-   "home": 3,
-   "away": 2
-  }
- },
- {
-  "id": "w0-11",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "stvbaden",
-  "venueId": "goeasy",
-  "week": 0,
-  "weekday": 1,
-  "time": "20:15"
- },
- {
-  "id": "w0-18",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "rtv",
-  "venueId": "saalsporthalle",
-  "week": 0,
-  "weekday": 2,
-  "time": "19:30"
- },
- {
-  "id": "w0-06",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "tigers",
-  "venueId": "axa",
-  "week": 0,
-  "weekday": 4,
-  "time": "19:30"
- },
- {
-  "id": "w0-09",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "aarau",
-  "venueId": "gruenfeld",
-  "week": 0,
-  "weekday": 4,
-  "time": "20:15"
- },
- {
-  "id": "w0-23",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "vbmoehlin",
-  "venueId": "imbirch",
-  "week": 0,
-  "weekday": 5,
-  "time": "15:00"
- },
- {
-  "id": "w0-26",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbluzern",
-  "venueId": "ruebisbach",
-  "week": 0,
-  "weekday": 5,
-  "time": "15:00"
- },
- {
-  "id": "w0-07",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "kreuzlingen",
-  "venueId": "eulachhalle",
-  "week": 0,
-  "weekday": 5,
-  "time": "16:00"
- },
- {
-  "id": "w0-12",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "hoengg",
-  "venueId": "moos",
-  "week": 0,
-  "weekday": 5,
-  "time": "17:00"
- },
- {
-  "id": "w0-13",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "breitenrain",
-  "venueId": "heerenschuerli",
-  "week": 0,
-  "weekday": 5,
-  "time": "17:30"
- },
- {
-  "id": "w0-02",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "lausanne",
-  "venueId": "letzigrund",
-  "week": 0,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w0-16",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "spono",
-  "venueId": "saalsporthalle",
-  "week": 0,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w0-17",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "kadetten",
-  "venueId": "axa",
-  "week": 0,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w0-20",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "sarganserland",
-  "venueId": "urdorf",
-  "week": 0,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w0-22",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "jets-f",
-  "venueId": "schwarz",
-  "week": 0,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w0-04",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "gc-uh",
-  "venueId": "ruebisbach",
-  "week": 0,
-  "weekday": 5,
-  "time": "19:00"
- },
- {
-  "id": "w0-29",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "zuerisee",
-  "awayTeamId": "ticino",
-  "venueId": "farlifang",
-  "week": 0,
-  "weekday": 5,
-  "time": "19:00"
- },
- {
-  "id": "w0-24",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "chur",
-  "venueId": "buchholz",
-  "week": 0,
-  "weekday": 5,
-  "time": "19:30"
- },
- {
-  "id": "w0-21",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "yb",
-  "venueId": "letzigrund",
-  "week": 0,
-  "weekday": 6,
-  "time": "14:00"
- },
- {
-  "id": "w0-03",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "redstar",
-  "venueId": "utogrund",
-  "week": 0,
-  "weekday": 6,
-  "time": "14:30"
- },
- {
-  "id": "w0-05",
-  "leagueId": "fb-1l",
-  "homeTeamId": "freienbach",
-  "awayTeamId": "tuggen",
-  "venueId": "chrummen",
-  "week": 0,
-  "weekday": 6,
-  "time": "14:30"
- },
- {
-  "id": "w0-27",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "kriens",
-  "venueId": "esp",
-  "week": 0,
-  "weekday": 6,
-  "time": "14:30"
- },
- {
-  "id": "w0-15",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "nuc",
-  "venueId": "bbc",
-  "week": 0,
-  "weekday": 6,
-  "time": "15:00"
- },
- {
-  "id": "w0-19",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "thalwil",
-  "venueId": "dornau",
-  "week": 0,
-  "weekday": 6,
-  "time": "15:00"
- },
- {
-  "id": "w0-01",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "buelach",
-  "venueId": "altendorf",
-  "week": 0,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w0-08",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "glaronia",
-  "venueId": "loehracker",
-  "week": 0,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w0-28",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "sion",
-  "venueId": "schuetzenwiese",
-  "week": 0,
-  "weekday": 6,
-  "time": "16:30"
- },
- {
-  "id": "w0-10",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "wasa-m",
-  "venueId": "guettingersreuti",
-  "week": 0,
-  "weekday": 6,
-  "time": "17:00"
- },
- {
-  "id": "w0-14",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "moehlin",
-  "venueId": "frohberg",
-  "week": 0,
-  "weekday": 6,
-  "time": "17:00"
- },
- {
-  "id": "w0-25",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "wizards",
-  "venueId": "oberseen",
-  "week": 0,
-  "weekday": 6,
-  "time": "17:00"
- },
- {
-  "id": "w1-16",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "redstar",
-  "venueId": "utogrund",
-  "week": 1,
-  "weekday": 2,
-  "time": "20:00"
- },
- {
-  "id": "w1-21",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "breitenrain",
-  "venueId": "esp",
-  "week": 1,
-  "weekday": 2,
-  "time": "20:00"
- },
- {
-  "id": "w1-09",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "fcw",
-  "venueId": "letzigrund",
-  "week": 1,
-  "weekday": 2,
-  "time": "20:30"
- },
- {
-  "id": "w1-08",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "hckl",
-  "venueId": "axa",
-  "week": 1,
-  "weekday": 3,
-  "time": "19:30"
- },
- {
-  "id": "w1-17",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "volero",
-  "venueId": "ruebisbach",
-  "week": 1,
-  "weekday": 3,
-  "time": "20:15"
- },
- {
-  "id": "w1-18",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "vbluzern",
-  "venueId": "loehracker",
-  "week": 1,
-  "weekday": 3,
-  "time": "20:15"
- },
- {
-  "id": "w1-13",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "uhcthun",
-  "venueId": "urdorf",
-  "week": 1,
-  "weekday": 4,
-  "time": "20:00"
- },
- {
-  "id": "w1-03",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "xamax",
-  "venueId": "gruenfeld",
-  "week": 1,
-  "weekday": 4,
-  "time": "20:15"
- },
- {
-  "id": "w1-06",
-  "leagueId": "fb-1l",
-  "homeTeamId": "wb",
-  "awayTeamId": "hoengg",
-  "venueId": "moos",
-  "week": 1,
-  "weekday": 5,
-  "time": "16:00"
- },
- {
-  "id": "w1-10",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "freienbach",
-  "venueId": "dornau",
-  "week": 1,
-  "weekday": 5,
-  "time": "17:00"
- },
- {
-  "id": "w1-19",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "gc-uh",
-  "venueId": "buchholz",
-  "week": 1,
-  "weekday": 5,
-  "time": "17:00"
- },
- {
-  "id": "w1-01",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "hsbiel",
-  "venueId": "frohberg",
-  "week": 1,
-  "weekday": 5,
-  "time": "17:30"
- },
- {
-  "id": "w1-02",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "adastra",
-  "venueId": "hirslen",
-  "week": 1,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w1-05",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "fcb",
-  "venueId": "letzigrund",
-  "week": 1,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w1-15",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "vblugano",
-  "venueId": "bbc",
-  "week": 1,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w1-23",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "lcbruehl",
-  "venueId": "eulachhalle",
-  "week": 1,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w1-07",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "thurgau",
-  "awayTeamId": "koeniz",
-  "venueId": "guettingersreuti",
-  "week": 1,
-  "weekday": 5,
-  "time": "19:00"
- },
- {
-  "id": "w1-14",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "zuerisee",
-  "awayTeamId": "reddevils",
-  "venueId": "farlifang",
-  "week": 1,
-  "weekday": 5,
-  "time": "19:00"
- },
- {
-  "id": "w1-22",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "jets-m",
-  "venueId": "axa",
-  "week": 1,
-  "weekday": 5,
-  "time": "19:00"
- },
- {
-  "id": "w1-12",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "gossau",
-  "venueId": "goeasy",
-  "week": 1,
-  "weekday": 5,
-  "time": "19:30"
- },
- {
-  "id": "w1-04",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "kadetten",
-  "venueId": "saalsporthalle",
-  "week": 1,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w1-20",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "ticino",
-  "venueId": "kirchwies",
-  "week": 1,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w1-11",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "riders",
-  "venueId": "hueenerweid",
-  "week": 1,
-  "weekday": 6,
-  "time": "17:00"
- },
- {
-  "id": "w2-08",
-  "leagueId": "fb-1l",
-  "homeTeamId": "dietikon",
-  "awayTeamId": "freienbach",
-  "venueId": "dornau",
-  "week": 2,
-  "weekday": 2,
-  "time": "20:00"
- },
- {
-  "id": "w2-11",
-  "leagueId": "fb-sl",
-  "homeTeamId": "gcz",
-  "awayTeamId": "fcl",
-  "venueId": "letzigrund",
-  "week": 2,
-  "weekday": 2,
-  "time": "20:30"
- },
- {
-  "id": "w2-16",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "pfadi",
-  "awayTeamId": "rtv",
-  "venueId": "axa",
-  "week": 2,
-  "weekday": 3,
-  "time": "19:30"
- },
- {
-  "id": "w2-09",
-  "leagueId": "fb-1l",
-  "homeTeamId": "yf",
-  "awayTeamId": "tuggen",
-  "venueId": "utogrund",
-  "week": 2,
-  "weekday": 5,
-  "time": "16:00"
- },
- {
-  "id": "w2-15",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "gca-f",
-  "awayTeamId": "spono",
-  "venueId": "saalsporthalle",
-  "week": 2,
-  "weekday": 5,
-  "time": "16:00"
- },
- {
-  "id": "w2-28",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fcbaden",
-  "awayTeamId": "cham",
-  "venueId": "esp",
-  "week": 2,
-  "weekday": 5,
-  "time": "16:00"
- },
- {
-  "id": "w2-14",
-  "leagueId": "fb-1l",
-  "homeTeamId": "hoengg",
-  "awayTeamId": "kosova",
-  "venueId": "hoenggerberg",
-  "week": 2,
-  "weekday": 5,
-  "time": "17:00"
- },
- {
-  "id": "w2-24",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "aadorf",
-  "awayTeamId": "glaronia",
-  "venueId": "loehracker",
-  "week": 2,
-  "weekday": 5,
-  "time": "17:00"
- },
- {
-  "id": "w2-25",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "endingen",
-  "awayTeamId": "stvbaden",
-  "venueId": "goeasy",
-  "week": 2,
-  "weekday": 5,
-  "time": "17:30"
- },
- {
-  "id": "w2-04",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "reddevils",
-  "awayTeamId": "sarganserland",
-  "venueId": "altendorf",
-  "week": 2,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w2-05",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcz",
-  "awayTeamId": "lausanne",
-  "venueId": "letzigrund",
-  "week": 2,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w2-22",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "kadetten",
-  "awayTeamId": "otmar",
-  "venueId": "bbc",
-  "week": 2,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w2-23",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "pfanni",
-  "awayTeamId": "adastra",
-  "venueId": "kirchwies",
-  "week": 2,
-  "weekday": 5,
-  "time": "18:00"
- },
- {
-  "id": "w2-17",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "jets-m",
-  "awayTeamId": "thurgau",
-  "venueId": "ruebisbach",
-  "week": 2,
-  "weekday": 5,
-  "time": "19:00"
- },
- {
-  "id": "w2-27",
-  "leagueId": "hb-nlb-m",
-  "homeTeamId": "lakers",
-  "awayTeamId": "gossau",
-  "venueId": "frohberg",
-  "week": 2,
-  "weekday": 5,
-  "time": "19:30"
- },
- {
-  "id": "w2-02",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "jets-f",
-  "awayTeamId": "skorpion",
-  "venueId": "hueenerweid",
-  "week": 2,
-  "weekday": 6,
-  "time": "14:00"
- },
- {
-  "id": "w2-26",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "redants",
-  "awayTeamId": "beo",
-  "venueId": "oberseen",
-  "week": 2,
-  "weekday": 6,
-  "time": "14:00"
- },
- {
-  "id": "w2-21",
-  "leagueId": "fb-chl",
-  "homeTeamId": "fcrj",
-  "awayTeamId": "vaduz",
-  "venueId": "gruenfeld",
-  "week": 2,
-  "weekday": 6,
-  "time": "14:15"
- },
- {
-  "id": "w2-03",
-  "leagueId": "fb-pl",
-  "homeTeamId": "fczu21",
-  "awayTeamId": "breitenrain",
-  "venueId": "heerenschuerli",
-  "week": 2,
-  "weekday": 6,
-  "time": "14:30"
- },
- {
-  "id": "w2-13",
-  "leagueId": "fb-1l",
-  "homeTeamId": "redstar",
-  "awayTeamId": "linth",
-  "venueId": "brunau",
-  "week": 2,
-  "weekday": 6,
-  "time": "14:30"
- },
- {
-  "id": "w2-10",
-  "leagueId": "vb-nla-f",
-  "homeTeamId": "kanti",
-  "awayTeamId": "geneve",
-  "venueId": "bbc",
-  "week": 2,
-  "weekday": 6,
-  "time": "15:00"
- },
- {
-  "id": "w2-30",
-  "leagueId": "hb-spl1",
-  "homeTeamId": "yellow",
-  "awayTeamId": "lkzug",
-  "venueId": "eulachhalle",
-  "week": 2,
-  "weekday": 6,
-  "time": "15:00"
- },
- {
-  "id": "w2-01",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "buelach",
-  "awayTeamId": "ticino",
-  "venueId": "hirslen",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-07",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "uster",
-  "awayTeamId": "tigers",
-  "venueId": "buchholz",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-12",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "zuriunterland",
-  "awayTeamId": "vbluzern",
-  "venueId": "ruebisbach",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-18",
-  "leagueId": "vb-nlb-f",
-  "homeTeamId": "volero",
-  "awayTeamId": "steinhausen",
-  "venueId": "imbirch",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-19",
-  "leagueId": "uh-lupl-m",
-  "homeTeamId": "hcr",
-  "awayTeamId": "gc-uh",
-  "venueId": "axa",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-20",
-  "leagueId": "uh-nlb-m",
-  "homeTeamId": "limmattal",
-  "awayTeamId": "zuerisee",
-  "venueId": "urdorf",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-29",
-  "leagueId": "hb-qhl",
-  "homeTeamId": "gca-m",
-  "awayTeamId": "wacker",
-  "venueId": "saalsporthalle",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:00"
- },
- {
-  "id": "w2-06",
-  "leagueId": "fb-sl",
-  "homeTeamId": "fcw",
-  "awayTeamId": "yb",
-  "venueId": "schuetzenwiese",
-  "week": 2,
-  "weekday": 6,
-  "time": "16:30"
- },
- {
-  "id": "w2-31",
-  "leagueId": "uh-lupl-f",
-  "homeTeamId": "riders",
-  "awayTeamId": "zug-f",
-  "venueId": "schwarz",
-  "week": 2,
-  "weekday": 6,
-  "time": "17:00"
- }
 ]

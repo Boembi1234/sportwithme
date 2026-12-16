@@ -1,7 +1,7 @@
+import { countryOf, regionLabel } from '../domain/regions'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFanzoneFilter, withFriends as friendsThere } from './Fanzone'
 import { CornersOut, X } from '@phosphor-icons/react'
-import { CANTON_NAME } from '../domain/cantons'
 import { dayKey } from '../domain/dates'
 import { POINTS } from '../domain/scoring'
 import type { MatchInfo } from '../domain/world'
@@ -155,14 +155,14 @@ export function MapScreen() {
                   <div className="min-w-0 flex-1">
                     <h2 className="t-title truncate">{venue.name}</h2>
                     <p className="t-meta text-ink-2">
-                      {venue.city}, Kanton {CANTON_NAME[venue.canton]}
+                      {venue.city}, {regionLabel(venue)}
                     </p>
                     {(venueMatches[0].fresh.venue || venueMatches[0].fresh.canton) && (
                       <p className="mt-2 flex flex-wrap gap-2">
                         {venueMatches[0].fresh.venue && (
                           <BonusTag label={venue.kind === 'stadion' ? 'Neues Stadion' : 'Neue Halle'} points={POINTS.newVenue} />
                         )}
-                        {venueMatches[0].fresh.canton && <BonusTag label="Neuer Kanton" points={POINTS.newCanton} />}
+                        {venueMatches[0].fresh.canton && <BonusTag label={countryOf(venue) === 'CH' ? 'Neuer Kanton' : 'Neue Region'} points={POINTS.newCanton} />}
                       </p>
                     )}
                   </div>

@@ -341,3 +341,6 @@ drop policy if exists "Eigenen Check-in ergänzen" on public.check_ins;
 create policy "Eigenen Check-in ergänzen" on public.check_ins for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 grant update (note, photo_path) on public.check_ins to authenticated;
+
+-- Länder: Hallen im Ausland tragen ihr ISO-Kürzel, Schweizer Hallen bleiben leer
+alter table public.venues add column if not exists country text check (country is null or country ~ '^[A-Z]{2}$');

@@ -11,8 +11,10 @@ export interface Venue {
   id: string
   name: string
   city: string
-  /** Kantonskürzel, z. B. "ZH" */
+  /** Kantonskürzel, z. B. "ZH"; im Ausland die Region, z. B. "BY" */
   canton: string
+  /** Land als ISO-Kürzel, fehlt bei der Schweiz */
+  country?: string
   kind: 'halle' | 'stadion'
   lat: number
   lng: number

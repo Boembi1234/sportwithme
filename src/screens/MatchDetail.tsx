@@ -1,8 +1,8 @@
+import { regionLabel } from '../domain/regions'
 import { useEffect, useRef, useState } from 'react'
 import { CalendarBlank, Camera, Check, Export, MapPin } from '@phosphor-icons/react'
 import { now } from '../domain/clock'
 import { isOver } from '../domain/reports'
-import { CANTON_NAME } from '../domain/cantons'
 import { formatDateLong, formatTime } from '../domain/dates'
 import type { ScoreResult } from '../domain/scoring'
 import { SPORT_LABEL, type User } from '../domain/types'
@@ -122,7 +122,7 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
           <dd className="flex-1">
             <span className="t-body block">{info.venue.name}</span>
             <span className="t-meta block text-ink-2">
-              {info.venue.city}, Kanton {CANTON_NAME[info.venue.canton]}
+              {info.venue.city}, {regionLabel(info.venue)}
             </span>
           </dd>
         </div>

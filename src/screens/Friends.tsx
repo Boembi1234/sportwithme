@@ -16,7 +16,8 @@ import { Sheet } from "../ui/Sheet";
 import { Stat } from "../ui/Stat";
 import { BadgeGrid } from "../ui/BadgeGrid";
 import { Stamp } from "../ui/Stamp";
-import { SwissMap } from "../ui/SwissMap";
+import { CountryMaps } from "../ui/CountryMaps";
+import { countryProgress } from "../domain/regions";
 import { TeamBadge } from "../ui/TeamBadge";
 import { VenueMap } from "../ui/VenueMap";
 import { PlanCard } from "./Plan";
@@ -141,8 +142,10 @@ export function FriendSheet() {
           <Stat label="Spiele" value={standing?.checkIns.length ?? 0} />
           <Stat label="Hallen" value={standing?.collection.venues.size ?? 0} />
           <Stat
-            label="Kantone"
-            value={standing?.collection.cantons.size ?? 0}
+            label="Länder"
+            value={
+              countryProgress(standing?.collection.cantons ?? new Set()).visited
+            }
           />
           <Stat label="Abzeichen" value={earned} />
         </dl>
@@ -217,9 +220,9 @@ export function FriendSheet() {
           </>
         )}
 
-        <h3 className="t-title mt-8 px-4">Kantone</h3>
-        <div className="mt-2 px-4">
-          <SwissMap unlocked={standing?.collection.cantons ?? new Set()} />
+        <h3 className="t-title mt-8 px-4">Länder</h3>
+        <div className="mt-3">
+          <CountryMaps keys={standing?.collection.cantons ?? new Set()} />
         </div>
 
         <h3 className="t-title mt-8 px-4">

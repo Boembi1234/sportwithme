@@ -14,7 +14,6 @@ import {
 } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { myBadges, type BadgeIcon } from "../domain/badges";
-import { CANTON_NAME } from "../domain/cantons";
 import { now } from "../domain/clock";
 import { formatDayMonthNumeric } from "../domain/dates";
 import { playerSeasons, REPORT_STATS } from "../domain/reports";
@@ -28,7 +27,7 @@ import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { SportIcon } from "../ui/SportIcon";
 import { Stat } from "../ui/Stat";
-import { SwissMap } from "../ui/SwissMap";
+import { CountryMaps } from "../ui/CountryMaps";
 
 const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball"];
 
@@ -98,9 +97,6 @@ export function ProfileScreen() {
       ),
     [world, firstVisit],
   );
-  const cantonNames = [...mine.collection.cantons]
-    .map((id) => CANTON_NAME[id])
-    .sort((a, b) => a.localeCompare(b, "de"));
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
@@ -194,19 +190,7 @@ export function ProfileScreen() {
       <h2 className="t-title mt-8 px-4">Sammlung</h2>
 
       <div className="mt-4">
-        <CollectionHeading
-          title="Kantone"
-          have={mine.collection.cantons.size}
-          of={26}
-        />
-        <div className="mt-3 px-4">
-          <SwissMap unlocked={mine.collection.cantons} />
-        </div>
-        {cantonNames.length > 0 && (
-          <p className="t-meta mt-3 px-4 text-ink-2">
-            {cantonNames.join(", ")}
-          </p>
-        )}
+        <CountryMaps keys={mine.collection.cantons} />
       </div>
 
       <div className="mt-8">

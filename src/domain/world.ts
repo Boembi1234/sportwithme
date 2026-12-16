@@ -1,3 +1,4 @@
+import { regionKey } from './regions'
 import type { Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
@@ -199,7 +200,7 @@ export function buildWorld(raw: RawData): World {
       const venue = venues.get(m.venueId)!
       const others = raw.users.filter((u) => u.id !== user.id)
       const day = dayKey(new Date(m.start))
-      const item = { venueId: venue.id, leagueId: league.id, canton: venue.canton, sport: league.sport }
+      const item = { venueId: venue.id, leagueId: league.id, canton: regionKey(venue), sport: league.sport }
       const score = scoreCheckIn({
         ...item,
         ownMatch: plays(user, m),
@@ -274,7 +275,7 @@ export function buildWorld(raw: RawData): World {
       const fresh = newItems({
         venueId: venue.id,
         leagueId: league.id,
-        canton: venue.canton,
+        canton: regionKey(venue),
         sport: league.sport,
         collection: mine.collection,
       })
@@ -370,7 +371,7 @@ export function previewScore(world: World, info: MatchInfo): ScoreResult {
   return scoreCheckIn({
     venueId: info.venue.id,
     leagueId: info.league.id,
-    canton: info.venue.canton,
+    canton: regionKey(info.venue),
     sport: info.sport,
     ownMatch: info.ownMatch,
     friendPlays: info.friendsPlaying.length > 0,

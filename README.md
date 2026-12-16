@@ -56,6 +56,14 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Länder**: Die Sammlung zeigt Europa. Ein Land ist freigeschaltet, sobald
+  man dort ein Spiel besucht hat (hellrot). Länder mit Detailkarte (Schweiz mit
+  26 Kantonen, Deutschland mit 16 Bundesländern) sind erst komplett (rot), wenn
+  alle Regionen gesammelt sind; Länder ohne Detailkarte gelten mit einem Besuch
+  als komplett. Europa ist komplett mit allen 44 Ländern. Hallen im Ausland
+  tragen `country` (ISO) und in `canton` die Region. Kartendaten: Natural Earth
+  über world-atlas, Bundesländer aus deutschlandGeoJSON (DIVA-GIS); erzeugt mit
+  `node scripts/generate-regions.mjs`.
 - **Freundesprofil**: Punkte als zwei Balken (Freund gegen dich), Zahlen,
   «Als Nächstes» als Kartenbild mit Rolle (spielt oder schaut zu), weitere
   Spiele, Abmachungen, Kantonskarte, Abzeichen als Raster mit

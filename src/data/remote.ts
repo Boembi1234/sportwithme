@@ -38,7 +38,7 @@ export class RemoteDataSource implements DataSource {
   ) {}
 
   async getVenues() {
-    return rows<Venue>(await this.db.from('venues').select('id, name, city, canton, kind, lat, lng').limit(10000))
+    return rows<Venue>(await this.db.from('venues').select('id, name, city, canton, country, kind, lat, lng').limit(10000))
   }
 
   async getLeagues() {
@@ -239,7 +239,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async createVenue(input: VenueInput) {
-    return rows<Venue>(await this.db.from('venues').insert({ ...input, created_by: this.me }).select('id, name, city, canton, kind, lat, lng'))[0]
+    return rows<Venue>(await this.db.from('venues').insert({ ...input, created_by: this.me }).select('id, name, city, canton, country, kind, lat, lng'))[0]
   }
 
   async createTeam(input: TeamInput) {
