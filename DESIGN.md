@@ -39,6 +39,11 @@ Neutrale Basis ohne Farbstich, genau eine Akzentfarbe.
 | `accent-pressed` | `#BC0023` | Gedrückter Zustand der Akzentfläche; rote Schrift auf `accent-tint` (5,8:1) |
 | `accent-tint` | `#FDEBEE` | Fläche hinter Erspieltem (Punktezeile, neuer Bonus) |
 
+Feed-Töne (nur als Schleier und Rollen-Marke auf Feed-Karten, sonst nirgends):
+`win` `#0E9F4F` gespielt und gewonnen, `loss` `#E4002B` gespielt und verloren,
+`draw` `#62666D` unentschieden, `fan` `#D4246F` zugeschaut. So sieht man
+ohne Text, wer gespielt und wer zugeschaut hat.
+
 Karte (nur im Kartenstil, sonst nirgends): Land `#F5F5F3`, Wasser `#DCE3E8`,
 Grünflächen `#EBEEE8`, Strassen `#FFFFFF`, Beschriftung `#8A8E94`.
 

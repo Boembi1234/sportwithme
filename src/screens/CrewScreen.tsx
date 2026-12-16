@@ -1,4 +1,13 @@
-import { Medal, UserPlus } from "@phosphor-icons/react";
+import {
+  Binoculars,
+  Buildings,
+  MapTrifold,
+  Medal,
+  TShirt,
+  Trophy,
+  UserPlus,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { now } from "../domain/clock";
 import {
@@ -20,7 +29,6 @@ import type { CheckInItem, MatchInfo, ReportItem } from "../domain/world";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
-import { BonusTag } from "../ui/BonusTag";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { MatchRow } from "../ui/MatchRow";
@@ -32,7 +40,6 @@ import {
 } from "../ui/ReportBody";
 import { scoreLabel } from "../ui/ScoreBreakdown";
 import { ProfileButton } from "../ui/ProfileButton";
-import { TeamBadge } from "../ui/TeamBadge";
 import { VenueMap } from "../ui/VenueMap";
 import { Screen } from "../ui/Screen";
 import { PlanCard } from "./Plan";
@@ -53,25 +60,40 @@ function join(parts: string[]) {
 
 const firstName = (user: User) => user.name.split(" ")[0];
 
-/** "Sara spielte. Mit dir und Nina." */
-function context(item: CheckInItem, me: User): string {
-  const parts: string[] = [];
-  const players = item.info.friendsPlaying
-    .filter((u) => u.id !== item.user.id)
-    .map(firstName);
-  if (players.length > 0)
-    parts.push(
-      `${join(players)} ${players.length === 1 ? "spielte" : "spielten"}.`,
-    );
-  const others = item.companions.filter((u) => u.id !== me.id).map(firstName);
-  const withMe = item.companions.some((u) => u.id === me.id);
-  if (withMe || others.length > 0)
-    parts.push(`Mit ${join([...(withMe ? ["dir"] : []), ...others])}.`);
-  return parts.join(" ");
-}
+type Tone = "win" | "loss" | "draw" | "fan" | "neutral";
 
-/** Resultat gross über dem Bild, auf einem Schleier von unten */
-function ScoreOverlay({ info }: { info: MatchInfo }) {
+const VEIL: Record<Tone, string> = {
+  win: "from-win via-win/80 from-45% via-75%",
+  loss: "from-loss via-loss/80 from-45% via-75%",
+  draw: "from-draw via-draw/80 from-45% via-75%",
+  fan: "from-fan via-fan/80 from-45% via-75%",
+  neutral: "from-ink/80 via-ink/50 from-45% via-75%",
+};
+const TEXT: Record<Tone, string> = {
+  win: "text-win",
+  loss: "text-loss",
+  draw: "text-draw",
+  fan: "text-fan",
+  neutral: "text-ink-2",
+};
+const BG: Record<Tone, string> = {
+  win: "bg-win",
+  loss: "bg-loss",
+  draw: "bg-draw",
+  fan: "bg-fan",
+  neutral: "bg-ink",
+};
+
+/** Teams und Resultat unten im Bild, auf einem Schleier in der Farbe des Beitrags */
+function ScoreOverlay({
+  info,
+  tone,
+  label,
+}: {
+  info: MatchInfo;
+  tone: Tone;
+  label?: string;
+}) {
   const r = info.result;
   const rows = [
     { team: info.home, score: r?.home, other: r?.away },
@@ -84,8 +106,19 @@ function ScoreOverlay({ info }: { info: MatchInfo }) {
           ? `${info.home.name} ${r.home}, ${info.away.name} ${r.away}`
           : `${info.home.name} gegen ${info.away.name}`
       }
-      className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-accent via-accent/75 to-transparent px-4 pb-3 pt-16 text-paper"
+      className={[
+        "pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t to-transparent px-4 pb-3 pt-10 text-paper",
+        VEIL[tone],
+      ].join(" ")}
     >
+      {label && (
+        <span
+          aria-hidden
+          className="t-caption mb-1 inline-flex h-6 items-center rounded-sm bg-paper px-2 font-semibold text-ink"
+        >
+          {label}
+        </span>
+      )}
       {rows.map(({ team, score, other }) => {
         const lost =
           score !== undefined && other !== undefined && score < other;
@@ -105,6 +138,109 @@ function ScoreOverlay({ info }: { info: MatchInfo }) {
           </span>
         );
       })}
+    </span>
+  );
+}
+
+const BONUS_ICON: Partial<Record<ScoreKey, Icon>> = {
+  newVenue: Buildings,
+  newLeague: Trophy,
+  newCanton: MapTrifold,
+  newSport: Medal,
+};
+
+/** Kopf jeder Karte: wer, in welcher Rolle (Farbe und Icon), wie viele Punkte */
+function CardHead({
+  people,
+  name,
+  role,
+  tone,
+  when,
+  points,
+}: {
+  people: User[];
+  name: string;
+  role: "played" | "watched";
+  tone: Tone;
+  when: Date;
+  points?: number;
+}) {
+  const RoleIcon = role === "played" ? TShirt : Binoculars;
+  return (
+    <span className="flex items-center gap-3 px-4 py-3">
+      <span className="relative shrink-0">
+        {people.length > 1 ? (
+          <AvatarStack
+            people={people.map((user) => ({ user, playing: false }))}
+          />
+        ) : (
+          <Avatar user={people[0]} />
+        )}
+        <span
+          aria-hidden
+          className={[
+            "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full text-paper ring-2 ring-paper",
+            BG[tone],
+          ].join(" ")}
+        >
+          <RoleIcon size={12} weight="fill" />
+        </span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="t-body-strong block truncate">{name}</span>
+        <span className="t-meta flex items-center gap-1 text-ink-2">
+          <span className={["font-semibold", TEXT[tone]].join(" ")}>
+            {role === "played" ? "Gespielt" : "Zugeschaut"}
+          </span>
+          <span>{formatDateShort(when)}</span>
+        </span>
+      </span>
+      {points !== undefined && points > 0 && (
+        <span className="t-title tabular">+{points}</span>
+      )}
+    </span>
+  );
+}
+
+/** Eine Zeile unter dem Bild: Sportart, Liga, Bonus-Icons, wer noch da war */
+function CardFoot({
+  info,
+  bonuses,
+  others,
+}: {
+  info: MatchInfo;
+  bonuses: { key: ScoreKey; points: number }[];
+  others: User[];
+}) {
+  return (
+    <span className="flex h-11 items-center gap-3 px-4">
+      <SportIcon
+        sport={info.sport}
+        size={20}
+        aria-hidden
+        className="shrink-0 text-ink-2"
+      />
+      <span className="t-meta min-w-0 truncate text-ink-2">
+        {info.league.name}
+      </span>
+      {bonuses.map((line) => {
+        const Glyph = BONUS_ICON[line.key] ?? Medal;
+        return (
+          <span
+            key={line.key}
+            aria-label={`${scoreLabel(line.key, info)} +${line.points}`}
+            className="t-caption tabular flex shrink-0 items-center gap-1 font-semibold"
+          >
+            <Glyph size={16} weight="fill" aria-hidden />+{line.points}
+          </span>
+        );
+      })}
+      <span className="ml-auto shrink-0">
+        <AvatarStack
+          size={24}
+          people={others.map((user) => ({ user, playing: false }))}
+        />
+      </span>
     </span>
   );
 }
@@ -134,40 +270,31 @@ function Post({
   onOpen(): void;
 }) {
   const isMe = item.user.id === me.id;
-  const note = context(item, me);
   const { info, score } = item;
   const bonuses = score.lines.filter((l) => BONUS_KEYS.includes(l.key));
+  // Wer noch dort war: wer spielte und wer mit zuschaute
+  const others = [
+    ...info.friendsPlaying.filter((u) => u.id !== item.user.id),
+    ...item.companions,
+  ];
 
   return (
-    <li className="relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line last:after:hidden">
+    <li className="border-b-8 border-surface">
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full px-4 py-4 text-left active:bg-surface"
+        className="block w-full text-left active:bg-surface"
       >
-        <span className="flex items-center gap-3">
-          <Avatar user={item.user} />
-          <span className="min-w-0 flex-1">
-            <span className="t-body-strong block truncate">
-              {isMe ? "Du" : item.user.name}
-            </span>
-            <span className="t-meta block text-ink-2">
-              {formatDateShort(item.at)}, {formatTime(item.at)}
-            </span>
-          </span>
-          {score.total > 0 && (
-            <span
-              className={["t-title tabular", isMe ? "text-accent" : ""].join(
-                " ",
-              )}
-            >
-              +{score.total}
-            </span>
-          )}
-        </span>
-
+        <CardHead
+          people={[item.user]}
+          name={isMe ? "Du" : item.user.name}
+          role="watched"
+          tone="fan"
+          when={item.at}
+          points={score.total}
+        />
         {item.photo ? (
-          <span className="relative -mx-4 mt-3 block">
+          <span className="relative block">
             <img
               src={item.photo}
               alt={`Foto von ${isMe ? "dir" : firstName(item.user)} bei ${info.home.name} gegen ${info.away.name}`}
@@ -175,34 +302,18 @@ function Post({
               className="block aspect-[4/3] w-full bg-surface object-cover"
             />
             <PostStamp info={info} mine={isMe} />
-            <ScoreOverlay info={info} />
+            <ScoreOverlay info={info} tone="fan" />
           </span>
         ) : (
-          <VenueMap venue={info.venue}>
+          <VenueMap venue={info.venue} flush>
             <PostStamp info={info} mine={isMe} />
-            <ScoreOverlay info={info} />
+            <ScoreOverlay info={info} tone="fan" />
           </VenueMap>
         )}
-
         {item.note && (
-          <span className="t-body-strong mt-4 block">{item.note}</span>
+          <span className="t-body-strong block px-4 pt-3">{item.note}</span>
         )}
-        <Scoreboard info={info} hideScore />
-
-        {note && <span className="t-meta mt-2 block">{note}</span>}
-
-        {bonuses.length > 0 && (
-          <span className="mt-3 flex flex-wrap gap-2">
-            {bonuses.map((line) => (
-              <BonusTag
-                key={line.key}
-                label={scoreLabel(line.key, info)}
-                points={line.points}
-                tone={isMe ? "mine" : "neutral"}
-              />
-            ))}
-          </span>
-        )}
+        <CardFoot info={info} bonuses={bonuses} others={others} />
       </button>
     </li>
   );
@@ -217,93 +328,11 @@ function authors(info: MatchInfo, me: User): string {
   );
 }
 
-/** Freunde, die zugeschaut haben: "Luca und Nina waren dabei." */
-function spectators(info: MatchInfo): string {
-  const names = [
-    ...(info.iCheckedIn ? ["Du"] : []),
-    ...info.friendsCheckedIn.map(firstName),
-  ];
-  if (names.length === 0) return "";
-  if (names.length === 1)
-    return `${names[0]} ${names[0] === "Du" ? "warst" : "war"} dabei.`;
-  return `${join(names)} waren dabei.`;
-}
-
 const OUTCOME_LABEL = {
   win: "Sieg",
   loss: "Niederlage",
   draw: "Unentschieden",
 };
-
-/** Grosses Resultat: das, was man im Feed zuerst sieht */
-function Scoreboard({
-  info,
-  ownTeamId,
-  hideScore = false,
-}: {
-  info: MatchInfo;
-  ownTeamId?: string;
-  /** Das Resultat steht schon gross über dem Bild */
-  hideScore?: boolean;
-}) {
-  const result = info.result;
-  const ended = ownTeamId ? outcome(info, ownTeamId) : null;
-  const rows = [
-    { team: info.home, score: result?.home, other: result?.away },
-    { team: info.away, score: result?.away, other: result?.home },
-  ];
-  return (
-    <span className="mt-4 block">
-      {ended && (
-        <span
-          className={[
-            "t-caption inline-flex h-6 items-center rounded-sm px-2 font-semibold",
-            ended === "win" ? "bg-ink text-paper" : "bg-surface text-ink",
-          ].join(" ")}
-        >
-          {OUTCOME_LABEL[ended]}
-          {result?.note ? ` ${result.note}` : ""}
-        </span>
-      )}
-      {!hideScore &&
-        rows.map(({ team, score, other }) => (
-          <span key={team.id} className="mt-2 flex items-center gap-3">
-            <TeamBadge
-              name={team.name}
-              muted={!!ownTeamId && team.id !== ownTeamId}
-            />
-            <span
-              className={[
-                "t-title min-w-0 flex-1 truncate",
-                !ownTeamId || team.id === ownTeamId ? "" : "text-ink-2",
-              ].join(" ")}
-            >
-              {team.name}
-            </span>
-            {!hideScore && score !== undefined && (
-              <span
-                className={[
-                  "t-numeral tabular",
-                  other !== undefined && score < other ? "text-ink-3" : "",
-                ].join(" ")}
-              >
-                {score}
-              </span>
-            )}
-          </span>
-        ))}
-      <span className="t-meta mt-2 flex items-center gap-2 text-ink-2">
-        <SportIcon
-          sport={info.sport}
-          size={20}
-          aria-hidden
-          className="shrink-0"
-        />
-        <span className="truncate">{info.league.name}</span>
-      </span>
-    </span>
-  );
-}
 
 /** Ein Beitrag pro Spiel, auch wenn mehrere aus dem Freundeskreis berichten */
 function ReportPost({
@@ -323,67 +352,58 @@ function ReportPost({
 }) {
   const { info } = item;
   const teamIds = new Set(info.reports.map((r) => r.team.id));
-  const watched = spectators(info);
+  const ownTeamId = teamIds.size === 1 ? [...teamIds][0] : undefined;
+  const ended = ownTeamId ? outcome(info, ownTeamId) : null;
+  const tone: Tone = ended ?? "neutral";
+  const label = ended
+    ? `${OUTCOME_LABEL[ended]}${info.result?.note ? ` ${info.result.note}` : ""}`
+    : undefined;
+  const others = [...(info.iCheckedIn ? [me] : []), ...info.friendsCheckedIn];
 
   return (
-    <li className="relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line last:after:hidden">
+    <li className="border-b-8 border-surface">
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full px-4 pt-4 text-left active:bg-surface"
+        className="block w-full text-left active:bg-surface"
       >
-        <span className="flex items-center gap-3">
-          <AvatarStack
-            people={info.reports.map((r) => ({ user: r.user, playing: true }))}
-          />
-          <span className="min-w-0 flex-1">
-            <span className="t-body-strong block truncate">
-              {authors(info, me)}
-            </span>
-            <span className="t-meta block text-ink-2">
-              Spielbericht vom {formatDateShort(info.start)}
-            </span>
-          </span>
-        </span>
-
+        <CardHead
+          people={info.reports.map((r) => r.user)}
+          name={authors(info, me)}
+          role="played"
+          tone={tone}
+          when={info.start}
+        />
         {info.reports.some((r) => r.photo) ? (
-          <span className="relative -mx-4 block px-4">
+          <span className="relative block px-4">
             <ReportPhotos info={info} me={me} />
-            <ScoreOverlay info={info} />
+            <ScoreOverlay info={info} tone={tone} label={label} />
           </span>
         ) : (
-          <VenueMap venue={info.venue}>
-            <ScoreOverlay info={info} />
+          <VenueMap venue={info.venue} flush>
+            <ScoreOverlay info={info} tone={tone} label={label} />
           </VenueMap>
         )}
-        <Scoreboard
-          hideScore
-          info={info}
-          ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined}
-        />
-
-        <span className="mt-4 block">
-          <ReportStats info={info} me={me} />
+        <span className="block px-4 pt-3">
+          <ReportStats info={info} me={me} compact />
+          {highlights.length > 0 && (
+            <span className="mt-2 flex flex-wrap gap-2">
+              {highlights.map((h) => (
+                <span
+                  key={h}
+                  className="t-caption flex h-6 items-center gap-1 rounded-sm bg-surface px-2 font-semibold"
+                >
+                  <Medal size={16} weight="fill" aria-hidden />
+                  {h}
+                </span>
+              ))}
+            </span>
+          )}
+          <ReportNotes info={info} me={me} />
         </span>
-        {highlights.length > 0 && (
-          <span className="mt-3 flex flex-wrap gap-2">
-            {highlights.map((label) => (
-              <span
-                key={label}
-                className="t-caption flex h-6 items-center gap-1 rounded-sm bg-surface px-2 font-semibold"
-              >
-                <Medal size={16} weight="fill" aria-hidden />
-                {label}
-              </span>
-            ))}
-          </span>
-        )}
-        <ReportNotes info={info} me={me} />
-        {watched && (
-          <span className="t-meta mt-3 block text-ink-2">{watched}</span>
-        )}
+        <CardFoot info={info} bonuses={[]} others={others} />
       </button>
-      <div className="px-4 pb-1 pt-1">
+      <div className="px-4 pb-1">
         <ApplauseButton info={info} onToggle={onApplause} onShare={onShare} />
       </div>
     </li>

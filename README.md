@@ -56,6 +56,10 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Feed-Karten**: Klar getrennt, oben Avatar mit Rollen-Marke (Trikot =
+  gespielt, Fernglas = zugeschaut). Farbe des Schleiers: grün gewonnen, rot
+  verloren, grau unentschieden, pink zugeschaut. Unten eine Zeile mit Liga,
+  Bonus-Icons und wer sonst dort war.
 - **Feed mit Bildern**: Jeder Beitrag hat ein Bild. Ohne Foto zeigt er einen
   Kartenausschnitt um die Halle mit rotem Punkt, darauf der Stempel. Darunter
   Teams und Resultat stehen unten im

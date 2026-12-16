@@ -18,6 +18,11 @@
   --color-accent-pressed: #bc0023;
   --color-accent-tint: #fdebee;
   --color-scrim: rgb(0 0 0 / 0.32);
+  /* Feed-Töne: Wer spielte und gewann, verlor, oder zuschaute */
+  --color-win: #0e9f4f;
+  --color-loss: #e4002b;
+  --color-draw: #62666d;
+  --color-fan: #d4246f;
 
   --font-*: initial;
   --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

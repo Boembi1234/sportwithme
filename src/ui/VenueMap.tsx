@@ -7,9 +7,12 @@ const { minLon, maxLat, k, factor } = geo.projection;
 export function VenueMap({
   venue,
   children,
+  flush = false,
 }: {
   venue: Venue;
   children?: React.ReactNode;
+  /** Ohne Rand-Ausgleich, wenn die Karte schon randlos sitzt */
+  flush?: boolean;
 }) {
   const x = (venue.lng - minLon) * k * factor;
   const y = (maxLat - venue.lat) * factor;
@@ -17,9 +20,15 @@ export function VenueMap({
   const w = 150;
   const h = 84;
   const vx = Math.min(Math.max(x - w / 2, 0), geo.width - w);
-  const vy = Math.min(Math.max(y - h / 2, 0), geo.height - h);
+  // Punkt im oberen Drittel, unten liegt das Resultat
+  const vy = Math.min(Math.max(y - h / 3, 0), geo.height - h);
   return (
-    <span className="relative -mx-4 mt-3 block overflow-hidden bg-surface">
+    <span
+      className={[
+        "relative block overflow-hidden bg-surface",
+        flush ? "" : "-mx-4 mt-3",
+      ].join(" ")}
+    >
       <svg
         viewBox={`${vx} ${vy} ${w} ${h}`}
         role="img"
