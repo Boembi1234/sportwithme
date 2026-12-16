@@ -18,7 +18,12 @@ function badge(id: string, title: string, description: string, icon: BadgeIcon, 
 
 /** Abzeichen der angemeldeten Person, abgeleitet aus ihren Check-ins */
 export function myBadges(world: World): Badge[] {
-  const mine = world.standings.get(world.me.id)!
+  return badgesFor(world, world.me.id)
+}
+
+/** Abzeichen einer beliebigen Person aus der Crew */
+export function badgesFor(world: World, userId: string): Badge[] {
+  const mine = world.standings.get(userId) ?? { checkIns: [], collection: { venues: new Set(), sports: new Set(), cantons: new Set() } }
   const visitsPerVenue = new Map<string, number>()
   const scoredPerDay = new Map<string, number>()
   let friendMatches = 0
