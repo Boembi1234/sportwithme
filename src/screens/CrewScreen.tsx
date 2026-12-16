@@ -1,7 +1,10 @@
+import { showSpiele } from "./Fanzone";
 import {
   Binoculars,
   ChatCircle,
   Check,
+  CalendarBlank,
+  CaretRight,
   DotsThree,
   Flag,
   HandFist,
@@ -34,7 +37,6 @@ import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
-import { MatchRow } from "../ui/MatchRow";
 import { leagueLabel } from "../ui/MatchCard";
 import {
   ApplauseButton,
@@ -583,7 +585,59 @@ function CardMenu({
   );
 }
 
-const WEEK_SHOWN = 4;
+/** «Tim», «Tim und Nina», «Tim, Nina und 2 weitere» */
+function nameList(users: User[]): string {
+  const names = [...new Set(users.map(firstName))];
+  if (names.length <= 2) return names.join(" und ");
+  return `${names.slice(0, 2).join(", ")} und ${names.length - 2} weitere`;
+}
+
+/** Statt Terminlisten: eine Zeile, die «Spiele» mit «Freunde» öffnet */
+function UpcomingLink({
+  today,
+  week,
+  next,
+  names,
+  todayDate,
+}: {
+  today: MatchInfo[];
+  week: MatchInfo[];
+  next: MatchInfo | undefined;
+  names(info: MatchInfo): User[];
+  todayDate: Date;
+}) {
+  const todayPeople = today.flatMap(names);
+  const title =
+    today.length > 0
+      ? todayPeople.length > 0
+        ? `Heute: ${nameList(todayPeople)}`
+        : `Heute ${plural(today.length, "Spiel", "Spiele")} von Freunden`
+      : week.length > 0
+        ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
+        : "Diese Woche spielt niemand aus deiner Crew";
+  const meta =
+    today.length > 0
+      ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
+      : next && week.length === 0
+        ? `Als Nächstes: ${formatDayHeading(next.start, todayDate)}, ${formatTime(next.start)}`
+        : "Spiele finden und abmachen";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        showSpiele("freunde");
+      }}
+      className="mt-6 flex min-h-16 w-full items-center gap-3 border-y border-line px-4 py-3 text-left active:bg-surface"
+    >
+      <CalendarBlank size={24} aria-hidden className="shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="t-body-strong block truncate">{title}</span>
+        <span className="t-meta block truncate text-ink-2">{meta}</span>
+      </span>
+      <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
+    </button>
+  );
+}
 /** Beiträge, die pro Schritt nachgeladen werden */
 const PAGE = 20;
 
@@ -715,7 +769,6 @@ export function CrewScreen() {
   const { world, setApplause, answerTeamInvite, setPlaying, answerFriend } = useAppData();
   const { openMatch, openReport, openShare, openFriends, openSearch } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
-  const [allWeek, setAllWeek] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -960,49 +1013,17 @@ export function CrewScreen() {
         </div>
       ) : (
         <>
-          {todayList.length > 0 && (
-            <>
-              <Heading>Heute</Heading>
-              {todayList.map((info) => (
-                <MatchRow
-                  key={info.match.id}
-                  info={info}
-                  detailed
-                  onSelect={() => openMatch(info.match.id)}
-                />
-              ))}
-            </>
-          )}
-
-          <Heading>Diese Woche</Heading>
-          {week.length === 0 ? (
-            <p className="t-meta mt-1 px-4 text-ink-2">
-              {todayList.length === 0 && ahead[0]
-                ? `Als Nächstes: ${formatDayHeading(ahead[0].start, today)}, ${formatTime(ahead[0].start)}.`
-                : "In den nächsten 7 Tagen spielt niemand aus deiner Crew."}
-            </p>
-          ) : (
-            <>
-              {(allWeek ? week : week.slice(0, WEEK_SHOWN)).map((info) => (
-                <MatchRow
-                  key={info.match.id}
-                  info={info}
-                  detailed
-                  showDate
-                  onSelect={() => openMatch(info.match.id)}
-                />
-              ))}
-              {week.length > WEEK_SHOWN && !allWeek && (
-                <button
-                  type="button"
-                  className="t-meta-strong flex h-11 items-center px-4"
-                  onClick={() => setAllWeek(true)}
-                >
-                  Alle {plural(week.length, "Spiel", "Spiele")} zeigen
-                </button>
-              )}
-            </>
-          )}
+          <UpcomingLink
+            today={todayList}
+            week={[...todayList, ...week]}
+            next={ahead[0]}
+            names={(info) =>
+              [...players(info), ...info.friendsGoing.filter(inCircle)].filter(
+                (u) => u.id !== world.me.id,
+              )
+            }
+            todayDate={today}
+          />
 
           <Heading>Resultate</Heading>
           {feed.length === 0 && (

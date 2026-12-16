@@ -293,6 +293,14 @@ export function FanzoneList() {
 }
 
 /** Spiele: meine, die meiner Freunde und die in der Nähe. Liste oder Karte. */
+const SHOW_WHO_EVENT = "sportwithme:spiele-who";
+
+/** «Spiele» mit einem bestimmten Bereich öffnen, z. B. «Freunde» von Home aus */
+export function showSpiele(who: Who) {
+  window.dispatchEvent(new CustomEvent(SHOW_WHO_EVENT, { detail: who }));
+  window.location.hash = "#/fanzone";
+}
+
 export function Fanzone({
   view,
   onView,
@@ -311,6 +319,12 @@ export function Fanzone({
   const [who, setWho] = useState<Who>(() =>
     world.myTeams.length > 0 ? "meine" : "freunde",
   );
+  // Von Home aus geöffnet: gleich die Spiele der Freunde
+  useEffect(() => {
+    const show = (e: Event) => setWho((e as CustomEvent<Who>).detail);
+    window.addEventListener(SHOW_WHO_EVENT, show);
+    return () => window.removeEventListener(SHOW_WHO_EVENT, show);
+  }, []);
   const [role, setRole] = useState<Role>("alle");
   const [sport, setSport] = useState<Sport | null>(null);
   const [day, setDay] = useState(dayKey(today));
