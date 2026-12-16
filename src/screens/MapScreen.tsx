@@ -97,16 +97,16 @@ export function MapScreen() {
 
   const withFriends = visible.filter((i) => i.friendsPlaying.length + i.friendsGoing.length > 0).length
   const title =
-    who !== 'naehe' && dayMatches.length > 0
-      ? `${visible.length} von ${plural(dayMatches.length, 'Spiel', 'Spielen')}`
-      : visible.length === 0
-        ? 'Keine Spiele'
+    visible.length === 0
+      ? 'Keine Spiele'
+      : who !== 'naehe' && dayMatches.length > visible.length
+        ? `${visible.length} von ${plural(dayMatches.length, 'Spiel', 'Spielen')}`
         : plural(visible.length, 'Spiel', 'Spiele')
   const summary =
     dayMatches.length === 0
       ? 'An diesem Tag ist nichts angesetzt.'
       : visible.length === 0
-        ? 'An diesem Tag ist niemand aus deiner Crew an einem Spiel.'
+        ? who === 'meine' ? 'An diesem Tag spielt dein Team nicht.' : 'An diesem Tag spielt niemand aus deiner Crew.'
         : [
             `in ${plural(pins.length, 'Halle', 'Hallen')}`,
             ...(withFriends > 0 ? [`${withFriends} mit Freunden`] : []),

@@ -1,4 +1,5 @@
 import { Camera, Gear } from '@phosphor-icons/react'
+import { showToast } from '../ui/Feedback'
 import { useRef, useState } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
@@ -34,7 +35,7 @@ function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose
     try {
       await task()
     } catch (error) {
-      setProblem(`Das hat nicht geklappt: ${(error as Error).message}`)
+      setProblem("Das hat nicht geklappt. Versuch es nochmals.")
     }
     setBusy(false)
   }
@@ -240,7 +241,8 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
           <Button
             variant="quiet"
             onClick={async () => {
-              if (window.confirm(`${title(team)} verlassen?`)) await setMyTeam(team.id, false)
+              await setMyTeam(team.id, false)
+              showToast(`${title(team)} verlassen.`, () => void setMyTeam(team.id, true))
             }}
           >
             Team verlassen

@@ -309,6 +309,18 @@ export function Fanzone({
   const [sport, setSport] = useState<Sport | null>(null);
   const [day, setDay] = useState(dayKey(today));
   const listRef = useRef<HTMLDivElement>(null);
+  // Beim Öffnen und bei neuem Filter: auf den nächsten Tag mit Spielen springen
+  const firstDay = useMemo(() => {
+    const keys = days.map(dayKey);
+    const withGames = new Set(
+      world.matches
+        .filter((i) => (who === "naehe" ? !i.ownMatch : shown(i, who, role)) && (!sport || i.sport === sport))
+        .map((i) => i.day),
+    );
+    return keys.find((k) => withGames.has(k)) ?? keys[0];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [who, role, sport, days]);
+  useEffect(() => setDay(firstDay), [firstDay]);
   // In der Liste springt ein Tag zum ersten Spiel ab diesem Tag; Karte und Nähe zeigen nur den Tag
   const pickDay = (key: string) => {
     setDay(key);

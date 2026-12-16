@@ -1,4 +1,5 @@
 import { Camera } from '@phosphor-icons/react'
+import { confirmAction } from '../ui/Feedback'
 import { useEffect, useRef, useState } from 'react'
 import { account, dataSource } from '../data'
 import { supabase } from '../data/supabase'
@@ -73,7 +74,7 @@ function Settings() {
       await task()
       setMessage(done)
     } catch (error) {
-      setMessage(`Das hat nicht geklappt: ${(error as Error).message}`)
+      setMessage("Das hat nicht geklappt. Versuch es nochmals.")
     }
     setSaving(false)
   }
@@ -185,8 +186,12 @@ function Settings() {
         type="button"
         disabled={saving}
         onClick={async () => {
-          if (!window.confirm('Konto löschen? Dein Profil, deine Check-ins, Resultate und Kommentare werden endgültig gelöscht.')) return
-          if (!window.confirm('Wirklich löschen? Das lässt sich nicht rückgängig machen.')) return
+          const ok = await confirmAction({
+            title: 'Konto endgültig löschen?',
+            text: 'Dein Profil, deine Check-ins, Resultate und Kommentare werden gelöscht. Das lässt sich nicht rückgängig machen.',
+            action: 'Konto löschen',
+          })
+          if (!ok) return
           await run(async () => {
             await dataSource.deleteAccount!()
             await signOut()
@@ -274,7 +279,7 @@ function FriendBody({ userId, onClose }: { userId: string; onClose(): void }) {
             await dataSource.addFriend!(userId)
             window.location.replace('/#/crew')
           } catch (error) {
-            setMessage(`Das hat nicht geklappt: ${(error as Error).message}`)
+            setMessage("Das hat nicht geklappt. Versuch es nochmals.")
           }
         }}
       >

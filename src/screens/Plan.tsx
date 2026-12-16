@@ -214,7 +214,7 @@ function Body({ info }: { info: MatchInfo }) {
   return {
     body: (
       <div className="px-4 pb-8">
-        <h2 className="t-display">{own ? "Freunde einladen" : "Abmachen"}</h2>
+        <h2 className="t-display">{own ? "Freunde einladen" : "Mit Crew abmachen"}</h2>
         {own && (
           <p className="t-body mt-3">
             Du spielst. Wer zusagt, siehst du im Spiel unter «Deine Fans».
@@ -233,7 +233,7 @@ function Body({ info }: { info: MatchInfo }) {
         </p>
         <Field
           label={own ? "Nachricht (optional)" : "Treffpunkt (optional)"}
-          placeholder={own ? "z. B. Nachher Bier im Clubhaus" : "z. B. 18:30 beim Haupteingang"}
+          placeholder={own ? "z. B. Nachher Bier im Clubhaus" : `z. B. ${formatTime(new Date(info.start.getTime() - 30 * 60_000))} beim Haupteingang`}
           maxLength={NOTE_MAX}
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -386,7 +386,7 @@ function Inner({
     <Sheet
       open={open}
       onClose={onClose}
-      label={`${info.ownMatch ? "Einladen" : "Abmachen"}: ${info.home.name} gegen ${info.away.name}`}
+      label={`${info.ownMatch ? "Einladen" : "Mit Crew abmachen"}: ${info.home.name} gegen ${info.away.name}`}
       footer={footer}
     >
       {body}

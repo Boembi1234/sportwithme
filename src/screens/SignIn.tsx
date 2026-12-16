@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
 }
 
 function explain(message: string) {
-  return MESSAGES[message] ?? `Das hat nicht geklappt: ${message}`
+  return MESSAGES[message] ?? "Das hat nicht geklappt. Versuch es nochmals."
 }
 
 /** Zurück an dieselbe Stelle, ohne Tab und Uhr-Parameter */
@@ -106,7 +106,7 @@ function PasswordForm({ onBack, initial }: { onBack(): void; initial: 'signIn' |
         ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim() } } })
         : await supabase.auth.signInWithPassword({ email: email.trim(), password })
     setBusy(false)
-    if (error) return setMessage(PASSWORD_MESSAGES[error.message] ?? `Das hat nicht geklappt: ${error.message}`)
+    if (error) return setMessage(PASSWORD_MESSAGES[error.message] ?? "Das hat nicht geklappt. Versuch es nochmals.")
     // Verlangt das Projekt eine Bestätigung per E-Mail, gibt es noch keine Sitzung
     if (!data.session) return setMessage('Fast fertig: Bestätige deine E-Mail-Adresse über den Link in deinem Postfach und melde dich dann an.')
     restart()

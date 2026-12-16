@@ -433,8 +433,13 @@ export function buildWorld(raw: RawData): World {
     }
     first.tournament = [...(first.tournament ?? [first.info]), item.info].sort((a, b) => a.start.getTime() - b.start.getTime())
   }
+  // Neueste Tage zuerst; am selben Tag stehen Spielberichte vor Check-ins.
   // Stabil sortiert: bei gleicher Zeit bleiben Check-ins nach Namen geordnet
-  const feed: FeedItem[] = [...grouped, ...checkInItems].sort((a, b) => b.at.getTime() - a.at.getTime())
+  const dayOf = (d: Date) => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate()
+  const rank = (item: FeedItem) => (item.kind === 'report' ? 0 : 1)
+  const feed: FeedItem[] = [...grouped, ...checkInItems].sort(
+    (a, b) => dayOf(b.at) - dayOf(a.at) || rank(a) - rank(b) || b.at.getTime() - a.at.getTime(),
+  )
 
   return {
     me,

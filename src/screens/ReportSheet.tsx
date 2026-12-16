@@ -1,4 +1,5 @@
 import { tournamentOf } from '../domain/matchday'
+import { confirmAction } from '../ui/Feedback'
 import { Camera, Check, Trash } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { formatDateShort } from '../domain/dates'
@@ -61,7 +62,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
       setProblem(`Du hast mehr Tore eingetragen, als dein Team geschossen hat (${own}). Prüfe Resultat und Tore.`)
       return
     }
-    if (!official && home === '' && away === '' && !window.confirm('Das Resultat steht auf 0:0. So posten?')) return
+    if (!official && home === '' && away === '' && !(await confirmAction({ title: 'Das Resultat steht auf 0:0. So posten?', action: 'Posten' }))) return
     setSaving(true)
     setProblem('')
     try {
@@ -81,7 +82,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
   }
 
   async function remove() {
-    if (!window.confirm('Deinen Bericht zu diesem Spiel löschen?')) return
+    if (!(await confirmAction({ title: 'Deinen Bericht zu diesem Spiel löschen?', text: 'Resultat, Werte, Foto und Notiz verschwinden aus dem Feed.', action: 'Löschen' }))) return
     setSaving(true)
     try {
       await deleteReport(info.match.id)

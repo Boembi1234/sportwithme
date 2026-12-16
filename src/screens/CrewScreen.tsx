@@ -1,4 +1,5 @@
 import { showSpiele } from "./Fanzone";
+import { confirmAction } from "../ui/Feedback";
 import {
   Binoculars,
   ChatCircle,
@@ -34,6 +35,8 @@ import type { CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/wor
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
+import { crewWeekend } from "../domain/weekend";
+import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
@@ -45,7 +48,7 @@ import {
   ReportPhotos,
   ReportStats,
 } from "../ui/ReportBody";
-import { VenueMap } from "../ui/VenueMap";
+import { TeamBadge } from "../ui/TeamBadge";
 import { Screen } from "../ui/Screen";
 import { PlanCard } from "./Plan";
 import { Sheet } from "../ui/Sheet";
@@ -62,13 +65,6 @@ const firstName = (user: User) => user.name.split(" ")[0];
 
 type Tone = "win" | "loss" | "draw" | "fan" | "neutral";
 
-const VEIL: Record<Tone, string> = {
-  win: "from-win via-win/80 from-45% via-75%",
-  loss: "from-loss via-loss/80 from-45% via-75%",
-  draw: "from-draw via-draw/80 from-45% via-75%",
-  fan: "from-fan via-fan/80 from-45% via-75%",
-  neutral: "from-ink/80 via-ink/50 from-45% via-75%",
-};
 const TEXT: Record<Tone, string> = {
   win: "text-win-text",
   loss: "text-loss",
@@ -84,69 +80,75 @@ const BG: Record<Tone, string> = {
   neutral: "bg-ink",
 };
 
-/** Teams und Resultat unten im Bild, auf einem Schleier in der Farbe des Beitrags */
-function ScoreOverlay({
+/**
+ * Anzeigetafel: das Resultat ist der Hauptdarsteller. Eigenes Team fett,
+ * der Verlierer mit normalem Gewicht statt blasser; Wappen oder Teamfarbe.
+ */
+function Scoreboard({
   info,
+  ownTeamIds,
   tone,
   label,
+  aside,
 }: {
   info: MatchInfo;
+  ownTeamIds: Set<string>;
   tone: Tone;
   label?: string;
+  aside?: ReactNode;
 }) {
   const r = info.result;
   const rows = [
     { team: info.home, score: r?.home, other: r?.away },
     { team: info.away, score: r?.away, other: r?.home },
   ];
+  const ownColor = rows.find((row) => ownTeamIds.has(row.team.id))?.team.color;
   return (
     <span
+      className="flex items-center gap-3 px-4 pb-1"
       aria-label={
         r
-          ? `${info.home.name} ${r.home}, ${info.away.name} ${r.away}`
+          ? `${label ? `${label}, ` : ""}${info.home.name} ${r.home}, ${info.away.name} ${r.away}`
           : `${info.home.name} gegen ${info.away.name}`
       }
-      className={[
-        "pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t to-transparent px-4 pb-3 pt-10 text-paper",
-        VEIL[tone],
-      ].join(" ")}
     >
-      {label && (
-        <span
-          aria-hidden
-          className="t-caption mb-1 inline-flex h-6 items-center rounded-sm bg-paper px-2 font-semibold text-ink"
-        >
-          {label}
-        </span>
-      )}
-      {rows.map(({ team, score, other }) => {
-        const lost =
-          score !== undefined && other !== undefined && score < other;
-        return (
-          <span
-            key={team.id}
-            aria-hidden
-            className={[
-              "flex items-baseline justify-between gap-4",
-              lost ? "opacity-75" : "",
-            ].join(" ")}
-          >
-            <span className="t-title flex min-w-0 items-center gap-2">
-              {team.crestUrl && (
-                <img
-                  src={team.crestUrl}
-                  alt=""
-                  className="size-6 shrink-0 self-center rounded-full bg-paper object-contain"
-                />
+      <span
+        aria-hidden
+        className="flex min-w-0 flex-1 flex-col gap-1 border-l-4 pl-3"
+        style={{ borderColor: ownColor ?? "var(--color-line)" }}
+      >
+        {label && (
+          <span className={["t-meta-strong", TEXT[tone]].join(" ")}>{label}</span>
+        )}
+        {rows.map(({ team, score, other }) => {
+          const won = score !== undefined && other !== undefined && score > other;
+          const own = ownTeamIds.has(team.id);
+          return (
+            <span key={team.id} className="flex min-h-10 items-center gap-3">
+              <TeamBadge name={team.name} crestUrl={team.crestUrl} color={team.color} />
+              <span
+                className={[
+                  "t-title min-w-0 flex-1 truncate",
+                  own || (won && ownTeamIds.size === 0) ? "font-bold!" : "font-normal!",
+                ].join(" ")}
+              >
+                {team.name}
+              </span>
+              {score !== undefined && (
+                <span
+                  className={[
+                    "t-numeral tabular leading-none",
+                    won || score === other ? "" : "font-normal!",
+                  ].join(" ")}
+                >
+                  {score}
+                </span>
               )}
-              <span className="truncate">{team.name}</span>
             </span>
-            {score !== undefined && (
-              <span className="t-numeral tabular leading-none">{score}</span>
-            )}
-          </span>
-        );
-      })}
+          );
+        })}
+      </span>
+      {aside}
     </span>
   );
 }
@@ -210,7 +212,7 @@ function CardFoot({ info, others }: { info: MatchInfo; others: User[] }) {
         className="shrink-0 text-ink-2"
       />
       <span className="t-meta min-w-0 truncate text-ink-2">
-        {leagueLabel(info)}
+        {leagueLabel(info)}, {info.venue.name}
       </span>
       <span className="ml-auto shrink-0">
         <AvatarStack
@@ -314,24 +316,44 @@ function CardActions({
   );
 }
 
+/** «Nina, Luca und du» */
+function fanNames(users: User[], me: User): string {
+  const others = users.filter((u) => u.id !== me.id);
+  const withMe = others.length < users.length;
+  if (others.length === 0) return "Du";
+  if (others.length === 1 && !withMe) return others[0].name;
+  return join([...others.map(firstName), ...(withMe ? ["du"] : [])]);
+}
+
+/** Ein Beitrag pro Spiel für alle Check-ins der Crew */
 function Post({
-  item,
+  items,
   me,
   onOpen,
   onMenu,
 }: {
-  item: CheckInItem;
+  items: CheckInItem[];
   me: User;
   onOpen(): void;
   onMenu(target: MenuTarget): void;
 }) {
-  const isMe = item.user.id === me.id;
-  const { info } = item;
-  // Wer noch dort war: wer spielte und wer mit zuschaute
+  const { info } = items[0];
+  const users = items.map((i) => i.user);
+  const mine = users.some((u) => u.id === me.id);
+  const photo = items.find((i) => i.photo);
+  const notes = items.filter((i) => i.note);
+  const other = items.find((i) => i.user.id !== me.id)?.user;
+  // Wer noch dort war: wer spielte und wer mit zuschaute, ohne die Autoren
   const others = [
-    ...info.friendsPlaying.filter((u) => u.id !== item.user.id),
-    ...item.companions,
-  ];
+    ...info.friendsPlaying,
+    ...items[0].companions,
+  ].filter((u, i, all) => !users.some((a) => a.id === u.id) && all.findIndex((x) => x.id === u.id) === i);
+  const at = new Date(Math.max(...items.map((i) => i.at.getTime())));
+  const stamp = (
+    <span aria-hidden className="shrink-0 rotate-[-8deg]">
+      <Stamp venue={info.venue.name} city={info.venue.city} date={info.start} size={64} tone={mine ? "mine" : "neutral"} />
+    </span>
+  );
 
   return (
     <li className="relative border-b-8 border-surface">
@@ -341,45 +363,45 @@ function Post({
         className="block w-full text-left active:bg-surface"
       >
         <CardHead
-          people={[item.user]}
-          name={isMe ? "Du" : item.user.name}
+          people={users}
+          name={fanNames(users, me)}
           role="watched"
           tone="fan"
-          when={item.at}
+          when={at}
         />
-        {item.photo ? (
-          <span className="relative block">
+        {photo?.photo && (
+          <span className="relative mb-3 block">
             <img
-              src={item.photo}
-              alt={`Foto von ${isMe ? "dir" : firstName(item.user)} bei ${info.home.name} gegen ${info.away.name}`}
+              src={photo.photo}
+              alt={`Foto von ${photo.user.id === me.id ? "dir" : firstName(photo.user)} bei ${info.home.name} gegen ${info.away.name}`}
               loading="lazy"
               className="block aspect-[4/3] w-full bg-surface object-cover"
             />
-            <PostStamp info={info} mine={isMe} />
-            <ScoreOverlay info={info} tone="fan" />
+            <PostStamp info={info} mine={mine} />
           </span>
-        ) : (
-          <VenueMap venue={info.venue} flush>
-            <PostStamp info={info} mine={isMe} />
-            <ScoreOverlay info={info} tone="fan" />
-          </VenueMap>
         )}
-        {item.note && (
-          <span className="t-body-strong block px-4 pt-3">{item.note}</span>
-        )}
+        <Scoreboard info={info} ownTeamIds={new Set()} tone="fan" aside={photo ? undefined : stamp} />
+        {notes.map((n) => (
+          <span key={n.user.id} className="t-body block px-4 pt-2">
+            {notes.length > 1 || users.length > 1 ? (
+              <span className="font-semibold">{n.user.id === me.id ? "Du" : firstName(n.user)}: </span>
+            ) : null}
+            {n.note}
+          </span>
+        ))}
         <CardFoot info={info} others={others} />
         <CommentPreview info={info} me={me} />
       </button>
       <CardActions info={info} onComments={onOpen} />
       <MenuButton
         target={
-          isMe
-            ? null
-            : {
-                user: item.user,
+          other
+            ? {
+                user: other,
                 type: "check_in",
-                id: `${info.match.id}:${item.user.id}`,
+                id: `${info.match.id}:${other.id}`,
               }
+            : null
         }
         onMenu={onMenu}
       />
@@ -445,16 +467,12 @@ function ReportPost({
           tone={tone}
           when={info.start}
         />
-        {info.reports.some((r) => r.photo) ? (
-          <span className="relative block px-4">
+        {info.reports.some((r) => r.photo) && (
+          <span className="mb-3 block px-4">
             <ReportPhotos info={info} me={me} />
-            <ScoreOverlay info={info} tone={tone} label={label} />
           </span>
-        ) : (
-          <VenueMap venue={info.venue} flush>
-            <ScoreOverlay info={info} tone={tone} label={label} />
-          </VenueMap>
         )}
+        <Scoreboard info={info} ownTeamIds={teamIds} tone={tone} label={label} />
         {item.tournament && (
           <span className="block px-4 pt-3">
             <span className="t-body-strong block">
@@ -567,9 +585,11 @@ function CardMenu({
               onClick={async () => {
                 if (!target) return;
                 if (
-                  !window.confirm(
-                    `${first} blockieren? Ihr seht einander danach nicht mehr, und die Freundschaft endet.`,
-                  )
+                  !(await confirmAction({
+                    title: `${first} blockieren?`,
+                    text: "Ihr seht einander danach nicht mehr, und die Freundschaft endet.",
+                    action: "Blockieren",
+                  }))
                 )
                   return;
                 await block(target.user.id, true);
@@ -743,7 +763,7 @@ function LiveCard({
           ].join(" ")}
         >
           {going && <Check size={16} weight="bold" aria-hidden />}
-          {info.iCheckedIn ? "Du bist dort" : going ? "Du kommst" : "Ich komme schauen"}
+          {info.iCheckedIn ? "Du bist dort" : going ? "Du kommst" : "Ich komme"}
         </button>
         {star && (
           <button
@@ -777,11 +797,26 @@ export function FeedPosts({
   const { world, setApplause } = useAppData();
   const { openShare } = useUi();
   const [menu, setMenu] = useState<MenuTarget | null>(null);
+  // Check-ins zum selben Spiel ergeben einen Beitrag, an der Stelle des jüngsten
+  const groups = new Map<string, CheckInItem[]>();
+  const entries: (ReportItem | CheckInItem[])[] = [];
+  for (const item of items) {
+    if (item.kind === "report") entries.push(item);
+    else {
+      const group = groups.get(item.info.match.id);
+      if (group) group.push(item);
+      else {
+        const fresh = [item];
+        groups.set(item.info.match.id, fresh);
+        entries.push(fresh);
+      }
+    }
+  }
   return (
     <>
     <ul className="mt-2">
-      {items.map((item) =>
-        item.kind === "report" ? (
+      {entries.map((item) =>
+        !Array.isArray(item) ? (
           <ReportPost
             key={`report-${item.info.match.id}`}
             item={item}
@@ -802,10 +837,10 @@ export function FeedPosts({
           />
         ) : (
           <Post
-            key={`${item.user.id}-${item.info.match.id}`}
-            item={item}
+            key={`fans-${item[0].info.match.id}`}
+            items={item}
             me={world.me}
-            onOpen={() => onOpenMatch(item.info.match.id)}
+            onOpen={() => onOpenMatch(item[0].info.match.id)}
             onMenu={setMenu}
           />
         ),
@@ -813,6 +848,28 @@ export function FeedPosts({
     </ul>
       <CardMenu target={menu} onClose={() => setMenu(null)} />
     </>
+  );
+}
+
+/** «Seit gestern: 7 Applaus, 2 Kommentare, 3 Resultate» */
+function SinceLine({ news, at }: { news: SinceLast; at: Date }) {
+  const today = startOfDay(at).getTime();
+  const day = startOfDay(news.since).getTime();
+  const when =
+    day === today
+      ? `Seit ${formatTime(news.since)}`
+      : day === addDays(startOfDay(at), -1).getTime()
+        ? "Seit gestern"
+        : `Seit ${formatDateShort(news.since)}`;
+  const parts = [
+    news.applause > 0 ? `${news.applause} Applaus` : "",
+    news.comments > 0 ? plural(news.comments, "Kommentar", "Kommentare") : "",
+    news.results > 0 ? plural(news.results, "Resultat", "Resultate") : "",
+  ].filter(Boolean);
+  return (
+    <p className="t-meta px-4 pt-3 text-ink-2">
+      <span className="font-semibold text-ink">{when}:</span> {join(parts)}
+    </p>
   );
 }
 
@@ -837,6 +894,13 @@ export function CrewScreen() {
   const today = useMemo(() => startOfDay(now()), []);
   const tomorrow = addDays(today, 1);
   const startSteps = useStartSteps(world);
+  // Letzter Besuch: einmal beim Öffnen lesen, dann für das nächste Mal festhalten
+  const [visit] = useState(() => readVisit());
+  const news = sinceLast(world, visit);
+  useEffect(() => {
+    const timer = window.setTimeout(() => writeVisit(world, now()), 3000);
+    return () => window.clearTimeout(timer);
+  }, [world]);
 
   // Teams, in denen auch Freunde spielen, dienen als Filter
   const circles = world.myTeams.filter((team) =>
@@ -913,6 +977,7 @@ export function CrewScreen() {
     world.myTeams.find((t) => t.id === info.home.id || t.id === info.away.id);
 
   const requests = world.friendRequests.incoming.length;
+  const weekend = active === null ? crewWeekend(world, at) : null;
   const banners = [
     ...(gameDay
       ? [
@@ -1039,6 +1104,7 @@ export function CrewScreen() {
         </div>
       )}
 
+      {news && <SinceLine news={news} at={at} />}
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
 
@@ -1084,6 +1150,21 @@ export function CrewScreen() {
           />
 
           <Heading>Resultate</Heading>
+          {weekend && (
+            <p className="mx-4 mt-1 border-l-4 border-ink pl-3">
+              <span className="t-body-strong block">Euer Wochenende</span>
+              <span className="t-body block">
+                {join(
+                  [
+                    weekend.games > 0 ? plural(weekend.games, "Spiel", "Spiele") : "",
+                    weekend.games > 0 ? plural(weekend.wins, "Sieg", "Siege") : "",
+                    weekend.watched > 0 ? `${weekend.watched} Mal zugeschaut` : "",
+                    weekend.star ? weekend.star : "",
+                  ].filter(Boolean),
+                )}
+              </span>
+            </p>
+          )}
           {feed.length === 0 && (
             <p className="t-meta mt-1 px-4 text-ink-2">
               Noch keine Resultate und Check-ins.

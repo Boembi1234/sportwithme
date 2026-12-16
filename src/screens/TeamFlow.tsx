@@ -19,6 +19,7 @@ import { Field, FIELD } from '../ui/Field'
 import { Sheet } from '../ui/Sheet'
 import { shareLink } from '../ui/share'
 import { TeamLook } from '../ui/TeamLook'
+import { showToast } from '../ui/Feedback'
 import { isTeamAdmin, teamLink } from '../domain/team'
 import { SportIcon } from '../ui/SportIcon'
 
@@ -268,7 +269,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
               <Row
                 key={sport}
                 title={SPORT_LABEL[sport]}
-                meta={`${clubs.filter((c) => c.sport === sport).length} Vereine`}
+                meta={((n) => (n === 0 ? 'Noch kein Verein, Team selbst erfassen' : n === 1 ? '1 Verein' : `${n} Vereine`))(clubs.filter((c) => c.sport === sport).length)}
                 lead={<SportIcon sport={sport} size={24} aria-hidden />}
                 onClick={() => {
                   setQuery('')
@@ -607,6 +608,8 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
             onClick={async () => {
               await setMyTeam(team.id, false)
               setNotice('')
+              setJoined(null)
+              showToast(`${team.name} verlassen.`, () => void setMyTeam(team.id, true))
             }}
           >
             Team verlassen

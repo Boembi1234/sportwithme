@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { confirmAction } from "../ui/Feedback";
 import { regionLabel } from "../domain/regions";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -244,8 +245,8 @@ function Comments({ info }: { info: MatchInfo }) {
                 <button
                   type="button"
                   aria-label="Kommentar löschen"
-                  onClick={() => {
-                    if (window.confirm("Kommentar löschen?"))
+                  onClick={async () => {
+                    if (await confirmAction({ title: "Kommentar löschen?", action: "Löschen" }))
                       void deleteComment(c.id);
                   }}
                   className="-my-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-2 active:bg-surface"
@@ -595,20 +596,22 @@ export function MatchDetail() {
       <div className="flex gap-2">
         <Button
           variant={info.iGo ? "selected" : "secondary"}
+          className="w-auto! shrink-0"
           aria-pressed={info.iGo}
           icon={
             info.iGo ? <Check size={20} weight="bold" aria-hidden /> : undefined
           }
           onClick={() => setGoing(info.match.id, !info.iGo)}
         >
-          Ich gehe hin
+          {info.iGo ? "Du kommst" : "Ich komme"}
         </Button>
         <Button
           variant="primary"
+          className="min-w-0 flex-1"
           icon={<UsersThree size={20} aria-hidden />}
           onClick={() => openPlan(info.match.id)}
         >
-          Abmachen
+          Mit Crew abmachen
         </Button>
       </div>
     );

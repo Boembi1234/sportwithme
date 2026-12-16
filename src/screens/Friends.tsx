@@ -1,4 +1,5 @@
 import { FeedPosts } from "./CrewScreen";
+import { confirmAction } from "../ui/Feedback";
 import { t } from "../i18n";
 import { DotsThree, Flag, Prohibit, UserPlus } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -202,7 +203,7 @@ export function FriendSheet() {
             <button
               type="button"
               onClick={async () => {
-                if (!window.confirm(`${first} blockieren? Ihr seht einander danach nicht mehr, und die Freundschaft endet.`)) return;
+                if (!(await confirmAction({ title: `${first} blockieren?`, text: "Ihr seht einander danach nicht mehr, und die Freundschaft endet.", action: "Blockieren" }))) return;
                 await block(user.id, true);
                 setMenu(false);
                 closeFriend();

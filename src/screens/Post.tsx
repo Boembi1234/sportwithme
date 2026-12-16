@@ -72,7 +72,7 @@ function MatchChoice({ info, meta, onClick }: { info: MatchInfo; meta: string; o
     <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 border-b border-line py-3 text-left active:bg-surface">
       <SportIcon sport={info.sport} size={24} aria-hidden className="shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="t-body-strong block truncate">
+        <span className="t-body-strong line-clamp-2 block">
           {info.home.name} gegen {info.away.name}
         </span>
         <span className="t-meta block truncate text-ink-2">{meta}</span>
@@ -231,7 +231,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
                 >
                   <SportIcon sport={m.sport} size={24} aria-hidden className="shrink-0" />
                   <span className="min-w-0 flex-1">
-                    <span className="t-body-strong block truncate">
+                    <span className="t-body-strong line-clamp-2 block">
                       {m.home.name} gegen {m.away.name}
                     </span>
                     <span className="t-meta block truncate text-ink-2">

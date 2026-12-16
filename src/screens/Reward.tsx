@@ -141,7 +141,7 @@ export function Reward() {
       </div>
       <div className="flex gap-2 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
         <Button className="flex-1" onClick={closeReward}>
-          Zum Feed
+          Fertig
         </Button>
         <Button
           variant="primary"

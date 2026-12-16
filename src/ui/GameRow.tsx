@@ -73,7 +73,7 @@ export function GameRow({ info, onOpen, aside }: GameRowProps) {
         <span className="t-body-strong block truncate">{info.home.name}</span>
         <span className="t-body-strong block truncate">{info.away.name}</span>
         <span className="t-meta mt-0.5 block truncate text-ink-2">
-          {info.venue.name}, {leagueLabel(info)}
+          {leagueLabel(info)}, {info.venue.name}
         </span>
         {line && <span className="t-meta-strong mt-1 block">{line}</span>}
       </span>
@@ -125,22 +125,22 @@ export function HeroGame({ info, today, onOpen, onPlan, onGo }: HeroGameProps) {
       <div className="mt-4 flex gap-2">
         <button
           type="button"
-          onClick={onPlan}
-          className="t-body-strong flex h-12 flex-1 items-center justify-center rounded-md bg-accent text-paper active:bg-accent-pressed"
-        >
-          Abmachen
-        </button>
-        <button
-          type="button"
           onClick={onGo}
           aria-pressed={info.iGo}
           className={[
-            "t-body-strong flex h-12 items-center justify-center gap-2 rounded-md px-4",
-            info.iGo ? "bg-ink text-paper" : "inset-ring inset-ring-line active:bg-surface",
+            "t-body-strong flex h-13 items-center justify-center gap-2 rounded-md px-4",
+            info.iGo ? "bg-ink text-paper" : "bg-surface active:bg-line",
           ].join(" ")}
         >
           {info.iGo && <Check size={16} weight="bold" aria-hidden />}
-          {info.iGo ? "Du gehst hin" : "Ich gehe hin"}
+          {info.iGo ? "Du kommst" : "Ich komme"}
+        </button>
+        <button
+          type="button"
+          onClick={onPlan}
+          className="t-body-strong flex h-13 flex-1 items-center justify-center rounded-md bg-accent text-paper active:bg-accent-pressed"
+        >
+          Mit Crew abmachen
         </button>
       </div>
     </section>

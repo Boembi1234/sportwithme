@@ -11,13 +11,27 @@ interface DateStripProps {
 
 export function DateStrip({ days, selected, marked, onSelect }: DateStripProps) {
   const selectedRef = useRef<HTMLButtonElement>(null)
+  const stripRef = useRef<HTMLDivElement>(null)
 
+  // Gewählten Tag sichtbar machen, auch wenn der Streifen erst später eingeblendet wird
   useEffect(() => {
-    selectedRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+    const strip = stripRef.current
+    if (!strip) return
+    const show = () => {
+      const el = selectedRef.current
+      if (!el || strip.clientWidth === 0) return
+      const left = el.offsetLeft - strip.offsetLeft
+      if (left < strip.scrollLeft || left + el.offsetWidth > strip.scrollLeft + strip.clientWidth)
+        strip.scrollTo({ left: Math.max(0, left - strip.clientWidth / 2 + el.offsetWidth / 2) })
+    }
+    show()
+    const observer = new ResizeObserver(show)
+    observer.observe(strip)
+    return () => observer.disconnect()
   }, [selected])
 
   return (
-    <div role="listbox" aria-label="Tag wählen" aria-orientation="horizontal" className="no-scrollbar flex overflow-x-auto px-2">
+    <div ref={stripRef} role="listbox" aria-label="Tag wählen" aria-orientation="horizontal" className="no-scrollbar flex overflow-x-auto px-2">
       {days.map((day) => {
         const key = dayKey(day)
         const isSelected = key === selected

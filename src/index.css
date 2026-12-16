@@ -33,6 +33,9 @@
 
   --text-*: initial;
   --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
   --tracking-*: initial;
   --leading-*: initial;
 
