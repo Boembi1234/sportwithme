@@ -15,13 +15,13 @@ import { Sheet } from "../ui/Sheet";
 import { friendUrl, inviteUrl } from "./Account";
 
 import { PlayerProfile } from "../ui/PlayerProfile";
-import { leaderboard, mainLabel, type BoardKind } from "../domain/leaderboard";
+import { leaderboard, mainLabel, ranks, type BoardKind } from "../domain/leaderboard";
 import { Chip } from "../ui/Chip";
 
 const UNIT: Record<BoardKind, [string, string]> = {
   played: ["Spiel", "Spiele"],
   main: ["", ""],
-  watched: ["Punkt", "Punkte"],
+  watched: ["Fanpunkt", "Fanpunkte"],
 };
 
 /** Crew-Ranglisten: gespielt, Hauptwert, zugeschaut */
@@ -30,6 +30,7 @@ function Boards({ onOpen }: { onOpen(user: User): void }) {
   const [kind, setKind] = useState<BoardKind>("played");
   const main = mainLabel(world);
   const rows = leaderboard(world, kind, now());
+  const rank = ranks(rows);
   const tabs: [BoardKind, string][] = [
     ["played", t("crew.board.played")],
     ["main", main],
@@ -57,11 +58,11 @@ function Boards({ onOpen }: { onOpen(user: User): void }) {
                 onClick={() => onOpen(row.user)}
                 className={[
                   "flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left",
-                  row.user.isMe ? "" : "active:bg-surface",
+                  row.user.isMe ? "-mx-4 w-[calc(100%+2rem)] bg-accent-tint px-4" : "active:bg-surface",
                 ].join(" ")}
               >
-                <span className="t-body-strong tabular w-6 text-ink-2">
-                  {i + 1}
+                <span className="t-body-strong tabular w-7 text-ink-2">
+                  {rank[i]}.
                 </span>
                 <Avatar user={row.user} />
                 <span className="t-body-strong min-w-0 flex-1 truncate">

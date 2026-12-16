@@ -203,16 +203,23 @@ export function together(world: World, userId: string): MatchInfo[] {
 }
 
 /** Eigene Spiele am Stück, mit Bericht; ein Spiel ohne Bericht beendet die Serie */
-export function playerStreak(world: World, userId: string, at: Date): number {
+export function playerStreak(world: World, userId: string, at: Date, skipped: Set<string> = new Set()): number {
   const user = userId === world.me.id ? world.me : world.friends.find((u) => u.id === userId)
   if (!user) return 0
   const past = world.matches
     .filter((i) => i.start < at && (user.teamIds.includes(i.home.id) || user.teamIds.includes(i.away.id)))
     .sort((a, b) => b.start.getTime() - a.start.getTime())
+  // Die Serie zählt Spiele, bei denen man dabei war. Wer nichts postet und
+  // nicht «Ich spiele» gesagt hat (verletzt, abwesend), unterbricht sie nicht.
   let streak = 0
   for (const info of past) {
     if (info.reports.some((r) => r.user.id === userId)) streak += 1
-    else if (streak > 0 || info.start.getTime() < at.getTime() - 3 * 3600_000) break
+    else if (
+      info.playing.some((u) => u.id === userId) &&
+      !skipped.has(info.match.id) &&
+      info.start.getTime() < at.getTime() - 3 * 3600_000
+    )
+      break
   }
   return streak
 }

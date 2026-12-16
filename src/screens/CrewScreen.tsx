@@ -33,6 +33,7 @@ import {
 import type { CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
+import { addSkipped, readSkipped } from "../domain/skipped";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
@@ -69,7 +70,7 @@ const VEIL: Record<Tone, string> = {
   neutral: "from-ink/80 via-ink/50 from-45% via-75%",
 };
 const TEXT: Record<Tone, string> = {
-  win: "text-win",
+  win: "text-win-text",
   loss: "text-loss",
   draw: "text-draw",
   fan: "text-fan",
@@ -661,8 +662,8 @@ function Banner({
   return (
     <div
       className={[
-        "mx-4 mt-3 rounded-md p-4",
-        dark ? "bg-ink text-paper" : "bg-surface",
+        "border-b border-line px-4 py-4",
+        dark ? "on-dark bg-ink text-paper" : "bg-paper",
       ].join(" ")}
     >
       <p className="t-body-strong">{title}</p>
@@ -816,13 +817,16 @@ export function FeedPosts({
 }
 
 export function CrewScreen() {
-  const { world, answerTeamInvite, setPlaying, answerFriend } = useAppData();
+  const { world, answerTeamInvite, setPlaying } = useAppData();
   const { openMatch, openReport, openFriends, openSearch } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
   const at = now();
-  const pending = pendingReport(world, at);
+  const [skipVersion, setSkipVersion] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const skipped = useMemo(() => readSkipped(), [skipVersion]);
+  const pending = pendingReport(world, at, skipped);
   const teamInvites = world.teamInvites.flatMap((invite) => {
     if (invite.toUserId !== world.me.id || invite.status !== "open") return [];
     const team = world.teams.find((t) => t.id === invite.teamId);
@@ -908,35 +912,8 @@ export function CrewScreen() {
   const myTeam = (info: MatchInfo) =>
     world.myTeams.find((t) => t.id === info.home.id || t.id === info.away.id);
 
+  const requests = world.friendRequests.incoming.length;
   const banners = [
-    ...world.friendRequests.incoming.map((user) => (
-      <Banner
-        key={`request-${user.id}`}
-        title={`${firstName(user)} möchte in deine Crew`}
-        meta={user.name}
-      >
-        <Button variant="selected" onClick={() => answerFriend(user.id, true)}>
-          Annehmen
-        </Button>
-        <Button variant="secondary" onClick={() => answerFriend(user.id, false)}>
-          Ablehnen
-        </Button>
-      </Banner>
-    )),
-    ...teamInvites.map(({ team, from, league }) => (
-      <Banner
-        key={`team-${team.id}`}
-        title={`${firstName(from)} holt dich ins Team`}
-        meta={`${[team.name, team.label].filter(Boolean).join(" ")}, ${league.name}`}
-      >
-        <Button variant="selected" onClick={() => answerTeamInvite(team.id, true)}>
-          Ich spiele hier
-        </Button>
-        <Button variant="secondary" onClick={() => answerTeamInvite(team.id, false)}>
-          Nein
-        </Button>
-      </Banner>
-    )),
     ...(gameDay
       ? [
           <Banner
@@ -950,7 +927,7 @@ export function CrewScreen() {
               onClick={() =>
                 setPlaying(gameDay.match.id, myTeam(gameDay)?.id ?? null, true)
               }
-              className="t-body-strong flex h-11 items-center gap-2 rounded-md bg-accent px-4 text-paper active:bg-accent-pressed"
+              className="t-body-strong flex h-13 items-center gap-2 rounded-md bg-accent px-4 text-paper active:bg-accent-pressed"
             >
               <TShirt size={20} weight="fill" aria-hidden />
               Ich spiele heute
@@ -968,6 +945,15 @@ export function CrewScreen() {
             <Button variant="primary" onClick={() => openReport(pending.match.id)}>
               Resultat posten
             </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                addSkipped(pending.match.id);
+                setSkipVersion((n) => n + 1);
+              }}
+            >
+              War nicht dabei
+            </Button>
           </Banner>,
         ]
       : []),
@@ -978,6 +964,20 @@ export function CrewScreen() {
           <PlanCard plan={plan} />
         </div>
       )),
+    ...teamInvites.map(({ team, from, league }) => (
+      <Banner
+        key={`team-${team.id}`}
+        title={`${firstName(from)} holt dich ins Team`}
+        meta={`${[team.name, team.label].filter(Boolean).join(" ")}, ${league.name}`}
+      >
+        <Button variant="selected" onClick={() => answerTeamInvite(team.id, true)}>
+          Ich spiele hier
+        </Button>
+        <Button variant="secondary" onClick={() => answerTeamInvite(team.id, false)}>
+          Nein
+        </Button>
+      </Banner>
+    )),
   ].slice(0, 2);
 
   return (
@@ -987,11 +987,20 @@ export function CrewScreen() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Crew verwalten und Freunde einladen"
+            aria-label={
+              requests > 0
+                ? `Crew: ${requests} ${requests === 1 ? "Anfrage" : "Anfragen"}`
+                : "Crew verwalten und Freunde einladen"
+            }
             onClick={openFriends}
-            className="-mr-2 grid size-11 place-items-center rounded-full active:bg-surface"
+            className="relative -mr-2 grid size-11 place-items-center rounded-full active:bg-surface"
           >
             <UserPlus size={24} aria-hidden />
+            {requests > 0 && (
+              <span aria-hidden className="t-caption tabular absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 font-semibold text-paper">
+                {requests}
+              </span>
+            )}
           </button>
           <button
             type="button"

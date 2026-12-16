@@ -22,6 +22,7 @@ import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
 import { DemoBanner } from './ui/DemoBanner'
+import { OfflineBar } from './ui/OfflineBar'
 
 // Die Karte (MapLibre) lädt erst, wenn jemand sie öffnet
 const MapScreen = lazy(() => import('./screens/MapScreen').then((m) => ({ default: m.MapScreen })))
@@ -70,6 +71,7 @@ export default function App() {
       <UiProvider>
         <div className="relative mx-auto flex h-full max-w-[430px] flex-col overflow-hidden bg-paper">
           {!account && <DemoBanner />}
+          <OfflineBar />
           {/* Die Fanzone bleibt eingehängt, damit die Karte beim Tab-Wechsel nicht neu lädt */}
           <div className={tab === 'fanzone' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} inert={tab !== 'fanzone'}>
             <Fanzone view={fanView} onView={setFanView} map={mapSeen ? <Suspense fallback={<div className="t-meta grid flex-1 place-items-center bg-surface text-ink-2">Karte lädt</div>}><MapScreen /></Suspense> : null} />

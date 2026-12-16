@@ -90,7 +90,7 @@ export function StartSteps({ steps }: { steps: Step[] }) {
               {i === next && (
                 <>
                   <p className="t-meta mt-0.5 text-paper/70">{step.hint}</p>
-                  <button type="button" onClick={step.go} className="t-body-strong mt-2 h-11 rounded-md bg-accent px-4 text-paper active:opacity-80">
+                  <button type="button" onClick={step.go} className="t-body-strong mt-2 h-13 rounded-md bg-accent px-4 text-paper active:opacity-80">
                     {step.action}
                   </button>
                 </>

@@ -22,15 +22,21 @@ export function ReportStats({
   const defs = REPORT_STATS[info.sport];
   const [only] = info.reports;
   if (info.reports.length === 1 && compact) {
-    // Eine Zeile: Zahl gross, Bezeichnung klein
+    // Eine Zeile: Zahl gross, Bezeichnung klein. Nullwerte fallen weg,
+    // ausser alle sind null; dann steht der erste Wert da.
+    const nonZero = defs.filter((def) => (only.stats[def.key] ?? 0) !== 0);
+    const shownDefs = nonZero.length ? nonZero : defs.slice(0, 1);
     return (
       <dl className="flex gap-5">
-        {defs.map((def) => (
-          <div key={def.key} className="flex items-baseline gap-1">
-            <dd className="t-title tabular">{only.stats[def.key] ?? 0}</dd>
-            <dt className="t-meta text-ink-2">{def.short}</dt>
-          </div>
-        ))}
+        {shownDefs.map((def) => {
+          const n = only.stats[def.key] ?? 0;
+          return (
+            <div key={def.key} className="flex items-baseline gap-1">
+              <dd className="t-title tabular">{n}</dd>
+              <dt className="t-meta text-ink-2">{n === 1 ? def.one : def.short}</dt>
+            </div>
+          );
+        })}
       </dl>
     );
   }

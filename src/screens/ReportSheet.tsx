@@ -1,13 +1,13 @@
 import { tournamentOf } from '../domain/matchday'
-import { Camera, Check, ShareNetwork, Trash } from '@phosphor-icons/react'
+import { Camera, Check, Trash } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { formatDateShort } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
-import { now } from '../domain/clock'
-import { playedGames, playerStreak, plural, statLine, teamRecords } from '../domain/player'
-import { outcome, REPORT_STATS } from '../domain/reports'
+import { REPORT_STATS } from '../domain/reports'
+import { account } from '../data'
 import type { MatchInfo } from '../domain/world'
 import { useAppData } from '../state/AppData'
+import { Celebration } from './Celebration'
 import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
@@ -15,71 +15,6 @@ import { SportIcon } from '../ui/SportIcon'
 import { Stepper } from '../ui/Stepper'
 
 const NOTE_MAX = 140
-const MILESTONES = [1, 5, 10, 25, 50, 100]
-const OUTCOME = { win: 'Sieg', loss: 'Niederlage', draw: 'Unentschieden' }
-
-/** Nach dem Posten: wie es lief, Saison, Serie und was neu ist */
-function Summary({ info, teamId, onShare, onClose }: { info: MatchInfo; teamId: string; onShare(): void; onClose(): void }) {
-  const { world } = useAppData()
-  const fresh = world.matchById.get(info.match.id) ?? info
-  const record = teamRecords(world, world.me.id).find((r) => r.team.id === teamId)
-  const games = playedGames(world, world.me.id).filter((g) => g.team.id === teamId)
-  const streak = playerStreak(world, world.me.id, now())
-  const ended = outcome(fresh, teamId)
-  const stats = fresh.myReport?.stats ?? {}
-  // Saisonbestwert: mehr als in jedem früheren Bericht für dieses Team
-  const best = REPORT_STATS[fresh.sport].find((def) => {
-    const value = stats[def.key] ?? 0
-    const earlier = games.filter((g) => g.info.match.id !== fresh.match.id)
-    return value > 0 && earlier.length > 0 && earlier.every((g) => (g.entry.stats[def.key] ?? 0) < value) && def.key !== 'penalty' && def.key !== 'cards'
-  })
-  const milestone = MILESTONES.includes(games.length) ? (games.length === 1 ? 'Dein erstes Resultat' : `Dein ${games.length}. Spiel mit diesem Team`) : null
-  const r = fresh.result
-  return (
-    <>
-      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-8">
-        <p className="t-meta text-ink-2">
-          {fresh.home.name} gegen {fresh.away.name}
-        </p>
-        <h2 className="t-display mt-2">
-          {ended ? OUTCOME[ended] : 'Gepostet'}
-          {r && <span className="tabular"> {r.home}:{r.away}</span>}
-        </h2>
-        {statLine(fresh.sport, stats) && <p className="t-title mt-2">{statLine(fresh.sport, stats)}</p>}
-        <ul className="mt-6 divide-y divide-line border-y border-line">
-          {record && record.games > 0 && (
-            <li className="py-3">
-              <p className="t-meta text-ink-2">Saison mit {record.team.name}</p>
-              <p className="t-body-strong tabular">
-                {[plural(record.games, 'Spiel', 'Spiele'), `${record.won}-${record.drawn}-${record.lost}`, statLine(record.sport, record.totals)].filter(Boolean).join(', ')}
-              </p>
-            </li>
-          )}
-          {streak >= 2 && (
-            <li className="py-3">
-              <p className="t-meta text-ink-2">Serie</p>
-              <p className="t-body-strong">{streak} Spiele in Folge erfasst</p>
-            </li>
-          )}
-          {(milestone || best) && (
-            <li className="py-3">
-              <p className="t-meta text-ink-2">{milestone ? 'Meilenstein' : 'Saisonbestwert'}</p>
-              <p className="t-body-strong">{milestone ?? (best && plural(stats[best.key], best.one, best.label))}</p>
-            </li>
-          )}
-        </ul>
-      </div>
-      <div className="flex shrink-0 gap-2 border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-        <Button variant="primary" icon={<ShareNetwork size={20} aria-hidden />} onClick={onShare}>
-          Teilen
-        </Button>
-        <Button variant="secondary" onClick={onClose}>
-          Fertig
-        </Button>
-      </div>
-    </>
-  )
-}
 
 /** Zahlenfeld für Tore: Ziffern-Tastatur statt Plus und Minus */
 function ScoreInput({ label, value, onChange }: { label: string; value: string; onChange(value: string): void }) {
@@ -102,6 +37,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
   const { world, saveReport, deleteReport } = useAppData()
   const { openShare } = useUi()
   const [posted, setPosted] = useState(false)
+  const [queuedNow, setQueuedNow] = useState(false)
   const defs = REPORT_STATS[info.sport]
   const official = info.match.result ?? null
   const [home, setHome] = useState(info.result ? String(info.result.home) : '')
@@ -120,6 +56,11 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
     const text = note.trim()
     const h = Number(home || 0)
     const a = Number(away || 0)
+    const own = ownTeamId === info.home.id ? h : a
+    if ((home !== '' || away !== '' || official) && (stats.goals ?? 0) > own) {
+      setProblem(`Du hast mehr Tore eingetragen, als dein Team geschossen hat (${own}). Prüfe Resultat und Tore.`)
+      return
+    }
     if (!official && home === '' && away === '' && !window.confirm('Das Resultat steht auf 0:0. So posten?')) return
     setSaving(true)
     setProblem('')
@@ -130,6 +71,8 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
         ...(photo ? { photo } : {}),
         ...(official ? {} : { result: { home: h, away: a } }),
       })
+      // Ohne Netz liegt der Bericht in der Warteschlange
+      setQueuedNow(Boolean(account) && !navigator.onLine)
       setPosted(true)
     } catch {
       setProblem('Der Bericht liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
@@ -151,9 +94,11 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
 
   if (posted)
     return (
-      <Summary
+      <Celebration
         info={info}
         teamId={ownTeamId}
+        stats={stats}
+        queued={queuedNow}
         onShare={() => {
           onDone()
           openShare(info.match.id)
@@ -162,6 +107,9 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
       />
     )
 
+  // Eigene Tore höchstens so viele wie das Team geschossen hat
+  const ownRaw = ownTeamId === info.home.id ? home : away
+  const ownGoals = ownRaw === '' && !official ? null : Number(ownRaw || 0)
   const sides = [
     { team: info.home, value: home, set: setHome },
     { team: info.away, value: away, set: setAway },
@@ -200,6 +148,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
                 value={stats[def.key]}
                 step={def.step}
                 min={def.min}
+                max={def.key === 'goals' && ownGoals !== null ? Math.max(ownGoals, stats.goals ?? 0) : undefined}
                 onChange={(value) => setStats((prev) => ({ ...prev, [def.key]: value }))}
               />
             </li>

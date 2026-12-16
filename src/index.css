@@ -11,6 +11,8 @@
   --color-paper: #ffffff;
   --color-surface: #f3f4f5;
   --color-line: #e6e7e9;
+  /* Rahmen von Bedienelementen: mindestens 3:1 auf Weiss */
+  --color-line-strong: #8c9096;
   --color-ink: #000000;
   --color-ink-2: #62666d;
   --color-ink-3: #a3a7ad;
@@ -23,6 +25,8 @@
   --color-loss: #3a3d42;
   --color-draw: #62666d;
   --color-fan: #d4246f;
+  /* Grün als Text: 5,1:1 auf Weiss */
+  --color-win-text: #0a7f3f;
 
   --font-*: initial;
   --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -43,6 +47,17 @@
   --shadow-sheet: 0 -2px 16px rgb(0 0 0 / 0.1);
 
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Feiermomente: kurz überschwingen */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Resultat als Hauptdarsteller: Feiermoment und Teilen-Bild */
+@utility t-score {
+  font-size: 64px;
+  line-height: 64px;
+  font-weight: 700;
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Schriftrollen: feste Grössen, keine Zwischenwerte */
@@ -133,6 +148,48 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+  /* Auf dunklen Flächen (Spielerkarte, Spieltag-Hinweis) ein heller Ring */
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-paper);
+  }
+}
+
+/* Platzhalter beim Laden; ohne Schimmer bei reduzierter Bewegung */
+.skeleton {
+  background: var(--color-surface);
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  background-size: 200% 100%;
+  animation: skeleton 1.2s linear infinite;
+}
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Feiermoment: Elemente setzen nacheinander auf */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.pop-in {
+  animation: pop-in 420ms var(--ease-pop) both;
 }
 
 /* Karte: Bedienelemente von MapLibre an das System angleichen */

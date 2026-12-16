@@ -55,9 +55,9 @@ export function isOver(info: MatchInfo, at: Date): boolean {
 }
 
 /** Mein jüngstes eigenes Spiel der letzten 14 Tage, zu dem der Bericht noch fehlt */
-export function pendingReport(world: World, at: Date): MatchInfo | null {
+export function pendingReport(world: World, at: Date, skipped: Set<string> = new Set()): MatchInfo | null {
   const open = world.matches.filter(
-    (i) => i.ownMatch && !i.myReport && isOver(i, at) && at.getTime() - i.start.getTime() < PENDING_WINDOW_MS,
+    (i) => i.ownMatch && !i.myReport && !skipped.has(i.match.id) && isOver(i, at) && at.getTime() - i.start.getTime() < PENDING_WINDOW_MS,
   )
   return open[open.length - 1] ?? null
 }

@@ -187,7 +187,7 @@ export function SelectChip<T extends string>({ label, value, options, onChange, 
         <span
           className={[
             "t-meta-strong flex h-9 items-center gap-1 whitespace-nowrap rounded-full pl-3 pr-2 transition-colors duration-100 ease-out",
-            active ? "bg-ink text-paper" : "bg-paper text-ink inset-ring inset-ring-line group-active:bg-surface",
+            active ? "bg-ink text-paper" : "bg-paper text-ink inset-ring inset-ring-line-strong group-active:bg-surface",
           ].join(" ")}
         >
           {current.icon}

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { dataSource } from '../data'
+import { account, dataSource } from '../data'
+import { LoadingShell } from '../ui/LoadingShell'
 import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
 import type { FlagTarget, PotmVote, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
@@ -52,43 +53,163 @@ interface AppData {
 
 const Context = createContext<AppData | null>(null)
 
-async function loadAll(): Promise<RawData> {
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows, potmVotes, friendRequests] = await Promise.all([
-    dataSource.getVenues(),
-    dataSource.getLeagues(),
-    dataSource.getTeams(),
-    dataSource.getUsers(),
-    dataSource.getMatches(),
-    dataSource.getAttendances(),
-    dataSource.getCheckIns(),
-    dataSource.getReports(),
-    dataSource.getApplause(),
-    dataSource.getInvitations(),
-    dataSource.getMeetups(),
-    dataSource.getTeamInvites(),
-    dataSource.getMatchPlayers(),
-    dataSource.getComments(),
-    dataSource.getCheers(),
-    dataSource.getResultFlags(),
-    dataSource.getBlocks(),
-    dataSource.getRoster(),
-    Promise.resolve([] as string[]), // Kader-Plätze folgen: nicht mehr in der App
-    Promise.resolve([] as PotmVote[]), // Spieler des Spiels: nicht mehr in der App
-    dataSource.getFriendRequests(),
+const EMPTY_REQUESTS = { incoming: [], outgoing: [] } as unknown as RawData['friendRequests']
+const CACHE_KEY = `sportwithme:cache:${account?.id ?? 'demo'}`
+const QUEUE_KEY = `sportwithme:queue:${account?.id ?? 'demo'}`
+
+/** Letzter vollständiger Stand, damit die App auch in der Halle ohne Netz startet */
+function readCache(): { raw: RawData; at: number } | null {
+  if (!account) return null
+  try {
+    const text = localStorage.getItem(CACHE_KEY)
+    return text ? JSON.parse(text) : null
+  } catch {
+    return null
+  }
+}
+function writeCache(raw: RawData) {
+  if (!account) return
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ raw, at: Date.now() }))
+  } catch {
+    // Speicher voll: dann eben ohne Zwischenstand
+  }
+}
+
+/**
+ * Alles laden. Jede Abfrage einzeln abgefangen: Fällt eine aus, gilt ihr
+ * letzter Stand (oder leer). Ganz ohne Antwort wirft die Funktion.
+ */
+async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; failed: number }> {
+  let failed = 0
+  const safe = <T,>(p: Promise<T>, key: keyof RawData, empty: T): Promise<T> =>
+    // Zeitlimit: eine hängende Abfrage soll nicht die ganze App aufhalten
+    Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))]).catch(() => {
+      failed += 1
+      return (previous?.[key] as T | undefined) ?? empty
+    })
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, friendRequests] = await Promise.all([
+    safe(dataSource.getVenues(), 'venues', []),
+    safe(dataSource.getLeagues(), 'leagues', []),
+    safe(dataSource.getTeams(), 'teams', []),
+    safe(dataSource.getUsers(), 'users', []),
+    safe(dataSource.getMatches(), 'matches', []),
+    safe(dataSource.getAttendances(), 'attendances', []),
+    safe(dataSource.getCheckIns(), 'checkIns', []),
+    safe(dataSource.getReports(), 'reports', []),
+    safe(dataSource.getApplause(), 'applause', []),
+    safe(dataSource.getInvitations(), 'invitations', []),
+    safe(dataSource.getMeetups(), 'meetups', []),
+    safe(dataSource.getTeamInvites(), 'teamInvites', []),
+    safe(dataSource.getMatchPlayers(), 'matchPlayers', []),
+    safe(dataSource.getComments(), 'comments', []),
+    safe(dataSource.getCheers(), 'cheers', []),
+    safe(dataSource.getResultFlags(), 'resultFlags', []),
+    safe(dataSource.getBlocks(), 'blocks', []),
+    safe(dataSource.getRoster(), 'roster', []),
+    safe(dataSource.getFriendRequests(), 'friendRequests', EMPTY_REQUESTS),
   ])
-  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows, potmVotes, friendRequests }
+  // Ohne mich (Profil) und ohne frühere Daten lässt sich nichts zeigen
+  if (users.length === 0 && !previous) throw new Error('offline')
+  const raw: RawData = { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows: [], potmVotes: [] as PotmVote[], friendRequests }
+  if (failed === 0) writeCache(raw)
+  return { raw, failed }
+}
+
+/** Zustand der Verbindung: online, oder offline mit dem Stand der gezeigten Daten */
+export interface Connection {
+  offline: boolean
+  /** Zeitpunkt der gezeigten Daten, wenn sie aus dem Zwischenspeicher kommen */
+  staleAt: Date | null
+  /** Berichte, die noch gesendet werden müssen */
+  queued: number
+  retry(): void
+}
+const ConnectionContext = createContext<Connection>({ offline: false, staleAt: null, queued: 0, retry: () => {} })
+export function useConnection(): Connection {
+  return useContext(ConnectionContext)
+}
+
+interface QueuedReport {
+  matchId: string
+  input: ReportInput
+  at: string
+}
+function readQueue(): QueuedReport[] {
+  try {
+    return JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
+function writeQueue(list: QueuedReport[]) {
+  try {
+    if (list.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(list))
+    else localStorage.removeItem(QUEUE_KEY)
+  } catch {
+    // ignorieren
+  }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  const [raw, setRaw] = useState<RawData | null>(null)
+  const [cached] = useState(readCache)
+  const [raw, setRawState] = useState<RawData | null>(cached?.raw ?? null)
+  const [staleAt, setStaleAt] = useState<Date | null>(cached ? new Date(cached.at) : null)
+  const [offline, setOffline] = useState(false)
+  const [failedHard, setFailedHard] = useState(false)
+  const [queued, setQueued] = useState(() => readQueue().length)
+  const [attempt, setAttempt] = useState(0)
+  // Jede Änderung hält den Zwischenstand aktuell
+  const setRaw: typeof setRawState = useCallback((next) => {
+    setRawState((prev) => {
+      const value = typeof next === 'function' ? next(prev) : next
+      if (value) writeCache(value)
+      return value
+    })
+  }, [])
 
   useEffect(() => {
     let cancelled = false
-    loadAll().then((data) => {
-      if (!cancelled) setRaw(data)
-    })
+    setFailedHard(false)
+    ;(async () => {
+      // Offline gespeicherte Berichte zuerst senden
+      const queue = readQueue()
+      const rest: QueuedReport[] = []
+      for (const q of queue) {
+        try {
+          await dataSource.saveReport(q.matchId, q.input, new Date(q.at))
+        } catch {
+          rest.push(q)
+        }
+      }
+      writeQueue(rest)
+      if (!cancelled) setQueued(rest.length)
+      try {
+        const { raw: data, failed } = await loadAll(readCache()?.raw ?? null)
+        if (cancelled) return
+        setRawState(data)
+        setOffline(failed > 0)
+        if (failed === 0) setStaleAt(null)
+      } catch {
+        if (cancelled) return
+        setOffline(true)
+        setFailedHard(true)
+      }
+    })()
     return () => {
       cancelled = true
+    }
+  }, [attempt])
+
+  // Zurück online: neu laden und Warteschlange senden
+  useEffect(() => {
+    const on = () => setAttempt((n) => n + 1)
+    const off = () => setOffline(true)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
     }
   }, [])
 
@@ -103,8 +224,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const saveReport = useCallback(async (matchId: string, input: ReportInput) => {
-    const reports = await dataSource.saveReport(matchId, input, now())
-    setRaw((prev) => (prev ? { ...prev, reports } : prev))
+    try {
+      const reports = await dataSource.saveReport(matchId, input, now())
+      setRaw((prev) => (prev ? { ...prev, reports } : prev))
+    } catch (error) {
+      // Ohne Netz: Bericht merken und senden, sobald die Verbindung zurück ist
+      if (account && !navigator.onLine) {
+        const list = [...readQueue().filter((q) => q.matchId !== matchId), { matchId, input, at: now().toISOString() }]
+        writeQueue(list)
+        setQueued(list.length)
+        setOffline(true)
+        return
+      }
+      throw error
+    }
   }, [])
 
   const setApplause = useCallback(async (matchId: string, on: boolean) => {
@@ -138,45 +271,45 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const createVenue = useCallback(async (input: VenueInput) => {
     const venue = await dataSource.createVenue(input)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     return venue
   }, [])
 
   const createTeam = useCallback(async (input: TeamInput) => {
     const team = await dataSource.createTeam(input)
     await dataSource.setMyTeam(team.id, true)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     return team
   }, [])
 
   const setMyTeam = useCallback(async (teamId: string, member: boolean) => {
     await dataSource.setMyTeam(teamId, member)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const addFixtures = useCallback(async (teamId: string, fixtures: FixtureInput[]) => {
     const count = await dataSource.addFixtures(teamId, fixtures)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     return count
   }, [])
 
   const setTeamCalendar = useCallback(async (teamId: string, url: string) => {
     await dataSource.setTeamCalendar(teamId, url)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const inviteToTeam = useCallback(async (teamId: string, userIds: string[]) => {
     await dataSource.inviteToTeam(teamId, userIds)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     // Ohne Backend antwortet niemand: Die Demo lässt Teamkollegen nach kurzer Zeit reagieren
     window.setTimeout(async () => {
-      if (await dataSource.demoTeamReplies?.(teamId)) setRaw(await loadAll())
+      if (await dataSource.demoTeamReplies?.(teamId)) setRaw((await loadAll(readCache()?.raw)).raw)
     }, 2500)
   }, [])
 
   const answerTeamInvite = useCallback(async (teamId: string, join: boolean) => {
     await dataSource.answerTeamInvite(teamId, join)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const setPlaying = useCallback(async (matchId: string, teamId: string | null, plays: boolean) => {
@@ -201,7 +334,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const flagResult = useCallback(async (matchId: string, home: number, away: number) => {
     await dataSource.flagResult(matchId, home, away)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const deleteReport = useCallback(async (matchId: string) => {
@@ -211,7 +344,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const block = useCallback(async (userId: string, on: boolean) => {
     await dataSource.block(userId, on)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const reportContent = useCallback(async (target: FlagTarget, id: string, reason?: string) => {
@@ -220,7 +353,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = useCallback(async (input: { name?: string; avatar?: string | null }) => {
     await dataSource.updateProfile(input)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const addSpot = useCallback(async (teamId: string, spot: { name: string; number?: number; position?: string }) => {
@@ -241,7 +374,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [])
   const joinTeam = useCallback(async (code: string, spotId?: string) => {
     const teamId = await dataSource.joinTeam(code, spotId)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     return teamId
   }, [])
   const updateTeam = useCallback(async (teamId: string, patch: TeamPatch) => {
@@ -255,22 +388,22 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [])
   const requestFriend = useCallback(async (userId: string) => {
     const result = await dataSource.requestFriend(userId)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     return result
   }, [])
   const answerFriend = useCallback(async (userId: string, accept: boolean) => {
     await dataSource.answerFriend(userId, accept)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
   const createMatch = useCallback(async (input: OtherMatchInput) => {
     const id = await dataSource.createMatch(input)
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
     return id
   }, [])
 
   const reset = useCallback(async () => {
     await dataSource.reset()
-    setRaw(await loadAll())
+    setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
 
   const value = useMemo(
@@ -287,10 +420,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, answerFriend, createMatch, reset],
   )
 
-  // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem
-  // echten Backend nötig.
-  if (!value) return null
-  return <Context.Provider value={value}>{children}</Context.Provider>
+  const connection = useMemo<Connection>(
+    () => ({ offline, staleAt, queued, retry: () => setAttempt((n) => n + 1) }),
+    [offline, staleAt, queued],
+  )
+  // Noch keine Daten: App-Hülle mit Platzhaltern statt weissem Screen
+  if (!value) return <LoadingShell failed={failedHard} onRetry={() => setAttempt((n) => n + 1)} />
+  return (
+    <ConnectionContext.Provider value={connection}>
+      <Context.Provider value={value}>{children}</Context.Provider>
+    </ConnectionContext.Provider>
+  )
 }
 
 export function useAppDataOptional(): AppData | null {

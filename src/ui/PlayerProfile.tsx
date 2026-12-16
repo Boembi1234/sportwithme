@@ -4,6 +4,7 @@ import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
 import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, teamRecords, together, totalsOf } from '../domain/player'
 import { recapReady } from '../domain/recap'
+import { readSkipped } from '../domain/skipped'
 import { Chip } from './Chip'
 import { REPORT_STATS } from '../domain/reports'
 import { SPORT_LABEL, type Sport, type User } from '../domain/types'
@@ -65,7 +66,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
   const shared = useMemo(() => (isMe ? [] : together(world, user.id)), [world, user.id, isMe])
   const [all, setAll] = useState(false)
   const ownBadges = playerBadges(world, user.id)
-  const streak = playerStreak(world, user.id, now())
+  const streak = playerStreak(world, user.id, now(), isMe ? readSkipped() : undefined)
   const seasons = useMemo(() => bySeason(games), [games])
   const sports = [...new Set(games.map((g) => g.info.sport))]
   const [sport, setSport] = useState<Sport | null>(null)
@@ -90,7 +91,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
             {streak >= 2 && (
               <p className="t-meta-strong mt-1 flex items-center gap-1">
                 <Fire size={16} weight="fill" className="text-accent" aria-hidden />
-                {streak} Spiele in Folge gepostet
+                {streak} Spiele am Stück gepostet
               </p>
             )}
           </div>
@@ -199,7 +200,9 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
                 </p>
                 <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3">
                   <Stat label="Spiele" value={l.totals.games} />
-                  <Stat label="S-U-N" value={`${l.totals.won}-${l.totals.drawn}-${l.totals.lost}`} />
+                  <Stat label={l.totals.won === 1 ? 'Sieg' : 'Siege'} value={l.totals.won} />
+                  <Stat label={l.totals.lost === 1 ? 'Niederlage' : 'Niederlagen'} value={l.totals.lost} />
+                  {l.totals.drawn > 0 && <Stat label="Unentschieden" value={l.totals.drawn} />}
                   {REPORT_STATS[l.sport].map((def) => (
                     <Stat key={def.key} label={def.short} value={l.totals.totals[def.key] ?? 0} />
                   ))}

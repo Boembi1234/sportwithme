@@ -24,7 +24,7 @@ export function Chip({ active, onToggle, floating = false, label, children }: Ch
         className={[
           't-meta-strong flex h-9 items-center whitespace-nowrap rounded-full px-4 transition-colors duration-100 ease-out',
           active ? 'bg-ink text-paper' : 'bg-paper text-ink group-active:bg-surface',
-          floating ? 'shadow-float' : active ? '' : 'inset-ring inset-ring-line',
+          floating ? 'shadow-float' : active ? '' : 'inset-ring inset-ring-line-strong',
         ].join(' ')}
       >
         {children}
