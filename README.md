@@ -58,8 +58,8 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
 - **Feed mit Bildern**: Jeder Beitrag hat ein Bild. Ohne Foto zeigt er einen
   Kartenausschnitt um die Halle mit rotem Punkt, darauf der Stempel. Darunter
-  Teams mit Vereinskürzeln als Wappen. Das Resultat steht gross über dem
-  Bild, auf einem roten Schleier, der nach oben ausläuft.
+  Teams und Resultat stehen unten im
+  Bild, auf einem roten Schleier, der nach oben ausläuft. Darunter nur Liga, Satz und Bonus.
 - **Belohnung**: Nach dem Einchecken über das Plus kommt ein eigener Moment:
   Stempel, hochzählende Punkte, die Punktezeilen nacheinander, neue
   Abzeichen und der Fortschritt zum nächsten.

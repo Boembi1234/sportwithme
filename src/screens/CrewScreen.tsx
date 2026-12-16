@@ -73,22 +73,38 @@ function context(item: CheckInItem, me: User): string {
 /** Resultat gross über dem Bild, auf einem Schleier von unten */
 function ScoreOverlay({ info }: { info: MatchInfo }) {
   const r = info.result;
-  if (!r) return null;
-  const tone = (a: number, b: number) =>
-    a > b ? "text-paper" : a < b ? "text-paper/60" : "text-paper";
+  const rows = [
+    { team: info.home, score: r?.home, other: r?.away },
+    { team: info.away, score: r?.away, other: r?.home },
+  ];
   return (
     <span
-      aria-label={`Resultat ${r.home} zu ${r.away}`}
-      className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-accent/90 via-accent/45 to-transparent pb-3 pt-16"
+      aria-label={
+        r
+          ? `${info.home.name} ${r.home}, ${info.away.name} ${r.away}`
+          : `${info.home.name} gegen ${info.away.name}`
+      }
+      className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-accent via-accent/75 to-transparent px-4 pb-3 pt-16 text-paper"
     >
-      <span className="t-numeral tabular flex items-baseline gap-3 text-[56px] leading-none">
-        <span className={tone(r.home, r.away)}>{r.home}</span>
-        <span className="text-paper/70">:</span>
-        <span className={tone(r.away, r.home)}>{r.away}</span>
-      </span>
-      {r.note && (
-        <span className="t-meta-strong mb-1 ml-2 text-paper/80">{r.note}</span>
-      )}
+      {rows.map(({ team, score, other }) => {
+        const lost =
+          score !== undefined && other !== undefined && score < other;
+        return (
+          <span
+            key={team.id}
+            aria-hidden
+            className={[
+              "flex items-baseline justify-between gap-4",
+              lost ? "opacity-75" : "",
+            ].join(" ")}
+          >
+            <span className="t-title min-w-0 truncate">{team.name}</span>
+            {score !== undefined && (
+              <span className="t-numeral tabular leading-none">{score}</span>
+            )}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -249,32 +265,33 @@ function Scoreboard({
           {result?.note ? ` ${result.note}` : ""}
         </span>
       )}
-      {rows.map(({ team, score, other }) => (
-        <span key={team.id} className="mt-2 flex items-center gap-3">
-          <TeamBadge
-            name={team.name}
-            muted={!!ownTeamId && team.id !== ownTeamId}
-          />
-          <span
-            className={[
-              "t-title min-w-0 flex-1 truncate",
-              !ownTeamId || team.id === ownTeamId ? "" : "text-ink-2",
-            ].join(" ")}
-          >
-            {team.name}
-          </span>
-          {!hideScore && score !== undefined && (
+      {!hideScore &&
+        rows.map(({ team, score, other }) => (
+          <span key={team.id} className="mt-2 flex items-center gap-3">
+            <TeamBadge
+              name={team.name}
+              muted={!!ownTeamId && team.id !== ownTeamId}
+            />
             <span
               className={[
-                "t-numeral tabular",
-                other !== undefined && score < other ? "text-ink-3" : "",
+                "t-title min-w-0 flex-1 truncate",
+                !ownTeamId || team.id === ownTeamId ? "" : "text-ink-2",
               ].join(" ")}
             >
-              {score}
+              {team.name}
             </span>
-          )}
-        </span>
-      ))}
+            {!hideScore && score !== undefined && (
+              <span
+                className={[
+                  "t-numeral tabular",
+                  other !== undefined && score < other ? "text-ink-3" : "",
+                ].join(" ")}
+              >
+                {score}
+              </span>
+            )}
+          </span>
+        ))}
       <span className="t-meta mt-2 flex items-center gap-2 text-ink-2">
         <SportIcon
           sport={info.sport}
