@@ -10,6 +10,7 @@ import {
   Trash,
   MapPin,
   UsersThree,
+  UserPlus,
 } from "@phosphor-icons/react";
 import { now } from "../domain/clock";
 import { isOver } from "../domain/reports";
@@ -304,6 +305,84 @@ function Comments({ info }: { info: MatchInfo }) {
   );
 }
 
+/** Wer bei meinem eigenen Spiel zuschaut: zugesagt, offen, abgesagt */
+function FanOverview({ info }: { info: MatchInfo }) {
+  const { world } = useAppData();
+  const teammates = new Set(info.friendsPlaying.map((u) => u.id));
+  const seen = new Set<string>();
+  const coming: User[] = [];
+  const add = (list: User[], user: User) => {
+    if (seen.has(user.id) || teammates.has(user.id)) return;
+    seen.add(user.id);
+    list.push(user);
+  };
+  for (const u of info.friendsCheckedIn) add(coming, u);
+  for (const u of info.friendsGoing) add(coming, u);
+  for (const i of info.invited) if (i.status === "going") add(coming, i.user);
+  const open: User[] = [];
+  const declined: User[] = [];
+  for (const i of info.invited) add(i.status === "declined" ? declined : open, i.user);
+  const note = info.meetups.find((m) => m.mine === "organizer")?.note;
+  const group = (title: string, users: User[], check: boolean) =>
+    users.length > 0 && (
+      <div className="mt-5">
+        <h4 className="t-meta-strong text-ink-2">
+          {title} ({users.length})
+        </h4>
+        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-3">
+          {users.map((u) => (
+            <li key={u.id} className="flex w-14 flex-col items-center">
+              <span className={["relative", check ? "" : "opacity-50"].join(" ")}>
+                <Avatar user={u} />
+                {check && (
+                  <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-fan text-paper ring-2 ring-paper">
+                    <Check size={10} weight="bold" aria-hidden />
+                  </span>
+                )}
+              </span>
+              <span className="t-caption mt-1 w-full truncate text-center text-ink-2">
+                {u.name.split(" ")[0]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  return (
+    <section className="mt-8">
+      <h3 className="t-title">Deine Fans</h3>
+      <div className="mt-3 flex items-baseline gap-3">
+        <span className="t-numeral tabular text-fan">{coming.length}</span>
+        <span className="t-body-strong">
+          {coming.length === 1 ? "kommt schauen" : "kommen schauen"}
+          {open.length > 0 && (
+            <span className="t-meta block font-normal text-ink-2">
+              {open.length} {open.length === 1 ? "Antwort" : "Antworten"} offen
+            </span>
+          )}
+        </span>
+      </div>
+      {note && <p className="t-body mt-3 rounded-md bg-surface p-3">{note}</p>}
+      {coming.length + open.length + declined.length === 0 ? (
+        <p className="t-meta mt-3 text-ink-2">
+          Noch niemand eingeladen. Lade Freunde ein, damit sie dich spielen sehen.
+        </p>
+      ) : (
+        <>
+          {group("Kommen", coming, true)}
+          {group("Noch offen", open, false)}
+          {group("Können nicht", declined, false)}
+        </>
+      )}
+      {teammates.size > 0 && (
+        <p className="t-meta mt-5 text-ink-2">
+          Im Team dabei: {info.friendsPlaying.filter((u) => u.id !== world.me.id).map((u) => u.name.split(" ")[0]).join(", ")}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function Content({
   info,
   justCheckedIn,
@@ -312,7 +391,6 @@ function Content({
   justCheckedIn: boolean;
 }) {
   const { world, setApplause } = useAppData();
-  const { openPlan } = useUi();
   const over = isOver(info, now());
   const rows = people(info, over);
   const result = info.result;
@@ -362,6 +440,10 @@ function Content({
         </div>
       </dl>
 
+      {!over && info.ownMatch ? (
+        <FanOverview info={info} />
+      ) : (
+      <>
       <h3 className="t-title mt-8">Freunde</h3>
       {rows.length === 0 ? (
         <p className="t-meta mt-3 text-ink-2">
@@ -389,12 +471,7 @@ function Content({
           ))}
         </ul>
       )}
-      {!over && info.ownMatch && (
-        <Button className="mt-3" onClick={() => openPlan(info.match.id)}>
-          {info.invited.length
-            ? "Abmachung bearbeiten"
-            : "Mit Freunden abmachen"}
-        </Button>
+      </>
       )}
 
       {!over && <Meetups info={info} />}
@@ -463,6 +540,16 @@ export function MatchDetail() {
     ) : (
       <Button variant="primary" onClick={() => openReport(info.match.id)}>
         Resultat posten
+      </Button>
+    );
+  } else if (!over && info.ownMatch) {
+    footer = (
+      <Button
+        variant="primary"
+        icon={<UserPlus size={20} aria-hidden />}
+        onClick={() => openPlan(info.match.id)}
+      >
+        {info.invited.length ? "Weitere Freunde einladen" : "Freunde einladen"}
       </Button>
     );
   } else if (!over && info.iCheckedIn) {

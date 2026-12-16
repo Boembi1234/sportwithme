@@ -55,6 +55,10 @@ export function PlanCard({ plan }: { plan: Plan }) {
   const { openMatch, openPlan } = useUi();
   const { info, organizer } = plan;
   const mineOrganizer = plan.mine === "organizer";
+  // Lädt jemand zu seinem eigenen Spiel ein, ist es eine Einladung zum Zuschauen
+  const plays = mineOrganizer
+    ? info.ownMatch
+    : info.friendsPlaying.some((u) => u.id === organizer.id);
   const members = plan.members.filter((m) => m.status !== "declined");
   return (
     <div className="border-b border-line px-4 py-4">
@@ -79,8 +83,12 @@ export function PlanCard({ plan }: { plan: Plan }) {
           <span className="min-w-0 flex-1">
             <span className="t-meta block truncate text-ink-2">
               {mineOrganizer
-                ? "Du machst ab"
-                : `${firstName(organizer)} macht ab`}
+                ? plays
+                  ? "Du spielst und hast eingeladen"
+                  : "Du machst ab"
+                : plays
+                  ? `${firstName(organizer)} spielt und lädt dich ein`
+                  : `${firstName(organizer)} macht ab`}
             </span>
             <span className="t-body-strong block truncate">
               {info.home.name}
@@ -163,7 +171,9 @@ export function PlanCard({ plan }: { plan: Plan }) {
 function Body({ info }: { info: MatchInfo }) {
   const { world, invite, joinMeetup } = useAppData();
   const { closePlan } = useUi();
-  const joinable = joinableMeetup(info);
+  // Eigenes Spiel: Freunde zum Zuschauen einladen statt abmachen
+  const own = info.ownMatch;
+  const joinable = own ? null : joinableMeetup(info);
   const mine = world.plans.find(
     (p) => p.info.match.id === info.match.id && p.mine === "organizer",
   );
@@ -177,6 +187,7 @@ function Body({ info }: { info: MatchInfo }) {
   const friends = world.friends.filter(
     (u) => !info.friendsPlaying.some((p) => p.id === u.id),
   );
+  const selectable = friends.filter((u) => !statusOf.has(u.id));
   const noteChanged = note.trim() !== (mine?.note ?? "");
   const ready = picked.size > 0 || (mine && noteChanged);
 
@@ -203,7 +214,12 @@ function Body({ info }: { info: MatchInfo }) {
   return {
     body: (
       <div className="px-4 pb-8">
-        <h2 className="t-display">Abmachen</h2>
+        <h2 className="t-display">{own ? "Freunde einladen" : "Abmachen"}</h2>
+        {own && (
+          <p className="t-body mt-3">
+            Du spielst. Wer zusagt, siehst du im Spiel unter «Deine Fans».
+          </p>
+        )}
         {joinable && !mine && (
           <p className="t-body mt-3">
             {joinable.organizer.name.split(" ")[0]} hat schon einen Treffpunkt
@@ -216,13 +232,30 @@ function Body({ info }: { info: MatchInfo }) {
           , {formatTime(info.start)}
         </p>
         <Field
-          label="Treffpunkt (optional)"
-          placeholder="z. B. 18:30 beim Haupteingang"
+          label={own ? "Nachricht (optional)" : "Treffpunkt (optional)"}
+          placeholder={own ? "z. B. Nachher Bier im Clubhaus" : "z. B. 18:30 beim Haupteingang"}
           maxLength={NOTE_MAX}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <h3 className="t-title mt-8">Wer kommt mit?</h3>
+        <div className="mt-8 flex items-center justify-between gap-4">
+          <h3 className="t-title">{own ? "Wen einladen?" : "Wer kommt mit?"}</h3>
+          {own && selectable.length > 1 && (
+            <button
+              type="button"
+              onClick={() =>
+                setPicked(
+                  picked.size === selectable.length
+                    ? new Set()
+                    : new Set(selectable.map((u) => u.id)),
+                )
+              }
+              className="t-meta-strong h-11 text-ink-2 underline underline-offset-4"
+            >
+              {picked.size === selectable.length ? "Keine" : "Alle wählen"}
+            </button>
+          )}
+        </div>
         {friends.length === 0 && (
           <p className="t-meta mt-1 text-ink-2">
             Noch niemand in deiner Crew. Lade zuerst Freunde ein.
@@ -249,7 +282,7 @@ function Body({ info }: { info: MatchInfo }) {
                     </span>
                     {status ? (
                       <span className="t-meta block text-ink-2">
-                        {STATUS[status]}
+                        {own && status === "open" ? "eingeladen, noch offen" : STATUS[status]}
                       </span>
                     ) : (
                       info.friendsGoing.some((u) => u.id === user.id) && (
@@ -297,11 +330,17 @@ function Body({ info }: { info: MatchInfo }) {
         {saving
           ? "Wird gesendet …"
           : picked.size > 0
-            ? picked.size === 1
-              ? "Mit 1 Freund abmachen"
-              : `Mit ${picked.size} Freunden abmachen`
+            ? own
+              ? picked.size === 1
+                ? "1 Freund einladen"
+                : `${picked.size} Freunde einladen`
+              : picked.size === 1
+                ? "Mit 1 Freund abmachen"
+                : `Mit ${picked.size} Freunden abmachen`
             : mine
-              ? "Treffpunkt speichern"
+              ? own
+                ? "Nachricht speichern"
+                : "Treffpunkt speichern"
               : "Freunde wählen"}
       </Button>
     ),
@@ -347,7 +386,7 @@ function Inner({
     <Sheet
       open={open}
       onClose={onClose}
-      label={`Abmachen: ${info.home.name} gegen ${info.away.name}`}
+      label={`${info.ownMatch ? "Einladen" : "Abmachen"}: ${info.home.name} gegen ${info.away.name}`}
       footer={footer}
     >
       {body}

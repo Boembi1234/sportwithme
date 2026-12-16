@@ -58,12 +58,12 @@ function meetupLine(m: MatchMeetup): string {
 export function Meetups({ info }: { info: MatchInfo }) {
   const { joinMeetup } = useAppData();
   const [busy, setBusy] = useState<string | null>(null);
-  if (info.meetups.length === 0) return null;
+  if (info.meetups.filter((m) => !(info.ownMatch && m.mine === "organizer")).length === 0) return null;
   return (
     <>
       <h3 className="t-title mt-8">{t("match.meetups")}</h3>
       <ul className="mt-1">
-        {info.meetups.map((m) => (
+        {info.meetups.filter((m) => !(info.ownMatch && m.mine === "organizer")).map((m) => (
           <li
             key={m.organizer.id}
             className="flex min-h-14 items-center gap-3 py-2"
@@ -73,7 +73,9 @@ export function Meetups({ info }: { info: MatchInfo }) {
               <span className="t-body-strong block truncate">
                 {m.mine === "organizer"
                   ? "Dein Treffpunkt"
-                  : `${possessive(firstName(m.organizer))} Treffpunkt`}
+                  : info.friendsPlaying.some((u) => u.id === m.organizer.id)
+                    ? `${firstName(m.organizer)} spielt und lädt ein`
+                    : `${possessive(firstName(m.organizer))} Treffpunkt`}
               </span>
               <span className="t-meta block text-ink-2">{meetupLine(m)}</span>
             </span>

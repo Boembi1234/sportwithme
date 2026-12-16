@@ -89,7 +89,7 @@ function Body({ info }: { info: MatchInfo }) {
       {!over && (
         <>
           <h3 className="t-title mt-8">Mit Freunden in der App</h3>
-          <p className="t-meta mt-1 text-ink-2">Lade Freunde ein und leg einen Treffpunkt fest. Alle Eingeladenen sehen, wer kommt.</p>
+          <p className="t-meta mt-1 text-ink-2">{info.ownMatch ? 'Lade Freunde zum Zuschauen ein. Wer zusagt, siehst du im Spiel.' : 'Lade Freunde ein und leg einen Treffpunkt fest. Alle Eingeladenen sehen, wer kommt.'}</p>
           <Button
             className="mt-3"
             onClick={() => {
@@ -97,7 +97,7 @@ function Body({ info }: { info: MatchInfo }) {
               openPlan(info.match.id)
             }}
           >
-            Mit Freunden abmachen
+            {info.ownMatch ? 'Freunde einladen' : 'Mit Freunden abmachen'}
           </Button>
         </>
       )}
