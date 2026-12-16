@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
 import { addDays, formatDateShort, formatTime } from '../domain/dates'
-import { calendarFetchPath, fetchCalendar, normalizeCalendarLink } from '../domain/calendarLink'
+import { calendarFetchPath, fetchCalendar, LINK_SPORTS, normalizeCalendarLink } from '../domain/calendarLink'
 import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
 import { readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
@@ -329,12 +329,15 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     for (const e of rows) if (e.home && (e.venue || e.proposal)) homeCount.set(e.location, (homeCount.get(e.location) ?? 0) + 1)
     const homeLocation = [...homeCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
     const homeRow = rows.find((e) => e.location === homeLocation)
+    const linkable = (LINK_SPORTS as readonly Sport[]).includes(sport)
     body = (
       <>
         <p className="t-meta mt-1 text-ink-2">
           {sport === 'unihockey'
             ? 'Öffne dein Team im Unihockey Hub, kopiere den Link zum Kalender-Abo (beginnt mit webcal://) und füge ihn hier ein.'
-            : 'Lade den Spielplan deines Teams beim Verband als Kalenderdatei (.ics) herunter und wähle sie hier.'}{' '}
+            : sport === 'fussball'
+              ? 'Öffne dein Team im Matchcenter des FVRZ, kopiere den Link zum Kalender (endet mit format=ics) und füge ihn hier ein. Andere Regionalverbände: Datei herunterladen und wählen.'
+              : 'Lade den Spielplan deines Teams beim Verband als Kalenderdatei (.ics) herunter und wähle sie hier.'}{' '}
           Verein, Team, Spiele und fehlende Hallen werden angelegt.
         </p>
         <input
@@ -351,14 +354,14 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
             }
           }}
         />
-        {sport !== 'unihockey' && (
+        {!linkable && (
           <Button className="mt-4" onClick={() => file.current?.click()}>
             Kalenderdatei wählen
           </Button>
         )}
-        {sport === 'unihockey' && (
+        {linkable && (
           <>
-        <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://…" value={link} onChange={(e) => setLink(e.target.value)} />
+        <Field label="Kalender-Link" type="url" inputMode="url" placeholder={sport === 'unihockey' ? 'webcal://…' : 'https://matchcenter.fvrz.ch/…'} value={link} onChange={(e) => setLink(e.target.value)} />
         <Button
           className="mt-3"
           disabled={!link.trim() || loading}
@@ -412,7 +415,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         >
           Von Hand anlegen
         </button>
-        {sport === 'unihockey' && (
+        {linkable && (
           <button type="button" className="t-meta-strong flex h-11 items-center" onClick={() => file.current?.click()}>
             Kalenderdatei statt Link wählen
           </button>
@@ -691,7 +694,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
           Am einfachsten mit dem Kalender-Abo deines Verbands: Link kopieren (beginnt oft mit webcal://) und hier einfügen. Neue und verschobene
           Spiele holst du später mit einem Tipp.
         </p>
-        <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://…" value={link} onChange={(e) => setLink(e.target.value)} />
+        <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://… oder https://…" value={link} onChange={(e) => setLink(e.target.value)} />
         <Button
           className="mt-3"
           disabled={!link.trim() || loading}

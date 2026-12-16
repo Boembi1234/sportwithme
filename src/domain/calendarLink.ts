@@ -10,7 +10,16 @@ const PROVIDERS = [
     match: /^https:\/\/swissunihockey-api\.azurewebsites\.net\/api\/ExternalCalendarAPI\/(.+)$/i,
     proxy: '/kalender/swissunihockey/',
   },
+  {
+    // Fussballverband Region Zürich (Matchcenter von football.ch)
+    name: 'FVRZ',
+    match: /^https:\/\/matchcenter\.fvrz\.ch\/portaldata\/1\/nisrd\/WebService\/verein\/calendar\.asmx\/(Team\?.+)$/i,
+    proxy: '/kalender/fvrz/',
+  },
 ]
+
+/** Sportarten, bei denen man den Kalender als Link einfügen kann */
+export const LINK_SPORTS = ['unihockey', 'fussball'] as const
 
 /** Normalisiert einen eingefügten Link: webcal wird https, Leerzeichen fallen weg */
 export function normalizeCalendarLink(link: string): string {
@@ -33,5 +42,7 @@ export async function fetchCalendar(link: string): Promise<string> {
   const response = await fetch(target.path)
   const text = await response.text()
   if (!response.ok || !text.includes('BEGIN:VCALENDAR')) throw new Error('Der Kalender liess sich nicht abrufen. Stimmt der Link?')
+  if (!text.includes('BEGIN:VEVENT'))
+    throw new Error('Der Kalender ist erreichbar, enthält aber gerade keine Spiele, etwa in der Winterpause. Leg das Team von Hand an oder versuch es wieder, sobald der Spielplan steht.')
   return text
 }

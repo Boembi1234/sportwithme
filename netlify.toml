@@ -13,6 +13,13 @@
   status = 200
   force = true
 
+# Fussball Region Zürich; die Abfrage (?v=…&t=…) reicht Netlify mit durch
+[[redirects]]
+  from = "/kalender/fvrz/*"
+  to = "https://matchcenter.fvrz.ch/portaldata/1/nisrd/WebService/verein/calendar.asmx/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

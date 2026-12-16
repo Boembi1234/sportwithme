@@ -16,4 +16,10 @@ describe('Kalender-Link', () => {
     expect(calendarFetchPath('https://example.com/kalender.ics')).toBeNull()
     expect(calendarFetchPath('https://swissunihockey-api.azurewebsites.net/api/Other/x')).toBeNull()
   })
+
+  it('leitet den Kalender des FVRZ samt Abfrage weiter', () => {
+    const link = 'https://matchcenter.fvrz.ch/portaldata/1/nisrd/WebService/verein/calendar.asmx/Team?v=1473&t=58968&sp=de&format=ics'
+    expect(calendarFetchPath(link)).toEqual({ provider: 'FVRZ', path: '/kalender/fvrz/Team?v=1473&t=58968&sp=de&format=ics' })
+    expect(calendarFetchPath('https://matchcenter.fvrz.ch/portaldata/1/nisrd/WebService/verein/other.asmx/Team?v=1')).toBeNull()
+  })
 })

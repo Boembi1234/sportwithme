@@ -12,6 +12,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/kalender\/swissunihockey/, '/api/ExternalCalendarAPI'),
       },
+      '/kalender/fvrz': {
+        target: 'https://matchcenter.fvrz.ch',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kalender\/fvrz/, '/portaldata/1/nisrd/WebService/verein/calendar.asmx'),
+      },
     },
   },
   plugins: [

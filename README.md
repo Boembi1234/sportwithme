@@ -73,6 +73,10 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   der Nähe» (ein Tag aus dem Datumsstreifen, Umkreis 30 km mit Distanz). Darunter
   optional eine Sportart. Standort: echter, sonst Heimhalle, sonst Zürich.
   Die Karte nutzt dieselbe Auswahl und zeigt immer einen Tag.
+- **Fussball-Kalender**: Links aus dem Matchcenter des FVRZ (Region Zürich,
+  `matchcenter.fvrz.ch/…/calendar.asmx/Team?…&format=ics`) lassen sich wie
+  bei Unihockey einfügen; Netlify reicht sie unter `/kalender/fvrz/` weiter.
+  Ein leerer Kalender (Winterpause) meldet sich mit einem Hinweis.
 - **Seiten**: Die Aktivität zeigt 8 Beiträge pro Seite, unten «Neuere» und «Ältere» statt endlos scrollen.
 - **Feed-Karten**: Klar getrennt, oben Avatar mit Rollen-Marke (Trikot =
   gespielt, Fernglas = zugeschaut). Farbe des Schleiers: grün gewonnen, rot
