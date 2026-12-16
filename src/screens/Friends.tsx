@@ -1,3 +1,4 @@
+import { FeedPosts } from "./CrewScreen";
 import { t } from "../i18n";
 import { DotsThree, Flag, Prohibit, UserPlus } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -117,7 +118,8 @@ function Requests() {
   );
 }
 
-const SHOWN = 5;
+const SHOWN = 2;
+const POSTS = 5;
 
 /** Profil eines Freundes: gleich aufgebaut wie das eigene, dazu «Gemeinsam» */
 export function FriendSheet() {
@@ -130,7 +132,11 @@ export function FriendSheet() {
   const [last, setLast] = useState<User | null>(current);
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState("");
-  if (current && current.id !== last?.id) setLast(current);
+  const [postsShown, setPostsShown] = useState(POSTS);
+  if (current && current.id !== last?.id) {
+    setLast(current);
+    setPostsShown(POSTS);
+  }
   const user = current ?? last;
   if (!user) return null;
 
@@ -145,6 +151,12 @@ export function FriendSheet() {
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .slice(0, SHOWN);
   const first = user.name.split(" ")[0];
+  // Beiträge der Person: eigene Spielberichte und Check-ins
+  const posts = world.feed.filter((item) =>
+    item.kind === "report"
+      ? item.info.reports.some((r) => r.user.id === user.id)
+      : item.user.id === user.id,
+  );
   const close = (id: string) => {
     closeFriend();
     openMatch(id);
@@ -205,9 +217,32 @@ export function FriendSheet() {
           </p>
         )}
         <PlayerProfile
+          key={user.id}
           world={world}
           user={user}
           onOpenMatch={close}
+          posts={
+        <section className="pt-2">
+          {posts.length === 0 ? (
+            <p className="t-meta mt-4 px-4 text-ink-2">
+              {first} hat noch keine Resultate und Check-ins geteilt.
+            </p>
+          ) : (
+            <>
+              <FeedPosts items={posts.slice(0, postsShown)} onOpenMatch={close} />
+              {posts.length > postsShown && (
+                <button
+                  type="button"
+                  onClick={() => setPostsShown((n) => n + POSTS)}
+                  className="t-meta-strong mx-4 mt-2 h-11 text-ink-2 underline underline-offset-4"
+                >
+                  Weitere Beiträge
+                </button>
+              )}
+            </>
+          )}
+        </section>
+          }
           after={
             <section className="mt-8">
               <h3 className="t-title px-4">Als Nächstes</h3>

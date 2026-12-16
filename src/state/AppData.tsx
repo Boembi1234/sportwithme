@@ -293,6 +293,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 
+export function useAppDataOptional(): AppData | null {
+  return useContext(Context)
+}
+
 export function useAppData(): AppData {
   const value = useContext(Context)
   if (!value) throw new Error('useAppData ausserhalb von AppDataProvider verwendet')

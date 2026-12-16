@@ -259,6 +259,11 @@ export function UiProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 
+/** Wie useUi, aber ohne Fehler ausserhalb des Providers (z. B. öffentliche Seiten) */
+export function useUiOptional(): Ui | null {
+  return useContext(Context)
+}
+
 export function useUi(): Ui {
   const value = useContext(Context)
   if (!value) throw new Error('useUi ausserhalb von UiProvider verwendet')

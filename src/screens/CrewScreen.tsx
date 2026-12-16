@@ -30,7 +30,7 @@ import {
   pendingReport,
   reportHighlights,
 } from "../domain/reports";
-import type { CheckInItem, MatchInfo, ReportItem } from "../domain/world";
+import type { CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
@@ -765,12 +765,61 @@ function LiveCard({
 }
 
 /** Home: was heute bei mir ansteht, wer gerade spielt, was diese Woche kommt, wie es lief */
+/** Beiträge wie im Feed: Spielberichte und Check-ins, mit eigenem Menü */
+export function FeedPosts({
+  items,
+  onOpenMatch,
+}: {
+  items: FeedItem[];
+  onOpenMatch(matchId: string): void;
+}) {
+  const { world, setApplause } = useAppData();
+  const { openShare } = useUi();
+  const [menu, setMenu] = useState<MenuTarget | null>(null);
+  return (
+    <>
+    <ul className="mt-2">
+      {items.map((item) =>
+        item.kind === "report" ? (
+          <ReportPost
+            key={`report-${item.info.match.id}`}
+            item={item}
+            me={world.me}
+            highlights={item.info.reports.flatMap((entry) => {
+              const who =
+                item.info.reports.length > 1
+                  ? `${entry.user.id === world.me.id ? "Du" : firstName(entry.user)}: `
+                  : "";
+              return reportHighlights(world, entry).map(
+                (label) => who + label,
+              );
+            })}
+            onOpen={() => onOpenMatch(item.info.match.id)}
+            onApplause={(on) => setApplause(item.info.match.id, on)}
+            onShare={() => openShare(item.info.match.id)}
+            onMenu={setMenu}
+          />
+        ) : (
+          <Post
+            key={`${item.user.id}-${item.info.match.id}`}
+            item={item}
+            me={world.me}
+            onOpen={() => onOpenMatch(item.info.match.id)}
+            onMenu={setMenu}
+          />
+        ),
+      )}
+    </ul>
+      <CardMenu target={menu} onClose={() => setMenu(null)} />
+    </>
+  );
+}
+
 export function CrewScreen() {
-  const { world, setApplause, answerTeamInvite, setPlaying, answerFriend } = useAppData();
-  const { openMatch, openReport, openShare, openFriends, openSearch } = useUi();
+  const { world, answerTeamInvite, setPlaying, answerFriend } = useAppData();
+  const { openMatch, openReport, openFriends, openSearch } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
-  const [menu, setMenu] = useState<MenuTarget | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const at = now();
   const pending = pendingReport(world, at);
@@ -1033,38 +1082,7 @@ export function CrewScreen() {
           )}
         </>
       )}
-      <ul className="mt-2">
-        {feed.slice(0, shown).map((item) =>
-          item.kind === "report" ? (
-            <ReportPost
-              key={`report-${item.info.match.id}`}
-              item={item}
-              me={world.me}
-              highlights={item.info.reports.flatMap((entry) => {
-                const who =
-                  item.info.reports.length > 1
-                    ? `${entry.user.id === world.me.id ? "Du" : firstName(entry.user)}: `
-                    : "";
-                return reportHighlights(world, entry).map(
-                  (label) => who + label,
-                );
-              })}
-              onOpen={() => openMatch(item.info.match.id)}
-              onApplause={(on) => setApplause(item.info.match.id, on)}
-              onShare={() => openShare(item.info.match.id)}
-              onMenu={setMenu}
-            />
-          ) : (
-            <Post
-              key={`${item.user.id}-${item.info.match.id}`}
-              item={item}
-              me={world.me}
-              onOpen={() => openMatch(item.info.match.id)}
-              onMenu={setMenu}
-            />
-          ),
-        )}
-      </ul>
+      <FeedPosts items={feed.slice(0, shown)} onOpenMatch={openMatch} />
       {more ? (
         <div ref={sentinel} className="t-meta flex h-16 items-center justify-center text-ink-2">
           Lädt weitere Beiträge
@@ -1077,7 +1095,6 @@ export function CrewScreen() {
         )
       )}
       <div className="h-8" />
-      <CardMenu target={menu} onClose={() => setMenu(null)} />
     </Screen>
   );
 }

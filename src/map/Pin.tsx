@@ -51,7 +51,7 @@ export function Pin({ label, count, sport, people, selected, onSelect }: PinProp
       {people.length > 0 && (
         <span className="absolute -bottom-1 left-8 flex -space-x-1">
           {people.slice(0, 2).map((p) => (
-            <Avatar key={p.user.id} user={p.user} size={24} playing={p.playing} ring />
+            <Avatar key={p.user.id} user={p.user} size={24} playing={p.playing} ring link={false} />
           ))}
         </span>
       )}

@@ -17,6 +17,13 @@ import { TeamBadge } from './TeamBadge'
 
 const HISTORY = 6
 
+type ProfileTab = 'posts' | 'badges' | 'stats'
+const TABS: [ProfileTab, string][] = [
+  ['posts', 'Beiträge'],
+  ['badges', 'Abzeichen'],
+  ['stats', 'Statistik'],
+]
+
 const OUTCOME = {
   win: { label: 'S', title: 'Sieg', cls: 'bg-win text-paper' },
   draw: { label: 'U', title: 'Unentschieden', cls: 'bg-draw text-paper' },
@@ -36,6 +43,8 @@ interface PlayerProfileProps {
   onOpenTeam?(teamId: string): void
   /** Erscheint direkt unter der Spielerkarte, z. B. die nächsten Spiele */
   after?: React.ReactNode
+  /** Beiträge der Person; mit ihnen wird das Profil in Reiter aufgeteilt */
+  posts?: React.ReactNode
   /** Saison-Rückblick öffnen; nur im eigenen Profil */
   onOpenRecap?(season: number): void
 }
@@ -45,7 +54,10 @@ interface PlayerProfileProps {
  * Spiele pro Team, Spielverlauf, Sammlung als Fan, Abzeichen. Für mich und
  * für Freunde gleich; bei Freunden kommt «Gemeinsam» dazu.
  */
-export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onOpenRecap }: PlayerProfileProps) {
+export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, posts, onOpenRecap }: PlayerProfileProps) {
+  const [tab, setTab] = useState<ProfileTab>('posts')
+  // Ohne Beiträge (eigenes Profil) steht alles untereinander
+  const show = (t: ProfileTab) => !posts || tab === t
   const isMe = user.id === world.me.id
   const first = user.name.split(' ')[0]
   const records = useMemo(() => teamRecords(world, user.id), [world, user.id])
@@ -113,6 +125,17 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
 
       {after}
 
+      {posts && (
+        <div role="tablist" aria-label="Profil" className="sticky top-0 z-10 mt-6 flex gap-2 border-b border-line bg-paper px-4 pb-2 pt-1">
+          {TABS.map(([key, label]) => (
+            <Chip key={key} active={tab === key} onToggle={() => setTab(key)}>
+              {label}
+            </Chip>
+          ))}
+        </div>
+      )}
+      {posts && tab === 'posts' && posts}
+
       {onOpenRecap &&
         seasons
           .filter((x) => recapReady(x.season, now()))
@@ -133,7 +156,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
           ))}
 
       {/* Saisonwerte je Team und Wettbewerb */}
-      {activeSport && (
+      {activeSport && show('stats') && (
         <section className="mt-8">
           <h3 className="t-title px-4">Saison {seasonName(season)}</h3>
           {(sports.length > 1 || sportTeams.length > 1) && (
@@ -188,7 +211,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
       )}
 
       {/* Spielverlauf aus den eigenen Berichten */}
-      {games.length > 0 && (
+      {games.length > 0 && show('stats') && (
         <section className="mt-8">
           <h3 className="t-title px-4">Spielverlauf</h3>
           {bySeason(shownGames).map((group) => (
@@ -252,7 +275,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
       )}
 
       {/* Gemeinsam: Spiele, an denen wir beide waren */}
-      {!isMe && (
+      {!isMe && show('stats') && (
         <section className="mt-8">
           <h3 className="t-title px-4">Gemeinsam</h3>
           {shared.length === 0 ? (
@@ -285,10 +308,10 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
       )}
 
       {/* Sammlung als Fan: bei mir im eigenen Tab, bei Freunden hier */}
-      {!isMe && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
+      {!isMe && show('badges') && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
 
       {/* Abzeichen als Spieler; die Fan-Abzeichen stehen in der Sammlung */}
-      {ownBadges.length > 0 && (
+      {ownBadges.length > 0 && show('badges') && (
         <section className="mt-8">
           <h3 className="t-title flex items-center gap-2 px-4">
             <TShirt size={20} aria-hidden />

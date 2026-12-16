@@ -1,4 +1,7 @@
+import type { KeyboardEvent, MouseEvent } from 'react'
 import type { User } from '../domain/types'
+import { useAppDataOptional } from '../state/AppData'
+import { useUiOptional } from '../state/Ui'
 
 type Size = 24 | 36 | 64
 
@@ -15,9 +18,37 @@ interface AvatarProps {
   playing?: boolean
   /** Weisser Rand, wenn der Avatar etwas überlappt */
   ring?: boolean
+  /** Antippen öffnet das Profil (nur bei Freunden). Aus, wo das Bild selbst ein Knopf ist. */
+  link?: boolean
 }
 
-export function Avatar({ user, size = 36, playing = false, ring = false }: AvatarProps) {
+/** Bei Freunden: Bild antippen öffnet ihr Profil, auch wenn es in einer Zeile mit eigenem Ziel steht */
+export function Avatar(props: AvatarProps) {
+  const data = useAppDataOptional()
+  const ui = useUiOptional()
+  const { user, link = true } = props
+  const friend = link && ui && data?.world.friends.some((f) => f.id === user.id)
+  if (!friend) return <AvatarImage {...props} />
+  const open = (e: MouseEvent | KeyboardEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
+    ui.openFriend(user.id)
+  }
+  return (
+    <span
+      role="link"
+      tabIndex={0}
+      aria-label={`Profil von ${user.name}`}
+      onClick={open}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open(e)}
+      className="inline-flex shrink-0 cursor-pointer rounded-full active:opacity-70"
+    >
+      <AvatarImage {...props} />
+    </span>
+  )
+}
+
+function AvatarImage({ user, size = 36, playing = false, ring = false }: AvatarProps) {
   if (user.avatarUrl)
     return (
       <img
