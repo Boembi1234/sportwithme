@@ -23,6 +23,7 @@ function raw(overrides: Partial<RawData> = {}): RawData {
     reports: [],
     applause: [],
     invitations: [],
+    meetups: [],
     teamInvites: [],
     ...overrides,
   }
@@ -103,3 +104,33 @@ describe('Einladungen', () => {
     expect(answered.matchById.get('m1')!.invitedBy).toEqual([])
   })
 })
+
+describe('Abmachen', () => {
+  it('zeigt die ganze Gruppe einer Abmachung, in der ich eingeladen bin, mit Treffpunkt', () => {
+    const world = buildWorld(
+      raw({
+        invitations: [
+          { fromUserId: 'nina', toUserId: 'me', matchId: 'm1', status: 'open' },
+          { fromUserId: 'nina', toUserId: 'tim', matchId: 'm1', status: 'going' },
+          { fromUserId: 'nina', toUserId: 'fremd', matchId: 'm1', status: 'open' },
+          // Eine Abmachung, an der ich nicht beteiligt bin
+          { fromUserId: 'tim', toUserId: 'nina', matchId: 'm1', status: 'open' },
+        ],
+        meetups: [{ fromUserId: 'nina', matchId: 'm1', note: '18:30 beim Eingang' }],
+      }),
+    )
+    expect(world.plans).toHaveLength(1)
+    const [plan] = world.plans
+    expect(plan.organizer.id).toBe('nina')
+    expect(plan.note).toBe('18:30 beim Eingang')
+    expect(plan.mine).toBe('open')
+    // Veranstalterin zuerst, dann wer kommt, dann wer offen ist
+    expect(plan.members.map((m) => [m.user.id, m.status])).toEqual([
+      ['nina', 'organizer'],
+      ['tim', 'going'],
+      ['me', 'open'],
+    ])
+    expect(plan.others).toBe(1)
+  })
+})
+

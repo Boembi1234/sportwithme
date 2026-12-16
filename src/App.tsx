@@ -7,6 +7,7 @@ import { Fanzone } from './screens/Fanzone'
 import { TeamScreen } from './screens/TeamScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
+import { PlanSheet } from './screens/Plan'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
@@ -59,6 +60,7 @@ export default function App() {
           <MatchDetail />
           <ReportSheet />
           <ShareSheet />
+          <PlanSheet />
           <FriendSheet />
           <FriendsSheet />
           <FriendLinkSheet />

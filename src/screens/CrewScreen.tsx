@@ -16,6 +16,7 @@ import { MatchRow } from '../ui/MatchRow'
 import { ApplauseButton, ReportNotes, ReportPhotos, ReportStats } from '../ui/ReportBody'
 import { scoreLabel } from '../ui/ScoreBreakdown'
 import { Screen } from '../ui/Screen'
+import { PlanCard } from './Plan'
 import { SportIcon } from '../ui/SportIcon'
 import { Stamp } from '../ui/Stamp'
 
@@ -214,12 +215,11 @@ function Heading({ children }: { children: string }) {
 
 /** Startscreen: wer aus der Crew gerade wo ist, was ansteht und was passiert ist */
 export function CrewScreen() {
-  const { world, setApplause, answerInvitation, answerTeamInvite } = useAppData()
+  const { world, setApplause, answerTeamInvite } = useAppData()
   const { openMatch, openShare, openFriend, openFriends } = useUi()
   const [teamId, setTeamId] = useState<string | null>(null)
   const [allWeek, setAllWeek] = useState(false)
   const at = now()
-  const invitations = world.matches.filter((info) => info.invitedBy.length > 0 && !isOver(info, at))
   const teamInvites = world.teamInvites.flatMap((invite) => {
     if (invite.toUserId !== world.me.id || invite.status !== 'open') return []
     const team = world.teams.find((t) => t.id === invite.teamId)
@@ -336,33 +336,11 @@ export function CrewScreen() {
           </div>
         </div>
       ))}
-      {invitations.map((info) => {
-        const from = info.invitedBy[0]
-        return (
-          <div key={info.match.id} className="mt-3 border-b border-line px-4 pb-4">
-            <button type="button" onClick={() => openMatch(info.match.id)} className="flex w-full items-center gap-3 text-left">
-              <Avatar user={from} playing={info.friendsPlaying.some((u) => u.id === from.id)} />
-              <span className="min-w-0 flex-1">
-                <span className="t-body-strong block truncate">{firstName(from)} lädt dich ein</span>
-                <span className="t-meta block truncate text-ink-2">
-                  {info.home.name} gegen {info.away.name}
-                </span>
-                <span className="t-meta block truncate text-ink-2">
-                  {formatDateShort(info.start)}, {formatTime(info.start)}, {info.venue.name}
-                </span>
-              </span>
-            </button>
-            <div className="mt-3 flex gap-2">
-              <Button variant="selected" onClick={() => answerInvitation(info.match.id, from.id, true)}>
-                Ich gehe hin
-              </Button>
-              <Button variant="secondary" onClick={() => answerInvitation(info.match.id, from.id, false)}>
-                Kann nicht
-              </Button>
-            </div>
-          </div>
-        )
-      })}
+      {world.plans
+        .filter((plan) => plan.mine === 'open')
+        .map((plan) => (
+          <PlanCard key={`${plan.organizer.id}-${plan.info.match.id}`} plan={plan} />
+        ))}
 
       {world.friends.length > 0 && (
         <>

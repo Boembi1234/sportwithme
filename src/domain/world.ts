@@ -1,4 +1,4 @@
-import type { TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
+import type { Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -20,6 +20,7 @@ export interface RawData {
   reports: MatchReport[]
   applause: Applause[]
   invitations: Invitation[]
+  meetups: Meetup[]
   teamInvites: TeamInvite[]
 }
 
@@ -106,6 +107,25 @@ export interface ReportItem {
 
 export type FeedItem = CheckInItem | ReportItem
 
+/** Eine Person in einer Abmachung */
+export interface PlanMember {
+  user: User
+  status: 'organizer' | InvitationStatus
+}
+
+/** Abmachung zu einem Spiel: wer sie vorgeschlagen hat, wer eingeladen ist, wo man sich trifft */
+export interface Plan {
+  info: MatchInfo
+  organizer: User
+  note?: string
+  /** Veranstalter zuerst, dann wer zusagt, wer offen ist, wer absagt */
+  members: PlanMember[]
+  /** Eingeladene ausserhalb meines Freundeskreises */
+  others: number
+  /** Meine Antwort, falls ich eingeladen bin */
+  mine: 'organizer' | InvitationStatus
+}
+
 export interface UserStanding {
   user: User
   points: number
@@ -132,6 +152,8 @@ export interface World {
   feed: FeedItem[]
   /** Anzahl meiner gewerteten Spiele je Tag */
   myScoredPerDay: Map<string, number>
+  /** Abmachungen zu kommenden Spielen, an denen ich beteiligt bin, nach Anstoss */
+  plans: Plan[]
 }
 
 function byId<T extends { id: string }>(items: T[]): Map<string, T> {
@@ -321,6 +343,7 @@ export function buildWorld(raw: RawData): World {
 
   return {
     me,
+    plans: buildPlans(raw, me, users, matchById),
     myTeams: me.teamIds.flatMap((id) => teams.get(id) ?? []),
     friends,
     venues: raw.venues,
@@ -351,4 +374,30 @@ export function previewScore(world: World, info: MatchInfo): ScoreResult {
     collection: world.standings.get(world.me.id)!.collection,
     scoredToday: world.myScoredPerDay.get(info.day) ?? 0,
   })
+}
+
+const PLAN_ORDER: Record<PlanMember['status'], number> = { organizer: 0, going: 1, open: 2, declined: 3 }
+
+function buildPlans(raw: RawData, me: User, users: Map<string, User>, matchById: Map<string, MatchInfo>): Plan[] {
+  const groups = new Map<string, { fromUserId: string; matchId: string }>()
+  for (const i of raw.invitations) {
+    if (i.fromUserId !== me.id && i.toUserId !== me.id) continue
+    groups.set(`${i.fromUserId}:${i.matchId}`, { fromUserId: i.fromUserId, matchId: i.matchId })
+  }
+  const plans: Plan[] = []
+  for (const { fromUserId, matchId } of groups.values()) {
+    const info = matchById.get(matchId)
+    const organizer = users.get(fromUserId)
+    if (!info || !organizer) continue
+    const invited = raw.invitations.filter((i) => i.fromUserId === fromUserId && i.matchId === matchId)
+    const known = invited.filter((i) => users.has(i.toUserId))
+    const members: PlanMember[] = [
+      { user: organizer, status: 'organizer' as const },
+      ...known.map((i) => ({ user: users.get(i.toUserId)!, status: i.status })),
+    ].sort((a, b) => PLAN_ORDER[a.status] - PLAN_ORDER[b.status])
+    const mine = fromUserId === me.id ? 'organizer' : (invited.find((i) => i.toUserId === me.id)?.status ?? 'open')
+    const note = raw.meetups.find((m) => m.fromUserId === fromUserId && m.matchId === matchId)?.note
+    plans.push({ info, organizer, note, members, others: invited.length - known.length, mine })
+  }
+  return plans.sort((a, b) => a.info.start.getTime() - b.info.start.getTime())
 }

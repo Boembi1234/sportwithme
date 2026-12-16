@@ -12,7 +12,8 @@ interface AppData {
   /** Meinen Spielbericht anlegen oder ersetzen */
   saveReport(matchId: string, input: ReportInput): Promise<void>
   setApplause(matchId: string, on: boolean): Promise<void>
-  invite(matchId: string, userIds: string[]): Promise<void>
+  /** Freunde zu einem Spiel einladen, mit Treffpunkt */
+  invite(matchId: string, userIds: string[], note?: string): Promise<void>
   answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<void>
   createVenue(input: VenueInput): Promise<Venue>
   /** Team erfassen und ihm gleich beitreten */
@@ -29,7 +30,7 @@ interface AppData {
 const Context = createContext<AppData | null>(null)
 
 async function loadAll(): Promise<RawData> {
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, teamInvites] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites] = await Promise.all([
     dataSource.getVenues(),
     dataSource.getLeagues(),
     dataSource.getTeams(),
@@ -40,9 +41,10 @@ async function loadAll(): Promise<RawData> {
     dataSource.getReports(),
     dataSource.getApplause(),
     dataSource.getInvitations(),
+    dataSource.getMeetups(),
     dataSource.getTeamInvites(),
   ])
-  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, teamInvites }
+  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
@@ -78,9 +80,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, applause } : prev))
   }, [])
 
-  const invite = useCallback(async (matchId: string, userIds: string[]) => {
-    const invitations = await dataSource.invite(matchId, userIds)
-    setRaw((prev) => (prev ? { ...prev, invitations } : prev))
+  const invite = useCallback(async (matchId: string, userIds: string[], note?: string) => {
+    const meetups = note === undefined ? null : await dataSource.setMeetupNote(matchId, note)
+    const invitations = userIds.length ? await dataSource.invite(matchId, userIds) : null
+    setRaw((prev) => (prev ? { ...prev, ...(invitations ? { invitations } : {}), ...(meetups ? { meetups } : {}) } : prev))
+    if (!invitations) return
     // Ohne Backend antwortet niemand: Die Demo lässt Freunde nach kurzer Zeit reagieren
     window.setTimeout(async () => {
       const replied = await dataSource.demoReplies?.(matchId)

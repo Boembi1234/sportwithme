@@ -11,6 +11,7 @@ import { Chip } from '../ui/Chip'
 import { MatchRow } from '../ui/MatchRow'
 import { DayHeading } from '../ui/Screen'
 import { SportIcon } from '../ui/SportIcon'
+import { PlanCard } from './Plan'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball']
 const DAYS_AHEAD = 14
@@ -30,7 +31,8 @@ export function FanzoneList() {
   }, [world, today])
 
   // Fanzone heisst zuschauen: eigene Spiele stehen im Tab Team
-  const planned = upcoming.filter((i) => (i.iGo || i.iCheckedIn) && !i.ownMatch)
+  const inPlans = new Set(world.plans.filter((p) => p.mine !== 'declined').map((p) => p.info.match.id))
+  const planned = upcoming.filter((i) => (i.iGo || i.iCheckedIn) && !i.ownMatch && !inPlans.has(i.match.id))
   const withCrew = upcoming.filter((i) => !planned.includes(i) && !i.ownMatch && i.friendsPlaying.length + i.friendsGoing.length > 0).slice(0, CREW_SHOWN)
   const fresh = upcoming
     .filter((i) => !planned.includes(i) && !withCrew.includes(i) && !i.ownMatch && i.isNew)
@@ -48,7 +50,18 @@ export function FanzoneList() {
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
-      <h2 className="t-title mt-4 px-4">Vorgemerkt</h2>
+      {world.plans.filter((p) => p.mine !== 'declined').length > 0 && (
+        <>
+          <h2 className="t-title mt-4 px-4">Abgemacht</h2>
+          {world.plans
+            .filter((p) => p.mine !== 'declined')
+            .map((plan) => (
+              <PlanCard key={`${plan.organizer.id}-${plan.info.match.id}`} plan={plan} />
+            ))}
+        </>
+      )}
+
+      <h2 className="t-title mt-8 px-4">Vorgemerkt</h2>
       {planned.length === 0 ? (
         <p className="t-meta mt-1 px-4 text-ink-2">
           Noch nichts vorgemerkt. Öffne ein Spiel und tippe auf «Ich gehe hin».

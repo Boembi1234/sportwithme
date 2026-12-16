@@ -13,6 +13,7 @@ import type {
   TeamInvite,
   User,
   Venue,
+  Meetup,
 } from '../domain/types'
 import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
 
@@ -182,6 +183,17 @@ export class RemoteDataSource implements DataSource {
     if (on) rows(await this.db.from('applause').upsert({ user_id: this.me, match_id: matchId }, { ignoreDuplicates: true }))
     else rows(await this.db.from('applause').delete().eq('user_id', this.me).eq('match_id', matchId))
     return this.getApplause()
+  }
+
+  async getMeetups() {
+    return rows(await this.db.from('meetups').select('from_user_id, match_id, note')).map(
+      (m): Meetup => ({ fromUserId: m.from_user_id, matchId: m.match_id, note: m.note ?? undefined }),
+    )
+  }
+
+  async setMeetupNote(matchId: string, note: string) {
+    rows(await this.db.from('meetups').upsert({ from_user_id: this.me, match_id: matchId, note: note.trim() || null }))
+    return this.getMeetups()
   }
 
   async invite(matchId: string, userIds: string[]) {

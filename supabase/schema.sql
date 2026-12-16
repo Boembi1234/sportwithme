@@ -298,3 +298,38 @@ create policy "Eigene Fotos ersetzen" on storage.objects for update to authentic
 drop policy if exists "Eigene Fotos löschen" on storage.objects;
 create policy "Eigene Fotos löschen" on storage.objects for delete to authenticated
   using (bucket_id = 'report-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Abmachen: Wer zu einem Spiel einlädt, bildet eine Gruppe. Alle Eingeladenen
+-- sehen die ganze Gruppe und den Treffpunkt, nicht nur ihre eigene Einladung.
+create table if not exists public.meetups (
+  from_user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  match_id text not null references public.matches on delete cascade,
+  note text check (char_length(note) <= 80),
+  created_at timestamptz not null default now(),
+  primary key (from_user_id, match_id)
+);
+alter table public.meetups enable row level security;
+
+-- Bin ich in der Abmachung von «organizer» zu diesem Spiel eingeladen?
+create or replace function private.in_meetup(organizer uuid, match text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.invitations i
+    where i.from_user_id = organizer and i.match_id = match and i.to_user_id = (select auth.uid())
+  )
+$$;
+revoke all on function private.in_meetup(uuid, text) from public, anon;
+grant execute on function private.in_meetup(uuid, text) to authenticated;
+
+drop policy if exists "Eigene Einladungen sehen" on public.invitations;
+create policy "Einladungen meiner Abmachungen sehen" on public.invitations for select to authenticated
+  using (from_user_id = (select auth.uid()) or to_user_id = (select auth.uid()) or private.in_meetup(from_user_id, match_id));
+
+create policy "Abmachungen sehen" on public.meetups for select to authenticated
+  using (from_user_id = (select auth.uid()) or private.in_meetup(from_user_id, match_id));
+create policy "Eigene Abmachung anlegen" on public.meetups for insert to authenticated
+  with check (from_user_id = (select auth.uid()));
+create policy "Eigene Abmachung ändern" on public.meetups for update to authenticated
+  using (from_user_id = (select auth.uid())) with check (from_user_id = (select auth.uid()));
+grant select, insert, update on public.meetups to authenticated;
+create index if not exists meetups_match on public.meetups (match_id);

@@ -111,6 +111,14 @@ export interface Invitation {
   status: InvitationStatus
 }
 
+/** Abmachung: wer ein Spiel vorschlägt, legt einen Treffpunkt fest; die Eingeladenen stehen in `Invitation` */
+export interface Meetup {
+  fromUserId: string
+  matchId: string
+  /** Treffpunkt und Zeit, z. B. «18:30 beim Haupteingang» */
+  note?: string
+}
+
 export type TeamInviteStatus = 'open' | 'joined' | 'declined'
 
 /** Einladung an eine Person, einem Team als Mitspielerin oder Mitspieler beizutreten */

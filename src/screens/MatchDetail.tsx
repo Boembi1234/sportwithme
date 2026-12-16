@@ -85,6 +85,7 @@ function CheckedIn({ info, score, fresh }: { info: MatchInfo; score: ScoreResult
 
 function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: boolean }) {
   const { world, setApplause } = useAppData()
+  const { openPlan } = useUi()
   const over = isOver(info, now())
   const rows = people(info, over)
   const preview = previewScore(world, info)
@@ -144,6 +145,11 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
             </li>
           ))}
         </ul>
+      )}
+      {!over && (
+        <Button className="mt-3" onClick={() => openPlan(info.match.id)}>
+          {info.invited.length ? 'Abmachung bearbeiten' : 'Mit Freunden abmachen'}
+        </Button>
       )}
 
       {info.reports.length > 0 && (

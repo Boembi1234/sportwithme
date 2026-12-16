@@ -1,4 +1,4 @@
-import type { TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
@@ -13,6 +13,7 @@ import checkinsJson from './mock/checkins.json'
 import reportsJson from './mock/reports.json'
 import applauseJson from './mock/applause.json'
 import invitationsJson from './mock/invitations.json'
+import meetupsJson from './mock/meetups.json'
 
 interface RawMatch {
   id: string
@@ -43,6 +44,8 @@ interface StoredState {
   invites?: { matchId: string; toUserId: string; status: InvitationStatus }[]
   /** Meine Antworten auf Einladungen, Schlüssel "von:spiel" */
   answers?: Record<string, InvitationStatus>
+  /** Treffpunkte meiner Abmachungen je Spiel */
+  meetupNotes?: Record<string, string>
   /** Selbst erfasste Hallen, Ligen, Teams und Spiele */
   custom?: Custom
   /** Teams, in denen ich spiele; ohne Eintrag gelten die Beispieldaten */
@@ -342,12 +345,27 @@ export class LocalDataSource implements DataSource {
 
   async getInvitations(): Promise<Invitation[]> {
     const state = this.load()
-    const toMe = (invitationsJson as Omit<Invitation, 'status'>[]).map((i) => ({
+    // Einladungen der Beispielfreunde: an mich und an andere in derselben Abmachung
+    const toMe = (invitationsJson as (Omit<Invitation, 'status'> & { status?: InvitationStatus })[]).map((i) => ({
       ...i,
-      status: state.answers?.[`${i.fromUserId}:${i.matchId}`] ?? ('open' as InvitationStatus),
+      status: i.toUserId === ME ? (state.answers?.[`${i.fromUserId}:${i.matchId}`] ?? ('open' as InvitationStatus)) : (i.status ?? ('open' as InvitationStatus)),
     }))
     const fromMe = (state.invites ?? []).map((i) => ({ fromUserId: ME, ...i }))
     return [...toMe, ...fromMe]
+  }
+
+  async getMeetups(): Promise<Meetup[]> {
+    const mine = Object.entries(this.load().meetupNotes ?? {}).map(([matchId, note]) => ({ fromUserId: ME, matchId, note }))
+    return [...(meetupsJson as Meetup[]), ...mine]
+  }
+
+  async setMeetupNote(matchId: string, note: string) {
+    const state = this.load()
+    const notes = { ...state.meetupNotes }
+    if (note.trim()) notes[matchId] = note.trim()
+    else delete notes[matchId]
+    this.save({ ...state, meetupNotes: notes })
+    return this.getMeetups()
   }
 
   async invite(matchId: string, userIds: string[]) {

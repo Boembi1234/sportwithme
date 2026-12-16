@@ -60,6 +60,10 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   deiner Crew, Neu für dich und allen Spielen, oder Karte), Team (eigene
   Teams, Spielplan, offener Spielbericht), Profil (Punkte, Sammlung, Konto).
   Alte Links `#/karte` und `#/spiele` führen in die Fanzone.
+- **Abmachen**: Im Spieldetail «Mit Freunden abmachen»: Treffpunkt festlegen
+  und Freunde einladen. Alle Eingeladenen sehen die ganze Gruppe und den
+  Treffpunkt (Tabelle `meetups`, Regel `private.in_meetup`). Offene
+  Abmachungen stehen in der Crew, alle unter «Abgemacht» in der Fanzone.
 - **Crew**: Startscreen und Herzstück. Oben die Crew mit Punkten (Tipp
   öffnet das Profil des Freundes), darunter «Jetzt» (wer gerade spielt oder
   zuschaut), «Diese Woche», dann die Aktivität mit Spielberichten und

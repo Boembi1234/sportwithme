@@ -1,4 +1,4 @@
-import type { Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
@@ -61,6 +61,10 @@ export interface DataSource {
   getReports(): Promise<MatchReport[]>
   getApplause(): Promise<Applause[]>
   getInvitations(): Promise<Invitation[]>
+  /** Abmachungen, an denen ich beteiligt bin */
+  getMeetups(): Promise<Meetup[]>
+  /** Treffpunkt meiner Abmachung zu einem Spiel festlegen */
+  setMeetupNote(matchId: string, note: string): Promise<Meetup[]>
 
   /** Zusage "Ich gehe hin" der angemeldeten Person setzen oder zurücknehmen */
   setAttendance(matchId: string, going: boolean): Promise<Attendance[]>

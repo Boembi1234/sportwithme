@@ -1,7 +1,5 @@
 [
- {
-  "fromUserId": "lena",
-  "toUserId": "me",
-  "matchId": "w1-11"
- }
+  { "fromUserId": "lena", "toUserId": "me", "matchId": "w1-11" },
+  { "fromUserId": "lena", "toUserId": "jonas", "matchId": "w1-11", "status": "going" },
+  { "fromUserId": "lena", "toUserId": "sara", "matchId": "w1-11", "status": "open" }
 ]

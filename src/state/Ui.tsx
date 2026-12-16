@@ -11,6 +11,10 @@ interface Ui {
   closeReport(): void
   /** Spiel, das gerade geteilt wird */
   shareMatchId: string | null
+  /** Abmachen-Sheet zu einem Spiel */
+  planMatchId: string | null
+  openPlan(matchId: string): void
+  closePlan(): void
   openShare(matchId: string): void
   closeShare(): void
   /** Offener Team-Bereich: Vereinssuche oder ein bestimmtes Team */
@@ -94,6 +98,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const [shareMatchId, setShareMatchId] = useState<string | null>(null)
+  const [planMatchId, setPlanMatchId] = useState<string | null>(null)
+  const openPlan = useCallback((id: string) => setPlanMatchId(id), [])
+  const closePlan = useCallback(() => setPlanMatchId(null), [])
 
   const openMatch = useCallback((id: string) => {
     if (readMatchId()) window.history.replaceState({ matchId: id }, '', matchUrl(id))
@@ -161,6 +168,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       openReport,
       closeReport,
       shareMatchId,
+      planMatchId,
+      openPlan,
+      closePlan,
       openShare,
       closeShare,
       teamFlow,
@@ -180,7 +190,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
