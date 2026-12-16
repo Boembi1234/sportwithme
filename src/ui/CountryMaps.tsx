@@ -1,12 +1,37 @@
 import { CheckCircle } from "@phosphor-icons/react";
-import { useState } from "react";
-import europe from "../data/geo/europe.json";
-import germany from "../data/geo/germany.json";
+import { useEffect, useState } from "react";
+import type europeJson from "../data/geo/europe.json";
+import type germanyJson from "../data/geo/germany.json";
+
+type Geo = { europe: typeof europeJson; germany: typeof germanyJson };
+let cache: Geo | null = null;
+
+/** Die Pfade sind gross: erst laden, wenn die Karte zu sehen ist */
+function useGeo(): Geo | null {
+  const [geo, setGeo] = useState(cache);
+  useEffect(() => {
+    if (cache) return;
+    Promise.all([
+      import("../data/geo/europe.json"),
+      import("../data/geo/germany.json"),
+    ]).then(([e, g]) => {
+      cache = { europe: e.default, germany: g.default };
+      setGeo(cache);
+    });
+  }, []);
+  return geo;
+}
 import { countryProgress, REGIONS } from "../domain/regions";
 import { SwissMap } from "./SwissMap";
 
 /** Deutschland mit Bundesländern; gesammelte in der Akzentfarbe */
-function GermanyMap({ have }: { have: Set<string> }) {
+function GermanyMap({
+  have,
+  germany,
+}: {
+  have: Set<string>;
+  germany: typeof germanyJson;
+}) {
   return (
     <svg
       viewBox={`0 0 ${germany.width} ${germany.height}`}
@@ -34,6 +59,7 @@ function GermanyMap({ have }: { have: Set<string> }) {
  * sobald man dort war; komplett, wenn alle Regionen gesammelt sind.
  */
 export function CountryMaps({ keys }: { keys: Set<string> }) {
+  const geo = useGeo();
   const progress = countryProgress(keys);
   const byId = new Map(progress.countries.map((c) => [c.id, c]));
   const visited = progress.countries.filter((c) => c.visited || REGIONS[c.id]);
@@ -52,31 +78,35 @@ export function CountryMaps({ keys }: { keys: Set<string> }) {
         </span>
       </div>
       <div className="mt-2 overflow-hidden bg-surface">
-        <svg
-          viewBox={`0 0 ${europe.width} ${europe.height}`}
-          role="img"
-          aria-label={`Europa: ${progress.visited} Länder besucht`}
-          className="block w-full"
-        >
-          {europe.countries.map((c) => {
-            const p = byId.get(c.id);
-            const fill = p?.complete
-              ? "fill-accent"
-              : p?.visited
-                ? "fill-accent/40"
-                : "fill-paper";
-            return (
-              <path
-                key={c.id}
-                d={c.d}
-                className={fill}
-                stroke="var(--color-line)"
-                strokeWidth="0.5"
-                strokeLinejoin="round"
-              />
-            );
-          })}
-        </svg>
+        {geo ? (
+          <svg
+            viewBox={`0 0 ${geo.europe.width} ${geo.europe.height}`}
+            role="img"
+            aria-label={`Europa: ${progress.visited} Länder besucht`}
+            className="block w-full"
+          >
+            {geo.europe.countries.map((c) => {
+              const p = byId.get(c.id);
+              const fill = p?.complete
+                ? "fill-accent"
+                : p?.visited
+                  ? "fill-accent/40"
+                  : "fill-paper";
+              return (
+                <path
+                  key={c.id}
+                  d={c.d}
+                  className={fill}
+                  stroke="var(--color-line)"
+                  strokeWidth="0.5"
+                  strokeLinejoin="round"
+                />
+              );
+            })}
+          </svg>
+        ) : (
+          <div className="aspect-[358/342]" />
+        )}
       </div>
 
       {/* Länder: besucht oder mit Detailkarte, Fortschritt als Balken */}
@@ -146,7 +176,9 @@ export function CountryMaps({ keys }: { keys: Set<string> }) {
         {open === "CH" ? (
           <SwissMap unlocked={keys} />
         ) : (
-          <GermanyMap have={new Set(detail.have)} />
+          geo && (
+            <GermanyMap have={new Set(detail.have)} germany={geo.germany} />
+          )
         )}
       </div>
     </div>

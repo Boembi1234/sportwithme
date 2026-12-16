@@ -1,18 +1,15 @@
-import europe from "../data/geo/europe.json";
-import germany from "../data/geo/germany.json";
+import names from "../data/geo/region-names.json";
 import { CANTON_NAME } from "./cantons";
 import type { Venue } from "./types";
 
 /** Länder mit eigener Detailkarte: dort zählt jede Region einzeln */
 export const REGIONS: Record<string, Record<string, string>> = {
   CH: CANTON_NAME,
-  DE: Object.fromEntries(germany.states.map((s) => [s.id, s.name])),
+  DE: names.germany,
 };
 
 /** Länder, die man in Europa sammeln kann */
-export const COUNTRY_NAME: Record<string, string> = Object.fromEntries(
-  europe.countries.filter((c) => c.collectable).map((c) => [c.id, c.name]),
-);
+export const COUNTRY_NAME: Record<string, string> = names.countries;
 
 export function countryOf(venue: Pick<Venue, "country">): string {
   return venue.country ?? "CH";

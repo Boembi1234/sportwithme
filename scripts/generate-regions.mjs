@@ -71,4 +71,12 @@ writeFileSync(
   join(here, '../src/data/geo/germany.json'),
   JSON.stringify({ width: dp.width, height: dp.height, projection: dp.projection, states }) + '\n',
 )
+// Nur Namen, klein genug für das App-Paket; die Pfade lädt die Karte nach
+writeFileSync(
+  join(here, '../src/data/geo/region-names.json'),
+  JSON.stringify({
+    countries: Object.fromEntries(countries.filter((c) => c.collectable).map((c) => [c.id, c.name])),
+    germany: Object.fromEntries(states.map((s) => [s.id, s.name])),
+  }) + '\n',
+)
 console.log(`${countries.length} Länder, ${states.length} Bundesländer`)
