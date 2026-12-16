@@ -35,11 +35,9 @@ import { phaseOf } from "../domain/matchday";
 import {
   Gallery,
   joinableMeetup,
-  Lineups,
   Meetups,
   PhaseLine,
   possessive,
-  Potm,
   TeamLink,
 } from "./Matchday";
 
@@ -400,8 +398,6 @@ function Content({
       )}
 
       {!over && <Meetups info={info} />}
-      <Lineups info={info} />
-      {over && <Potm info={info} />}
 
       {info.reports.length > 0 && (
         <>

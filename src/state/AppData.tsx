@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dataSource } from '../data'
 import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
-import type { FlagTarget, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
+import type { FlagTarget, PotmVote, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
@@ -72,8 +72,8 @@ async function loadAll(): Promise<RawData> {
     dataSource.getResultFlags(),
     dataSource.getBlocks(),
     dataSource.getRoster(),
-    dataSource.getSpotFollows(),
-    dataSource.getPotmVotes(),
+    Promise.resolve([] as string[]), // Kader-Plätze folgen: nicht mehr in der App
+    Promise.resolve([] as PotmVote[]), // Spieler des Spiels: nicht mehr in der App
     dataSource.getFriendRequests(),
   ])
   return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows, potmVotes, friendRequests }

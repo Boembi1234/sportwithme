@@ -14,13 +14,12 @@ interface Step {
   go(): void
 }
 
-/** Die drei ersten Schritte nach der Anmeldung; `null`, wenn alles erledigt oder ausgeblendet ist */
+/** Die ersten Schritte nach der Anmeldung; `null`, wenn alles erledigt oder ausgeblendet ist */
 export function useStartSteps(world: World): Step[] | null {
   const { openTeamFlow, openPost } = useUi()
   const [hidden] = useState(() => localStorage.getItem(HIDDEN) === '1')
   if (!account || hidden) return null
   const team = world.myTeams[0]
-  const mates = team ? world.friends.some((u) => u.teamIds.includes(team.id)) || world.teamInvites.some((i) => i.teamId === team.id) : false
   const steps: Step[] = [
     {
       title: 'Team wählen',
@@ -28,13 +27,6 @@ export function useStartSteps(world: World): Step[] | null {
       action: 'Team wählen',
       done: Boolean(team),
       go: () => openTeamFlow({ teamId: null }),
-    },
-    {
-      title: 'Team einladen',
-      hint: 'Schick den Link in den Team-Chat. Wer dabei ist, postet Resultate mit dir.',
-      action: 'Team einladen',
-      done: mates,
-      go: () => openTeamFlow({ teamId: team?.id ?? null }),
     },
     {
       title: 'Erstes Resultat oder «Ich spiele heute»',
@@ -47,7 +39,7 @@ export function useStartSteps(world: World): Step[] | null {
   return steps.every((s) => s.done) ? null : steps
 }
 
-/** Startkarte im Crew-Feed: drei Schritte, der nächste offene steht vorne */
+/** Startkarte im Crew-Feed: die Schritte, der nächste offene steht vorne */
 export function StartSteps({ steps }: { steps: Step[] }) {
   const [gone, setGone] = useState(false)
   if (gone) return null

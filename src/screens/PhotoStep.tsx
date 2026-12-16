@@ -34,8 +34,7 @@ export function PhotoStep() {
           <h2 className="t-display">Hallo {world.me.name.split(" ")[0]}</h2>
         </div>
         <p className="t-body mt-4">
-          Mit Foto erkennen dich deine Teamkollegen und Freunde im Feed und im
-          Kader.
+          Mit Foto erkennen dich deine Freunde im Feed.
         </p>
         <input
           ref={file}

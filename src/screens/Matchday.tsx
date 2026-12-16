@@ -1,21 +1,12 @@
 import { t } from "../i18n";
 import { useState } from "react";
-import { Check, Medal } from "@phosphor-icons/react";
-import { now } from "../domain/clock";
-import {
-  lineup,
-  myTeamIn,
-  nominees,
-  phaseOf,
-  potmState,
-  type Phase,
-} from "../domain/matchday";
+import { Check } from "@phosphor-icons/react";
+import type { Phase } from "../domain/matchday";
 import type { Team, User } from "../domain/types";
 import type { MatchInfo, MatchMeetup } from "../domain/world";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Avatar } from "../ui/Avatar";
-import { TeamBadge } from "../ui/TeamBadge";
 
 function firstName(user: User): string {
   return user.name.split(" ")[0];
@@ -49,67 +40,6 @@ export function TeamLink({ team }: { team: Team }) {
     >
       {team.name}
     </button>
-  );
-}
-
-function TeamLineup({ info, team }: { info: MatchInfo; team: Team }) {
-  const { world } = useAppData();
-  const rows = lineup(world, info, team);
-  if (rows.length === 0) return null;
-  const confirmed = rows.filter((r) => r.confirmed).length;
-  const over = phaseOf(info, now()) === "after";
-  return (
-    <section className="mt-4">
-      <div className="flex items-center gap-3">
-        <TeamBadge
-          name={team.name}
-          crestUrl={team.crestUrl}
-          color={team.color}
-        />
-        <p className="min-w-0 flex-1">
-          <span className="t-body-strong block truncate">{team.name}</span>
-          <span className="t-meta block text-ink-2">
-            {confirmed === 0
-              ? `${rows.length} im Kader`
-              : `${confirmed} von ${rows.length} ${over ? "spielten" : "spielen"}`}
-          </span>
-        </p>
-      </div>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {rows.map((row) => (
-          <li
-            key={row.spot?.id ?? row.userId}
-            className={[
-              "t-meta flex min-h-8 items-center gap-1 rounded-full px-3",
-              row.confirmed ? "bg-ink text-paper" : "bg-surface text-ink-2",
-            ].join(" ")}
-          >
-            {row.spot?.number !== undefined && (
-              <span className="tabular">{row.spot.number}</span>
-            )}
-            {row.name}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** Wer spielt, nach Team */
-export function Lineups({ info }: { info: MatchInfo }) {
-  const { world } = useAppData();
-  const teams = [info.home, info.away].filter((t) =>
-    world.roster.some((s) => s.teamId === t.id) ||
-    info.playing.some((u) => u.teamIds.includes(t.id)),
-  );
-  if (teams.length === 0) return null;
-  return (
-    <>
-      <h3 className="t-title mt-8">{t("match.lineup")}</h3>
-      {teams.map((team) => (
-        <TeamLineup key={team.id} info={info} team={team} />
-      ))}
-    </>
   );
 }
 
@@ -222,77 +152,5 @@ export function Gallery({ info }: { info: MatchInfo }) {
         ))}
       </div>
     </>
-  );
-}
-
-/** Spieler des Spiels: abstimmen oder Gewinner zeigen */
-export function Potm({ info }: { info: MatchInfo }) {
-  const { world, votePotm } = useAppData();
-  const [busy, setBusy] = useState(false);
-  const state = potmState(world, info, now());
-  const team = myTeamIn(world, info);
-  const nameOf = (id: string) =>
-    id === world.me.id
-      ? "Du"
-      : (world.roster.find((s) => s.userId === id)?.name ??
-        [...world.friends, world.me].find((u) => u.id === id)?.name ??
-        "Jemand aus dem Team");
-
-  if (state.winner) {
-    return (
-      <div className="mt-8 flex items-center gap-3 border-y border-line py-3">
-        <Medal size={28} weight="fill" className="text-accent" aria-hidden />
-        <p>
-          <span className="t-meta block text-ink-2">Spieler des Spiels</span>
-          <span className="t-body-strong block">{nameOf(state.winner)}</span>
-        </p>
-      </div>
-    );
-  }
-  if (!state.canVote || !team) return null;
-  const list = nominees(world, info, team);
-  if (list.length === 0) return null;
-
-  async function vote(id: string) {
-    setBusy(true);
-    await votePotm(info.match.id, state.myVote === id ? null : id);
-    setBusy(false);
-  }
-
-  return (
-    <section className="mt-8">
-      <h3 className="t-title flex items-center gap-2">
-        <Medal size={24} className="text-accent" aria-hidden />
-        Spieler des Spiels
-      </h3>
-      <p className="t-meta mt-1 text-ink-2">
-        {state.myVote
-          ? `Deine Stimme ist bei ${nameOf(state.myVote)}. ${state.votes === 1 ? "1 Stimme" : `${state.votes} Stimmen`} bisher.`
-          : "Wer war heute am besten? Eine Stimme, 24 Stunden lang."}
-      </p>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {list.map((n) => {
-          const on = state.myVote === n.userId;
-          return (
-            <li key={n.userId}>
-              <button
-                type="button"
-                aria-pressed={on}
-                disabled={busy}
-                onClick={() => vote(n.userId)}
-                className={[
-                  "t-meta-strong min-h-11 rounded-full px-4",
-                  on
-                    ? "bg-accent text-paper"
-                    : "inset-ring-2 inset-ring-line active:bg-surface",
-                ].join(" ")}
-              >
-                {n.name}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }

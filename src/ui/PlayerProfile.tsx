@@ -1,10 +1,9 @@
-import { Binoculars, CaretRight, Fire, Medal, TShirt } from '@phosphor-icons/react'
+import { Binoculars, CaretRight, Fire, TShirt } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { badgesFor } from '../domain/badges'
 import { now } from '../domain/clock'
 import { formatDateShort, formatDayMonthNumeric } from '../domain/dates'
 import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, teamRecords, together, totalsOf } from '../domain/player'
-import { potmWinners } from '../domain/matchday'
 import { recapReady } from '../domain/recap'
 import { Chip } from './Chip'
 import { REPORT_STATS } from '../domain/reports'
@@ -58,9 +57,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
   const standing = world.standings.get(user.id)
   const [all, setAll] = useState(false)
   const fanBadges = badgesFor(world, user.id)
-  const winners = useMemo(() => potmWinners(world, now()), [world])
-  const potmWins = games.filter((g) => winners.get(g.info.match.id) === user.id).length
-  const ownBadges = playerBadges(world, user.id, potmWins)
+  const ownBadges = playerBadges(world, user.id)
   const streak = playerStreak(world, user.id, now())
   const seasons = useMemo(() => bySeason(games), [games])
   const sports = [...new Set(games.map((g) => g.info.sport))]
@@ -218,9 +215,6 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
                     <span className="min-w-0 flex-1">
                       <span className="t-body-strong flex items-center gap-1 truncate">
                         gegen {g.opponent.name}
-                        {winners.get(g.info.match.id) === user.id && (
-                          <Medal size={16} weight="fill" className="shrink-0 text-accent" aria-label="Spieler des Spiels" />
-                        )}
                       </span>
                       <span className="t-meta block truncate text-ink-2">
                         {formatDateShort(g.info.start)}

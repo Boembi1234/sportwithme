@@ -1,4 +1,4 @@
-import { ArrowLeft, CaretRight, Check, MagnifyingGlass, Plus } from '@phosphor-icons/react'
+import { ArrowLeft, CaretRight, MagnifyingGlass, Plus } from '@phosphor-icons/react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
@@ -12,8 +12,7 @@ import type { World } from '../domain/world'
 // Die Kartenauswahl braucht MapLibre; das lädt erst bei Bedarf
 const MapPicker = lazy(() => import('../map/MapPicker').then((m) => ({ default: m.MapPicker })))
 import { useAppData } from '../state/AppData'
-import { teamUrl, useUi } from '../state/Ui'
-import { Avatar } from '../ui/Avatar'
+import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { Field, FIELD } from '../ui/Field'
@@ -29,7 +28,6 @@ type Step =
   | { k: 'link'; sport: Sport }
   | { k: 'newTeam' }
   | { k: 'team'; teamId: string }
-  | { k: 'invite'; teamId: string }
   | { k: 'import'; teamId: string }
   | { k: 'fixture'; teamId: string }
   | { k: 'venue' }
@@ -100,7 +98,7 @@ const EMPTY_FIXTURE = { opponent: '', home: true, date: '', time: '', venueId: n
 const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['kind'], lat: 0, lng: 0 }
 
 function Flow({ start, initialName, onClose }: { start: Step; initialName?: string; onClose(): void }) {
-  const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam } = useAppData()
+  const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar } = useAppData()
   const { openMatch } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
@@ -122,7 +120,6 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
   }, [calendar, shapes])
   /** Zuordnung Ortstext aus dem Kalender zu Halle */
   const [assigned, setAssigned] = useState<Record<string, string>>({})
-  const [picked, setPicked] = useState<Set<string>>(new Set())
   const [notice, setNotice] = useState('')
   // Wohin die gewählte Halle gehört, wenn die Hallensuche offen ist
   const pick = useRef<(venue: Venue) => void>(() => undefined)
@@ -514,7 +511,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
         onClick={async () => {
           const team = await createTeam(teamForm)
           setTeamForm(EMPTY_TEAM)
-          setNotice('Team angelegt. Lade jetzt deine Teamkollegen ein und erfasse den Spielplan.')
+          setNotice('Team angelegt. Erfasse jetzt den Spielplan.')
           setSteps([{ k: 'team', teamId: team.id }])
         }}
       >
@@ -525,7 +522,6 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
 
   const team = 'teamId' in step ? world.teams.find((t) => t.id === step.teamId) : undefined
   const member = team ? world.me.teamIds.includes(team.id) : false
-  const invites = team ? world.teamInvites.filter((i) => i.teamId === team.id) : []
 
   if (step.k === 'team' && !team) {
     title = 'Team nicht gefunden'
@@ -537,8 +533,6 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
     title = team.name
     const league = leagueById.get(team.leagueId)!
     const venue = team.venueId ? venueById.get(team.venueId) : null
-    const mates = world.friends.filter((u) => u.teamIds.includes(team.id))
-    const pending = invites.filter((i) => i.status !== 'joined')
     const upcoming = world.matches.filter((m) => (m.home.id === team.id || m.away.id === team.id) && m.start >= now())
     body = (
       <>
@@ -555,24 +549,6 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           <p role="status" className="t-meta mt-4 rounded-md bg-surface p-3 text-ink">
             {notice}
           </p>
-        )}
-
-        <h3 className="t-title mt-8">Team</h3>
-        <div className="mt-1">
-          {member && <Row title="Du" lead={<Avatar user={world.me} playing />} />}
-          {mates.map((user) => (
-            <Row key={user.id} title={user.name} lead={<Avatar user={user} playing />} />
-          ))}
-          {member && pending.map((invite) => {
-            const user = world.friends.find((u) => u.id === invite.toUserId)
-            return user && <Row key={user.id} title={user.name} meta={invite.status === 'open' ? 'eingeladen' : 'spielt nicht hier'} lead={<Avatar user={user} />} />
-          })}
-        </div>
-        {!member && mates.length === 0 && <p className="t-meta mt-2 text-ink-2">Noch niemand aus deinem Freundeskreis.</p>}
-        {member && (
-          <Button className="mt-4" onClick={() => { setPicked(new Set()); setNotice(''); go({ k: 'invite', teamId: team.id }) }}>
-            Teamkollegen einladen
-          </Button>
         )}
 
         <h3 className="t-title mt-8">Spielplan</h3>
@@ -644,79 +620,6 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           Ich spiele hier
         </Button>
       )
-  }
-
-  if (step.k === 'invite' && team) {
-    title = 'Teamkollegen einladen'
-    const invited = new Map(invites.map((i) => [i.toUserId, i.status]))
-    const open = world.friends.filter((u) => !u.teamIds.includes(team.id) && !invited.has(u.id))
-    const link = teamUrl(team.id)
-    body = (
-      <>
-        <p className="t-meta mt-1 text-ink-2">Wer annimmt, spielt in {teamTitle(team)} und sieht den Spielplan als eigene Spiele.</p>
-        <div className="mt-2">
-          {world.friends.map((user) => {
-            const status = user.teamIds.includes(team.id) ? 'spielt hier' : invited.get(user.id) === 'open' ? 'eingeladen' : invited.has(user.id) ? 'spielt nicht hier' : null
-            const on = picked.has(user.id)
-            return (
-              <button
-                key={user.id}
-                type="button"
-                role="checkbox"
-                aria-checked={status ? true : on}
-                disabled={Boolean(status)}
-                onClick={() => setPicked((prev) => { const next = new Set(prev); if (on) next.delete(user.id); else next.add(user.id); return next })}
-                className="flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left"
-              >
-                <Avatar user={user} />
-                <span className="min-w-0 flex-1">
-                  <span className="t-body-strong block truncate">{user.name}</span>
-                  {status && <span className="t-meta block text-ink-2">{status}</span>}
-                </span>
-                {!status && (
-                  <span aria-hidden className={['grid size-6 place-items-center rounded-full', on ? 'bg-ink text-paper' : 'inset-ring-2 inset-ring-ink-3'].join(' ')}>
-                    {on && <Check size={16} weight="bold" />}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-        <Button
-          className="mt-4"
-          disabled={picked.size === 0 || open.length === 0}
-          onClick={async () => {
-            await inviteToTeam(team.id, [...picked])
-            setPicked(new Set())
-          }}
-        >
-          {picked.size > 1 ? `${picked.size} Einladungen senden` : 'Einladung senden'}
-        </Button>
-
-        <h3 className="t-title mt-8">Noch nicht in der App?</h3>
-        <p className="t-meta mt-1 text-ink-2">Schick den Link in den Team-Chat. Er führt direkt zu diesem Team.</p>
-        <p className="t-meta mt-3 break-all rounded-md bg-surface p-3">{link.replace(/^https?:\/\//, '')}</p>
-        <Button
-          className="mt-3"
-          onClick={async () => {
-            const text = `Wir sind mit ${teamTitle(team)} auf Sportwithme. Hier trittst du dem Team bei:`
-            try {
-              if (navigator.share) {
-                await navigator.share({ text, url: link })
-                return
-              }
-            } catch {
-              return
-            }
-            const copied = await navigator.clipboard?.writeText(`${text} ${link}`).then(() => true, () => false)
-            setNotice(copied ? 'Link kopiert.' : 'Link bitte von Hand kopieren.')
-          }}
-        >
-          Link teilen
-        </Button>
-        {notice && <p role="status" className="t-meta mt-2 text-ink-2">{notice}</p>}
-      </>
-    )
   }
 
   if (step.k === 'import' && team) {
@@ -1009,7 +912,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
   )
 }
 
-/** Sportart, Verein und Team wählen oder per Kalender-Link anlegen, Teamkollegen einladen, Spielplan erfassen */
+/** Sportart, Verein und Team wählen oder per Kalender-Link anlegen, Spielplan erfassen */
 export function TeamFlow() {
   const { teamFlow, closeTeamFlow } = useUi()
   if (!teamFlow) return null

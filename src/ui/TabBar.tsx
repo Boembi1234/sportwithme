@@ -1,14 +1,13 @@
 import { t } from '../i18n'
-import { CalendarBlank, House, Plus, ShieldStar, UserCircle, type Icon } from '@phosphor-icons/react'
+import { CalendarBlank, House, Plus, UserCircle, type Icon } from '@phosphor-icons/react'
 
-export type TabId = 'crew' | 'fanzone' | 'team' | 'profil'
+export type TabId = 'crew' | 'fanzone' | 'profil'
 
 const LEFT: { id: TabId; label: string; icon: Icon }[] = [
   { id: 'crew', label: t('tab.home'), icon: House },
   { id: 'fanzone', label: t('tab.games'), icon: CalendarBlank },
 ]
 const RIGHT: { id: TabId; label: string; icon: Icon }[] = [
-  { id: 'team', label: t('tab.team'), icon: ShieldStar },
   { id: 'profil', label: t('tab.profile'), icon: UserCircle },
 ]
 
@@ -31,9 +30,12 @@ export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(t
   }
   return (
     <nav aria-label={t('nav.main')} className="shrink-0 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
+      {/* Plus in der Mitte: links und rechts je eine gleich breite Hälfte */}
       <ul className="flex h-14">
-        {LEFT.map(tab)}
-        <li className="flex flex-1 items-center justify-center">
+        <li className="flex flex-1">
+          <ul className="flex flex-1">{LEFT.map(tab)}</ul>
+        </li>
+        <li className="flex w-20 items-center justify-center">
           {/* Das Plus ist die Hauptaktion: posten als Fan oder als Spieler */}
           <button
             type="button"
@@ -44,7 +46,9 @@ export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(t
             <Plus size={28} weight="bold" aria-hidden />
           </button>
         </li>
-        {RIGHT.map(tab)}
+        <li className="flex flex-1">
+          <ul className="flex flex-1">{RIGHT.map(tab)}</ul>
+        </li>
       </ul>
     </nav>
   )

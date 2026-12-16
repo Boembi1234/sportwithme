@@ -1,4 +1,3 @@
-import { potmWinners } from "../domain/matchday";
 import {
   Binoculars,
   ChatCircle,
@@ -48,7 +47,6 @@ import { Screen } from "../ui/Screen";
 import { PlanCard } from "./Plan";
 import { Sheet } from "../ui/Sheet";
 import { plural } from "../domain/player";
-import { rosterProgress } from "../domain/team";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
 
@@ -773,7 +771,6 @@ export function CrewScreen() {
   const week = ahead.filter(
     (info) => info.start >= tomorrow && info.start < weekEnd,
   );
-  const winners = potmWinners(world, now());
   const feed = world.feed.filter((item) =>
     item.kind === "report"
       ? item.info.reports.some(
@@ -808,11 +805,6 @@ export function CrewScreen() {
   );
   const myTeam = (info: MatchInfo) =>
     world.myTeams.find((t) => t.id === info.home.id || t.id === info.away.id);
-
-  // Team unter der Hälfte dabei: daran erinnern, es einzuladen
-  const lagging = world.myTeams
-    .map((team) => ({ team, ...rosterProgress(world, team.id) }))
-    .find((p) => p.total > 1 && p.claimed < p.total / 2);
 
   const banners = [
     ...world.friendRequests.incoming.map((user) => (
@@ -873,24 +865,6 @@ export function CrewScreen() {
           >
             <Button variant="primary" onClick={() => openReport(pending.match.id)}>
               Resultat posten
-            </Button>
-          </Banner>,
-        ]
-      : []),
-    ...(lagging
-      ? [
-          <Banner
-            key="team-progress"
-            title={`${lagging.claimed} von ${lagging.total} dabei`}
-            meta={`Hol ${lagging.team.name} dazu, dann seht ihr eure Spiele und Resultate zusammen.`}
-          >
-            <Button
-              variant="primary"
-              onClick={() => {
-                window.location.hash = "#/team";
-              }}
-            >
-              Team einladen
             </Button>
           </Banner>,
         ]
@@ -1050,10 +1024,9 @@ export function CrewScreen() {
                   item.info.reports.length > 1
                     ? `${entry.user.id === world.me.id ? "Du" : firstName(entry.user)}: `
                     : "";
-                const labels = reportHighlights(world, entry);
-                if (winners.get(item.info.match.id) === entry.user.id)
-                  labels.unshift("Spieler des Spiels");
-                return labels.map((label) => who + label);
+                return reportHighlights(world, entry).map(
+                  (label) => who + label,
+                );
               })}
               onOpen={() => openMatch(item.info.match.id)}
               onApplause={(on) => setApplause(item.info.match.id, on)}

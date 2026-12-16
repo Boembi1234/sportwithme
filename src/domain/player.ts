@@ -164,7 +164,7 @@ export const KIND_LABEL: Record<MatchKind, string> = {
 }
 
 /** Abzeichen für das eigene Spielen, getrennt von den Fan-Abzeichen */
-export function playerBadges(world: World, userId: string, potmWins = 0): Badge[] {
+export function playerBadges(world: World, userId: string): Badge[] {
   const games = playedGames(world, userId)
   if (games.length === 0) return []
   const sports = [...new Set(games.map((g) => g.info.sport))]
@@ -189,7 +189,6 @@ export function playerBadges(world: World, userId: string, potmWins = 0): Badge[
     const best = Math.max(0, ...games.filter((g) => HATTRICK_SPORTS.includes(g.info.sport)).map((g) => g.entry.stats.goals ?? 0))
     out.push(badge('p-hattrick', 'Erster Hattrick', '3 Tore in einem Spiel', 'heart', best, 3))
   }
-  out.push(badge('p-potm', 'Spieler des Spiels', 'Von den Teamkollegen gewählt', 'hands', potmWins, 1))
   return out
 }
 
