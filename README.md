@@ -201,11 +201,14 @@ Datenbankänderungen; idempotent, nach `build-spec.sql` ausführen):
   Tor bis 100, erster Hattrick).
 - **Crew** (Profil → Crew): Anfragen und Ranglisten Gespielt, Tore/Punkte,
   Zugeschaut.
+- **Tab «Sammlung»**: der Groundhopping-Pass mit Zahlen, nächsten Zielen,
+  Kantonskarte, Sportarten, einem Stempel pro besuchter Halle und den
+  Fan-Abzeichen. Bei Freunden steht die Sammlung im Profil.
 - **Saison-Rückblick** `/rueckblick/2026-27` als Bild hochkant oder quadratisch.
 - **Team per Name**, Eishockey (Tore, Assists, Strafminuten, +/−, Paraden),
   **Anderes Spiel** (Freundschaftsspiel, Cup, Turnier, Plauschspiel),
   **Turniertage** (Tabs im Bericht, eine Karte im Feed), **Treffpunkt
-  beitreten**, drei Tabs mit Plus in der Mitte, **Suche** mit Freundschaftsanfragen, Profilfoto
+  beitreten**, vier Tabs mit Plus in der Mitte, **Suche** mit Freundschaftsanfragen, Profilfoto
   nach der Anmeldung, Wappen auf Karten und Teilen-Bildern.
 - **Übersetzung**: `src/i18n/de.json` und `t('schlüssel')`; Sprache aus
   `profiles.lang`. Bisher sind Navigation, Titel und die neuen Bereiche

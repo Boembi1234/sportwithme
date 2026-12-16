@@ -1,13 +1,14 @@
 import { t } from '../i18n'
-import { CalendarBlank, House, Plus, UserCircle, type Icon } from '@phosphor-icons/react'
+import { CalendarBlank, House, Plus, Stamp, UserCircle, type Icon } from '@phosphor-icons/react'
 
-export type TabId = 'crew' | 'fanzone' | 'profil'
+export type TabId = 'crew' | 'fanzone' | 'sammlung' | 'profil'
 
 const LEFT: { id: TabId; label: string; icon: Icon }[] = [
   { id: 'crew', label: t('tab.home'), icon: House },
   { id: 'fanzone', label: t('tab.games'), icon: CalendarBlank },
 ]
 const RIGHT: { id: TabId; label: string; icon: Icon }[] = [
+  { id: 'sammlung', label: t('tab.collection'), icon: Stamp },
   { id: 'profil', label: t('tab.profile'), icon: UserCircle },
 ]
 

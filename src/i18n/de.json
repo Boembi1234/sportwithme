@@ -30,5 +30,7 @@
   "match.joinMeetup": "{name} Treffpunkt beitreten",
   "recap.share": "Rückblick teilen",
   "common.later": "Später",
-  "common.back": "Zurück"
+  "common.back": "Zurück",
+  "tab.collection": "Sammlung",
+  "collection.title": "Sammlung"
 }

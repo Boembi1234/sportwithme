@@ -40,7 +40,7 @@ export function badgesFor(world: World, userId: string): Badge[] {
   return [
     badge('first', 'Erster Stempel', 'Ein Spiel besucht', 'stamp', mine.checkIns.length, 1),
     badge('venues', 'Hallenrunde', '10 Hallen gesammelt', 'buildings', mine.collection.venues.size, 10),
-    badge('sports', 'Vier gewinnt', 'Alle vier Sportarten gesehen', 'medal', mine.collection.sports.size, 4),
+    badge('sports', 'Allrounder', 'Alle fünf Sportarten gesehen', 'medal', mine.collection.sports.size, 5),
     badge('cantons', 'Grenzgänger', 'Spiele in 3 Kantonen besucht', 'map', mine.collection.cantons.size, 3),
     badge('regular', 'Stammgast', '3 Spiele in derselben Halle', 'heart', max(visitsPerVenue.values()), 3),
     badge('support', 'Fanblock', '5 Spiele von Freunden besucht', 'hands', friendMatches, 5),

@@ -1,23 +1,20 @@
-import { Binoculars, CaretRight, Fire, TShirt } from '@phosphor-icons/react'
+import { CaretRight, Fire, TShirt } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
-import { badgesFor } from '../domain/badges'
 import { now } from '../domain/clock'
-import { formatDateShort, formatDayMonthNumeric } from '../domain/dates'
+import { formatDateShort } from '../domain/dates'
 import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, teamRecords, together, totalsOf } from '../domain/player'
 import { recapReady } from '../domain/recap'
 import { Chip } from './Chip'
 import { REPORT_STATS } from '../domain/reports'
-import { POINTS } from '../domain/scoring'
 import { SPORT_LABEL, type Sport, type User } from '../domain/types'
 import type { World } from '../domain/world'
 import { Avatar } from './Avatar'
 import { BadgeGrid } from './BadgeGrid'
+import { Collection } from './Collection'
 import { SportIcon } from './SportIcon'
 import { Stat } from './Stat'
-import { SwissMap } from './SwissMap'
 import { TeamBadge } from './TeamBadge'
 
-const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
 const HISTORY = 6
 
 const OUTCOME = {
@@ -54,9 +51,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
   const records = useMemo(() => teamRecords(world, user.id), [world, user.id])
   const games = useMemo(() => playedGames(world, user.id), [world, user.id])
   const shared = useMemo(() => (isMe ? [] : together(world, user.id)), [world, user.id, isMe])
-  const standing = world.standings.get(user.id)
   const [all, setAll] = useState(false)
-  const fanBadges = badgesFor(world, user.id)
   const ownBadges = playerBadges(world, user.id)
   const streak = playerStreak(world, user.id, now())
   const seasons = useMemo(() => bySeason(games), [games])
@@ -289,87 +284,21 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onO
         </section>
       )}
 
-      {/* Sammlung: was man als Fan zusammenträgt */}
-      <section className="mt-8">
-        <h3 className="t-title px-4">Sammlung</h3>
-        <p className="t-meta mt-1 px-4 text-ink-2">
-          Als Fan sammelst du Hallen, Ligen und Kantone. Jedes besuchte Spiel bringt {POINTS.visit} Punkte, Neues mehr: Halle +{POINTS.newVenue}, Liga +{POINTS.newLeague}, Kanton +{POINTS.newCanton}, Sportart +{POINTS.newSport}.
-        </p>
-        <p className="t-body-strong mt-4 flex items-center gap-2 px-4">
-          <Binoculars size={20} aria-hidden />
-          Zugeschaut
-        </p>
-        <dl className="mt-2 flex gap-4 px-4">
-          <Stat label="Spiele" value={standing?.checkIns.length ?? 0} />
-          <Stat label="Hallen" value={standing?.collection.venues.size ?? 0} />
-          <Stat label="Kantone" value={standing?.collection.cantons.size ?? 0} />
-          <Stat label="Punkte" value={standing?.points ?? 0} />
-        </dl>
-        <div className="mt-4 px-4">
-          <SwissMap unlocked={standing?.collection.cantons ?? new Set()} />
-        </div>
-        <ul className="mt-4 flex gap-3 px-4" aria-label="Sportarten">
-          {SPORTS.map((sport) => {
-            const have = standing?.collection.sports.has(sport) ?? false
-            return (
-              <li key={sport} className="w-18">
-                <span
-                  className={[
-                    'grid size-12 place-items-center rounded-full',
-                    have ? 'border-2 border-accent text-accent-pressed' : 'border border-dashed border-ink-3 text-ink-3',
-                  ].join(' ')}
-                >
-                  <SportIcon sport={sport} size={22} aria-hidden />
-                </span>
-                <span className={['t-caption mt-1 block', have ? 'text-ink' : 'text-ink-2'].join(' ')}>{SPORT_LABEL[sport]}</span>
-              </li>
-            )
-          })}
-        </ul>
-        {(standing?.checkIns.length ?? 0) > 0 && (
-          <ul className="no-scrollbar mt-4 flex gap-3 overflow-x-auto px-4" aria-label="Zuletzt besucht">
-            {[...(standing?.checkIns ?? [])]
-              .sort((a, b) => b.checkIn.at.localeCompare(a.checkIn.at))
-              .slice(0, 10)
-              .map(({ checkIn }) => {
-                const info = world.matchById.get(checkIn.matchId)!
-                return (
-                  <li key={checkIn.matchId} className="w-20 shrink-0">
-                    <button type="button" onClick={() => onOpenMatch(info.match.id)} className="block w-full text-left">
-                      <span className="t-caption tabular grid size-14 -rotate-8 place-items-center rounded-full border-2 border-accent font-semibold text-accent-pressed">
-                        {formatDayMonthNumeric(new Date(checkIn.at))}
-                      </span>
-                      <span className="t-caption mt-2 line-clamp-2">{info.venue.name}</span>
-                    </button>
-                  </li>
-                )
-              })}
-          </ul>
-        )}
-      </section>
+      {/* Sammlung als Fan: bei mir im eigenen Tab, bei Freunden hier */}
+      {!isMe && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
 
-      {/* Abzeichen: Spieler und Fan getrennt */}
-      <section className="mt-8">
-        <h3 className="t-title px-4">Abzeichen</h3>
-        {ownBadges.length > 0 && (
-          <>
-            <p className="t-meta-strong mt-3 flex items-center gap-2 px-4">
-              <TShirt size={16} aria-hidden />
-              Spieler
-            </p>
-            <div className="mt-3">
-              <BadgeGrid badges={ownBadges} />
-            </div>
-          </>
-        )}
-        <p className="t-meta-strong mt-4 flex items-center gap-2 px-4">
-          <Binoculars size={16} aria-hidden />
-          Fan, {plural(fanBadges.filter((b) => b.earned).length, 'Abzeichen', 'Abzeichen')} von {fanBadges.length}
-        </p>
-        <div className="mt-3">
-          <BadgeGrid badges={fanBadges} />
-        </div>
-      </section>
+      {/* Abzeichen als Spieler; die Fan-Abzeichen stehen in der Sammlung */}
+      {ownBadges.length > 0 && (
+        <section className="mt-8">
+          <h3 className="t-title flex items-center gap-2 px-4">
+            <TShirt size={20} aria-hidden />
+            Abzeichen als Spieler
+          </h3>
+          <div className="mt-3">
+            <BadgeGrid badges={ownBadges} />
+          </div>
+        </section>
+      )}
     </div>
   )
 }
