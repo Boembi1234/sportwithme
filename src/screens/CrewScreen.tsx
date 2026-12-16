@@ -714,9 +714,13 @@ function LiveCard({
   const cheered = star ? info.myCheers.has(star.id) : false;
   const cheers = star ? (info.cheers.get(star.id) ?? 0) : 0;
   const going = info.iGo || info.iCheckedIn;
+  // Wer selbst spielt, kommt nicht als Fan
+  const iPlay = info.iPlay || info.ownMatch || playing.some((u) => u.id === me.id);
+  const verb =
+    playing.length > 1 ? "spielen" : playing[0]?.id === me.id ? "spielst" : "spielt";
   const line = [
     playing.length
-      ? `${join(playing.map((u) => (u.id === me.id ? "Du" : firstName(u))))} ${playing.length === 1 && playing[0].id !== me.id ? "spielt" : "spielen"}`
+      ? `${join(playing.map((u) => (u.id === me.id ? "Du" : firstName(u))))} ${verb}`
       : "",
     watching.length
       ? `${join(watching.map(firstName))} ${watching.length === 1 ? "schaut zu" : "schauen zu"}`
@@ -752,7 +756,9 @@ function LiveCard({
           <span className="truncate">{info.venue.name}</span>
         </span>
       </button>
+      {(!iPlay || star) && (
       <div className="flex gap-2 px-3 pb-3">
+        {!iPlay && (
         <button
           type="button"
           aria-pressed={going}
@@ -766,6 +772,7 @@ function LiveCard({
           {going && <Check size={16} weight="bold" aria-hidden />}
           {info.iCheckedIn ? "Du bist dort" : going ? "Du kommst" : "Ich komme"}
         </button>
+        )}
         {star && (
           <button
             type="button"
@@ -782,6 +789,7 @@ function LiveCard({
           </button>
         )}
       </div>
+      )}
     </li>
   );
 }
