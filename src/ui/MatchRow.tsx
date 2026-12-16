@@ -50,6 +50,7 @@ interface MatchRowProps {
 /** Spielplan-Zeile: Zeit links, Heim über Gast, Halle und Liga darunter. */
 export function MatchRow({ info, hideVenue = false, detailed = false, bonuses = false, showDate = false, onSelect }: MatchRowProps) {
   const people = matchPeople(info)
+  // Ausgeschrieben nur für Screenreader: sichtbar sind die Avatare
   const sentence = detailed ? friendsSentence(info) : ''
   const Tag = onSelect ? 'button' : 'div'
 
@@ -73,7 +74,7 @@ export function MatchRow({ info, hideVenue = false, detailed = false, bonuses = 
           {showDate && `${formatDateShort(info.start)}, `}
           {hideVenue ? info.league.name : `${info.venue.name}, ${info.league.name}`}
         </span>
-        {sentence && <span className="t-meta mt-1 block text-ink">{sentence}</span>}
+        {sentence && <span className="sr-only">{sentence}</span>}
         {bonuses && (info.fresh.sport || info.fresh.league) && (
           <span className="mt-2 flex flex-wrap gap-2">
             {info.fresh.sport && <BonusTag label="Neue Sportart" points={POINTS.newSport} />}
