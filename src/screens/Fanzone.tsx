@@ -16,7 +16,8 @@ import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Chip } from "../ui/Chip";
 import { ProfileButton } from "../ui/ProfileButton";
-import { MatchRow } from "../ui/MatchRow";
+import { MatchCard } from "../ui/MatchCard";
+import { previewScore } from "../domain/world";
 import { DayHeading } from "../ui/Screen";
 import { SportIcon } from "../ui/SportIcon";
 import { PlanCard } from "./Plan";
@@ -135,9 +136,10 @@ function useHere() {
 
 /** Liste der Fanzone: oben wählen (Freunde oder Nähe, Sportart, Tag), darunter die Spiele */
 export function FanzoneList() {
-  const { world } = useAppData();
+  const { world, setGoing } = useAppData();
   const { openMatch } = useUi();
   const { who, sport, day, days, today } = useFanzoneFilter();
+  const at = now();
   const here = useHere();
   const km = (info: MatchInfo) => metres(here, info.venue) / 1000;
 
@@ -156,6 +158,23 @@ export function FanzoneList() {
   const nearList = pool
     .filter((i) => i.day === day && km(i) <= NEAR_KM)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
+  // Aufmacher: das lohnendste Spiel, Punkte plus Freunde, noch nicht vorbei
+  const candidates = (
+    who === "freunde" ? pool.filter(isFriends) : nearList
+  ).filter((i) => i.start > at);
+  const worth = (i: MatchInfo) =>
+    previewScore(world, i).total +
+    10 * (i.friendsPlaying.length + i.friendsGoing.length);
+  const hero = [...candidates].sort((a, b) => worth(b) - worth(a))[0];
+  const card = (info: MatchInfo, aside?: string) => (
+    <MatchCard
+      key={info.match.id}
+      world={world}
+      info={info}
+      aside={aside}
+      onOpen={() => openMatch(info.match.id)}
+    />
+  );
   const friendGroups = useMemo(() => {
     const groups = new Map<string, MatchInfo[]>();
     for (const info of pool.filter(isFriends)) {
@@ -167,6 +186,20 @@ export function FanzoneList() {
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+      {hero && (
+        <>
+          <h2 className="t-title mt-4 px-4">Für dich</h2>
+          <div className="mt-2">
+            <MatchCard
+              hero
+              world={world}
+              info={hero}
+              onOpen={() => openMatch(hero.match.id)}
+              onGo={() => setGoing(hero.match.id, !hero.iGo)}
+            />
+          </div>
+        </>
+      )}
       {who === "freunde" ? (
         <>
           {plans.length > 0 && (
@@ -192,14 +225,7 @@ export function FanzoneList() {
                 <DayHeading>
                   {formatDayHeading(list[0].start, today)}
                 </DayHeading>
-                {list.map((info) => (
-                  <MatchRow
-                    key={info.match.id}
-                    info={info}
-                    detailed
-                    onSelect={() => openMatch(info.match.id)}
-                  />
-                ))}
+                {list.filter((i) => i !== hero).map((info) => card(info))}
               </section>
             ))
           )}
@@ -211,19 +237,11 @@ export function FanzoneList() {
         </p>
       ) : (
         <div className="mt-1">
-          {nearList.map((info) => (
-            <div key={info.match.id} className="relative">
-              <MatchRow
-                info={info}
-                detailed
-                bonuses
-                onSelect={() => openMatch(info.match.id)}
-              />
-              <span className="t-caption tabular pointer-events-none absolute bottom-3 right-4 text-ink-2">
-                {km(info) < 1 ? "<1" : Math.round(km(info))} km
-              </span>
-            </div>
-          ))}
+          {nearList
+            .filter((i) => i !== hero)
+            .map((info) =>
+              card(info, `${km(info) < 1 ? "<1" : Math.round(km(info))} km`),
+            )}
         </div>
       )}
       <div className="h-8" />
