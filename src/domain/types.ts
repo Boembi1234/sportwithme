@@ -79,6 +79,17 @@ export interface CheckIn {
   userId: string
   matchId: string
   at: string
+  /** Was ich als Fan dazu schreibe */
+  note?: string
+  /** Foto vom Stadion oder Selfie: Adresse des Bilds oder Data-URL */
+  photo?: string
+}
+
+/** Was zu einem Check-in gepostet wird */
+export interface CheckInPost {
+  note?: string
+  /** Bestehende Bildadresse behalten, neue Data-URL hochladen, ohne Angabe kein Foto */
+  photo?: string
 }
 
 /** Was eine Spielerin oder ein Spieler nach dem eigenen Spiel festhält */

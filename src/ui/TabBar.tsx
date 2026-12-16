@@ -1,37 +1,46 @@
-import { Binoculars, TShirt, UserCircle, UsersThree, type Icon } from '@phosphor-icons/react'
+import { Binoculars, Plus, UserCircle, UsersThree, type Icon } from '@phosphor-icons/react'
 
-export type TabId = 'crew' | 'fanzone' | 'team' | 'profil'
+export type TabId = 'crew' | 'fanzone' | 'profil'
 
-const TABS: { id: TabId; label: string; icon: Icon }[] = [
+const LEFT: { id: TabId; label: string; icon: Icon }[] = [
   { id: 'crew', label: 'Crew', icon: UsersThree },
   { id: 'fanzone', label: 'Fanzone', icon: Binoculars },
-  { id: 'team', label: 'Team', icon: TShirt },
-  { id: 'profil', label: 'Profil', icon: UserCircle },
 ]
+const RIGHT: { id: TabId; label: string; icon: Icon }[] = [{ id: 'profil', label: 'Profil', icon: UserCircle }]
 
-export function TabBar({ active, onChange }: { active: TabId; onChange(tab: TabId): void }) {
+export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(tab: TabId): void; onPost(): void }) {
+  const tab = ({ id, label, icon: IconComponent }: (typeof LEFT)[number]) => {
+    const current = id === active
+    return (
+      <li key={id} className="flex-1">
+        <button
+          type="button"
+          aria-current={current ? 'page' : undefined}
+          onClick={() => onChange(id)}
+          className={['t-caption flex h-full w-full flex-col items-center justify-center gap-1', current ? 'text-ink' : 'text-ink-2'].join(' ')}
+        >
+          <IconComponent size={24} weight={current ? 'fill' : 'regular'} aria-hidden />
+          {label}
+        </button>
+      </li>
+    )
+  }
   return (
     <nav aria-label="Hauptnavigation" className="shrink-0 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
       <ul className="flex h-14">
-        {TABS.map(({ id, label, icon: IconComponent }) => {
-          const current = id === active
-          return (
-            <li key={id} className="flex-1">
-              <button
-                type="button"
-                aria-current={current ? 'page' : undefined}
-                onClick={() => onChange(id)}
-                className={[
-                  't-caption flex h-full w-full flex-col items-center justify-center gap-1',
-                  current ? 'text-ink' : 'text-ink-2',
-                ].join(' ')}
-              >
-                <IconComponent size={24} weight={current ? 'fill' : 'regular'} aria-hidden />
-                {label}
-              </button>
-            </li>
-          )
-        })}
+        {LEFT.map(tab)}
+        <li className="flex flex-1 items-center justify-center">
+          {/* Das Plus ist die Hauptaktion: posten als Fan oder als Spieler */}
+          <button
+            type="button"
+            aria-label="Posten"
+            onClick={onPost}
+            className="grid size-12 place-items-center rounded-full bg-accent text-paper active:bg-accent-pressed"
+          >
+            <Plus size={28} weight="bold" aria-hidden />
+          </button>
+        </li>
+        {RIGHT.map(tab)}
       </ul>
     </nav>
   )

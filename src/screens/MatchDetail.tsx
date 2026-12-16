@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarBlank, Check, Export, MapPin } from '@phosphor-icons/react'
+import { CalendarBlank, Camera, Check, Export, MapPin } from '@phosphor-icons/react'
 import { now } from '../domain/clock'
 import { isOver } from '../domain/reports'
 import { CANTON_NAME } from '../domain/cantons'
@@ -203,7 +203,7 @@ function Content({ info, justCheckedIn }: { info: MatchInfo; justCheckedIn: bool
 
 export function MatchDetail() {
   const { world, setGoing, checkIn } = useAppData()
-  const { matchId, closeMatch, openReport, openShare, simulateLocation, setSimulateLocation } = useUi()
+  const { matchId, closeMatch, openReport, openShare, openPost, simulateLocation, setSimulateLocation } = useUi()
   const current = matchId ? (world.matchById.get(matchId) ?? null) : null
 
   // Inhalt bleibt während der Ausblendung stehen
@@ -229,9 +229,14 @@ export function MatchDetail() {
     )
   } else if (!over && info.iCheckedIn) {
     footer = (
-      <Button variant="selected" aria-disabled className="cursor-default" icon={<Check size={20} weight="bold" aria-hidden />}>
-        Eingecheckt
-      </Button>
+      <div className="flex gap-2">
+        <Button variant="selected" aria-disabled className="cursor-default" icon={<Check size={20} weight="bold" aria-hidden />}>
+          Eingecheckt
+        </Button>
+        <Button variant="primary" icon={<Camera size={20} aria-hidden />} onClick={() => openPost(info.match.id)}>
+          Posten
+        </Button>
+      </div>
     )
   } else if (!over && !info.ownMatch) {
     footer = (

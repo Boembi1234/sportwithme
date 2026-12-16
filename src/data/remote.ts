@@ -14,6 +14,7 @@ import type {
   User,
   Venue,
   Meetup,
+  CheckInPost,
 } from '../domain/types'
 import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
 
@@ -106,17 +107,38 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getCheckIns() {
-    return rows(await this.db.from('check_ins').select('user_id, match_id, at')).map(
-      (c): CheckIn => ({ userId: c.user_id, matchId: c.match_id, at: new Date(c.at).toISOString() }),
+    const list = rows(await this.db.from('check_ins').select('user_id, match_id, at, note, photo_path'))
+    const urls = await this.signedPhotos(list.flatMap((c) => (c.photo_path ? [c.photo_path as string] : [])))
+    return list.map(
+      (c): CheckIn => ({
+        userId: c.user_id,
+        matchId: c.match_id,
+        at: new Date(c.at).toISOString(),
+        note: c.note ?? undefined,
+        photo: urls.get(c.photo_path),
+      }),
     )
+  }
+
+  /** Fotos liegen privat; die Adressen gelten eine Stunde */
+  private async signedPhotos(paths: string[]) {
+    const signed = paths.length ? ((await this.db.storage.from(PHOTOS).createSignedUrls(paths, 3600)).data ?? []) : []
+    return new Map(signed.flatMap((s) => (s.path && s.signedUrl ? [[s.path, s.signedUrl] as const] : [])))
+  }
+
+  /** Neues Foto hochladen, bestehendes behalten oder entfernen; liefert den Pfad */
+  private async storePhoto(path: string, photo: string | undefined) {
+    if (photo?.startsWith('data:')) {
+      const { error } = await this.db.storage.from(PHOTOS).upload(path, await dataUrlToBlob(photo), { contentType: 'image/jpeg', upsert: true })
+      if (error) throw error
+    } else if (!photo) await this.db.storage.from(PHOTOS).remove([path])
+    return photo ? path : null
   }
 
   async getReports() {
     const list = rows(await this.db.from('reports').select('*'))
     // Fotos liegen privat; die Adressen gelten eine Stunde
-    const paths = list.flatMap((r) => (r.photo_path ? [r.photo_path as string] : []))
-    const signed = paths.length ? ((await this.db.storage.from(PHOTOS).createSignedUrls(paths, 3600)).data ?? []) : []
-    const urls = new Map(signed.flatMap((s) => (s.path && s.signedUrl ? [[s.path, s.signedUrl] as const] : [])))
+    const urls = await this.signedPhotos(list.flatMap((r) => (r.photo_path ? [r.photo_path as string] : [])))
     return list.map(
       (r): MatchReport => ({
         userId: r.user_id,
@@ -152,17 +174,18 @@ export class RemoteDataSource implements DataSource {
     return this.getAttendances()
   }
 
-  async checkIn(matchId: string, at: Date) {
+  async checkIn(matchId: string, at: Date, post?: CheckInPost) {
     rows(await this.db.from('check_ins').upsert({ user_id: this.me, match_id: matchId, at: at.toISOString() }, { ignoreDuplicates: true }))
+    if (post) {
+      const photo_path = await this.storePhoto(`${this.me}/fan-${matchId}.jpg`, post.photo)
+      rows(await this.db.from('check_ins').update({ note: post.note?.trim() || null, photo_path }).eq('user_id', this.me).eq('match_id', matchId))
+    }
     return this.getCheckIns()
   }
 
   async saveReport(matchId: string, input: ReportInput, at: Date) {
     const path = `${this.me}/${matchId}.jpg`
-    if (input.photo?.startsWith('data:')) {
-      const { error } = await this.db.storage.from(PHOTOS).upload(path, await dataUrlToBlob(input.photo), { contentType: 'image/jpeg', upsert: true })
-      if (error) throw error
-    } else if (!input.photo) await this.db.storage.from(PHOTOS).remove([path])
+    await this.storePhoto(path, input.photo)
     rows(
       await this.db.from('reports').upsert({
         user_id: this.me,

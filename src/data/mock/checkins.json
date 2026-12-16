@@ -237,7 +237,8 @@
  },
  {
   "userId": "tim",
-  "matchId": "p1-10"
+  "matchId": "p1-10",
+  "note": "Mit der ganzen Familie da, Wurst war top."
  },
  {
   "userId": "luca",
@@ -249,14 +250,17 @@
  },
  {
   "userId": "nina",
-  "matchId": "p1-22"
+  "matchId": "p1-22",
+  "note": "Kalt, aber jeder Treffer hat sich gelohnt."
  },
  {
   "userId": "sara",
-  "matchId": "p1-01"
+  "matchId": "p1-01",
+  "note": "Erstes Mal in dieser Halle, super Stimmung."
  },
  {
   "userId": "luca",
-  "matchId": "p1-03"
+  "matchId": "p1-03",
+  "note": "Hexenkessel, ausverkauft. Gänsehaut beim Einlaufen."
  }
 ]

@@ -1,4 +1,4 @@
-import type { Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
@@ -33,7 +33,7 @@ interface StoredState {
   /** Montag der Woche, auf die sich die Spiel-IDs beziehen */
   anchor: string
   goingMatchIds: string[]
-  checkIns: { matchId: string; at: string }[]
+  checkIns: { matchId: string; at: string; note?: string; photo?: string }[]
   /** Freunde, die in der Demo zusammen mit mir eingecheckt haben */
   friendCheckIns?: CheckIn[]
   /** Meine Spielberichte */
@@ -305,7 +305,7 @@ export class LocalDataSource implements DataSource {
   }
 
   async getCheckIns(): Promise<CheckIn[]> {
-    const friends = (checkinsJson as Attendance[])
+    const friends = (checkinsJson as (Attendance & { note?: string })[])
       .filter((c) => c.userId !== ME)
       .map((c) => ({ ...c, at: this.startById.get(c.matchId)! }))
     const state = this.load()
@@ -409,7 +409,14 @@ export class LocalDataSource implements DataSource {
     return this.getAttendances()
   }
 
-  async checkIn(matchId: string, at: Date) {
+  async checkIn(matchId: string, at: Date, post?: CheckInPost) {
+    if (post) {
+      const state = this.load()
+      if (!state.checkIns.some((c) => c.matchId === matchId)) await this.checkIn(matchId, at)
+      const next = this.load()
+      this.save({ ...next, checkIns: next.checkIns.map((c) => (c.matchId === matchId ? { ...c, note: post.note, photo: post.photo } : c)) })
+      return this.getCheckIns()
+    }
     const state = this.load()
     if (!state.checkIns.some((c) => c.matchId === matchId)) {
       // Ohne Backend checkt niemand sonst ein. Für die Demo gelten Freunde

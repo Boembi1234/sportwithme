@@ -11,6 +11,10 @@ interface Ui {
   closeReport(): void
   /** Spiel, das gerade geteilt wird */
   shareMatchId: string | null
+  /** Posten-Sheet; mit Spiel direkt beim Post zu diesem Spiel */
+  post: { matchId: string | null } | null
+  openPost(matchId?: string): void
+  closePost(): void
   /** Abmachen-Sheet zu einem Spiel */
   planMatchId: string | null
   openPlan(matchId: string): void
@@ -98,6 +102,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const [shareMatchId, setShareMatchId] = useState<string | null>(null)
+  const [post, setPost] = useState<{ matchId: string | null } | null>(null)
+  const openPost = useCallback((matchId?: string) => setPost({ matchId: matchId ?? null }), [])
+  const closePost = useCallback(() => setPost(null), [])
   const [planMatchId, setPlanMatchId] = useState<string | null>(null)
   const openPlan = useCallback((id: string) => setPlanMatchId(id), [])
   const closePlan = useCallback(() => setPlanMatchId(null), [])
@@ -168,6 +175,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       openReport,
       closeReport,
       shareMatchId,
+      post,
+      openPost,
+      closePost,
       planMatchId,
       openPlan,
       closePlan,
@@ -190,7 +200,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

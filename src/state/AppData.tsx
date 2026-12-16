@@ -1,14 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dataSource } from '../data'
 import type { FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from '../data/source'
-import type { Team, Venue } from '../domain/types'
+import type { Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
 interface AppData {
   world: World
   setGoing(matchId: string, going: boolean): Promise<void>
-  checkIn(matchId: string): Promise<void>
+  checkIn(matchId: string, post?: CheckInPost): Promise<void>
   /** Meinen Spielbericht anlegen oder ersetzen */
   saveReport(matchId: string, input: ReportInput): Promise<void>
   setApplause(matchId: string, on: boolean): Promise<void>
@@ -65,8 +65,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, attendances } : prev))
   }, [])
 
-  const checkIn = useCallback(async (matchId: string) => {
-    const checkIns = await dataSource.checkIn(matchId, now())
+  const checkIn = useCallback(async (matchId: string, post?: CheckInPost) => {
+    const checkIns = await dataSource.checkIn(matchId, now(), post)
     setRaw((prev) => (prev ? { ...prev, checkIns } : prev))
   }, [])
 

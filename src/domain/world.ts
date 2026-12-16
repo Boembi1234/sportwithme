@@ -92,6 +92,8 @@ export interface CheckInItem {
   at: Date
   /** Andere aus dem Freundeskreis am selben Spiel */
   companions: User[]
+  note?: string
+  photo?: string
 }
 
 /**
@@ -324,6 +326,8 @@ export function buildWorld(raw: RawData): World {
           info,
           score,
           at: new Date(checkIn.at),
+          note: checkIn.note,
+          photo: checkIn.photo,
           companions: raw.users.filter(
             (u) => u.id !== standing.user.id && (checkInsByMatch.get(info.match.id) ?? []).some((c) => c.userId === u.id),
           ),

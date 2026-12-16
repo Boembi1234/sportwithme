@@ -333,3 +333,11 @@ create policy "Eigene Abmachung ändern" on public.meetups for update to authent
   using (from_user_id = (select auth.uid())) with check (from_user_id = (select auth.uid()));
 grant select, insert, update on public.meetups to authenticated;
 create index if not exists meetups_match on public.meetups (match_id);
+
+-- Fan-Posts: Foto und Notiz zum Check-in, sichtbar wie der Check-in selbst
+alter table public.check_ins add column if not exists note text check (char_length(note) <= 140);
+alter table public.check_ins add column if not exists photo_path text;
+drop policy if exists "Eigenen Check-in ergänzen" on public.check_ins;
+create policy "Eigenen Check-in ergänzen" on public.check_ins for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant update (note, photo_path) on public.check_ins to authenticated;

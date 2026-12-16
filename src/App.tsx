@@ -4,21 +4,21 @@ import { FriendSheet, FriendsSheet } from './screens/Friends'
 import { MapScreen } from './screens/MapScreen'
 import { MatchDetail } from './screens/MatchDetail'
 import { Fanzone } from './screens/Fanzone'
-import { TeamScreen } from './screens/TeamScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
 import { PlanSheet } from './screens/Plan'
+import { PostSheet } from './screens/Post'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { AppDataProvider } from './state/AppData'
-import { UiProvider } from './state/Ui'
+import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
 
-const TABS: TabId[] = ['crew', 'fanzone', 'team', 'profil']
+const TABS: TabId[] = ['crew', 'fanzone', 'profil']
 
 // Frühere Tabs führen in die Fanzone
-const OLD: Record<string, [TabId, 'liste' | 'karte']> = { karte: ['fanzone', 'karte'], spiele: ['fanzone', 'liste'] }
+const OLD: Record<string, [TabId, 'liste' | 'karte']> = { karte: ['fanzone', 'karte'], spiele: ['fanzone', 'liste'], team: ['profil', 'liste'] }
 
 function readTab(): TabId {
   const raw = window.location.hash.replace('#/', '')
@@ -26,6 +26,12 @@ function readTab(): TabId {
   const id = raw as TabId
   // Die Crew ist der Startscreen; «feed» hiess der Tab früher
   return TABS.includes(id) ? id : 'crew'
+}
+
+/** Tab-Leiste; das Plus braucht den Ui-Zustand und steht deshalb im Provider */
+function PostButtonBar({ tab, onChange }: { tab: TabId; onChange(tab: TabId): void }) {
+  const { openPost } = useUi()
+  return <TabBar active={tab} onChange={onChange} onPost={() => openPost()} />
 }
 
 export default function App() {
@@ -52,15 +58,15 @@ export default function App() {
           <div className={tab === 'fanzone' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
             <Fanzone view={fanView} onView={setFanView} map={<MapScreen />} />
           </div>
-          {tab === 'team' && <TeamScreen />}
           {tab === 'crew' && <CrewScreen />}
           {tab === 'profil' && <ProfileScreen />}
-          <TabBar active={tab} onChange={changeTab} />
+          <PostButtonBar tab={tab} onChange={changeTab} />
           <TeamFlow />
           <MatchDetail />
           <ReportSheet />
           <ShareSheet />
           <PlanSheet />
+          <PostSheet />
           <FriendSheet />
           <FriendsSheet />
           <FriendLinkSheet />

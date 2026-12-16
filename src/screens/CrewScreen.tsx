@@ -4,7 +4,7 @@ import { now } from '../domain/clock'
 import { addDays, formatDateShort, formatDayHeading, formatTime, startOfDay } from '../domain/dates'
 import type { ScoreKey } from '../domain/scoring'
 import type { User } from '../domain/types'
-import { isOver, outcome, reportHighlights } from '../domain/reports'
+import { isOver, outcome, pendingReport, reportHighlights } from '../domain/reports'
 import type { CheckInItem, MatchInfo, ReportItem } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -86,6 +86,16 @@ function Post({ item, me, onOpen }: { item: CheckInItem; me: User; onOpen(): voi
             <span className={['t-title tabular', isMe ? 'text-accent' : ''].join(' ')}>+{score.total}</span>
           )}
         </span>
+
+        {item.note && <span className="t-body mt-3 block">{item.note}</span>}
+        {item.photo && (
+          <img
+            src={item.photo}
+            alt={`Foto von ${isMe ? 'dir' : firstName(item.user)} bei ${info.home.name} gegen ${info.away.name}`}
+            loading="lazy"
+            className="-mx-4 mt-3 block aspect-[4/3] w-[calc(100%+32px)] max-w-none bg-surface object-cover"
+          />
+        )}
 
         <span className="flex items-center gap-4">
           <span className="min-w-0 flex-1">
@@ -216,10 +226,11 @@ function Heading({ children }: { children: string }) {
 /** Startscreen: wer aus der Crew gerade wo ist, was ansteht und was passiert ist */
 export function CrewScreen() {
   const { world, setApplause, answerTeamInvite } = useAppData()
-  const { openMatch, openShare, openFriend, openFriends } = useUi()
+  const { openMatch, openReport, openShare, openFriend, openFriends } = useUi()
   const [teamId, setTeamId] = useState<string | null>(null)
   const [allWeek, setAllWeek] = useState(false)
   const at = now()
+  const pending = pendingReport(world, at)
   const teamInvites = world.teamInvites.flatMap((invite) => {
     if (invite.toUserId !== world.me.id || invite.status !== 'open') return []
     const team = world.teams.find((t) => t.id === invite.teamId)
@@ -336,6 +347,17 @@ export function CrewScreen() {
           </div>
         </div>
       ))}
+      {pending && (
+        <div className="mt-3 border-b border-line px-4 pb-4">
+          <p className="t-body-strong">Dein Spiel ist vorbei</p>
+          <p className="t-meta text-ink-2">
+            {pending.home.name} gegen {pending.away.name}, {formatDateShort(pending.start)}
+          </p>
+          <Button variant="secondary" className="mt-3" onClick={() => openReport(pending.match.id)}>
+            Spielbericht schreiben
+          </Button>
+        </div>
+      )}
       {world.plans
         .filter((plan) => plan.mine === 'open')
         .map((plan) => (
