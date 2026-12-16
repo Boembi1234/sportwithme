@@ -2,12 +2,12 @@ import { formatDateLong, formatDayMonthNumeric, formatTime } from '../domain/dat
 import { outcome, REPORT_STATS } from '../domain/reports'
 import { SPORT_LABEL } from '../domain/types'
 import type { MatchInfo } from '../domain/world'
+import geo from '../data/geo/cantons.json'
 
 export type CardFormat = 'story' | 'square'
 
 const SIZE: Record<CardFormat, [number, number]> = { story: [1080, 1920], square: [1080, 1080] }
 const INK = '#000000'
-const INK_2 = '#62666D'
 const INK_3 = '#A3A7AD'
 const LINE = '#E6E7E9'
 const ACCENT = '#E4002B'
@@ -93,115 +93,229 @@ export interface CardOptions {
   over: boolean
   /** Adresse ohne Protokoll, wie sie auf der Grafik steht */
   link: string
+  /** Eigenes Foto vom Spiel; sonst zeigt die Grafik die Halle auf der Karte */
+  photo?: string
 }
 
-/** Zeichnet die Grafik zum Teilen. Weisser Grund, Teams gross, Stempel als Blickfang. */
-export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, link }: CardOptions) {
+const TONE = { win: '#0E9F4F', loss: ACCENT, draw: '#62666D', fan: '#D4246F', ink: INK } as const
+type Tone = keyof typeof TONE
+
+function hexAlpha(hex: string, alpha: number) {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error('Foto nicht geladen'))
+    img.src = src
+  })
+}
+
+/** Bild füllt die Fläche, wie `object-fit: cover` */
+function cover(ctx: Ctx, img: HTMLImageElement, W: number, H: number) {
+  const scale = Math.max(W / img.width, H / img.height)
+  const w = img.width * scale
+  const h = img.height * scale
+  ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h)
+}
+
+/** Schweizer Karte wie im Feed: Kanton der Halle hell, Halle als roter Punkt */
+function venueMap(ctx: Ctx, info: MatchInfo, W: number, H: number, pinY: number) {
+  const { minLon, maxLat, k, factor } = geo.projection
+  const px = (info.venue.lng - minLon) * k * factor
+  const py = (maxLat - info.venue.lat) * factor
+  const s = W / 130
+  // Ausschnitt um die Halle, an den Kartenrändern begrenzt
+  const vx = Math.min(Math.max(px - W / s / 2, 0), geo.width - W / s)
+  const vy = Math.min(Math.max(py - pinY / s, -40), geo.height - (H * 0.55) / s)
+  ctx.fillStyle = '#F3F4F5'
+  ctx.fillRect(0, 0, W, H)
+  ctx.save()
+  ctx.scale(s, s)
+  ctx.translate(-vx, -vy)
+  ctx.lineJoin = 'round'
+  for (const canton of geo.cantons) {
+    const path = new Path2D(canton.d)
+    ctx.fillStyle = canton.id === info.venue.canton ? '#FFFFFF' : LINE
+    ctx.fill(path)
+    ctx.strokeStyle = INK_3
+    ctx.lineWidth = 0.4
+    ctx.stroke(path)
+  }
+  ctx.fillStyle = hexAlpha(INK_3, 0.4)
+  for (const d of geo.lakes) ctx.fill(new Path2D(d))
+  ctx.restore()
+  const x = (px - vx) * s
+  const y = (py - vy) * s
+  ctx.fillStyle = hexAlpha(ACCENT, 0.2)
+  ctx.beginPath()
+  ctx.arc(x, y, 7 * s, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = ACCENT
+  ctx.strokeStyle = '#FFFFFF'
+  ctx.lineWidth = 0.8 * s
+  ctx.beginPath()
+  ctx.arc(x, y, 2.6 * s, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+}
+
+function pill(ctx: Ctx, text: string, x: number, y: number, size: number, bg: string, fg: string, align: 'left' | 'right' = 'left') {
+  font(ctx, 700, size)
+  const padX = size * 0.6
+  const w = ctx.measureText(text).width + 2 * padX
+  const h = size * 1.7
+  const left = align === 'left' ? x : x - w
+  ctx.fillStyle = bg
+  ctx.beginPath()
+  ctx.roundRect(left, y, w, h, h / 2)
+  ctx.fill()
+  ctx.fillStyle = fg
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'left'
+  ctx.fillText(text, left + padX, y + h / 2 + size * 0.04)
+  ctx.textBaseline = 'alphabetic'
+}
+
+/**
+ * Zeichnet die Grafik zum Teilen, im Stil der Feed-Karte: Halle auf der
+ * Karte oder eigenes Foto, farbiger Schleier nach Ausgang, Teams und
+ * Resultat in Weiss, Stempel und Punkte als Blickfang.
+ */
+export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, link, photo }: CardOptions) {
   const [W, H] = SIZE[format]
   canvas.width = W
   canvas.height = H
   await Promise.all([400, 600, 700].map((w) => document.fonts.load(`${w} 40px "Archivo Variable"`))).catch(() => undefined)
   const ctx = canvas.getContext('2d')!
   const story = format === 'story'
-  const P = 88
+  const P = 72
   const inner = W - 2 * P
 
-  ctx.fillStyle = '#FFFFFF'
-  ctx.fillRect(0, 0, W, H)
-  ctx.textBaseline = 'alphabetic'
-  ctx.textAlign = 'left'
+  // Bild: Foto oder Karte
+  const img = photo ? await loadImage(photo).catch(() => null) : null
+  if (img) cover(ctx, img, W, H)
+  else venueMap(ctx, info, W, H, story ? H * 0.3 : H * 0.3)
 
-  // Kopf
-  ctx.fillStyle = INK
-  font(ctx, 700, 44, true)
-  ctx.fillText('Sportwithme', P, P + 40)
-
-  let y = story ? 420 : 250
+  // Ausgang bestimmt die Farbe
   const ownTeamId = info.mePlayer ? (info.mePlayer.teamIds.includes(info.away.id) && !info.mePlayer.teamIds.includes(info.home.id) ? info.away.id : info.home.id) : null
   const result = over ? info.result : null
   const ended = result && ownTeamId ? outcome(info, ownTeamId) : null
+  const tone: Tone = ended ?? (ownTeamId && !over ? 'ink' : result && !ownTeamId ? 'fan' : ownTeamId ? 'draw' : 'fan')
+  const color = TONE[tone]
   const kicker = result
     ? ended
       ? { win: 'Sieg', loss: 'Niederlage', draw: 'Unentschieden' }[ended] + (result.note ? ` ${result.note}` : '')
-      : 'Schlussresultat'
-    : info.mePlayer
-      ? 'Komm an mein Spiel'
-      : 'Wer kommt mit?'
-  ctx.fillStyle = ACCENT
-  font(ctx, 700, 48)
-  ctx.fillText(kicker, P, y)
-  y += story ? 120 : 104
+      : info.iCheckedIn
+        ? 'Ich war dort'
+        : 'Schlussresultat'
+    : info.iCheckedIn
+      ? 'Ich bin hier'
+      : info.mePlayer
+        ? 'Komm an mein Spiel'
+        : 'Wer kommt mit?'
 
-  // Teams, bei beendeten Spielen mit Resultat rechts
-  const teamSize = story ? 104 : 88
-  const scoreWidth = result ? 170 : 0
-  for (const [team, score, other] of [
+  // Schleier von unten
+  const veilTop = story ? H * 0.42 : H * 0.28
+  const veil = ctx.createLinearGradient(0, veilTop, 0, H)
+  veil.addColorStop(0, hexAlpha(color, 0))
+  veil.addColorStop(0.35, hexAlpha(color, 0.82))
+  veil.addColorStop(1, hexAlpha(color, 1))
+  ctx.fillStyle = veil
+  ctx.fillRect(0, veilTop, W, H - veilTop)
+
+  // Kopf: Marke links, Punkte rechts
+  pill(ctx, 'Sportwithme', P, P, 38, '#FFFFFF', INK)
+  const points = info.myScore?.total ?? 0
+  if (points > 0) pill(ctx, `+${points}`, W - P, P, 52, ACCENT, '#FFFFFF', 'right')
+
+  // Stempel auf dem Bild
+  const r = story ? 150 : 112
+  stamp(ctx, W - P - r, story ? P + 160 + r : P + 110 + r, r, info)
+
+  // Text von unten nach oben aufbauen: zuerst messen, dann zeichnen
+  const teamSize = story ? 96 : 76
+  const scoreWidth = result ? 150 : 0
+  const teams = ([
     [info.home, result?.home, result?.away],
     [info.away, result?.away, result?.home],
-  ] as const) {
-    // Lange Namen verkleinern statt abschneiden
+  ] as const).map(([team, score, other]) => {
+    // Zuerst einzeilig verkleinern, erst dann auf zwei Zeilen umbrechen
     let size = teamSize
     let lines: string[] = []
-    for (; size >= 56; size -= 8) {
+    for (; size >= teamSize - 32; size -= 8) {
       font(ctx, 700, size, true)
-      lines = wrap(ctx, team.name, inner - scoreWidth)
-      if (!lines[lines.length - 1].endsWith('…')) break
+      lines = wrap(ctx, team.name, inner - scoreWidth, 1)
+      if (!lines[0].endsWith('…')) break
     }
-    ctx.fillStyle = INK
-    lines.forEach((line, i) => ctx.fillText(line, P, y + i * size * 1.08))
-    if (score !== undefined && other !== undefined) {
-      ctx.textAlign = 'right'
-      ctx.fillStyle = score < other ? INK_3 : INK
-      font(ctx, 700, teamSize, true)
-      ctx.fillText(String(score), W - P, y)
-      ctx.textAlign = 'left'
+    if (lines[0].endsWith('…')) {
+      size = teamSize - 16
+      font(ctx, 700, size, true)
+      lines = wrap(ctx, team.name, inner - scoreWidth, 2)
     }
-    y += lines.length * size * 1.08 + 20 + (teamSize - size)
+    return { team, score, other, size, lines }
+  })
+  const meta = [`${formatDateLong(info.start)}, ${formatTime(info.start)}`, `${info.venue.name}, ${info.venue.city}`, `${SPORT_LABEL[info.sport]}, ${info.league.name}`]
+  const stats = over && info.myReport && story ? REPORT_STATS[info.sport] : null
+
+  let y = H - P
+  // Link ganz unten
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#FFFFFF'
+  font(ctx, 600, 38)
+  ctx.fillText(wrap(ctx, link, inner, 1)[0], P, y)
+  font(ctx, 400, 32)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'
+  ctx.fillText(over || info.iCheckedIn ? 'Zum Spiel' : 'Alle Infos und zusagen', P, y - 50)
+  y -= 50 + (story ? 90 : 56)
+
+  // Eigene Werte aus dem Spielbericht
+  if (stats) {
+    stats.forEach((def, i) => {
+      const x = P + (i * inner) / stats.length
+      font(ctx, 700, 96, true)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.fillText(String(info.myReport!.stats[def.key] ?? 0), x, y)
+      font(ctx, 400, 32)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'
+      ctx.fillText(def.label, x, y - 104)
+    })
+    y -= 104 + 80
   }
 
   // Wann und wo
-  y += story ? 56 : 30
-  ctx.fillStyle = LINE
-  ctx.fillRect(P, y - 50, inner, 3)
-  y += 30
-  const meta: [string, string][] = [
-    [`${formatDateLong(info.start)}, ${formatTime(info.start)}`, INK],
-    [`${info.venue.name}, ${info.venue.city}`, INK_2],
-    [`${SPORT_LABEL[info.sport]}, ${info.league.name}`, INK_2],
-  ]
-  for (const [text, color] of meta) {
-    font(ctx, color === INK ? 600 : 400, 44)
-    ctx.fillStyle = color
+  for (const [i, text] of [...meta].reverse().entries()) {
+    font(ctx, i === meta.length - 1 ? 600 : 400, 36)
+    ctx.fillStyle = i === meta.length - 1 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.8)'
     ctx.fillText(wrap(ctx, text, inner, 1)[0], P, y)
-    y += 64
+    y -= 50
+  }
+  y -= story ? 40 : 20
+
+  // Teams mit Resultat rechts; die Verlierer etwas blasser
+  for (const { score, other, size, lines } of [...teams].reverse()) {
+    const lost = score !== undefined && other !== undefined && score < other
+    ctx.globalAlpha = lost ? 0.75 : 1
+    ctx.fillStyle = '#FFFFFF'
+    const top = y - (lines.length - 1) * size * 1.04
+    font(ctx, 700, size, true)
+    lines.forEach((line, i) => ctx.fillText(line, P, top + i * size * 1.04))
+    if (score !== undefined) {
+      ctx.textAlign = 'right'
+      font(ctx, 700, teamSize, true)
+      ctx.fillText(String(score), W - P, top)
+      ctx.textAlign = 'left'
+    }
+    ctx.globalAlpha = 1
+    y = top - size * 1.04 - 8
   }
 
-  // Eigene Werte aus dem Spielbericht
-  if (over && info.myReport && story) {
-    y += 90
-    const defs = REPORT_STATS[info.sport]
-    defs.forEach((def, i) => {
-      const x = P + (i * inner) / defs.length
-      font(ctx, 400, 38)
-      ctx.fillStyle = INK_2
-      ctx.fillText(def.label, x, y)
-      font(ctx, 700, 110, true)
-      ctx.fillStyle = INK
-      ctx.fillText(String(info.myReport!.stats[def.key] ?? 0), x, y + 118)
-    })
-  }
-
-  // Stempel und Link
-  const r = story ? 190 : 130
-  stamp(ctx, W - P - r, H - P - r - (story ? 150 : 0), r, info)
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-  font(ctx, 400, 36)
-  ctx.fillStyle = INK_2
-  ctx.fillText(over ? 'Zum Spiel' : 'Alle Infos und zusagen', P, H - P - 56)
-  font(ctx, 600, 40)
-  ctx.fillStyle = INK
-  ctx.fillText(wrap(ctx, link, inner - (story ? 0 : 2 * r + 40), 1)[0], P, H - P)
+  // Ausgang als weisses Etikett über den Teams
+  pill(ctx, kicker, P, y - 40, 36, '#FFFFFF', color === INK ? INK : color)
 }
 
 export function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {

@@ -344,3 +344,13 @@ grant update (note, photo_path) on public.check_ins to authenticated;
 
 -- Länder: Hallen im Ausland tragen ihr ISO-Kürzel, Schweizer Hallen bleiben leer
 alter table public.venues add column if not exists country text check (country is null or country ~ '^[A-Z]{2}$');
+
+-- Öffentliche Spielseite: nur Anzahlen, keine Namen. Für geteilte Links ohne Konto.
+create or replace function public.match_crowd(match text)
+returns table (going int, checked_in int)
+language sql stable security definer set search_path = '' as $$
+  select
+    (select count(*)::int from public.attendances a where a.match_id = match),
+    (select count(*)::int from public.check_ins c where c.match_id = match)
+$$;
+grant execute on function public.match_crowd(text) to anon, authenticated;

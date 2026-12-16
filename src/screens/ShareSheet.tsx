@@ -11,6 +11,10 @@ import { Sheet } from '../ui/Sheet'
 
 function Body({ info }: { info: MatchInfo }) {
   const { closeShare, openPlan } = useUi()
+  const { world } = useAppData()
+  // Eigenes Foto vom Spiel, aus dem Bericht oder dem Check-in
+  const photo =
+    info.myReport?.photo ?? world.standings.get(world.me.id)?.checkIns.find((c) => c.checkIn.matchId === info.match.id)?.checkIn.photo
   const canvas = useRef<HTMLCanvasElement>(null)
   const [format, setFormat] = useState<CardFormat>('story')
   const [message, setMessage] = useState('')
@@ -20,8 +24,8 @@ function Body({ info }: { info: MatchInfo }) {
   const url = `${window.location.origin}${path}`
 
   useEffect(() => {
-    if (canvas.current) void drawCard(canvas.current, { info, format, over, link: `${window.location.host}${path}` })
-  }, [info, format, over, path])
+    if (canvas.current) void drawCard(canvas.current, { info, format, over, photo, link: `${window.location.host}${path}` })
+  }, [info, format, over, path, photo])
 
   async function shareImage() {
     const blob = await toBlob(canvas.current!)

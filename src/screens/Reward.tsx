@@ -1,4 +1,4 @@
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle, ShareNetwork } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { myBadges } from "../domain/badges";
 import { scoreLabel } from "../ui/ScoreBreakdown";
@@ -10,7 +10,7 @@ import { useCountUp } from "../ui/useCountUp";
 
 /** Der Moment nach dem Einchecken: Stempel, Punkte, was neu dazukam */
 export function Reward() {
-  const { reward, closeReward } = useUi();
+  const { reward, closeReward, openShare } = useUi();
   const { world } = useAppData();
   const [shown, setShown] = useState(0);
   const entry = reward
@@ -139,9 +139,21 @@ export function Reward() {
           </div>
         )}
       </div>
-      <div className="px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
-        <Button variant="primary" onClick={closeReward}>
+      <div className="flex gap-2 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
+        <Button className="flex-1" onClick={closeReward}>
           Zum Feed
+        </Button>
+        <Button
+          variant="primary"
+          className="flex-1"
+          icon={<ShareNetwork size={20} aria-hidden />}
+          onClick={() => {
+            const id = reward.matchId;
+            closeReward();
+            openShare(id);
+          }}
+        >
+          Teilen
         </Button>
       </div>
     </div>

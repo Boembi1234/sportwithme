@@ -28,6 +28,7 @@ import {
   reportHighlights,
 } from "../domain/reports";
 import type { CheckInItem, MatchInfo, ReportItem } from "../domain/world";
+import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
@@ -439,6 +440,7 @@ export function CrewScreen() {
     return team && from && league ? [{ team, from, league }] : [];
   });
   const today = useMemo(() => startOfDay(now()), []);
+  const startSteps = useStartSteps(world);
 
   // Teams, in denen auch Freunde spielen, dienen als Filter
   const circles = world.myTeams.filter((team) =>
@@ -542,8 +544,10 @@ export function CrewScreen() {
         </div>
       )}
 
+      {startSteps && <StartSteps steps={startSteps} />}
+
       {world.friends.length === 0 ? (
-        <div className="mt-6 px-4">
+        startSteps ? null : <div className="mt-6 px-4">
           <p className="t-body">
             Deine Crew ist noch leer. Lade Freunde ein, dann siehst du hier, wo
             sie spielen und zuschauen.

@@ -126,6 +126,34 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
 - **Profil**: Punkte, Rangliste der Saison, eigene Werte aus den
   Spielberichten, Sammlung (Kantone auf der Schweizer Karte, Hallen,
   Sportarten, Ligen), Abzeichen.
+- **Begrüssung**: Beim ersten Öffnen ohne Konto erklärt ein Screen mit
+  Schweizer Karte, worum es geht. «Mitmachen» meldet ohne Passwort an,
+  «Erst mal umschauen» öffnet die Demo mit Beispielfreunden.
+- **Anmelden ohne Passwort**: Name und E-Mail eingeben, Supabase schickt
+  einen Link («Your sign-in link»). Neue Konten entstehen dabei von selbst.
+  Mit Passwort geht es weiterhin. Grenzen im Gratis-Plan: Supabase schickt
+  ohne eigenen Mailserver höchstens zwei E-Mails pro Stunde und erlaubt
+  keine eigenen Vorlagen. Mit eigenem SMTP-Server (z. B. Brevo) fallen
+  beide Grenzen weg; dann kann die E-Mail auch einen Code zum Eintippen
+  enthalten. Google und Apple brauchen eigene OAuth-Zugänge.
+- **Öffentliche Spielseite**: Ein geteilter Link `/spiel/<id>` zeigt ohne
+  Konto eine eigene Seite: Halle auf der Karte, Teams und Resultat, wie
+  viele hingehen oder dort waren (nur Anzahlen, Funktion `match_crowd`),
+  was das erste Spiel an Punkten bringt, und «Mitmachen». Nach der
+  Anmeldung landet man wieder beim Spiel. Demo-Spiele öffnen die Demo.
+- **Link-Vorschau**: `index.html` hat Open-Graph-Angaben und ein
+  Vorschaubild (`public/og.png`). Die Edge Function
+  `netlify/edge-functions/match-preview.ts` setzt bei `/spiel/<id>` Titel
+  und Beschreibung des Spiels ein, damit WhatsApp und Co. Teams, Datum und
+  Halle zeigen.
+- **Teilen-Bild**: Wie eine Feed-Karte: eigenes Foto oder die Halle auf der
+  Karte, Schleier in der Farbe des Ausgangs (grün Sieg, rot Niederlage,
+  pink als Fan), Teams und Resultat in Weiss, Stempel, Punkte. Hochkant für
+  Storys oder quadratisch. Nach dem Check-in steht auf dem
+  Belohnungs-Screen direkt «Teilen».
+- **Startschritte**: Neue Konten sehen oben in der Crew drei Schritte: Team
+  wählen, Freunde einladen, erstes Spiel vormerken. Erledigtes wird
+  abgehakt; die Karte verschwindet, wenn alles erledigt oder ausgeblendet ist.
 
 ## Punkte
 

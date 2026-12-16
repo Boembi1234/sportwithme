@@ -12,6 +12,8 @@ import { Reward } from './screens/Reward'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
+import { Welcome, shouldWelcome } from './screens/Welcome'
+import { account } from './data'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -37,6 +39,7 @@ function PostButtonBar({ tab, onChange }: { tab: TabId; onChange(tab: TabId): vo
 
 export default function App() {
   const [tab, setTab] = useState<TabId>(readTab)
+  const [welcome, setWelcome] = useState(() => !account && shouldWelcome())
   const [fanView, setFanView] = useState<'liste' | 'karte'>(() => OLD[window.location.hash.replace('#/', '')]?.[1] ?? 'liste')
 
   useEffect(() => {
@@ -73,6 +76,7 @@ export default function App() {
           <FriendsSheet />
           <FriendLinkSheet />
           <AccountSheet />
+          {welcome && <Welcome onDone={() => setWelcome(false)} />}
         </div>
       </UiProvider>
     </AppDataProvider>
