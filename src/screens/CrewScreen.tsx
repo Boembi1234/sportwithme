@@ -32,6 +32,8 @@ import {
 } from "../ui/ReportBody";
 import { scoreLabel } from "../ui/ScoreBreakdown";
 import { ProfileButton } from "../ui/ProfileButton";
+import { TeamBadge } from "../ui/TeamBadge";
+import { VenueMap } from "../ui/VenueMap";
 import { Screen } from "../ui/Screen";
 import { PlanCard } from "./Plan";
 import { SportIcon } from "../ui/SportIcon";
@@ -68,47 +70,17 @@ function context(item: CheckInItem, me: User): string {
   return parts.join(" ");
 }
 
-/** Heim über Gast mit Resultat, darunter Halle und Liga */
-function Scoreline({
-  info,
-  ownTeamId,
-}: {
-  info: MatchInfo;
-  ownTeamId?: string;
-}) {
-  const result = info.result;
-  // In Spielberichten ist das eigene Team fett, der Gegner normal gesetzt
-  const weight = (teamId: string) =>
-    !ownTeamId || teamId === ownTeamId ? "t-body-strong" : "t-body";
+/** Der Stempel klebt schräg in der Ecke des Bildes */
+function PostStamp({ info, mine }: { info: MatchInfo; mine: boolean }) {
   return (
-    <span className="mt-3 block">
-      <span
-        className={[weight(info.home.id), "flex justify-between gap-4"].join(
-          " ",
-        )}
-      >
-        <span className="truncate">{info.home.name}</span>
-        {result && <span className="tabular">{result.home}</span>}
-      </span>
-      <span
-        className={[weight(info.away.id), "flex justify-between gap-4"].join(
-          " ",
-        )}
-      >
-        <span className="truncate">{info.away.name}</span>
-        {result && <span className="tabular">{result.away}</span>}
-      </span>
-      <span className="t-meta mt-1 flex items-center gap-2 text-ink-2">
-        <SportIcon
-          sport={info.sport}
-          size={20}
-          aria-hidden
-          className="shrink-0"
-        />
-        <span className="truncate">
-          {info.venue.name}, {info.league.name}
-        </span>
-      </span>
+    <span className="absolute right-3 top-3 rotate-[-8deg] rounded-full bg-paper">
+      <Stamp
+        venue={info.venue.name}
+        city={info.venue.city}
+        date={info.start}
+        size={72}
+        tone={mine ? "mine" : "neutral"}
+      />
     </span>
   );
 }
@@ -155,28 +127,26 @@ function Post({
           )}
         </span>
 
-        {item.note && <span className="t-body mt-3 block">{item.note}</span>}
-        {item.photo && (
-          <img
-            src={item.photo}
-            alt={`Foto von ${isMe ? "dir" : firstName(item.user)} bei ${info.home.name} gegen ${info.away.name}`}
-            loading="lazy"
-            className="-mx-4 mt-3 block aspect-[4/3] w-[calc(100%+32px)] max-w-none bg-surface object-cover"
-          />
+        {item.photo ? (
+          <span className="relative -mx-4 mt-3 block">
+            <img
+              src={item.photo}
+              alt={`Foto von ${isMe ? "dir" : firstName(item.user)} bei ${info.home.name} gegen ${info.away.name}`}
+              loading="lazy"
+              className="block aspect-[4/3] w-full bg-surface object-cover"
+            />
+            <PostStamp info={info} mine={isMe} />
+          </span>
+        ) : (
+          <VenueMap venue={info.venue}>
+            <PostStamp info={info} mine={isMe} />
+          </VenueMap>
         )}
 
-        <span className="flex items-center gap-4">
-          <span className="min-w-0 flex-1">
-            <Scoreline info={info} />
-          </span>
-          <Stamp
-            venue={info.venue.name}
-            city={info.venue.city}
-            date={info.start}
-            size={72}
-            tone={isMe ? "mine" : "neutral"}
-          />
-        </span>
+        {item.note && (
+          <span className="t-body-strong mt-4 block">{item.note}</span>
+        )}
+        <Scoreboard info={info} />
 
         {note && <span className="t-meta mt-2 block">{note}</span>}
 
@@ -252,13 +222,14 @@ function Scoreboard({
         </span>
       )}
       {rows.map(({ team, score, other }) => (
-        <span
-          key={team.id}
-          className="mt-1 flex items-center justify-between gap-4"
-        >
+        <span key={team.id} className="mt-2 flex items-center gap-3">
+          <TeamBadge
+            name={team.name}
+            muted={!!ownTeamId && team.id !== ownTeamId}
+          />
           <span
             className={[
-              "t-title min-w-0 truncate",
+              "t-title min-w-0 flex-1 truncate",
               !ownTeamId || team.id === ownTeamId ? "" : "text-ink-2",
             ].join(" ")}
           >
@@ -283,9 +254,7 @@ function Scoreboard({
           aria-hidden
           className="shrink-0"
         />
-        <span className="truncate">
-          {info.venue.name}, {info.league.name}
-        </span>
+        <span className="truncate">{info.league.name}</span>
       </span>
     </span>
   );
@@ -332,7 +301,11 @@ function ReportPost({
           </span>
         </span>
 
-        <ReportPhotos info={info} me={me} />
+        {info.reports.some((r) => r.photo) ? (
+          <ReportPhotos info={info} me={me} />
+        ) : (
+          <VenueMap venue={info.venue} />
+        )}
         <Scoreboard
           info={info}
           ownTeamId={teamIds.size === 1 ? [...teamIds][0] : undefined}
@@ -429,6 +402,13 @@ export function CrewScreen() {
         )
       : item.user.id === world.me.id || inCircle(item.user),
   );
+  const liveIds = new Set(
+    live.flatMap(({ playing, watching }) =>
+      [...playing, ...watching].map((u) => u.id),
+    ),
+  );
+  if (world.matches.some((i) => i.iCheckedIn && live.some((l) => l.info === i)))
+    liveIds.add(world.me.id);
   const verb = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
   return (
@@ -480,38 +460,57 @@ export function CrewScreen() {
           aria-label="Crew nach Punkten"
           className="no-scrollbar mt-4 flex gap-1 overflow-x-auto px-2"
         >
-          {people.map(({ user, points }) => {
-            const isMe = user.id === world.me.id;
-            const body = (
-              <>
-                <Avatar user={user} ring={isMe} />
-                <span className="t-meta-strong mt-1 block w-full truncate">
-                  {isMe ? "Du" : firstName(user)}
-                </span>
-                <span className="t-caption tabular block text-ink-2">
-                  {points}
-                </span>
-              </>
-            );
-            return (
-              <li key={user.id} className="w-16 shrink-0">
-                {isMe ? (
-                  <span className="flex flex-col items-center py-1 text-center">
-                    {body}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    aria-label={`${user.name}, ${points} Punkte, Profil öffnen`}
-                    onClick={() => openFriend(user.id)}
-                    className="flex w-full flex-col items-center rounded-md py-1 text-center active:bg-surface"
+          {[...people]
+            .sort(
+              (a, b) =>
+                Number(liveIds.has(b.user.id)) - Number(liveIds.has(a.user.id)),
+            )
+            .map(({ user, points }) => {
+              const isMe = user.id === world.me.id;
+              const onAir = liveIds.has(user.id);
+              const body = (
+                <>
+                  {/* Roter Ring: gerade in einer Halle, wie bei Stories */}
+                  <span
+                    className={[
+                      "grid size-12 place-items-center rounded-full",
+                      onAir ? "ring-2 ring-accent" : "",
+                    ].join(" ")}
                   >
-                    {body}
-                  </button>
-                )}
-              </li>
-            );
-          })}
+                    <Avatar user={user} />
+                  </span>
+                  <span className="t-meta-strong mt-1 block w-full truncate">
+                    {isMe ? "Du" : firstName(user)}
+                  </span>
+                  <span
+                    className={[
+                      "t-caption tabular block",
+                      onAir ? "font-semibold text-accent" : "text-ink-2",
+                    ].join(" ")}
+                  >
+                    {onAir ? "live" : points}
+                  </span>
+                </>
+              );
+              return (
+                <li key={user.id} className="w-16 shrink-0">
+                  {isMe ? (
+                    <span className="flex flex-col items-center py-1 text-center">
+                      {body}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`${user.name}, ${onAir ? "gerade live, " : ""}${points} Punkte, Profil öffnen`}
+                      onClick={() => openFriend(user.id)}
+                      className="flex w-full flex-col items-center rounded-md py-1 text-center active:bg-surface"
+                    >
+                      {body}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
         </ul>
       )}
 

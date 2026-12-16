@@ -91,5 +91,5 @@ const cantons = topo.objects.cantons.geometries
   .sort((a, b) => a.id.localeCompare(b.id))
 const lakes = topo.objects.lakes.geometries.map(geometryPath).filter((d) => d.length > 40)
 
-writeFileSync(out, JSON.stringify({ width: WIDTH, height: HEIGHT, cantons, lakes }) + '\n')
+writeFileSync(out, JSON.stringify({ width: WIDTH, height: HEIGHT, projection: { minLon, maxLat, k, factor }, cantons, lakes }) + '\n')
 console.log(`${cantons.length} Kantone, ${lakes.length} Seen, ${WIDTH} x ${HEIGHT}, ${Math.round(readFileSync(out).length / 1024)} kB`)

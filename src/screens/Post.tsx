@@ -1,3 +1,4 @@
+import { myBadges } from '../domain/badges'
 import { ArrowLeft, Camera, CaretRight, Trash, TShirt, UsersThree } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { now } from '../domain/clock'
@@ -51,7 +52,7 @@ function MatchChoice({ info, meta, onClick }: { info: MatchInfo; meta: string; o
 
 function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   const { world, checkIn } = useAppData()
-  const { openReport, openTeamFlow, simulateLocation, setSimulateLocation } = useUi()
+  const { openReport, openTeamFlow, showReward, simulateLocation, setSimulateLocation } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
@@ -250,8 +251,11 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
           setSaving(true)
           setProblem('')
           try {
+            const fresh = !mine
+            const before = myBadges(world).filter((b) => b.earned).map((b) => b.id)
             await checkIn(info.match.id, { note: note.trim() || undefined, photo })
             onClose()
+            if (fresh) showReward(info.match.id, before)
             // Der Post erscheint in der Crew
             window.location.hash = '#/crew'
           } catch {

@@ -56,6 +56,14 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Feed mit Bildern**: Jeder Beitrag hat ein Bild. Ohne Foto zeigt er einen
+  Kartenausschnitt um die Halle mit rotem Punkt, darauf der Stempel. Darunter
+  das Resultat gross, mit Vereinskürzeln als Wappen.
+- **Belohnung**: Nach dem Einchecken über das Plus kommt ein eigener Moment:
+  Stempel, hochzählende Punkte, die Punktezeilen nacheinander, neue
+  Abzeichen und der Fortschritt zum nächsten.
+- **Live-Ring**: In der Crew-Leiste haben Freunde, die gerade in einer Halle
+  sind, einen roten Ring und stehen vorne.
 - **Tabs**: Crew links, Fanzone (zuschauen: Liste oder Karte) rechts. Das
   Profil (Punkte, Sammlung, Teams, Konto) öffnet der eigene Avatar oben
   rechts. Genau in der Mitte das grosse Plus zum Posten:

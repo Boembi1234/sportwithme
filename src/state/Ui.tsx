@@ -15,6 +15,10 @@ interface Ui {
   post: { matchId: string | null } | null
   openPost(matchId?: string): void
   closePost(): void
+  /** Belohnung nach einem frischen Check-in; earned: Abzeichen, die vorher fehlten */
+  reward: { matchId: string; before: string[] } | null
+  showReward(matchId: string, before: string[]): void
+  closeReward(): void
   /** Abmachen-Sheet zu einem Spiel */
   planMatchId: string | null
   openPlan(matchId: string): void
@@ -105,6 +109,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [post, setPost] = useState<{ matchId: string | null } | null>(null)
   const openPost = useCallback((matchId?: string) => setPost({ matchId: matchId ?? null }), [])
   const closePost = useCallback(() => setPost(null), [])
+  const [reward, setReward] = useState<{ matchId: string; before: string[] } | null>(null)
+  const showReward = useCallback((matchId: string, before: string[]) => setReward({ matchId, before }), [])
+  const closeReward = useCallback(() => setReward(null), [])
   const [planMatchId, setPlanMatchId] = useState<string | null>(null)
   const openPlan = useCallback((id: string) => setPlanMatchId(id), [])
   const closePlan = useCallback(() => setPlanMatchId(null), [])
@@ -178,6 +185,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       post,
       openPost,
       closePost,
+      reward,
+      showReward,
+      closeReward,
       planMatchId,
       openPlan,
       closePlan,
@@ -200,7 +210,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

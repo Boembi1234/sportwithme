@@ -8,6 +8,7 @@ import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
 import { PlanSheet } from './screens/Plan'
 import { PostSheet } from './screens/Post'
+import { Reward } from './screens/Reward'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
@@ -67,6 +68,7 @@ export default function App() {
           <ShareSheet />
           <PlanSheet />
           <PostSheet />
+          <Reward />
           <FriendSheet />
           <FriendsSheet />
           <FriendLinkSheet />
