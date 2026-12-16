@@ -17,6 +17,9 @@ import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { Field, FIELD } from '../ui/Field'
 import { Sheet } from '../ui/Sheet'
+import { shareLink } from '../ui/share'
+import { TeamLook } from '../ui/TeamLook'
+import { isTeamAdmin, teamLink } from '../domain/team'
 import { SportIcon } from '../ui/SportIcon'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
@@ -101,6 +104,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
   const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar } = useAppData()
   const { openMatch } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
+  const [joined, setJoined] = useState<string | null>(null)
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
   const back = () => setSteps((prev) => prev.slice(0, -1))
@@ -551,6 +555,8 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           </p>
         )}
 
+        {member && (joined === team.id || !team.color) && <TeamLook team={team} canReplaceCrest={isTeamAdmin(world, team)} />}
+
         <h3 className="t-title mt-8">Spielplan</h3>
         {upcoming.length === 0 ? (
           <p className="t-meta mt-2 text-ink-2">Noch keine kommenden Spiele. Wer den Spielplan erfasst, erfasst ihn für das ganze Team.</p>
@@ -614,10 +620,23 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           variant="primary"
           onClick={async () => {
             await setMyTeam(team.id, true)
+            setJoined(team.id)
             setNotice('Du spielst jetzt in diesem Team. Seine Spiele erscheinen als deine eigenen.')
           }}
         >
           Ich spiele hier
+        </Button>
+      )
+    else
+      footer = (
+        <Button
+          variant={joined === team.id ? 'primary' : 'secondary'}
+          onClick={async () => {
+            const note = await shareLink(`Wir sind auf Sportwithme: ${team.name}. Komm ins Team, dann sieht deine Crew, wann wir spielen.`, teamLink(team))
+            if (note) setNotice(note)
+          }}
+        >
+          Lade dein Team ein
         </Button>
       )
   }

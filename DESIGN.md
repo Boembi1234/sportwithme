@@ -14,6 +14,12 @@ Groundhopping heisst sammeln. Zwei Dinge aus dieser Welt tragen das Design:
   einzige Schmuckelement der App und der einzige Ort, an dem die Akzentfarbe
   gross auftritt. Alles andere bleibt ruhig.
 
+Seit dem Design-Audit gilt dazu der Leitsatz: **Das Resultat ist der
+Hauptdarsteller, der Stempel gehört dem Fan.** Wer spielt, sieht sein
+Resultat gross, aus eigener Sicht («3:2») und auf der Teamfarbe. Sieg und
+Niederlage sind Marken, keine Flächen. Der Stempel bleibt dem Zuschauen
+vorbehalten.
+
 Aus den Referenzen übernommen: Zeilen ohne Container und rechtsbündige
 Kennzahl (Beer With Me 03, Strava 09), Karte mit Sheet und Zähler im
 Sheet-Kopf (Strava 02, 06), Kennzahlen als «Label klein, Wert fett»
@@ -375,3 +381,24 @@ Feed belebt:
 - **Termin-Zeile**: Gegner in `body-strong`, darunter Datum, Zeit, Heim oder Auswärts, dann die Halle. Eine Halle, die angelegt wird, heisst «Neue Halle: Name, Ort (Kanton)» in Tinte-2, mit Textknopf «Andere Halle wählen» in Tinte. Schon erfasste, unveränderte Termine stehen ganz in Tinte-3; verschobene tragen «verschoben» in der Meta-Zeile.
 - **Primärknopf** nennt, was passiert: «12 Spiele übernehmen». Die Rückmeldung danach sagt dasselbe: «12 Spiele importiert, 6 Hallen angelegt.»
 - **Team-Seite**: Mit hinterlegtem Abo wird «Spielplan aktualisieren» zum schwarzen Knopf, weil das die häufigste Handlung ist; «Spiel erfassen» bleibt sekundär.
+
+## Änderungen: Design-Audit
+
+- **Leitsatz** «Das Resultat ist der Hauptdarsteller, der Stempel gehört dem
+  Fan» (Abschnitt 1).
+- **Feiermoment** nach dem Posten: Grund in Teamfarbe (sonst Schwarz),
+  Resultat in `t-score` (64 px), Serie und Höhepunkte zählen hoch. Nach
+  Niederlagen ohne Animation. Schrift je nach Teamfarbe schwarz oder weiss
+  (Kontrast mindestens 4,5:1).
+- **Plus nach Moment:** zuoberst eine schwarze Fläche mit dem, was gerade
+  ansteht (Resultat posten, «Ich spiele, 16:00» oder «Ansagen»), die übrigen
+  Wege kleiner darunter.
+- **Teamfarbe** wird nach dem Beitritt erfragt und trägt Feiermoment und
+  Teilen-Bild.
+- **Teilen-Bild für eigene Resultate:** Teamfarbe, Resultat sehr gross,
+  eigene Werte, Name mit Avatar, Serie klein. Keine Karte.
+- **Neue Tokens:** `line-strong` #8C9096 für Ränder inaktiver Chips,
+  `win-text` #0A7F3F für Sieg-Grün als Schrift, `ease-pop`, Klassen
+  `skeleton` und `pop-in`.
+- **Laden und Offline:** Skelett statt weissem Screen, Leiste «Offline,
+  Stand HH:MM», Berichte warten in einer Warteschlange.

@@ -568,7 +568,10 @@ export class RemoteDataSource implements DataSource {
     if (patch.crest !== undefined) {
       const path = `${teamId}/crest.png`
       if (patch.crest?.startsWith('data:')) {
-        const { error } = await this.db.storage.from('team-crests').upload(path, await dataUrlToBlob(patch.crest), { contentType: 'image/png', upsert: true })
+        const blob = await dataUrlToBlob(patch.crest)
+        // Erst ohne Überschreiben: Mitglieder dürfen nur ein fehlendes Wappen setzen
+        let { error } = await this.db.storage.from('team-crests').upload(path, blob, { contentType: 'image/png' })
+        if (error && /exists|duplicate/i.test(error.message)) ({ error } = await this.db.storage.from('team-crests').upload(path, blob, { contentType: 'image/png', upsert: true }))
         if (error) throw error
         row.crest_url = `${this.db.storage.from('team-crests').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`
       } else if (patch.crest === null) {

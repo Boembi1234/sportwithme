@@ -15,6 +15,7 @@ import { Sheet } from "../ui/Sheet";
 import { friendUrl, inviteUrl } from "./Account";
 
 import { PlayerProfile } from "../ui/PlayerProfile";
+import { shareLink } from "../ui/share";
 import { leaderboard, mainLabel, ranks, type BoardKind } from "../domain/leaderboard";
 import { Chip } from "../ui/Chip";
 
@@ -283,16 +284,7 @@ export function FriendsSheet() {
     const url = code ? inviteUrl(code) : friendUrl(account!.id);
     const text =
       "Komm in meine Crew auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:";
-    try {
-      if (navigator.share) return void (await navigator.share({ text, url }));
-    } catch {
-      return;
-    }
-    const copied = await navigator.clipboard?.writeText(`${text} ${url}`).then(
-      () => true,
-      () => false,
-    );
-    setNote(copied ? "Link kopiert." : url);
+    setNote(await shareLink(text, url));
   }
 
   return (

@@ -3,6 +3,10 @@ import { now } from '../domain/clock'
 import { isOver } from '../domain/reports'
 import type { MatchInfo } from '../domain/world'
 import { drawCard, toBlob, type CardFormat } from '../share/card'
+import { drawPlayerCard } from '../share/player'
+import { playerStreak } from '../domain/player'
+import { readSkipped } from '../domain/skipped'
+import { avatarArt } from '../ui/avatarArt'
 import { useAppData } from '../state/AppData'
 import { matchUrl, useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
@@ -23,9 +27,18 @@ function Body({ info }: { info: MatchInfo }) {
   const path = matchUrl(info.match.id).split(/[?#]/)[0]
   const url = `${window.location.origin}${path}`
 
+  // Eigenes Resultat: Spielerbild mit Teamfarbe statt Karte
+  const ownTeamId = over && info.myReport ? (world.me.teamIds.includes(info.away.id) && !world.me.teamIds.includes(info.home.id) ? info.away.id : world.me.teamIds.includes(info.home.id) ? info.home.id : null) : null
+  const me = world.me
+  const streak = ownTeamId ? playerStreak(world, me.id, now(), readSkipped()) : 0
+
   useEffect(() => {
-    if (canvas.current) void drawCard(canvas.current, { info, format, over, photo, link: `${window.location.host}${path}` })
-  }, [info, format, over, path, photo])
+    if (!canvas.current) return
+    const link = `${window.location.host}${path}`
+    if (ownTeamId)
+      void drawPlayerCard(canvas.current, { info, format, teamId: ownTeamId, name: me.name, avatar: me.avatarUrl || avatarArt(me.id || me.name), streak, link, photo })
+    else void drawCard(canvas.current, { info, format, over, photo, link })
+  }, [info, format, over, path, photo, ownTeamId, me, streak])
 
   async function shareImage() {
     const blob = await toBlob(canvas.current!)

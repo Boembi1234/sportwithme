@@ -4,7 +4,8 @@ import { useRef, useState, type ReactNode } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort, formatTime } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
-import { isOver } from '../domain/reports'
+import { isOver, pendingReport } from '../domain/reports'
+import { readSkipped } from '../domain/skipped'
 import type { MatchInfo } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -31,6 +32,36 @@ function Choice({ icon, title, meta, onClick }: { icon: ReactNode; title: string
         <span className="t-title block">{title}</span>
         <span className="t-meta block text-ink-2">{meta}</span>
       </span>
+      <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
+    </button>
+  )
+}
+
+/** Gegner aus meiner Sicht */
+function opponent(world: { myTeams: { id: string }[] }, m: MatchInfo) {
+  return world.myTeams.some((t) => t.id === m.home.id) ? m.away : m.home
+}
+
+/** Das Wichtigste gerade jetzt, gross zuoberst im Plus */
+function Moment({ eyebrow, title, meta, action, active, onClick }: { eyebrow: string; title: string; meta: string; action: string; active?: boolean; onClick(): void }) {
+  return (
+    <section className="-mx-4 mt-2 bg-ink px-4 py-5 text-paper on-dark">
+      <p className="t-meta-strong text-paper/80">{eyebrow}</p>
+      <p className="t-display mt-1">{title}</p>
+      <p className="t-meta mt-1 truncate text-paper/80">{meta}</p>
+      <Button variant={active ? 'secondary' : 'primary'} className="mt-4" icon={active ? <Check size={20} weight="bold" aria-hidden /> : undefined} onClick={onClick}>
+        {action}
+      </Button>
+    </section>
+  )
+}
+
+/** Kleinere Zeile unter dem Moment */
+function SmallChoice({ icon, title, onClick }: { icon: ReactNode; title: string; onClick(): void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left active:bg-surface">
+      <span className="shrink-0 text-ink-2">{icon}</span>
+      <span className="t-body-strong min-w-0 flex-1">{title}</span>
       <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
     </button>
   )
@@ -79,9 +110,68 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   let body: ReactNode = null
   let footer: ReactNode = null
 
+  const teamOf = (m: MatchInfo) => world.myTeams.find((t) => t.id === m.home.id || t.id === m.away.id)?.id ?? null
+  const dayEnd = new Date(at)
+  dayEnd.setHours(23, 59, 59, 999)
+  const upcomingOwn = world.matches
+    .filter((m) => m.ownMatch && !isOver(m, at))
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+  const todays = upcomingOwn.filter((m) => m.start <= dayEnd)
+  const nextOwn = upcomingOwn[0]
+
   if (step.k === 'choose') {
     title = 'Posten'
-    body = (
+    const pending = pendingReport(world, at, readSkipped())
+    const today = todays[0]
+    let moment: ReactNode = null
+    if (pending) {
+      const opp = opponent(world, pending)
+      moment = (
+        <Moment
+          eyebrow={`Gespielt, ${formatDateShort(pending.start)}`}
+          title={`Gegen ${opp.name}`}
+          meta="Wie ist es ausgegangen? Resultat, Tore, ein Foto."
+          action="Resultat posten"
+          onClick={() => {
+            onClose()
+            openReport(pending.match.id)
+          }}
+        />
+      )
+    } else if (today) {
+      moment = (
+        <Moment
+          eyebrow={`Heute, ${formatTime(today.start)}`}
+          title={`Gegen ${opponent(world, today).name}`}
+          meta={today.venue.name}
+          action={today.iPlay ? 'Du spielst' : `Ich spiele, ${formatTime(today.start)}`}
+          active={today.iPlay}
+          onClick={() => setPlaying(today.match.id, teamOf(today), !today.iPlay)}
+        />
+      )
+    } else if (nextOwn) {
+      moment = (
+        <Moment
+          eyebrow={`Nächstes Spiel: ${formatDateShort(nextOwn.start)}, ${formatTime(nextOwn.start)}`}
+          title={`Gegen ${opponent(world, nextOwn).name}`}
+          meta={nextOwn.venue.name}
+          action={nextOwn.iPlay ? 'Angesagt' : 'Ansagen'}
+          active={nextOwn.iPlay}
+          onClick={() => setPlaying(nextOwn.match.id, teamOf(nextOwn), !nextOwn.iPlay)}
+        />
+      )
+    }
+    body = moment ? (
+      <>
+        {moment}
+        <div className="mt-4">
+          {!today && <SmallChoice icon={<TShirt size={24} aria-hidden />} title="Ich spiele heute" onClick={() => go({ k: 'play' })} />}
+          <SmallChoice icon={<Binoculars size={24} aria-hidden />} title="Ich schaue zu" onClick={() => go({ k: 'fan' })} />
+          {!pending && <SmallChoice icon={<Trophy size={24} aria-hidden />} title="Resultat posten" onClick={() => go({ k: 'own' })} />}
+          <SmallChoice icon={<Plus size={24} aria-hidden />} title="Spiel erfassen" onClick={() => go({ k: 'other' })} />
+        </div>
+      </>
+    ) : (
       <div className="mt-4">
         <Choice icon={<TShirt size={28} aria-hidden />} title="Ich spiele heute" meta="Deine Crew sieht, dass du spielst, und kann vorbeikommen" onClick={() => go({ k: 'play' })} />
         <Choice icon={<Binoculars size={28} aria-hidden />} title="Ich schaue zu" meta="Einchecken, Foto vom Spiel, ein Satz dazu" onClick={() => go({ k: 'fan' })} />
@@ -93,12 +183,6 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
 
   if (step.k === 'play') {
     title = 'Ich spiele heute'
-    const dayEnd = new Date(at)
-    dayEnd.setHours(23, 59, 59, 999)
-    const todays = world.matches
-      .filter((m) => m.ownMatch && !isOver(m, at) && m.start <= dayEnd)
-      .sort((a, b) => a.start.getTime() - b.start.getTime())
-    const teamOf = (m: MatchInfo) => world.myTeams.find((t) => t.id === m.home.id || t.id === m.away.id)?.id ?? null
     body = (
       <>
         {world.myTeams.length === 0 ? (
@@ -116,7 +200,23 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
             </Button>
           </>
         ) : todays.length === 0 ? (
-          <p className="t-body mt-4">Heute hat dein Team kein Spiel im Kalender.</p>
+          nextOwn ? (
+            <>
+              <p className="t-body mt-4">
+                Heute kein Spiel. Dein nächstes: {formatDateShort(nextOwn.start)}, {formatTime(nextOwn.start)} gegen {opponent(world, nextOwn).name}.
+              </p>
+              <Button
+                variant={nextOwn.iPlay ? 'secondary' : 'primary'}
+                className="mt-4"
+                icon={nextOwn.iPlay ? <Check size={20} weight="bold" aria-hidden /> : undefined}
+                onClick={() => setPlaying(nextOwn.match.id, teamOf(nextOwn), !nextOwn.iPlay)}
+              >
+                {nextOwn.iPlay ? 'Angesagt' : 'Ansagen'}
+              </Button>
+            </>
+          ) : (
+            <p className="t-body mt-4">Heute kein Spiel, und im Kalender steht noch keins.</p>
+          )
         ) : (
           <>
             <p className="t-meta mt-1 text-ink-2">Tippe dein Spiel an. Deine Crew sieht es in Home.</p>

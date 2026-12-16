@@ -1,10 +1,22 @@
 import { Check, X } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { account } from '../data'
+import { account, dataSource } from '../data'
+import { friendUrl, inviteUrl } from '../screens/Account'
+import { shareLink } from './share'
 import type { World } from '../domain/world'
 import { useUi } from '../state/Ui'
 
 const HIDDEN = 'sportwithme:start-steps-hidden'
+const INVITED = 'sportwithme:crew-invited'
+
+/** Eigenen Einladungslink teilen; danach gilt der Schritt als erledigt */
+async function inviteCrew(onDone: () => void) {
+  const code = await dataSource.getInviteCode?.().catch(() => null)
+  const url = code ? inviteUrl(code) : friendUrl(account!.id)
+  await shareLink('Komm in meine Crew auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:', url)
+  localStorage.setItem(INVITED, '1')
+  onDone()
+}
 
 interface Step {
   title: string
@@ -18,6 +30,7 @@ interface Step {
 export function useStartSteps(world: World): Step[] | null {
   const { openTeamFlow, openPost } = useUi()
   const [hidden] = useState(() => localStorage.getItem(HIDDEN) === '1')
+  const [invited, setInvited] = useState(() => localStorage.getItem(INVITED) === '1')
   if (!account || hidden) return null
   const team = world.myTeams[0]
   const steps: Step[] = [
@@ -34,6 +47,13 @@ export function useStartSteps(world: World): Step[] | null {
       action: 'Posten',
       done: world.matches.some((i) => i.myReport || i.iPlay),
       go: () => openPost(),
+    },
+    {
+      title: 'Crew einladen',
+      hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.',
+      action: 'Link teilen',
+      done: invited || world.friends.length > 0,
+      go: () => void inviteCrew(() => setInvited(true)),
     },
   ]
   return steps.every((s) => s.done) ? null : steps

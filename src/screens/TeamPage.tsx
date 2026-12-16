@@ -15,9 +15,8 @@ import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { Stat } from '../ui/Stat'
 import { TeamBadge } from '../ui/TeamBadge'
+import { TEAM_COLORS } from '../ui/TeamLook'
 
-/** Vereinsfarben zur Auswahl; dunkel genug für weisse Schrift */
-const COLORS = ['#0F1B3D', '#9B111E', '#0B5D3B', '#1F4E9C', '#5B2A86', '#C2410C', '#1A1A1A', '#7A5C00']
 
 const title = (team: Team) => [team.name, team.label].filter(Boolean).join(' ')
 
@@ -69,7 +68,7 @@ function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose
         </div>
         <p className="t-meta-strong mt-6">Vereinsfarbe</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Vereinsfarbe">
-          {COLORS.map((c) => (
+          {TEAM_COLORS.map((c) => (
             <button
               key={c}
               type="button"
