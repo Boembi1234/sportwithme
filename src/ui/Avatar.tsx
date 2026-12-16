@@ -2,14 +2,10 @@ import type { KeyboardEvent, MouseEvent } from 'react'
 import type { User } from '../domain/types'
 import { useAppDataOptional } from '../state/AppData'
 import { useUiOptional } from '../state/Ui'
+import { avatarArt } from './avatarArt'
 
 type Size = 24 | 36 | 64
 
-const TEXT: Record<Size, string> = {
-  24: 'text-[12px] leading-[16px] font-semibold [font-stretch:88%]',
-  36: 't-caption font-semibold',
-  64: 't-title',
-}
 
 interface AvatarProps {
   user: User
@@ -49,31 +45,18 @@ export function Avatar(props: AvatarProps) {
 }
 
 function AvatarImage({ user, size = 36, playing = false, ring = false }: AvatarProps) {
-  if (user.avatarUrl)
-    return (
+  // Ohne eigenes Foto: gezeichnetes Gesicht statt Initialen
+  return (
       <img
-        src={user.avatarUrl}
+        src={user.avatarUrl || avatarArt(user.id || user.name)}
         alt=""
         aria-hidden
         width={size}
         height={size}
-        className={['shrink-0 rounded-full bg-surface object-cover', ring ? 'ring-2 ring-paper' : ''].join(' ')}
+        // Wer spielt, hat einen schwarzen Rand
+        className={['shrink-0 rounded-full bg-surface object-cover', playing ? 'ring-2 ring-ink' : ring ? 'ring-2 ring-paper' : ''].join(' ')}
         style={{ width: size, height: size }}
       />
-    )
-  return (
-    <span
-      aria-hidden
-      style={{ width: size, height: size }}
-      className={[
-        'grid shrink-0 place-items-center rounded-full',
-        TEXT[size],
-        playing ? 'bg-ink text-paper' : 'bg-surface text-ink',
-        ring ? 'ring-2 ring-paper' : '',
-      ].join(' ')}
-    >
-      {user.initials}
-    </span>
   )
 }
 
