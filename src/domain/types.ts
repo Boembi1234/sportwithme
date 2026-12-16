@@ -49,6 +49,8 @@ export interface Team {
   inviteCode?: string
   /** Wer das Team erfasst hat; ist Admin */
   createdBy?: string
+  /** Gast-Team für einzelne Spiele (Plausch, Firmenliga); nicht unter «Meine Teams» */
+  guest?: boolean
 }
 
 /** Platz im Kader: mit Konto (userId) oder nur als Name, bis die Person dabei ist */

@@ -439,7 +439,7 @@ export function buildWorld(raw: RawData): World {
   return {
     me,
     plans: buildPlans(raw, me, users, matchById),
-    myTeams: me.teamIds.flatMap((id) => teams.get(id) ?? []),
+    myTeams: me.teamIds.flatMap((id) => teams.get(id) ?? []).filter((t) => !t.guest),
     friends,
     venues: raw.venues,
     leagues: raw.leagues,

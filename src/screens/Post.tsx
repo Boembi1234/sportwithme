@@ -53,7 +53,7 @@ function MatchChoice({ info, meta, onClick }: { info: MatchInfo; meta: string; o
 
 function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   const { world, checkIn, setPlaying } = useAppData()
-  const { openReport, openTeamFlow, showReward, simulateLocation, setSimulateLocation } = useUi()
+  const { openMatch, openReport, openTeamFlow, showReward, simulateLocation, setSimulateLocation } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
@@ -86,6 +86,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         <Choice icon={<TShirt size={28} aria-hidden />} title="Ich spiele heute" meta="Deine Crew sieht, dass du spielst, und kann vorbeikommen" onClick={() => go({ k: 'play' })} />
         <Choice icon={<Binoculars size={28} aria-hidden />} title="Ich schaue zu" meta="Einchecken, Foto vom Spiel, ein Satz dazu" onClick={() => go({ k: 'fan' })} />
         <Choice icon={<Trophy size={28} aria-hidden />} title="Resultat posten" meta="Wie es ausging, deine Tore und Assists, ein Foto" onClick={() => go({ k: 'own' })} />
+        <Choice icon={<Plus size={28} aria-hidden />} title="Spiel erfassen" meta="Plauschspiel, Firmenliga, beim Team eines Freundes, vorher oder nachher" onClick={() => go({ k: 'other' })} />
       </div>
     )
   }
@@ -231,20 +232,22 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
               ))}
             </div>
             {own.length === 0 && <p className="t-body mt-4">In den letzten {OWN_DAYS} Tagen hast du kein Spiel gespielt.</p>}
-            <Choice icon={<Plus size={28} aria-hidden />} title="Anderes Spiel" meta="Freundschaftsspiel, Cup, Turnier oder Plauschspiel" onClick={() => go({ k: 'other' })} />
           </>
         )}
+        <Choice icon={<Plus size={28} aria-hidden />} title="Spiel fehlt?" meta="Selbst erfassen: Plauschspiel, Firmenliga, beim Team eines Freundes" onClick={() => go({ k: 'other' })} />
       </>
     )
   }
 
   if (step.k === 'other') {
-    title = 'Anderes Spiel'
+    title = 'Spiel erfassen'
     body = (
       <OtherGame
-        onCreated={(id) => {
+        onCreated={(id, upcoming) => {
           onClose()
-          openReport(id)
+          // Kommendes Spiel: im Spiel Freunde einladen; vorbei: gleich das Resultat
+          if (upcoming) openMatch(id)
+          else openReport(id)
         }}
       />
     )

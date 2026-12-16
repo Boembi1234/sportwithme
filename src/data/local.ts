@@ -2,7 +2,7 @@ import type { FriendRequests, PotmVote, RosterSpot, SearchHit, Cheer, Comment, F
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
-import type { DataSource, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from './source'
+import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -767,10 +767,28 @@ export class LocalDataSource implements DataSource {
   }
 
   async createMatch(input: OtherMatchInput) {
+    let own: Team | null = null
+    if (input.newTeam) {
+      const { name, sport } = input.newTeam
+      const leagues = await this.getLeagues()
+      own =
+        (await this.getTeams()).find(
+          (t) => t.guest && same(t.name, name) && leagues.find((l) => l.id === t.leagueId)?.sport === sport,
+        ) ?? null
+      if (!own) {
+        const st = this.load()
+        const c = this.custom(st)
+        const known = leagues.find((l) => l.sport === sport && l.name === FREE_LEAGUE)
+        const league: League = known ?? { id: newId('l'), sport, name: FREE_LEAGUE }
+        own = { id: newId('t'), name: name.trim(), leagueId: league.id, venueId: null, custom: true, guest: true }
+        this.save({ ...st, custom: { ...c, leagues: known ? c.leagues : [...c.leagues, league], teams: [...c.teams, own] } })
+      }
+      await this.setMyTeam(own.id, true)
+    }
     const state = this.load()
     const custom = this.custom(state)
     const teams = await this.getTeams()
-    const team = teams.find((t) => t.id === input.teamId)!
+    const team = own ?? teams.find((t) => t.id === input.teamId)!
     let opponent: Team | undefined = teams.find((t) => t.id !== team.id && same(t.name, input.opponent))
     const newTeams: Team[] = []
     if (!opponent) {

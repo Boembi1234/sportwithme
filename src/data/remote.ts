@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dataUrlToBlob } from '../domain/photo'
 import { normalize } from '../domain/ics'
 import type {
+  Sport,
   Applause,
   Attendance,
   CheckIn,
@@ -26,7 +27,7 @@ import type {
   RosterSpot,
   SearchHit,
 } from '../domain/types'
-import type { DataSource, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, TeamPreview, VenueInput } from './source'
+import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type VenueInput } from './source'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -59,7 +60,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getTeams() {
-    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, opponent, crest_url, color, invite_code').limit(10000)).map(
+    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, opponent, crest_url, color, invite_code, guest').limit(10000)).map(
       (t): Team => ({
         id: t.id,
         name: t.name,
@@ -73,6 +74,7 @@ export class RemoteDataSource implements DataSource {
         color: t.color ?? undefined,
         inviteCode: t.invite_code ?? undefined,
         createdBy: t.created_by ?? undefined,
+        guest: t.guest || undefined,
       }),
     )
   }
@@ -618,9 +620,29 @@ export class RemoteDataSource implements DataSource {
     )
   }
 
-  async createMatch(input: OtherMatchInput) {
+  /** Gast-Team finden oder anlegen und selbst beitreten */
+  private async guestTeam(name: string, sport: Sport): Promise<Team> {
+    const leagues = await this.getLeagues()
     const teams = await this.getTeams()
-    const team = teams.find((t) => t.id === input.teamId)!
+    const sportOf = (t: Team) => leagues.find((l) => l.id === t.leagueId)?.sport
+    let team = teams.find((t) => t.guest && t.createdBy === this.me && sportOf(t) === sport && normalize(t.name) === normalize(name))
+    if (!team) {
+      const league =
+        leagues.find((l) => l.sport === sport && l.name === FREE_LEAGUE) ??
+        rows<League>(await this.db.from('leagues').insert({ sport, name: FREE_LEAGUE, created_by: this.me }).select('id, sport, name'))[0]
+      const row = rows(
+        await this.db.from('teams').insert({ name: name.trim(), league_id: league.id, created_by: this.me, guest: true }).select('id, name, league_id'),
+      )[0]
+      team = { id: row.id, name: row.name, leagueId: row.league_id, venueId: null, custom: true, guest: true }
+    }
+    await this.setMyTeam(team.id, true)
+    return team
+  }
+
+  async createMatch(input: OtherMatchInput) {
+    const own = input.newTeam ? await this.guestTeam(input.newTeam.name, input.newTeam.sport) : null
+    const teams = await this.getTeams()
+    const team = own ?? teams.find((t) => t.id === input.teamId)!
     let opponent = teams.find((t) => t.id !== team.id && t.leagueId === team.leagueId && normalize(t.name) === normalize(input.opponent))
     if (!opponent) {
       const id = crypto.randomUUID()

@@ -1,45 +1,59 @@
 import { useState } from "react";
+import { now } from "../domain/clock";
 import { REPORT_STATS } from "../domain/reports";
 import { SPORT_LABEL, type MatchKind, type Sport, type Venue } from "../domain/types";
 import { useAppData } from "../state/AppData";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { Field } from "../ui/Field";
+import { SportIcon } from "../ui/SportIcon";
 
 const KINDS: [MatchKind, string][] = [
+  ["pickup", "Plauschspiel"],
   ["friendly", "Freundschaftsspiel"],
+  ["league", "Liga"],
   ["cup", "Cup"],
   ["tournament", "Turnier"],
-  ["pickup", "Plauschspiel"],
 ];
 
-function today(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const SPORTS = (Object.keys(SPORT_LABEL) as Sport[]).filter((s) => REPORT_STATS[s]);
+const OTHER = "andere";
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+function isoDay(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** Spiel ausserhalb des Spielplans erfassen, danach den Bericht schreiben */
-export function OtherGame({ onCreated }: { onCreated(matchId: string): void }) {
+/**
+ * Ein Spiel selbst erfassen, das in keinem Spielplan steht: für mein Team oder
+ * einmalig für ein anderes (Plausch beim Freund, Firmenliga). Vorher erfasst
+ * erscheint es bei «Meine Spiele»; im Nachhinein geht es gleich zum Resultat.
+ */
+export function OtherGame({ onCreated }: { onCreated(matchId: string, upcoming: boolean): void }) {
   const { world, createMatch, createVenue } = useAppData();
   const sportOf = (teamId: string): Sport =>
     world.leagues.find(
       (l) => l.id === world.teams.find((t) => t.id === teamId)?.leagueId,
     )?.sport ?? "unihockey";
-  const sports = [...new Set(world.myTeams.map((t) => sportOf(t.id)))].filter(
-    (s) => REPORT_STATS[s],
-  );
-  const [sport, setSport] = useState<Sport | null>(sports[0] ?? null);
-  const teams = world.myTeams.filter((t) => sportOf(t.id) === sport);
-  const [teamId, setTeamId] = useState<string | null>(teams[0]?.id ?? null);
+  const mine = world.myTeams.filter((t) => REPORT_STATS[sportOf(t.id)]);
+  const [teamId, setTeamId] = useState<string>(mine[0]?.id ?? OTHER);
+  const other = teamId === OTHER;
+  const [sport, setSport] = useState<Sport>(mine[0] ? sportOf(mine[0].id) : "fussball");
+  const [teamName, setTeamName] = useState("");
   const [opponent, setOpponent] = useState("");
-  const [date, setDate] = useState(today());
+  const [date, setDate] = useState(isoDay(now()));
   const [time, setTime] = useState("");
   const [venueText, setVenueText] = useState("");
   const [venue, setVenue] = useState<Venue | null>(null);
   const [home, setHome] = useState(true);
-  const [kind, setKind] = useState<MatchKind>("friendly");
+  const [kind, setKind] = useState<MatchKind>("pickup");
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
+
+  const start = new Date(`${date}T${time || "12:00"}`);
+  const upcoming = start.getTime() > now().getTime();
 
   const q = venueText.trim().toLowerCase();
   const suggestions =
@@ -53,19 +67,22 @@ export function OtherGame({ onCreated }: { onCreated(matchId: string): void }) {
           .slice(0, 5)
       : [];
   const ready =
-    teamId && opponent.trim().length > 1 && date && (venue || q.length >= 2);
+    (other ? teamName.trim().length > 1 : true) &&
+    opponent.trim().length > 1 &&
+    date &&
+    (venue || q.length >= 2);
 
   async function save() {
-    if (!teamId) return;
     setSaving(true);
     setProblem("");
     try {
       let venueId = venue?.id;
       if (!venueId) {
-        // Freier Ort: Lage und Kanton der Heimhalle übernehmen
-        const team = world.teams.find((t) => t.id === teamId);
+        // Freier Ort: Lage und Kanton der Heimhalle übernehmen, sonst Zürich
+        const team = other ? undefined : world.teams.find((t) => t.id === teamId);
         const base =
-          world.venues.find((v) => v.id === team?.venueId) ?? world.venues[0];
+          world.venues.find((v) => v.id === team?.venueId) ??
+          world.venues.find((v) => v.id === world.myTeams[0]?.venueId);
         const created = await createVenue({
           name: venueText.trim(),
           city: base?.city ?? "",
@@ -76,72 +93,72 @@ export function OtherGame({ onCreated }: { onCreated(matchId: string): void }) {
         });
         venueId = created.id;
       }
-      const start = new Date(`${date}T${time || "12:00"}`).toISOString();
       const id = await createMatch({
-        teamId,
+        ...(other
+          ? { newTeam: { name: teamName.trim(), sport } }
+          : { teamId }),
         opponent: opponent.trim(),
-        start,
+        start: start.toISOString(),
         venueId,
         kind,
         home,
       });
-      onCreated(id);
+      onCreated(id, upcoming);
     } catch {
       setProblem("Das Spiel liess sich nicht speichern. Versuch es nochmals.");
       setSaving(false);
     }
   }
 
-  if (world.myTeams.length === 0)
-    return (
-      <p className="t-body mt-2">
-        Füge zuerst dein Team hinzu, dann kannst du auch Spiele ausserhalb des
-        Spielplans posten.
-      </p>
-    );
-
   return (
     <>
       <p className="t-meta mt-1 text-ink-2">
-        Ein Spiel, das nicht im Spielplan steht.
+        Ein Spiel, das in keinem Spielplan steht. Vorher erfasst, kannst du
+        Freunde einladen; im Nachhinein postest du gleich das Resultat.
       </p>
-      {sports.length > 1 && (
-        <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
-          {sports.map((s) => (
-            <Chip
-              key={s}
-              active={sport === s}
-              onToggle={() => {
-                setSport(s);
-                setTeamId(
-                  world.myTeams.find((t) => sportOf(t.id) === s)?.id ?? null,
-                );
-              }}
-            >
-              {SPORT_LABEL[s]}
-            </Chip>
-          ))}
-        </div>
-      )}
-      {teams.length > 1 && (
+
+      <p className="t-body-strong mt-6">Für wen spielst du?</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {mine.map((t) => (
+          <Chip
+            key={t.id}
+            active={teamId === t.id}
+            onToggle={() => {
+              setTeamId(t.id);
+              setSport(sportOf(t.id));
+            }}
+          >
+            <SportIcon sport={sportOf(t.id)} size={18} aria-hidden className="-ml-1 mr-2" />
+            {[t.name, t.label].filter(Boolean).join(" ")}
+          </Chip>
+        ))}
+        <Chip active={other} onToggle={() => setTeamId(OTHER)}>
+          Anderes Team
+        </Chip>
+      </div>
+
+      {other && (
         <>
-          <p className="t-meta mt-4 text-ink-2">Mein Team</p>
-          <div className="no-scrollbar -mx-4 mt-1 flex gap-2 overflow-x-auto px-4">
-            {teams.map((t) => (
-              <Chip
-                key={t.id}
-                active={teamId === t.id}
-                onToggle={() => setTeamId(t.id)}
-              >
-                {[t.name, t.label].filter(Boolean).join(" ")}
+          <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
+            {SPORTS.map((s) => (
+              <Chip key={s} active={sport === s} onToggle={() => setSport(s)}>
+                <SportIcon sport={s} size={18} aria-hidden className="-ml-1 mr-2" />
+                {SPORT_LABEL[s]}
               </Chip>
             ))}
           </div>
+          <Field
+            label="Dein Team"
+            placeholder="z. B. Firmenliga Team Bühler oder FC Seen Senioren"
+            value={teamName}
+            onChange={(e) => setTeamName(e.target.value)}
+          />
         </>
       )}
+
       <Field
         label="Gegner"
-        placeholder="z. B. UHC Waldkirch"
+        placeholder="z. B. Team Migros Wil"
         value={opponent}
         onChange={(e) => setOpponent(e.target.value)}
       />
@@ -165,7 +182,7 @@ export function OtherGame({ onCreated }: { onCreated(matchId: string): void }) {
       </div>
       <Field
         label="Ort"
-        placeholder="Halle suchen oder Ort eingeben"
+        placeholder="Halle oder Platz suchen, oder frei eingeben"
         value={venue ? `${venue.name}, ${venue.city}` : venueText}
         onChange={(e) => {
           setVenue(null);
@@ -196,8 +213,8 @@ export function OtherGame({ onCreated }: { onCreated(matchId: string): void }) {
           Auswärts
         </Chip>
       </div>
-      <p className="t-meta mt-4 text-ink-2">Art des Spiels</p>
-      <div className="mt-1 flex flex-wrap gap-2">
+      <p className="t-body-strong mt-6">Art des Spiels</p>
+      <div className="mt-2 flex flex-wrap gap-2">
         {KINDS.map(([id, label]) => (
           <Chip key={id} active={kind === id} onToggle={() => setKind(id)}>
             {label}
@@ -210,7 +227,11 @@ export function OtherGame({ onCreated }: { onCreated(matchId: string): void }) {
         disabled={!ready || saving}
         onClick={save}
       >
-        {saving ? "Wird gespeichert …" : "Weiter zum Resultat"}
+        {saving
+          ? "Wird gespeichert …"
+          : upcoming
+            ? "Spiel eintragen"
+            : "Weiter zum Resultat"}
       </Button>
       {problem && (
         <p role="alert" className="t-meta mt-2 text-accent-pressed">

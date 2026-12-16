@@ -40,7 +40,10 @@ export interface FixtureInput {
 
 /** Ein selbst erfasstes Spiel ausserhalb des Spielplans («Anderes Spiel») */
 export interface OtherMatchInput {
-  teamId: string
+  /** Mein Team; fehlt es, wird `newTeam` als Gast-Team angelegt */
+  teamId?: string
+  /** Team, für das ich einmalig spiele, z. B. beim Freund oder in der Firmenliga */
+  newTeam?: { name: string; sport: Sport }
   /** Name des Gegners als freier Text */
   opponent: string
   /** Anspielzeit als ISO-Zeitstempel */
@@ -197,3 +200,6 @@ export interface DataSource {
   /** Lokalen Zustand auf die Ausgangsdaten zurücksetzen */
   reset(): Promise<void>
 }
+
+/** Liga für Gast-Teams, je Sportart eine */
+export const FREE_LEAGUE = 'Freizeit'
