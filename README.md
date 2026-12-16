@@ -73,6 +73,7 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   der Nähe» (ein Tag aus dem Datumsstreifen, Umkreis 30 km mit Distanz). Darunter
   optional eine Sportart. Standort: echter, sonst Heimhalle, sonst Zürich.
   Die Karte nutzt dieselbe Auswahl und zeigt immer einen Tag.
+- **Seiten**: Die Aktivität zeigt 8 Beiträge pro Seite, unten «Neuere» und «Ältere» statt endlos scrollen.
 - **Feed-Karten**: Klar getrennt, oben Avatar mit Rollen-Marke (Trikot =
   gespielt, Fernglas = zugeschaut). Farbe des Schleiers: grün gewonnen, rot
   verloren, grau unentschieden, pink zugeschaut. Unten eine Zeile mit Liga,

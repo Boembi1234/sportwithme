@@ -1,5 +1,7 @@
 import {
   Binoculars,
+  CaretLeft,
+  CaretRight,
   Buildings,
   MapTrifold,
   Medal,
@@ -8,7 +10,7 @@ import {
   UserPlus,
   type Icon,
 } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { now } from "../domain/clock";
 import {
   addDays,
@@ -411,6 +413,8 @@ function ReportPost({
 }
 
 const WEEK_SHOWN = 4;
+/** Beiträge pro Seite der Aktivität */
+const PAGE = 8;
 
 /** Überschrift eines Abschnitts im Crew-Screen */
 function Heading({ children }: { children: string }) {
@@ -423,6 +427,8 @@ export function CrewScreen() {
   const { openMatch, openReport, openShare, openFriend, openFriends } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [allWeek, setAllWeek] = useState(false);
+  const [page, setPage] = useState(0);
+  const feedTop = useRef<HTMLDivElement>(null);
   const at = now();
   const pending = pendingReport(world, at);
   const teamInvites = world.teamInvites.flatMap((invite) => {
@@ -482,6 +488,17 @@ export function CrewScreen() {
     liveIds.add(world.me.id);
   const verb = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
+  // Seitenweise statt endlos: der Feed hat ein Ende pro Seite
+  const pages = Math.max(1, Math.ceil(feed.length / PAGE));
+  const safePage = Math.min(page, pages - 1);
+  function goTo(next: number) {
+    setPage(next);
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    feedTop.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  }
+
   return (
     <Screen
       title="Crew"
@@ -501,14 +518,23 @@ export function CrewScreen() {
     >
       {circles.length > 0 && (
         <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-4 py-1">
-          <Chip active={active === null} onToggle={() => setTeamId(null)}>
+          <Chip
+            active={active === null}
+            onToggle={() => {
+              setTeamId(null);
+              setPage(0);
+            }}
+          >
             Alle
           </Chip>
           {circles.map((team) => (
             <Chip
               key={team.id}
               active={active === team.id}
-              onToggle={() => setTeamId(team.id)}
+              onToggle={() => {
+                setTeamId(team.id);
+                setPage(0);
+              }}
             >
               {[team.name, team.label].filter(Boolean).join(" ")}
             </Chip>
@@ -731,6 +757,7 @@ export function CrewScreen() {
             </>
           )}
 
+          <div ref={feedTop} className="scroll-mt-2" />
           <Heading>Aktivität</Heading>
           {feed.length === 0 && (
             <p className="t-meta mt-1 px-4 text-ink-2">
@@ -740,7 +767,7 @@ export function CrewScreen() {
         </>
       )}
       <ul className="mt-2">
-        {feed.map((item) =>
+        {feed.slice(safePage * PAGE, safePage * PAGE + PAGE).map((item) =>
           item.kind === "report" ? (
             <ReportPost
               key={`report-${item.info.match.id}`}
@@ -769,6 +796,34 @@ export function CrewScreen() {
           ),
         )}
       </ul>
+      {pages > 1 && (
+        <nav
+          aria-label="Seiten der Aktivität"
+          className="flex items-center justify-between gap-2 px-4 pt-2"
+        >
+          <button
+            type="button"
+            disabled={safePage === 0}
+            onClick={() => goTo(safePage - 1)}
+            className="t-body-strong flex h-11 items-center gap-1 rounded-full px-3 active:bg-surface disabled:text-ink-3"
+          >
+            <CaretLeft size={20} aria-hidden />
+            Neuere
+          </button>
+          <span className="t-meta tabular text-ink-2">
+            Seite {safePage + 1} von {pages}
+          </span>
+          <button
+            type="button"
+            disabled={safePage === pages - 1}
+            onClick={() => goTo(safePage + 1)}
+            className="t-body-strong flex h-11 items-center gap-1 rounded-full px-3 active:bg-surface disabled:text-ink-3"
+          >
+            Ältere
+            <CaretRight size={20} aria-hidden />
+          </button>
+        </nav>
+      )}
       <div className="h-8" />
     </Screen>
   );
