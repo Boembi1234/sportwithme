@@ -137,7 +137,7 @@ function useHere() {
 /** Liste der Fanzone: oben wählen (Freunde oder Nähe, Sportart, Tag), darunter die Spiele */
 export function FanzoneList() {
   const { world, setGoing } = useAppData();
-  const { openMatch } = useUi();
+  const { openMatch, openPlan } = useUi();
   const { who, sport, day, days, today } = useFanzoneFilter();
   const at = now();
   const here = useHere();
@@ -196,6 +196,7 @@ export function FanzoneList() {
               info={hero}
               onOpen={() => openMatch(hero.match.id)}
               onGo={() => setGoing(hero.match.id, !hero.iGo)}
+              onPlan={() => openPlan(hero.match.id)}
             />
           </div>
         </>

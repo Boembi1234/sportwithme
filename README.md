@@ -68,6 +68,7 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   «Als Nächstes» als Kartenbild mit Rolle (spielt oder schaut zu), weitere
   Spiele, Abmachungen, Kantonskarte, Abzeichen als Raster mit
   Fortschrittsring und die letzten Stempel zum Durchwischen.
+- **Einchecken nur übers Plus**: Fanzone und Spiel-Detail sind zum Finden und Planen da («Ich gehe hin», «Abmachen»); eingecheckt wird über das Plus.
 - **Fanzone-Karten**: Spiele als Bildkarten (Kartenausschnitt, Teams im Schleier: pink Freunde schauen zu, schwarz ein Freund spielt, grau sonst), oben rechts die möglichen Punkte, unten Liga, Bonus-Icons und Avatare mit Rolle. Oben «Für dich»: das lohnendste Spiel (Punkte plus Freunde) mit «Ich gehe hin».
 - **Fanzone-Liste**: Oben wählt man «Meine Freunde» (alle Spiele, bei denen
   Freunde spielen oder hingehen, nach Tagen, Abmachungen zuoberst) oder «In

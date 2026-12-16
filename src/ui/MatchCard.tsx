@@ -6,6 +6,7 @@ import {
   Medal,
   TShirt,
   Trophy,
+  UsersThree,
   type Icon,
 } from "@phosphor-icons/react";
 import { formatTime } from "../domain/dates";
@@ -66,6 +67,8 @@ interface MatchCardProps {
   /** Grosse Variante für den Aufmacher */
   hero?: boolean;
   onGo?(): void;
+  /** Mit Freunden abmachen */
+  onPlan?(): void;
 }
 
 /** Ein Spiel als Bild: Halle auf der Karte, Teams im Schleier, Punkte, wer dort ist */
@@ -76,6 +79,7 @@ export function MatchCard({
   aside,
   hero = false,
   onGo,
+  onPlan,
 }: MatchCardProps) {
   const score = previewScore(world, info);
   const bonuses = score.lines.filter((l) => BONUS.has(l.key));
@@ -177,25 +181,35 @@ export function MatchCard({
         </span>
       </button>
       {onGo && (
-        <div className="px-4 pb-4">
+        <div className="flex gap-2 px-4 pb-4">
           <button
             type="button"
             onClick={onGo}
             aria-pressed={info.iGo}
             className={[
-              "t-body-strong flex h-12 w-full items-center justify-center gap-2 rounded-md",
+              "t-body-strong flex h-12 flex-1 items-center justify-center gap-2 rounded-md",
               info.iGo
                 ? "bg-ink text-paper"
-                : "bg-accent text-paper active:bg-accent-pressed",
+                : "bg-surface text-ink active:bg-line",
             ].join(" ")}
           >
             {info.iGo && <Check size={20} weight="bold" aria-hidden />}
             {info.iGo
               ? "Du gehst hin"
               : going > 0
-                ? `Ich gehe hin, mit ${going} aus der Crew`
+                ? `Hin, mit ${going} aus der Crew`
                 : "Ich gehe hin"}
           </button>
+          {onPlan && (
+            <button
+              type="button"
+              onClick={onPlan}
+              className="t-body-strong flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-accent text-paper active:bg-accent-pressed"
+            >
+              <UsersThree size={20} aria-hidden />
+              Abmachen
+            </button>
+          )}
         </div>
       )}
     </article>
