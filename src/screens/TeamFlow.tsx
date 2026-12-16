@@ -1,5 +1,5 @@
 import { ArrowLeft, CaretRight, Check, MagnifyingGlass, Plus } from '@phosphor-icons/react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
 import { addDays, formatDateShort, formatTime } from '../domain/dates'
@@ -9,7 +9,8 @@ import { readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
 import { SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
 import type { World } from '../domain/world'
-import { MapPicker } from '../map/MapPicker'
+// Die Kartenauswahl braucht MapLibre; das lädt erst bei Bedarf
+const MapPicker = lazy(() => import('../map/MapPicker').then((m) => ({ default: m.MapPicker })))
 import { useAppData } from '../state/AppData'
 import { teamUrl, useUi } from '../state/Ui'
 import { Avatar } from '../ui/Avatar'
@@ -929,7 +930,9 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
           </Chip>
         </div>
         <p className="t-meta mt-4 text-ink-2">Standort: Karte schieben, bis die Nadel auf der Halle steht</p>
-        <MapPicker onChange={({ lat, lng }) => setVenueForm((f) => ({ ...f, lat, lng }))} />
+        <Suspense fallback={<div className="t-meta mt-3 grid h-64 place-items-center rounded-md bg-surface text-ink-2">Karte lädt</div>}>
+          <MapPicker onChange={({ lat, lng }) => setVenueForm((f) => ({ ...f, lat, lng }))} />
+        </Suspense>
       </>
     )
     footer = (

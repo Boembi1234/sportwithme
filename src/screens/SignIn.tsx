@@ -22,8 +22,8 @@ export function here() {
  * Konten entstehen dabei von selbst. Ein Code zum Eintippen bräuchte eine
  * eigene E-Mail-Vorlage und damit einen eigenen Mailversand.
  */
-export function EmailSignIn({ redirect = here() }: { redirect?: string }) {
-  const [password, setPassword] = useState(false)
+export function EmailSignIn({ redirect = here(), start = 'link' }: { redirect?: string; start?: 'link' | 'password' }) {
+  const [password, setPassword] = useState(start === 'password')
   const [step, setStep] = useState<'email' | 'sent'>('email')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -42,7 +42,7 @@ export function EmailSignIn({ redirect = here() }: { redirect?: string }) {
     setStep('sent')
   }
 
-  if (password) return <PasswordForm onBack={() => setPassword(false)} />
+  if (password) return <PasswordForm onBack={() => setPassword(false)} initial={start === 'password' ? 'signIn' : 'signUp'} />
 
   if (step === 'sent')
     return (
@@ -89,8 +89,8 @@ const PASSWORD_MESSAGES: Record<string, string> = {
 }
 
 /** Anmelden mit Passwort: für bestehende Konten und als Ausweg, wenn der Mailversand stockt */
-function PasswordForm({ onBack }: { onBack(): void }) {
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signUp')
+function PasswordForm({ onBack, initial }: { onBack(): void; initial: 'signIn' | 'signUp' }) {
+  const [mode, setMode] = useState<'signIn' | 'signUp'>(initial)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

@@ -1,16 +1,16 @@
 import {
   Binoculars,
-  CaretLeft,
-  CaretRight,
-  Buildings,
-  MapTrifold,
+  ChatCircle,
+  Check,
+  DotsThree,
+  Flag,
+  HandFist,
   Medal,
+  Prohibit,
   TShirt,
-  Trophy,
   UserPlus,
-  type Icon,
 } from "@phosphor-icons/react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { now } from "../domain/clock";
 import {
   addDays,
@@ -19,8 +19,7 @@ import {
   formatTime,
   startOfDay,
 } from "../domain/dates";
-import type { ScoreKey } from "../domain/scoring";
-import type { User } from "../domain/types";
+import type { FlagTarget, User } from "../domain/types";
 import {
   isOver,
   outcome,
@@ -35,26 +34,21 @@ import { Avatar, AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { MatchRow } from "../ui/MatchRow";
+import { leagueLabel } from "../ui/MatchCard";
 import {
   ApplauseButton,
   ReportNotes,
   ReportPhotos,
   ReportStats,
 } from "../ui/ReportBody";
-import { scoreLabel } from "../ui/ScoreBreakdown";
 import { ProfileButton } from "../ui/ProfileButton";
 import { VenueMap } from "../ui/VenueMap";
 import { Screen } from "../ui/Screen";
 import { PlanCard } from "./Plan";
+import { Sheet } from "../ui/Sheet";
+import { plural } from "../domain/player";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
-
-const BONUS_KEYS: ScoreKey[] = [
-  "newVenue",
-  "newLeague",
-  "newCanton",
-  "newSport",
-];
 
 function join(parts: string[]) {
   if (parts.length <= 1) return parts.join("");
@@ -145,32 +139,23 @@ function ScoreOverlay({
   );
 }
 
-const BONUS_ICON: Partial<Record<ScoreKey, Icon>> = {
-  newVenue: Buildings,
-  newLeague: Trophy,
-  newCanton: MapTrifold,
-  newSport: Medal,
-};
-
-/** Kopf jeder Karte: wer, in welcher Rolle (Farbe und Icon), wie viele Punkte */
+/** Kopf jeder Karte: wer und in welcher Rolle (Farbe und Icon) */
 function CardHead({
   people,
   name,
   role,
   tone,
   when,
-  points,
 }: {
   people: User[];
   name: string;
   role: "played" | "watched";
   tone: Tone;
   when: Date;
-  points?: number;
 }) {
   const RoleIcon = role === "played" ? TShirt : Binoculars;
   return (
-    <span className="flex items-center gap-3 px-4 py-3">
+    <span className="flex items-center gap-3 py-3 pl-4 pr-14">
       <span className="relative shrink-0">
         {people.length > 1 ? (
           <AvatarStack
@@ -198,23 +183,12 @@ function CardHead({
           <span>{formatDateShort(when)}</span>
         </span>
       </span>
-      {points !== undefined && points > 0 && (
-        <span className="t-title tabular">+{points}</span>
-      )}
     </span>
   );
 }
 
-/** Eine Zeile unter dem Bild: Sportart, Liga, Bonus-Icons, wer noch da war */
-function CardFoot({
-  info,
-  bonuses,
-  others,
-}: {
-  info: MatchInfo;
-  bonuses: { key: ScoreKey; points: number }[];
-  others: User[];
-}) {
+/** Eine Zeile unter dem Bild: Sportart, Liga, wer noch da war */
+function CardFoot({ info, others }: { info: MatchInfo; others: User[] }) {
   return (
     <span className="flex h-11 items-center gap-3 px-4">
       <SportIcon
@@ -224,20 +198,8 @@ function CardFoot({
         className="shrink-0 text-ink-2"
       />
       <span className="t-meta min-w-0 truncate text-ink-2">
-        {info.league.name}
+        {leagueLabel(info)}
       </span>
-      {bonuses.map((line) => {
-        const Glyph = BONUS_ICON[line.key] ?? Medal;
-        return (
-          <span
-            key={line.key}
-            aria-label={`${scoreLabel(line.key, info)} +${line.points}`}
-            className="t-caption tabular flex shrink-0 items-center gap-1 font-semibold"
-          >
-            <Glyph size={16} weight="fill" aria-hidden />+{line.points}
-          </span>
-        );
-      })}
       <span className="ml-auto shrink-0">
         <AvatarStack
           size={24}
@@ -263,18 +225,96 @@ function PostStamp({ info, mine }: { info: MatchInfo; mine: boolean }) {
   );
 }
 
+
+/** Ziel für Melden und Blockieren im ⋯-Menü einer Karte */
+interface MenuTarget {
+  user: User;
+  type: FlagTarget;
+  id: string;
+}
+
+/** ⋯ oben rechts auf einer Karte; liegt neben, nicht im Karten-Knopf */
+function MenuButton({
+  target,
+  onMenu,
+}: {
+  target: MenuTarget | null;
+  onMenu(target: MenuTarget): void;
+}) {
+  if (!target) return null;
+  return (
+    <button
+      type="button"
+      aria-label={`Weitere Aktionen zum Beitrag von ${target.user.name}`}
+      onClick={() => onMenu(target)}
+      className="absolute right-2 top-2 grid size-11 place-items-center rounded-full text-ink-2 active:bg-surface"
+    >
+      <DotsThree size={24} weight="bold" aria-hidden />
+    </button>
+  );
+}
+
+/** Die letzten zwei Kommentare unter einer Karte */
+function CommentPreview({ info, me }: { info: MatchInfo; me: User }) {
+  const last = info.comments.slice(-2);
+  if (last.length === 0) return null;
+  return (
+    <span className="block px-4 pt-1">
+      {last.map((c) => (
+        <span key={c.id} className="t-meta block truncate">
+          <span className="font-semibold">
+            {c.user.id === me.id ? "Du" : firstName(c.user)}
+          </span>{" "}
+          {c.body}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Applaus, Kommentieren und Teilen unter einer Karte */
+function CardActions({
+  info,
+  onApplause,
+  onShare,
+  onComments,
+}: {
+  info: MatchInfo;
+  onApplause?(on: boolean): void;
+  onShare?(): void;
+  onComments(): void;
+}) {
+  const n = info.comments.length;
+  return (
+    <div className="flex items-center gap-2 px-4 pb-1">
+      {onApplause && (
+        <ApplauseButton info={info} onToggle={onApplause} onShare={onShare} />
+      )}
+      <button
+        type="button"
+        onClick={onComments}
+        className="t-meta-strong ml-auto flex h-11 items-center gap-2 rounded-full px-2 text-ink-2 active:bg-surface"
+      >
+        <ChatCircle size={20} aria-hidden />
+        {n > 2 ? `Alle ${n} Kommentare` : n > 0 ? "Antworten" : "Kommentieren"}
+      </button>
+    </div>
+  );
+}
+
 function Post({
   item,
   me,
   onOpen,
+  onMenu,
 }: {
   item: CheckInItem;
   me: User;
   onOpen(): void;
+  onMenu(target: MenuTarget): void;
 }) {
   const isMe = item.user.id === me.id;
-  const { info, score } = item;
-  const bonuses = score.lines.filter((l) => BONUS_KEYS.includes(l.key));
+  const { info } = item;
   // Wer noch dort war: wer spielte und wer mit zuschaute
   const others = [
     ...info.friendsPlaying.filter((u) => u.id !== item.user.id),
@@ -282,7 +322,7 @@ function Post({
   ];
 
   return (
-    <li className="border-b-8 border-surface">
+    <li className="relative border-b-8 border-surface">
       <button
         type="button"
         onClick={onOpen}
@@ -294,7 +334,6 @@ function Post({
           role="watched"
           tone="fan"
           when={item.at}
-          points={score.total}
         />
         {item.photo ? (
           <span className="relative block">
@@ -316,8 +355,22 @@ function Post({
         {item.note && (
           <span className="t-body-strong block px-4 pt-3">{item.note}</span>
         )}
-        <CardFoot info={info} bonuses={bonuses} others={others} />
+        <CardFoot info={info} others={others} />
+        <CommentPreview info={info} me={me} />
       </button>
+      <CardActions info={info} onComments={onOpen} />
+      <MenuButton
+        target={
+          isMe
+            ? null
+            : {
+                user: item.user,
+                type: "check_in",
+                id: `${info.match.id}:${item.user.id}`,
+              }
+        }
+        onMenu={onMenu}
+      />
     </li>
   );
 }
@@ -345,6 +398,7 @@ function ReportPost({
   onOpen,
   onApplause,
   onShare,
+  onMenu,
 }: {
   item: ReportItem;
   me: User;
@@ -352,6 +406,7 @@ function ReportPost({
   onOpen(): void;
   onApplause(on: boolean): void;
   onShare(): void;
+  onMenu(target: MenuTarget): void;
 }) {
   const { info } = item;
   const teamIds = new Set(info.reports.map((r) => r.team.id));
@@ -362,9 +417,10 @@ function ReportPost({
     ? `${OUTCOME_LABEL[ended]}${info.result?.note ? ` ${info.result.note}` : ""}`
     : undefined;
   const others = [...(info.iCheckedIn ? [me] : []), ...info.friendsCheckedIn];
+  const author = info.reports.find((r) => r.user.id !== me.id)?.user;
 
   return (
-    <li className="border-b-8 border-surface">
+    <li className="relative border-b-8 border-surface">
       <button
         type="button"
         onClick={onOpen}
@@ -404,32 +460,226 @@ function ReportPost({
           )}
           <ReportNotes info={info} me={me} />
         </span>
-        <CardFoot info={info} bonuses={[]} others={others} />
+        <CardFoot info={info} others={others} />
+        <CommentPreview info={info} me={me} />
       </button>
-      <div className="px-4 pb-1">
-        <ApplauseButton info={info} onToggle={onApplause} onShare={onShare} />
+      <CardActions
+        info={info}
+        onApplause={onApplause}
+        onShare={onShare}
+        onComments={onOpen}
+      />
+      <MenuButton
+        target={
+          author
+            ? {
+                user: author,
+                type: "report",
+                id: `${info.match.id}:${author.id}`,
+              }
+            : null
+        }
+        onMenu={onMenu}
+      />
+    </li>
+  );
+}
+
+/** Melden oder Blockieren, als kleines Sheet */
+function CardMenu({
+  target,
+  onClose,
+}: {
+  target: MenuTarget | null;
+  onClose(): void;
+}) {
+  const { reportContent, block } = useAppData();
+  const [done, setDone] = useState(false);
+  const first = target ? firstName(target.user) : "";
+  const close = () => {
+    setDone(false);
+    onClose();
+  };
+  return (
+    <Sheet open={target !== null} onClose={close} label="Beitrag">
+      <div className="px-4 pb-8">
+        {done ? (
+          <p role="status" className="t-body">
+            Danke. Wir schauen uns den Beitrag an.
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!target) return;
+                await reportContent(target.type, target.id);
+                setDone(true);
+              }}
+              className="t-body flex h-12 w-full items-center gap-3 border-b border-line text-left active:bg-surface"
+            >
+              <Flag size={20} aria-hidden /> Beitrag melden
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!target) return;
+                if (
+                  !window.confirm(
+                    `${first} blockieren? Ihr seht einander danach nicht mehr, und die Freundschaft endet.`,
+                  )
+                )
+                  return;
+                await block(target.user.id, true);
+                close();
+              }}
+              className="t-body flex h-12 w-full items-center gap-3 text-left active:bg-surface"
+            >
+              <Prohibit size={20} aria-hidden /> {first} blockieren
+            </button>
+          </>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+const WEEK_SHOWN = 4;
+/** Beiträge, die pro Schritt nachgeladen werden */
+const PAGE = 20;
+
+/** Überschrift eines Abschnitts in Home */
+function Heading({ children }: { children: string }) {
+  return <h2 className="t-title mt-8 px-4">{children}</h2>;
+}
+
+/** Ein Hinweis oben in Home: höchstens zwei gleichzeitig */
+function Banner({
+  dark = false,
+  title,
+  meta,
+  children,
+}: {
+  dark?: boolean;
+  title: string;
+  meta: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={[
+        "mx-4 mt-3 rounded-md p-4",
+        dark ? "bg-ink text-paper" : "bg-surface",
+      ].join(" ")}
+    >
+      <p className="t-body-strong">{title}</p>
+      <p className={["t-meta", dark ? "text-paper/75" : "text-ink-2"].join(" ")}>
+        {meta}
+      </p>
+      <div className="mt-3 flex gap-2">{children}</div>
+    </div>
+  );
+}
+
+/** Ein Spiel, das gerade läuft und bei dem jemand aus der Crew ist */
+function LiveCard({
+  info,
+  playing,
+  watching,
+  me,
+}: {
+  info: MatchInfo;
+  playing: User[];
+  watching: User[];
+  me: User;
+}) {
+  const { setGoing, setCheer } = useAppData();
+  const { openMatch } = useUi();
+  const star = playing.find((u) => u.id !== me.id);
+  const cheered = star ? info.myCheers.has(star.id) : false;
+  const cheers = star ? (info.cheers.get(star.id) ?? 0) : 0;
+  const going = info.iGo || info.iCheckedIn;
+  const line = [
+    playing.length
+      ? `${join(playing.map((u) => (u.id === me.id ? "Du" : firstName(u))))} ${playing.length === 1 && playing[0].id !== me.id ? "spielt" : "spielen"}`
+      : "",
+    watching.length
+      ? `${join(watching.map(firstName))} ${watching.length === 1 ? "schaut zu" : "schauen zu"}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return (
+    <li className="w-72 shrink-0 rounded-md border border-line">
+      <button
+        type="button"
+        onClick={() => openMatch(info.match.id)}
+        className="block w-full p-3 text-left active:bg-surface"
+      >
+        <span className="t-caption flex items-center gap-2 font-semibold text-accent">
+          <span aria-hidden className="size-2 rounded-full bg-accent" />
+          Live seit {formatTime(info.start)}
+        </span>
+        <span className="mt-2 flex items-center gap-3">
+          <AvatarStack
+            people={[
+              ...playing.map((user) => ({ user, playing: true })),
+              ...watching.map((user) => ({ user, playing: false })),
+            ]}
+          />
+          <span className="t-body-strong min-w-0 flex-1 truncate">{line}</span>
+        </span>
+        <span className="t-meta mt-1 block truncate text-ink-2">
+          {info.home.name} gegen {info.away.name}
+        </span>
+        <span className="t-meta flex items-center gap-1 truncate text-ink-2">
+          <SportIcon sport={info.sport} size={16} aria-hidden className="shrink-0" />
+          <span className="truncate">{info.venue.name}</span>
+        </span>
+      </button>
+      <div className="flex gap-2 px-3 pb-3">
+        <button
+          type="button"
+          aria-pressed={going}
+          disabled={info.iCheckedIn}
+          onClick={() => setGoing(info.match.id, !info.iGo)}
+          className={[
+            "t-meta-strong flex h-11 flex-1 items-center justify-center gap-1 rounded-md",
+            going ? "bg-ink text-paper" : "bg-surface active:bg-line",
+          ].join(" ")}
+        >
+          {going && <Check size={16} weight="bold" aria-hidden />}
+          {info.iCheckedIn ? "Du bist dort" : going ? "Du kommst" : "Ich komme schauen"}
+        </button>
+        {star && (
+          <button
+            type="button"
+            aria-pressed={cheered}
+            aria-label={`Hopp ${firstName(star)}${cheers ? `, ${cheers} bisher` : ""}`}
+            onClick={() => setCheer(info.match.id, star.id, !cheered)}
+            className={[
+              "t-meta-strong flex h-11 items-center justify-center gap-1 rounded-md px-3",
+              cheered ? "bg-accent text-paper" : "bg-surface active:bg-line",
+            ].join(" ")}
+          >
+            <HandFist size={16} weight="fill" aria-hidden />
+            Hopp!{cheers > 0 && <span className="tabular">{cheers}</span>}
+          </button>
+        )}
       </div>
     </li>
   );
 }
 
-const WEEK_SHOWN = 4;
-/** Beiträge pro Seite der Aktivität */
-const PAGE = 8;
-
-/** Überschrift eines Abschnitts im Crew-Screen */
-function Heading({ children }: { children: string }) {
-  return <h2 className="t-title mt-8 px-4">{children}</h2>;
-}
-
-/** Startscreen: wer aus der Crew gerade wo ist, was ansteht und was passiert ist */
+/** Home: was heute bei mir ansteht, wer gerade spielt, was diese Woche kommt, wie es lief */
 export function CrewScreen() {
-  const { world, setApplause, answerTeamInvite } = useAppData();
-  const { openMatch, openReport, openShare, openFriend, openFriends } = useUi();
+  const { world, setApplause, answerTeamInvite, setPlaying } = useAppData();
+  const { openMatch, openReport, openShare, openFriends } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [allWeek, setAllWeek] = useState(false);
-  const [page, setPage] = useState(0);
-  const feedTop = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(PAGE);
+  const [menu, setMenu] = useState<MenuTarget | null>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
   const at = now();
   const pending = pendingReport(world, at);
   const teamInvites = world.teamInvites.flatMap((invite) => {
@@ -440,6 +690,7 @@ export function CrewScreen() {
     return team && from && league ? [{ team, from, league }] : [];
   });
   const today = useMemo(() => startOfDay(now()), []);
+  const tomorrow = addDays(today, 1);
   const startSteps = useStartSteps(world);
 
   // Teams, in denen auch Freunde spielen, dienen als Filter
@@ -448,15 +699,18 @@ export function CrewScreen() {
   );
   const active = circles.some((t) => t.id === teamId) ? teamId : null;
   const inCircle = (user: User) => !active || user.teamIds.includes(active);
-  const people = world.ranking.filter(
-    (s) =>
-      s.user.id === world.me.id ||
-      (world.friends.some((u) => u.id === s.user.id) && inCircle(s.user)),
-  );
+
+  // Wer spielt: angemeldet mit «Ich spiele heute» oder aus dem Kader eines Teams
+  const players = (info: MatchInfo) =>
+    [...info.playing, ...info.friendsPlaying].filter(
+      (u, i, all) =>
+        all.findIndex((v) => v.id === u.id) === i &&
+        (u.id === world.me.id || inCircle(u)),
+    );
 
   const live = world.matches.flatMap((info) => {
     if (info.start > at || isOver(info, at)) return [];
-    const playing = info.friendsPlaying.filter(inCircle);
+    const playing = players(info);
     const watching = info.friendsCheckedIn.filter(
       (u) => inCircle(u) && !playing.some((p) => p.id === u.id),
     );
@@ -468,12 +722,16 @@ export function CrewScreen() {
     .filter(
       (info) =>
         info.start > at &&
-        (info.friendsPlaying.some(inCircle) ||
+        (info.iPlay ||
+          players(info).length > 0 ||
           info.friendsGoing.some(inCircle)),
     )
     .sort((a, b) => a.start.getTime() - b.start.getTime());
-  const weekEnd = addDays(today, 7);
-  const week = ahead.filter((info) => info.start < weekEnd);
+  const todayList = ahead.filter((info) => info.start < tomorrow);
+  const weekEnd = addDays(today, 8);
+  const week = ahead.filter(
+    (info) => info.start >= tomorrow && info.start < weekEnd,
+  );
   const feed = world.feed.filter((item) =>
     item.kind === "report"
       ? item.info.reports.some(
@@ -481,29 +739,95 @@ export function CrewScreen() {
         )
       : item.user.id === world.me.id || inCircle(item.user),
   );
-  const liveIds = new Set(
-    live.flatMap(({ playing, watching }) =>
-      [...playing, ...watching].map((u) => u.id),
-    ),
-  );
-  if (world.matches.some((i) => i.iCheckedIn && live.some((l) => l.info === i)))
-    liveIds.add(world.me.id);
-  const verb = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-  // Seitenweise statt endlos: der Feed hat ein Ende pro Seite
-  const pages = Math.max(1, Math.ceil(feed.length / PAGE));
-  const safePage = Math.min(page, pages - 1);
-  function goTo(next: number) {
-    setPage(next);
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    feedTop.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-  }
+  // Endlos: beim Erreichen des Endes kommen die nächsten 20 dazu
+  const more = shown < feed.length;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !more) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setShown((n) => n + PAGE);
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [more, shown]);
+
+  // Mein Spiel heute, zu dem ich noch nicht «Ich spiele» gesagt habe
+  const gameDay = world.matches.find(
+    (info) =>
+      info.ownMatch &&
+      !info.iPlay &&
+      info.start >= today &&
+      info.start < tomorrow &&
+      !isOver(info, at),
+  );
+  const myTeam = (info: MatchInfo) =>
+    world.myTeams.find((t) => t.id === info.home.id || t.id === info.away.id);
+
+  const banners = [
+    ...teamInvites.map(({ team, from, league }) => (
+      <Banner
+        key={`team-${team.id}`}
+        title={`${firstName(from)} holt dich ins Team`}
+        meta={`${[team.name, team.label].filter(Boolean).join(" ")}, ${league.name}`}
+      >
+        <Button variant="selected" onClick={() => answerTeamInvite(team.id, true)}>
+          Ich spiele hier
+        </Button>
+        <Button variant="secondary" onClick={() => answerTeamInvite(team.id, false)}>
+          Nein
+        </Button>
+      </Banner>
+    )),
+    ...(gameDay
+      ? [
+          <Banner
+            key="game-day"
+            dark
+            title={`Heute spielst du, ${formatTime(gameDay.start)}`}
+            meta={`${gameDay.home.name} gegen ${gameDay.away.name}, ${gameDay.venue.name}`}
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setPlaying(gameDay.match.id, myTeam(gameDay)?.id ?? null, true)
+              }
+              className="t-body-strong flex h-11 items-center gap-2 rounded-md bg-accent px-4 text-paper active:bg-accent-pressed"
+            >
+              <TShirt size={20} weight="fill" aria-hidden />
+              Ich spiele heute
+            </button>
+          </Banner>,
+        ]
+      : []),
+    ...(pending
+      ? [
+          <Banner
+            key="report"
+            title="Wie ist es ausgegangen?"
+            meta={`${pending.home.name} gegen ${pending.away.name}, ${formatDateShort(pending.start)}`}
+          >
+            <Button variant="primary" onClick={() => openReport(pending.match.id)}>
+              Resultat posten
+            </Button>
+          </Banner>,
+        ]
+      : []),
+    ...world.plans
+      .filter((plan) => plan.mine === "open")
+      .map((plan) => (
+        <div key={`plan-${plan.organizer.id}-${plan.info.match.id}`}>
+          <PlanCard plan={plan} />
+        </div>
+      )),
+  ].slice(0, 2);
 
   return (
     <Screen
-      title="Crew"
+      title="Home"
       action={
         <div className="flex items-center gap-1">
           <button
@@ -524,7 +848,7 @@ export function CrewScreen() {
             active={active === null}
             onToggle={() => {
               setTeamId(null);
-              setPage(0);
+              setShown(PAGE);
             }}
           >
             Alle
@@ -535,7 +859,7 @@ export function CrewScreen() {
               active={active === team.id}
               onToggle={() => {
                 setTeamId(team.id);
-                setPage(0);
+                setShown(PAGE);
               }}
             >
               {[team.name, team.label].filter(Boolean).join(" ")}
@@ -545,198 +869,57 @@ export function CrewScreen() {
       )}
 
       {startSteps && <StartSteps steps={startSteps} />}
+      {banners}
 
-      {world.friends.length === 0 ? (
-        startSteps ? null : <div className="mt-6 px-4">
+      {live.length > 0 && (
+        <>
+          <Heading>Live</Heading>
+          <ul className="no-scrollbar mt-2 flex gap-3 overflow-x-auto px-4 pb-1">
+            {live.map(({ info, playing, watching }) => (
+              <LiveCard
+                key={info.match.id}
+                info={info}
+                playing={playing}
+                watching={watching}
+                me={world.me}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {world.friends.length === 0 && !startSteps ? (
+        <div className="mt-6 px-4">
           <p className="t-body">
-            Deine Crew ist noch leer. Lade Freunde ein, dann siehst du hier, wo
-            sie spielen und zuschauen.
+            Lade dein Team und deine Freunde ein, dann siehst du hier, wann sie
+            spielen und wie es lief.
           </p>
           <Button variant="primary" className="mt-3" onClick={openFriends}>
             Freunde einladen
           </Button>
         </div>
       ) : (
-        <ul
-          aria-label="Crew nach Punkten"
-          className="no-scrollbar mt-4 flex gap-1 overflow-x-auto px-2"
-        >
-          {[...people]
-            .sort(
-              (a, b) =>
-                Number(liveIds.has(b.user.id)) - Number(liveIds.has(a.user.id)),
-            )
-            .map(({ user, points }) => {
-              const isMe = user.id === world.me.id;
-              const onAir = liveIds.has(user.id);
-              const body = (
-                <>
-                  {/* Roter Ring: gerade in einer Halle, wie bei Stories */}
-                  <span
-                    className={[
-                      "grid size-12 place-items-center rounded-full",
-                      onAir ? "ring-2 ring-accent" : "",
-                    ].join(" ")}
-                  >
-                    <Avatar user={user} />
-                  </span>
-                  <span className="t-meta-strong mt-1 block w-full truncate">
-                    {isMe ? "Du" : firstName(user)}
-                  </span>
-                  <span
-                    className={[
-                      "t-caption tabular block",
-                      onAir ? "font-semibold text-accent" : "text-ink-2",
-                    ].join(" ")}
-                  >
-                    {onAir ? "live" : points}
-                  </span>
-                </>
-              );
-              return (
-                <li key={user.id} className="w-16 shrink-0">
-                  {isMe ? (
-                    <span className="flex flex-col items-center py-1 text-center">
-                      {body}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={`${user.name}, ${onAir ? "gerade live, " : ""}${points} Punkte, Profil öffnen`}
-                      onClick={() => openFriend(user.id)}
-                      className="flex w-full flex-col items-center rounded-md py-1 text-center active:bg-surface"
-                    >
-                      {body}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-        </ul>
-      )}
-
-      {teamInvites.map(({ team, from, league }) => (
-        <div key={team.id} className="mt-3 border-b border-line px-4 pb-4">
-          <div className="flex items-center gap-3">
-            <Avatar user={from} />
-            <span className="min-w-0 flex-1">
-              <span className="t-body-strong block truncate">
-                {firstName(from)} holt dich ins Team
-              </span>
-              <span className="t-meta block truncate text-ink-2">
-                {[team.name, team.label].filter(Boolean).join(" ")}
-              </span>
-              <span className="t-meta flex items-center gap-1 truncate text-ink-2">
-                <SportIcon sport={league.sport} size={16} aria-hidden />
-                {league.name}
-              </span>
-            </span>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Button
-              variant="selected"
-              onClick={() => answerTeamInvite(team.id, true)}
-            >
-              Ich spiele hier
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => answerTeamInvite(team.id, false)}
-            >
-              Nein
-            </Button>
-          </div>
-        </div>
-      ))}
-      {pending && (
-        <div className="mt-3 border-b border-line px-4 pb-4">
-          <p className="t-body-strong">Dein Spiel ist vorbei</p>
-          <p className="t-meta text-ink-2">
-            {pending.home.name} gegen {pending.away.name},{" "}
-            {formatDateShort(pending.start)}
-          </p>
-          <Button
-            variant="secondary"
-            className="mt-3"
-            onClick={() => openReport(pending.match.id)}
-          >
-            Spielbericht schreiben
-          </Button>
-        </div>
-      )}
-      {world.plans
-        .filter((plan) => plan.mine === "open")
-        .map((plan) => (
-          <PlanCard
-            key={`${plan.organizer.id}-${plan.info.match.id}`}
-            plan={plan}
-          />
-        ))}
-
-      {world.friends.length > 0 && (
         <>
-          <Heading>Jetzt</Heading>
-          {live.length === 0 ? (
-            <p className="t-meta mt-1 px-4 text-ink-2">
-              Gerade spielt niemand und niemand schaut zu.
-              {ahead[0]
-                ? ` Als Nächstes: ${formatDayHeading(ahead[0].start, today)}, ${formatTime(ahead[0].start)}.`
-                : ""}
-            </p>
-          ) : (
-            <ul className="mt-1">
-              {live.map(({ info, playing, watching }) => (
-                <li key={info.match.id}>
-                  <button
-                    type="button"
-                    onClick={() => openMatch(info.match.id)}
-                    className="flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left active:bg-surface"
-                  >
-                    <AvatarStack
-                      people={[
-                        ...playing.map((user) => ({ user, playing: true })),
-                        ...watching.map((user) => ({ user, playing: false })),
-                      ]}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="t-body-strong block truncate">
-                        {[
-                          playing.length
-                            ? `${join(playing.map(firstName))} ${verb(playing.length, "spielt", "spielen")}`
-                            : "",
-                          watching.length
-                            ? `${join(watching.map(firstName))} ${verb(watching.length, "schaut zu", "schauen zu")}`
-                            : "",
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                      </span>
-                      <span className="t-meta block truncate text-ink-2">
-                        {info.home.name} gegen {info.away.name}
-                      </span>
-                      <span className="t-meta flex items-center gap-1 truncate text-ink-2">
-                        <SportIcon
-                          sport={info.sport}
-                          size={16}
-                          aria-hidden
-                          className="shrink-0"
-                        />
-                        <span className="truncate">
-                          {info.venue.name}, seit {formatTime(info.start)}
-                        </span>
-                      </span>
-                    </span>
-                  </button>
-                </li>
+          {todayList.length > 0 && (
+            <>
+              <Heading>Heute</Heading>
+              {todayList.map((info) => (
+                <MatchRow
+                  key={info.match.id}
+                  info={info}
+                  detailed
+                  onSelect={() => openMatch(info.match.id)}
+                />
               ))}
-            </ul>
+            </>
           )}
 
           <Heading>Diese Woche</Heading>
           {week.length === 0 ? (
             <p className="t-meta mt-1 px-4 text-ink-2">
-              In den nächsten 7 Tagen spielt niemand aus deiner Crew, und
-              niemand hat ein Spiel vorgemerkt.
+              {todayList.length === 0 && ahead[0]
+                ? `Als Nächstes: ${formatDayHeading(ahead[0].start, today)}, ${formatTime(ahead[0].start)}.`
+                : "In den nächsten 7 Tagen spielt niemand aus deiner Crew."}
             </p>
           ) : (
             <>
@@ -755,23 +938,22 @@ export function CrewScreen() {
                   className="t-meta-strong flex h-11 items-center px-4"
                   onClick={() => setAllWeek(true)}
                 >
-                  Alle {week.length} Spiele zeigen
+                  Alle {plural(week.length, "Spiel", "Spiele")} zeigen
                 </button>
               )}
             </>
           )}
 
-          <div ref={feedTop} className="scroll-mt-2" />
-          <Heading>Aktivität</Heading>
+          <Heading>Resultate</Heading>
           {feed.length === 0 && (
             <p className="t-meta mt-1 px-4 text-ink-2">
-              Noch keine Check-ins und Spielberichte.
+              Noch keine Resultate und Check-ins.
             </p>
           )}
         </>
       )}
       <ul className="mt-2">
-        {feed.slice(safePage * PAGE, safePage * PAGE + PAGE).map((item) =>
+        {feed.slice(0, shown).map((item) =>
           item.kind === "report" ? (
             <ReportPost
               key={`report-${item.info.match.id}`}
@@ -789,6 +971,7 @@ export function CrewScreen() {
               onOpen={() => openMatch(item.info.match.id)}
               onApplause={(on) => setApplause(item.info.match.id, on)}
               onShare={() => openShare(item.info.match.id)}
+              onMenu={setMenu}
             />
           ) : (
             <Post
@@ -796,39 +979,24 @@ export function CrewScreen() {
               item={item}
               me={world.me}
               onOpen={() => openMatch(item.info.match.id)}
+              onMenu={setMenu}
             />
           ),
         )}
       </ul>
-      {pages > 1 && (
-        <nav
-          aria-label="Seiten der Aktivität"
-          className="flex items-center justify-between gap-2 px-4 pt-2"
-        >
-          <button
-            type="button"
-            disabled={safePage === 0}
-            onClick={() => goTo(safePage - 1)}
-            className="t-body-strong flex h-11 items-center gap-1 rounded-full px-3 active:bg-surface disabled:text-ink-3"
-          >
-            <CaretLeft size={20} aria-hidden />
-            Neuere
-          </button>
-          <span className="t-meta tabular text-ink-2">
-            Seite {safePage + 1} von {pages}
-          </span>
-          <button
-            type="button"
-            disabled={safePage === pages - 1}
-            onClick={() => goTo(safePage + 1)}
-            className="t-body-strong flex h-11 items-center gap-1 rounded-full px-3 active:bg-surface disabled:text-ink-3"
-          >
-            Ältere
-            <CaretRight size={20} aria-hidden />
-          </button>
-        </nav>
+      {more ? (
+        <div ref={sentinel} className="t-meta flex h-16 items-center justify-center text-ink-2">
+          Lädt weitere Beiträge
+        </div>
+      ) : (
+        feed.length > PAGE && (
+          <p className="t-meta py-6 text-center text-ink-2">
+            Das war alles.
+          </p>
+        )
       )}
       <div className="h-8" />
+      <CardMenu target={menu} onClose={() => setMenu(null)} />
     </Screen>
   );
 }

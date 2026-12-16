@@ -622,41 +622,5 @@
     "name": "Volley Möhlin",
     "leagueId": "vb-nlb-f",
     "venueId": null
-  },
-  {
-    "id": "bayern",
-    "name": "FC Bayern München",
-    "leagueId": "fb-bl",
-    "venueId": "allianz-arena"
-  },
-  {
-    "id": "bvb",
-    "name": "Borussia Dortmund",
-    "leagueId": "fb-bl",
-    "venueId": "signal-iduna"
-  },
-  {
-    "id": "rnl",
-    "name": "Rhein-Neckar Löwen",
-    "leagueId": "hb-hbl",
-    "venueId": "sap-arena"
-  },
-  {
-    "id": "thw",
-    "name": "THW Kiel",
-    "leagueId": "hb-hbl",
-    "venueId": "sap-arena"
-  },
-  {
-    "id": "milan",
-    "name": "AC Milan",
-    "leagueId": "fb-sa",
-    "venueId": "san-siro"
-  },
-  {
-    "id": "inter",
-    "name": "Inter",
-    "leagueId": "fb-sa",
-    "venueId": "san-siro"
   }
 ]

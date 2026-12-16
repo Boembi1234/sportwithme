@@ -58,20 +58,5 @@
     "id": "vb-nlb-f",
     "sport": "volleyball",
     "name": "NLB Frauen"
-  },
-  {
-    "id": "fb-bl",
-    "sport": "fussball",
-    "name": "Bundesliga"
-  },
-  {
-    "id": "hb-hbl",
-    "sport": "handball",
-    "name": "Handball-Bundesliga"
-  },
-  {
-    "id": "fb-sa",
-    "sport": "fussball",
-    "name": "Serie A"
   }
 ]

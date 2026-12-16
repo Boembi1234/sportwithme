@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dataSource } from '../data'
 import type { FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from '../data/source'
-import type { Team, Venue, CheckInPost } from '../domain/types'
+import type { FlagTarget, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
@@ -23,6 +23,16 @@ interface AppData {
   setTeamCalendar(teamId: string, url: string): Promise<void>
   inviteToTeam(teamId: string, userIds: string[]): Promise<void>
   answerTeamInvite(teamId: string, join: boolean): Promise<void>
+  /** «Ich spiele heute» setzen oder zurücknehmen */
+  setPlaying(matchId: string, teamId: string | null, plays: boolean): Promise<void>
+  addComment(matchId: string, body: string): Promise<void>
+  deleteComment(id: string): Promise<void>
+  setCheer(matchId: string, toId: string, on: boolean): Promise<void>
+  flagResult(matchId: string, home: number, away: number): Promise<void>
+  deleteReport(matchId: string): Promise<void>
+  block(userId: string, on: boolean): Promise<void>
+  reportContent(target: FlagTarget, id: string, reason?: string): Promise<void>
+  updateProfile(input: { name?: string; avatar?: string | null }): Promise<void>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
   reset(): Promise<void>
 }
@@ -30,7 +40,7 @@ interface AppData {
 const Context = createContext<AppData | null>(null)
 
 async function loadAll(): Promise<RawData> {
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks] = await Promise.all([
     dataSource.getVenues(),
     dataSource.getLeagues(),
     dataSource.getTeams(),
@@ -43,8 +53,13 @@ async function loadAll(): Promise<RawData> {
     dataSource.getInvitations(),
     dataSource.getMeetups(),
     dataSource.getTeamInvites(),
+    dataSource.getMatchPlayers(),
+    dataSource.getComments(),
+    dataSource.getCheers(),
+    dataSource.getResultFlags(),
+    dataSource.getBlocks(),
   ])
-  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites }
+  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
@@ -141,14 +156,66 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw(await loadAll())
   }, [])
 
+  const setPlaying = useCallback(async (matchId: string, teamId: string | null, plays: boolean) => {
+    const matchPlayers = await dataSource.setPlaying(matchId, teamId, plays)
+    setRaw((prev) => (prev ? { ...prev, matchPlayers } : prev))
+  }, [])
+
+  const addComment = useCallback(async (matchId: string, body: string) => {
+    const comments = await dataSource.addComment(matchId, body)
+    setRaw((prev) => (prev ? { ...prev, comments } : prev))
+  }, [])
+
+  const deleteComment = useCallback(async (id: string) => {
+    const comments = await dataSource.deleteComment(id)
+    setRaw((prev) => (prev ? { ...prev, comments } : prev))
+  }, [])
+
+  const setCheer = useCallback(async (matchId: string, toId: string, on: boolean) => {
+    const cheers = await dataSource.setCheer(matchId, toId, on)
+    setRaw((prev) => (prev ? { ...prev, cheers } : prev))
+  }, [])
+
+  const flagResult = useCallback(async (matchId: string, home: number, away: number) => {
+    await dataSource.flagResult(matchId, home, away)
+    setRaw(await loadAll())
+  }, [])
+
+  const deleteReport = useCallback(async (matchId: string) => {
+    const reports = await dataSource.deleteReport(matchId)
+    setRaw((prev) => (prev ? { ...prev, reports } : prev))
+  }, [])
+
+  const block = useCallback(async (userId: string, on: boolean) => {
+    await dataSource.block(userId, on)
+    setRaw(await loadAll())
+  }, [])
+
+  const reportContent = useCallback(async (target: FlagTarget, id: string, reason?: string) => {
+    await dataSource.reportContent(target, id, reason)
+  }, [])
+
+  const updateProfile = useCallback(async (input: { name?: string; avatar?: string | null }) => {
+    await dataSource.updateProfile(input)
+    setRaw(await loadAll())
+  }, [])
+
   const reset = useCallback(async () => {
     await dataSource.reset()
     setRaw(await loadAll())
   }, [])
 
   const value = useMemo(
-    () => (raw ? { world: buildWorld(raw), setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, reset } : null),
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, reset],
+    () =>
+      raw
+        ? {
+            world: buildWorld(raw),
+            setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures,
+            setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
+            block, reportContent, updateProfile, reset,
+          }
+        : null,
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem

@@ -15,6 +15,11 @@ import type {
   Venue,
   Meetup,
   CheckInPost,
+  Cheer,
+  Comment,
+  FlagTarget,
+  MatchPlayer,
+  ResultFlag,
 } from '../domain/types'
 import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
 
@@ -42,7 +47,10 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getLeagues() {
-    return rows<League>(await this.db.from('leagues').select('id, sport, name'))
+    // Anzeigename, falls gepflegt; sonst der Name aus dem Kalender
+    return rows<League & { display_name: string | null }>(await this.db.from('leagues').select('id, sport, name, display_name')).map(
+      ({ display_name, ...l }): League => ({ ...l, name: display_name || l.name }),
+    )
   }
 
   async getTeams() {
@@ -62,16 +70,32 @@ export class RemoteDataSource implements DataSource {
 
   /** Ich und meine Freunde, mit den Teams, in denen sie spielen */
   async getUsers() {
-    const friends = rows(await this.db.from('friendships').select('friend_id').eq('user_id', this.me)).map((f) => f.friend_id as string)
-    const ids = [this.me, ...friends]
+    // Crew: Freunde und alle, die in einem meiner Teams spielen
+    const [friendRows, myTeams, blocked] = await Promise.all([
+      this.db.from('friendships').select('friend_id').eq('user_id', this.me),
+      this.db.from('team_members').select('team_id').eq('user_id', this.me),
+      this.getBlocks(),
+    ])
+    const teamIdsOfMine = rows(myTeams).map((t) => t.team_id as string)
+    const mates = teamIdsOfMine.length
+      ? rows(await this.db.from('team_members').select('user_id').in('team_id', teamIdsOfMine).not('user_id', 'is', null)).map((m) => m.user_id as string)
+      : []
+    const ids = [...new Set([this.me, ...rows(friendRows).map((f) => f.friend_id as string), ...mates])].filter((id) => !blocked.includes(id))
     const [profiles, members] = await Promise.all([
-      this.db.from('profiles').select('id, name, initials').in('id', ids),
+      this.db.from('profiles').select('id, name, initials, avatar_url').in('id', ids),
       this.db.from('team_members').select('team_id, user_id').in('user_id', ids),
     ])
     const teamIds = new Map<string, string[]>()
     for (const m of rows(members)) teamIds.set(m.user_id, [...(teamIds.get(m.user_id) ?? []), m.team_id])
     return rows(profiles).map(
-      (p): User => ({ id: p.id, name: p.name, initials: p.initials, teamIds: teamIds.get(p.id) ?? [], isMe: p.id === this.me || undefined }),
+      (p): User => ({
+        id: p.id,
+        name: p.name,
+        initials: p.initials,
+        teamIds: teamIds.get(p.id) ?? [],
+        isMe: p.id === this.me || undefined,
+        avatarUrl: p.avatar_url ?? undefined,
+      }),
     )
   }
 
@@ -82,7 +106,7 @@ export class RemoteDataSource implements DataSource {
       const page = rows(
         await this.db
           .from('matches')
-          .select('id, league_id, home_team_id, away_team_id, venue_id, start_at, result_home, result_away, result_note, external_id')
+          .select('id, league_id, home_team_id, away_team_id, venue_id, start_at, result_home, result_away, result_note, external_id, result_by, result_status')
           .order('start_at')
           .range(from, from + 999),
       )
@@ -96,6 +120,8 @@ export class RemoteDataSource implements DataSource {
           start: new Date(m.start_at).toISOString(),
           result: result(m),
           externalId: m.external_id ?? undefined,
+          resultBy: m.result_by ?? undefined,
+          resultStatus: m.result_status,
         })),
       )
       if (page.length < 1000) return all
@@ -136,7 +162,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getReports() {
-    const list = rows(await this.db.from('reports').select('*'))
+    const list = rows(await this.db.from('reports').select('*').is('deleted_at', null))
     // Fotos liegen privat; die Adressen gelten eine Stunde
     const urls = await this.signedPhotos(list.flatMap((r) => (r.photo_path ? [r.photo_path as string] : [])))
     return list.map(
@@ -197,6 +223,7 @@ export class RemoteDataSource implements DataSource {
         result_home: input.result?.home ?? null,
         result_away: input.result?.away ?? null,
         result_note: input.result?.note ?? null,
+        deleted_at: null,
       }),
     )
     return this.getReports()
@@ -256,7 +283,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async setMyTeam(teamId: string, member: boolean) {
-    if (member) rows(await this.db.from('team_members').upsert({ team_id: teamId, user_id: this.me }, { ignoreDuplicates: true }))
+    if (member) rows(await this.db.from('team_members').upsert({ team_id: teamId, user_id: this.me }, { onConflict: 'team_id,user_id', ignoreDuplicates: true }))
     else rows(await this.db.from('team_members').delete().eq('team_id', teamId).eq('user_id', this.me))
   }
 
@@ -333,6 +360,111 @@ export class RemoteDataSource implements DataSource {
 
   async addFriend(userId: string) {
     rows(await this.db.rpc('add_friend', { other: userId }))
+  }
+
+  async getMatchPlayers() {
+    return rows(await this.db.from('match_players').select('*')).map(
+      (p): MatchPlayer => ({ userId: p.user_id, matchId: p.match_id, teamId: p.team_id ?? undefined, status: p.status, at: p.announced_at }),
+    )
+  }
+
+  async setPlaying(matchId: string, teamId: string | null, plays: boolean) {
+    if (plays) rows(await this.db.from('match_players').upsert({ user_id: this.me, match_id: matchId, team_id: teamId, status: 'plays', announced_at: new Date().toISOString() }))
+    else rows(await this.db.from('match_players').delete().eq('user_id', this.me).eq('match_id', matchId))
+    return this.getMatchPlayers()
+  }
+
+  async getComments() {
+    return rows(await this.db.from('comments').select('id, match_id, author_id, body, created_at').order('created_at')).map(
+      (c): Comment => ({ id: c.id, matchId: c.match_id, userId: c.author_id, body: c.body, at: c.created_at }),
+    )
+  }
+
+  async addComment(matchId: string, body: string) {
+    rows(await this.db.from('comments').insert({ match_id: matchId, author_id: this.me, body: body.trim().slice(0, 500) }))
+    return this.getComments()
+  }
+
+  async deleteComment(id: string) {
+    rows(await this.db.from('comments').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('author_id', this.me))
+    return this.getComments()
+  }
+
+  async getCheers() {
+    return rows(await this.db.from('cheers').select('*')).map((c): Cheer => ({ matchId: c.match_id, fromId: c.from_id, toId: c.to_id }))
+  }
+
+  async setCheer(matchId: string, toId: string, on: boolean) {
+    if (on) rows(await this.db.from('cheers').upsert({ match_id: matchId, from_id: this.me, to_id: toId }, { ignoreDuplicates: true }))
+    else rows(await this.db.from('cheers').delete().eq('match_id', matchId).eq('from_id', this.me).eq('to_id', toId))
+    return this.getCheers()
+  }
+
+  async getResultFlags() {
+    return rows(await this.db.from('result_flags').select('*')).map(
+      (f): ResultFlag => ({ matchId: f.match_id, userId: f.user_id, home: f.home, away: f.away }),
+    )
+  }
+
+  async flagResult(matchId: string, home: number, away: number) {
+    rows(await this.db.from('result_flags').upsert({ match_id: matchId, user_id: this.me, home, away, created_at: new Date().toISOString() }))
+  }
+
+  async deleteReport(matchId: string) {
+    rows(await this.db.from('reports').update({ deleted_at: new Date().toISOString() }).eq('user_id', this.me).eq('match_id', matchId))
+    return this.getReports()
+  }
+
+  async getBlocks() {
+    return rows(await this.db.from('blocks').select('blocked_id').eq('blocker_id', this.me)).map((b) => b.blocked_id as string)
+  }
+
+  async block(userId: string, on: boolean) {
+    if (on) rows(await this.db.from('blocks').upsert({ blocker_id: this.me, blocked_id: userId }, { ignoreDuplicates: true }))
+    else rows(await this.db.from('blocks').delete().eq('blocker_id', this.me).eq('blocked_id', userId))
+    return this.getBlocks()
+  }
+
+  async reportContent(target: FlagTarget, id: string, reason?: string) {
+    rows(await this.db.from('content_flags').insert({ reporter_id: this.me, target_type: target, target_id: id, reason: reason?.trim() || null }))
+  }
+
+  async updateProfile(input: { name?: string; avatar?: string | null }) {
+    const patch: Row = {}
+    if (input.name !== undefined) {
+      const name = input.name.trim()
+      const [first = '', second = ''] = name.split(/\s+/)
+      patch.name = name
+      patch.initials = (first.slice(0, 1) + (second.slice(0, 1) || first.slice(1, 2))).toUpperCase()
+    }
+    if (input.avatar !== undefined) {
+      const path = `${this.me}/avatar.jpg`
+      if (input.avatar?.startsWith('data:')) {
+        const { error } = await this.db.storage.from('avatars').upload(path, await dataUrlToBlob(input.avatar), { contentType: 'image/jpeg', upsert: true })
+        if (error) throw error
+        // Neue Adresse, damit Browser das alte Bild nicht aus dem Zwischenspeicher zeigen
+        patch.avatar_url = `${this.db.storage.from('avatars').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`
+      } else if (input.avatar === null) {
+        await this.db.storage.from('avatars').remove([path])
+        patch.avatar_url = null
+      }
+    }
+    if (Object.keys(patch).length) rows(await this.db.from('profiles').update(patch).eq('id', this.me))
+  }
+
+  async getInviteCode() {
+    return rows(await this.db.from('profiles').select('invite_code').eq('id', this.me))[0]?.invite_code as string
+  }
+
+  async acceptInvite(code: string) {
+    const { data, error } = await this.db.rpc('accept_invite', { code })
+    if (error) throw new Error(error.message)
+    return data as string
+  }
+
+  async deleteAccount() {
+    const { error } = await this.db.rpc('delete_my_account')
+    if (error) throw new Error(error.message)
   }
 
   async reset() {

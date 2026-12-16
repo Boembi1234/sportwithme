@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { CrewScreen } from './screens/CrewScreen'
 import { FriendSheet, FriendsSheet } from './screens/Friends'
-import { MapScreen } from './screens/MapScreen'
 import { MatchDetail } from './screens/MatchDetail'
 import { Fanzone } from './screens/Fanzone'
 import { ProfileScreen } from './screens/ProfileScreen'
@@ -17,6 +16,10 @@ import { account } from './data'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
+import { DemoBanner } from './ui/DemoBanner'
+
+// Die Karte (MapLibre) lädt erst, wenn jemand sie öffnet
+const MapScreen = lazy(() => import('./screens/MapScreen').then((m) => ({ default: m.MapScreen })))
 
 const TABS: TabId[] = ['crew', 'fanzone', 'profil']
 
@@ -41,6 +44,9 @@ export default function App() {
   const [tab, setTab] = useState<TabId>(readTab)
   const [welcome, setWelcome] = useState(() => !account && shouldWelcome())
   const [fanView, setFanView] = useState<'liste' | 'karte'>(() => OLD[window.location.hash.replace('#/', '')]?.[1] ?? 'liste')
+  // Einmal geladen, bleibt die Karte eingehängt
+  const [mapSeen, setMapSeen] = useState(false)
+  if (fanView === 'karte' && tab === 'fanzone' && !mapSeen) setMapSeen(true)
 
   useEffect(() => {
     const onHash = () => setTab(readTab())
@@ -58,9 +64,10 @@ export default function App() {
     <AppDataProvider>
       <UiProvider>
         <div className="relative mx-auto flex h-full max-w-[430px] flex-col overflow-hidden bg-paper">
+          {!account && <DemoBanner />}
           {/* Die Fanzone bleibt eingehängt, damit die Karte beim Tab-Wechsel nicht neu lädt */}
-          <div className={tab === 'fanzone' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
-            <Fanzone view={fanView} onView={setFanView} map={<MapScreen />} />
+          <div className={tab === 'fanzone' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'} inert={tab !== 'fanzone'}>
+            <Fanzone view={fanView} onView={setFanView} map={mapSeen ? <Suspense fallback={<div className="t-meta grid flex-1 place-items-center bg-surface text-ink-2">Karte lädt</div>}><MapScreen /></Suspense> : null} />
           </div>
           {tab === 'crew' && <CrewScreen />}
           {tab === 'profil' && <ProfileScreen />}

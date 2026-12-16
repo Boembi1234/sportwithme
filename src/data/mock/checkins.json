@@ -8,18 +8,6 @@
     "matchId": "p8-10"
   },
   {
-    "userId": "jonas",
-    "matchId": "p8-18"
-  },
-  {
-    "userId": "me",
-    "matchId": "p8-12"
-  },
-  {
-    "userId": "sara",
-    "matchId": "p8-15"
-  },
-  {
     "userId": "nina",
     "matchId": "p8-08"
   },
@@ -33,10 +21,6 @@
   },
   {
     "userId": "lena",
-    "matchId": "p7-15"
-  },
-  {
-    "userId": "lena",
     "matchId": "p7-30"
   },
   {
@@ -46,10 +30,6 @@
   {
     "userId": "lena",
     "matchId": "p7-23"
-  },
-  {
-    "userId": "jonas",
-    "matchId": "p7-25"
   },
   {
     "userId": "lena",
@@ -68,14 +48,6 @@
     "matchId": "p6-11"
   },
   {
-    "userId": "me",
-    "matchId": "p6-14"
-  },
-  {
-    "userId": "tim",
-    "matchId": "p6-14"
-  },
-  {
     "userId": "luca",
     "matchId": "p6-10"
   },
@@ -90,10 +62,6 @@
   {
     "userId": "sara",
     "matchId": "p5-04"
-  },
-  {
-    "userId": "luca",
-    "matchId": "p5-16"
   },
   {
     "userId": "luca",
@@ -120,10 +88,6 @@
     "matchId": "p4-28"
   },
   {
-    "userId": "me",
-    "matchId": "p4-19"
-  },
-  {
     "userId": "jonas",
     "matchId": "p4-21"
   },
@@ -140,10 +104,6 @@
     "matchId": "p4-27"
   },
   {
-    "userId": "jonas",
-    "matchId": "p3-13"
-  },
-  {
     "userId": "luca",
     "matchId": "p3-13"
   },
@@ -154,10 +114,6 @@
   {
     "userId": "jonas",
     "matchId": "p3-15"
-  },
-  {
-    "userId": "me",
-    "matchId": "p3-20"
   },
   {
     "userId": "lena",
@@ -220,10 +176,6 @@
     "matchId": "p1-02"
   },
   {
-    "userId": "lena",
-    "matchId": "p1-24"
-  },
-  {
     "userId": "nina",
     "matchId": "p1-24"
   },
@@ -262,25 +214,5 @@
     "userId": "luca",
     "matchId": "p1-03",
     "note": "Hexenkessel, ausverkauft. Gänsehaut beim Einlaufen."
-  },
-  {
-    "userId": "me",
-    "matchId": "ab-01"
-  },
-  {
-    "userId": "lena",
-    "matchId": "ab-01"
-  },
-  {
-    "userId": "lena",
-    "matchId": "ab-02"
-  },
-  {
-    "userId": "luca",
-    "matchId": "ab-03"
-  },
-  {
-    "userId": "me",
-    "matchId": "ab-03"
   }
 ]

@@ -18,6 +18,18 @@ interface AvatarProps {
 }
 
 export function Avatar({ user, size = 36, playing = false, ring = false }: AvatarProps) {
+  if (user.avatarUrl)
+    return (
+      <img
+        src={user.avatarUrl}
+        alt=""
+        aria-hidden
+        width={size}
+        height={size}
+        className={['shrink-0 rounded-full bg-surface object-cover', ring ? 'ring-2 ring-paper' : ''].join(' ')}
+        style={{ width: size, height: size }}
+      />
+    )
   return (
     <span
       aria-hidden

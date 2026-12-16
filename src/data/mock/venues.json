@@ -277,45 +277,5 @@
     "kind": "halle",
     "lat": 47.19,
     "lng": 8.832
-  },
-  {
-    "id": "allianz-arena",
-    "name": "Allianz Arena",
-    "city": "München",
-    "canton": "BY",
-    "country": "DE",
-    "kind": "stadion",
-    "lat": 48.2188,
-    "lng": 11.6247
-  },
-  {
-    "id": "signal-iduna",
-    "name": "Signal Iduna Park",
-    "city": "Dortmund",
-    "canton": "NW",
-    "country": "DE",
-    "kind": "stadion",
-    "lat": 51.4926,
-    "lng": 7.4519
-  },
-  {
-    "id": "sap-arena",
-    "name": "SAP Arena",
-    "city": "Mannheim",
-    "canton": "BW",
-    "country": "DE",
-    "kind": "halle",
-    "lat": 49.4637,
-    "lng": 8.5175
-  },
-  {
-    "id": "san-siro",
-    "name": "Stadio San Siro",
-    "city": "Milano",
-    "canton": "MI",
-    "country": "IT",
-    "kind": "stadion",
-    "lat": 45.4781,
-    "lng": 9.124
   }
 ]

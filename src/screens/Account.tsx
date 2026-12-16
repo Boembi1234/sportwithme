@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Camera } from '@phosphor-icons/react'
+import { useEffect, useRef, useState } from 'react'
 import { account, dataSource } from '../data'
 import { supabase } from '../data/supabase'
 import type { User } from '../domain/types'
+import { shrinkPhoto } from '../domain/photo'
+import { useAppData } from '../state/AppData'
+import { Switch } from '../ui/Switch'
 import { useUi } from '../state/Ui'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
@@ -11,6 +15,11 @@ import { EmailSignIn } from './SignIn'
 /** Adresse, über die mich jemand als Freund hinzufügt */
 export function friendUrl(userId: string) {
   return `${window.location.origin}/freund/${userId}`
+}
+
+/** Kurzer Einladungslink mit dem eigenen Code */
+export function inviteUrl(code: string) {
+  return `${window.location.origin}/i/${encodeURIComponent(code)}`
 }
 
 /** An- und Abmelden laden die App neu, weil davon die Datenquelle abhängt */
@@ -29,12 +38,174 @@ function AccountChoice() {
   )
 }
 
+/** Einstellungen mit Konto: Name, Foto, Sichtbarkeit, Blockierte, Abmelden, Löschen */
+function Settings() {
+  const { world, updateProfile, block } = useAppData()
+  const me = world.me
+  const [name, setName] = useState(me.name)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const [isPublic, setPublic] = useState<boolean | null>(null)
+  const [blocked, setBlocked] = useState<User[]>([])
+  const file = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!account) return
+    supabase
+      .from('profiles')
+      .select('visibility')
+      .eq('id', account.id)
+      .maybeSingle()
+      .then(({ data }) => setPublic(data?.visibility === 'public'))
+  }, [])
+
+  useEffect(() => {
+    if (!dataSource.getProfile || world.blocks.length === 0) return setBlocked([])
+    Promise.all(world.blocks.map((id) => dataSource.getProfile!(id).catch(() => null))).then((list) =>
+      setBlocked(list.filter((u): u is User => Boolean(u))),
+    )
+  }, [world.blocks])
+
+  async function run(task: () => Promise<void>, done: string) {
+    setSaving(true)
+    setMessage('')
+    try {
+      await task()
+      setMessage(done)
+    } catch (error) {
+      setMessage(`Das hat nicht geklappt: ${(error as Error).message}`)
+    }
+    setSaving(false)
+  }
+
+  return (
+    <div className="px-4 pb-8">
+      <h2 className="t-display">Einstellungen</h2>
+
+      <div className="mt-6 flex items-center gap-4">
+        <Avatar user={me} size={64} />
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={async (e) => {
+            const chosen = e.target.files?.[0]
+            e.target.value = ''
+            if (!chosen) return
+            await run(async () => updateProfile({ avatar: await shrinkPhoto(chosen, 512) }), 'Foto gespeichert.')
+          }}
+        />
+        <div className="flex flex-col gap-1">
+          <button type="button" onClick={() => file.current?.click()} className="t-body-strong flex h-11 items-center gap-2">
+            <Camera size={20} aria-hidden /> {me.avatarUrl ? 'Anderes Foto' : 'Foto wählen'}
+          </button>
+          {me.avatarUrl && (
+            <button type="button" onClick={() => run(() => updateProfile({ avatar: null }), 'Foto entfernt.')} className="t-meta h-8 text-left text-ink-2">
+              Foto entfernen
+            </button>
+          )}
+        </div>
+      </div>
+
+      <form
+        className="mt-6"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (name.trim() && name.trim() !== me.name) void run(() => updateProfile({ name: name.trim() }), 'Name gespeichert.')
+        }}
+      >
+        <label htmlFor="settings-name" className="t-meta-strong">
+          Name
+        </label>
+        <div className="mt-2 flex gap-2">
+          <input
+            id="settings-name"
+            value={name}
+            maxLength={60}
+            autoComplete="name"
+            onChange={(e) => setName(e.target.value)}
+            className="t-body h-12 min-w-0 flex-1 rounded-md bg-surface px-3 outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          />
+          <Button type="submit" className="w-auto!" disabled={saving || !name.trim() || name.trim() === me.name}>
+            Speichern
+          </Button>
+        </div>
+      </form>
+
+      <div className="mt-6 flex items-center gap-3 border-y border-line py-3">
+        <div className="min-w-0 flex-1">
+          <p className="t-body-strong">Profil öffentlich</p>
+          <p className="t-meta text-ink-2">{isPublic ? 'Alle mit Link sehen dein Profil.' : 'Nur deine Crew sieht dein Profil.'}</p>
+        </div>
+        <Switch
+          label="Profil öffentlich"
+          checked={Boolean(isPublic)}
+          onChange={(on) =>
+            run(async () => {
+              const { error } = await supabase.from('profiles').update({ visibility: on ? 'public' : 'crew' }).eq('id', account!.id)
+              if (error) throw error
+              setPublic(on)
+            }, on ? 'Dein Profil ist öffentlich.' : 'Nur deine Crew sieht dein Profil.')
+          }
+        />
+      </div>
+      <div className="flex min-h-14 items-center gap-3 border-b border-line py-3">
+        <p className="t-body-strong flex-1">Sprache</p>
+        <p className="t-body text-ink-2">Deutsch</p>
+      </div>
+
+      <h3 className="t-title mt-8">Blockiert</h3>
+      {blocked.length === 0 ? (
+        <p className="t-meta mt-1 text-ink-2">Du hast niemanden blockiert.</p>
+      ) : (
+        <ul className="mt-1">
+          {blocked.map((user) => (
+            <li key={user.id} className="flex min-h-14 items-center gap-3 py-2">
+              <Avatar user={user} />
+              <span className="t-body-strong min-w-0 flex-1 truncate">{user.name}</span>
+              <button type="button" onClick={() => run(() => block(user.id, false), `${user.name} ist nicht mehr blockiert.`)} className="t-meta-strong h-11 px-2">
+                Aufheben
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {message && (
+        <p role="status" className="t-meta mt-6 rounded-md bg-surface p-3">
+          {message}
+        </p>
+      )}
+
+      <Button className="mt-8" onClick={signOut}>
+        Abmelden
+      </Button>
+      <button
+        type="button"
+        disabled={saving}
+        onClick={async () => {
+          if (!window.confirm('Konto löschen? Dein Profil, deine Check-ins, Resultate und Kommentare werden endgültig gelöscht.')) return
+          if (!window.confirm('Wirklich löschen? Das lässt sich nicht rückgängig machen.')) return
+          await run(async () => {
+            await dataSource.deleteAccount!()
+            await signOut()
+          }, 'Konto gelöscht.')
+        }}
+        className="t-body-strong mt-2 h-11 w-full text-accent-pressed active:opacity-60"
+      >
+        Konto löschen
+      </button>
+    </div>
+  )
+}
+
 export function AccountSheet() {
   const { accountOpen, closeAccount } = useUi()
   if (!accountOpen) return null
   return (
-    <Sheet open onClose={closeAccount} label="Konto">
-      <AccountChoice />
+    <Sheet open onClose={closeAccount} label={account ? 'Einstellungen' : 'Konto'}>
+      {account ? <Settings /> : <AccountChoice />}
     </Sheet>
   )
 }

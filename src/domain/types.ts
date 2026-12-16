@@ -60,6 +60,10 @@ export interface Match {
   result?: MatchResult
   /** Kennung beim Verband, z. B. aus dem Kalender-Abo; erkennt verschobene Spiele */
   externalId?: string
+  /** Wer das Resultat aus einem Spielbericht übernommen hat */
+  resultBy?: string
+  /** Verbandsresultat oder bestätigt: confirmed; aus einem Bericht: reported */
+  resultStatus?: ResultStatus
 }
 
 export interface User {
@@ -69,6 +73,7 @@ export interface User {
   /** Teams, in denen die Person selbst spielt */
   teamIds: string[]
   isMe?: boolean
+  avatarUrl?: string
 }
 
 /** Zusage "Ich gehe hin" */
@@ -141,3 +146,43 @@ export interface TeamInvite {
   toUserId: string
   status: TeamInviteStatus
 }
+
+export type PlayerStatus = 'plays' | 'out' | 'maybe'
+
+/** «Ich spiele heute»: Ansage einer Spielerin oder eines Spielers zu einem Spiel */
+export interface MatchPlayer {
+  userId: string
+  matchId: string
+  teamId?: string
+  status: PlayerStatus
+  at: string
+}
+
+/** Kommentar im Verlauf eines Spiels */
+export interface Comment {
+  id: string
+  matchId: string
+  userId: string
+  body: string
+  at: string
+}
+
+/** «Hopp!» an jemanden, der heute spielt */
+export interface Cheer {
+  matchId: string
+  fromId: string
+  toId: string
+}
+
+/** «Resultat stimmt nicht?»: der Stand, den jemand für richtig hält */
+export interface ResultFlag {
+  matchId: string
+  userId: string
+  home: number
+  away: number
+}
+
+/** Was man melden kann */
+export type FlagTarget = 'report' | 'check_in' | 'comment' | 'profile'
+
+export type ResultStatus = 'none' | 'reported' | 'confirmed'

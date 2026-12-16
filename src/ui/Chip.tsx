@@ -5,14 +5,17 @@ interface ChipProps {
   onToggle(): void
   /** Über der Karte schwebt der Chip mit Schatten, sonst hat er einen Rahmen */
   floating?: boolean
+  /** Name für Screenreader, wenn der Chip nur ein Icon zeigt */
+  label?: string
   children: ReactNode
 }
 
-export function Chip({ active, onToggle, floating = false, children }: ChipProps) {
+export function Chip({ active, onToggle, floating = false, label, children }: ChipProps) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      aria-label={label}
       onClick={onToggle}
       // 44 px Tippfläche um den 36 px hohen Chip
       className="group -my-1 flex h-11 shrink-0 items-center"

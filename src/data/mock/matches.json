@@ -4083,57 +4083,5 @@
     "week": 2,
     "weekday": 6,
     "time": "17:00"
-  },
-  {
-    "id": "ab-01",
-    "leagueId": "fb-bl",
-    "homeTeamId": "bayern",
-    "awayTeamId": "bvb",
-    "venueId": "allianz-arena",
-    "week": -3,
-    "weekday": 5,
-    "time": "18:30",
-    "result": {
-      "home": 2,
-      "away": 1
-    }
-  },
-  {
-    "id": "ab-02",
-    "leagueId": "hb-hbl",
-    "homeTeamId": "rnl",
-    "awayTeamId": "thw",
-    "venueId": "sap-arena",
-    "week": -5,
-    "weekday": 6,
-    "time": "16:05",
-    "result": {
-      "home": 31,
-      "away": 29
-    }
-  },
-  {
-    "id": "ab-03",
-    "leagueId": "fb-sa",
-    "homeTeamId": "milan",
-    "awayTeamId": "inter",
-    "venueId": "san-siro",
-    "week": -6,
-    "weekday": 6,
-    "time": "20:45",
-    "result": {
-      "home": 2,
-      "away": 2
-    }
-  },
-  {
-    "id": "ab-04",
-    "leagueId": "fb-bl",
-    "homeTeamId": "bvb",
-    "awayTeamId": "bayern",
-    "venueId": "signal-iduna",
-    "week": 2,
-    "weekday": 5,
-    "time": "18:30"
   }
 ]

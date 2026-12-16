@@ -143,7 +143,8 @@ export function FanzoneList() {
   const here = useHere();
   const km = (info: MatchInfo) => metres(here, info.venue) / 1000;
 
-  const plans = world.plans.filter((p) => p.mine !== "declined");
+  // Offene Einladungen stehen in Home; hier nur, was schon abgemacht ist
+  const plans = world.plans.filter((p) => p.mine !== "declined" && p.mine !== "open");
   const keys = new Set(days.map(dayKey));
   const pool = world.matches.filter(
     (i) => keys.has(i.day) && !i.ownMatch && (!sport || i.sport === sport),
@@ -277,11 +278,11 @@ export function Fanzone({
           <h1 className="t-display">Fanzone</h1>
           <div className="flex items-center gap-2">
             <div className="flex gap-2" role="group" aria-label="Ansicht">
-              <Chip active={view === "liste"} onToggle={() => onView("liste")}>
-                <ListBullets size={20} aria-label="Liste" className="-mx-1" />
+              <Chip active={view === "liste"} onToggle={() => onView("liste")} label="Als Liste zeigen">
+                <ListBullets size={20} aria-hidden className="-mx-1" />
               </Chip>
-              <Chip active={view === "karte"} onToggle={() => onView("karte")}>
-                <MapTrifold size={20} aria-label="Karte" className="-mx-1" />
+              <Chip active={view === "karte"} onToggle={() => onView("karte")} label="Auf der Karte zeigen">
+                <MapTrifold size={20} aria-hidden className="-mx-1" />
               </Chip>
             </div>
             <ProfileButton />

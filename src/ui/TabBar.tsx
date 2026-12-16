@@ -1,9 +1,9 @@
-import { Binoculars, Plus, UsersThree, type Icon } from '@phosphor-icons/react'
+import { Binoculars, House, Plus, type Icon } from '@phosphor-icons/react'
 
 export type TabId = 'crew' | 'fanzone' | 'profil'
 
 // Das Profil ist kein Tab: es sitzt als Avatar oben rechts
-const LEFT: { id: TabId; label: string; icon: Icon }[] = [{ id: 'crew', label: 'Crew', icon: UsersThree }]
+const LEFT: { id: TabId; label: string; icon: Icon }[] = [{ id: 'crew', label: 'Home', icon: House }]
 const RIGHT: { id: TabId; label: string; icon: Icon }[] = [{ id: 'fanzone', label: 'Fanzone', icon: Binoculars }]
 
 export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(tab: TabId): void; onPost(): void }) {

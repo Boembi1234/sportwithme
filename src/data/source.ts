@@ -1,4 +1,4 @@
-import type { CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
@@ -101,6 +101,35 @@ export interface DataSource {
   addFriend?(userId: string): Promise<void>
   /** Nur Demo: lässt eingeladene Teamkollegen antworten */
   demoTeamReplies?(teamId: string): Promise<TeamInvite[]>
+  /** Wer zu welchem Spiel angesagt hat, ob er oder sie spielt */
+  getMatchPlayers(): Promise<MatchPlayer[]>
+  /** «Ich spiele heute» setzen oder zurücknehmen */
+  setPlaying(matchId: string, teamId: string | null, plays: boolean): Promise<MatchPlayer[]>
+  getComments(): Promise<Comment[]>
+  addComment(matchId: string, body: string): Promise<Comment[]>
+  deleteComment(id: string): Promise<Comment[]>
+  getCheers(): Promise<Cheer[]>
+  /** «Hopp!» an eine Person zu einem Spiel */
+  setCheer(matchId: string, toId: string, on: boolean): Promise<Cheer[]>
+  getResultFlags(): Promise<ResultFlag[]>
+  /** «Resultat stimmt nicht?» mit dem richtigen Stand */
+  flagResult(matchId: string, home: number, away: number): Promise<void>
+  /** Eigenen Spielbericht löschen */
+  deleteReport(matchId: string): Promise<MatchReport[]>
+  /** Personen, die ich blockiert habe */
+  getBlocks(): Promise<string[]>
+  /** Person blockieren; beendet eine Freundschaft */
+  block(userId: string, on: boolean): Promise<string[]>
+  /** Beitrag, Kommentar oder Profil melden */
+  reportContent(target: FlagTarget, id: string, reason?: string): Promise<void>
+  /** Eigenen Namen oder eigenes Foto ändern */
+  updateProfile(input: { name?: string; avatar?: string | null }): Promise<void>
+  /** Nur mit Konto: Code für den eigenen Einladungs-Link /i/:code */
+  getInviteCode?(): Promise<string>
+  /** Nur mit Konto: Einladung annehmen; gibt die einladende Person zurück */
+  acceptInvite?(code: string): Promise<string>
+  /** Nur mit Konto: Konto mit allen Daten löschen */
+  deleteAccount?(): Promise<void>
   /** Lokalen Zustand auf die Ausgangsdaten zurücksetzen */
   reset(): Promise<void>
 }

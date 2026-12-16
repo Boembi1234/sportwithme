@@ -1,114 +1,90 @@
 [
- {
-  "userId": "luca",
-  "matchId": "w0-26"
- },
- {
-  "userId": "sara",
-  "matchId": "w0-26"
- },
- {
-  "userId": "luca",
-  "matchId": "w0-20"
- },
- {
-  "userId": "nina",
-  "matchId": "w0-20"
- },
- {
-  "userId": "sara",
-  "matchId": "w0-22"
- },
- {
-  "userId": "jonas",
-  "matchId": "w0-01"
- },
- {
-  "userId": "luca",
-  "matchId": "w0-01"
- },
- {
-  "userId": "lena",
-  "matchId": "w1-08"
- },
- {
-  "userId": "nina",
-  "matchId": "w1-08"
- },
- {
-  "userId": "me",
-  "matchId": "w1-06"
- },
- {
-  "userId": "lena",
-  "matchId": "w1-19"
- },
- {
-  "userId": "sara",
-  "matchId": "w1-19"
- },
- {
-  "userId": "luca",
-  "matchId": "w1-07"
- },
- {
-  "userId": "jonas",
-  "matchId": "w1-22"
- },
- {
-  "userId": "nina",
-  "matchId": "w1-22"
- },
- {
-  "userId": "jonas",
-  "matchId": "w1-11"
- },
- {
-  "userId": "me",
-  "matchId": "w1-11"
- },
- {
-  "userId": "tim",
-  "matchId": "w2-11"
- },
- {
-  "userId": "lena",
-  "matchId": "w2-16"
- },
- {
-  "userId": "nina",
-  "matchId": "w2-09"
- },
- {
-  "userId": "tim",
-  "matchId": "w2-09"
- },
- {
-  "userId": "sara",
-  "matchId": "w2-25"
- },
- {
-  "userId": "luca",
-  "matchId": "w2-17"
- },
- {
-  "userId": "jonas",
-  "matchId": "w2-26"
- },
- {
-  "userId": "tim",
-  "matchId": "w2-21"
- },
- {
-  "userId": "lena",
-  "matchId": "w2-01"
- },
- {
-  "userId": "luca",
-  "matchId": "w2-01"
- },
- {
-  "userId": "nina",
-  "matchId": "w2-01"
- }
+  {
+    "userId": "luca",
+    "matchId": "w0-26"
+  },
+  {
+    "userId": "luca",
+    "matchId": "w0-20"
+  },
+  {
+    "userId": "nina",
+    "matchId": "w0-20"
+  },
+  {
+    "userId": "sara",
+    "matchId": "w0-22"
+  },
+  {
+    "userId": "luca",
+    "matchId": "w0-01"
+  },
+  {
+    "userId": "lena",
+    "matchId": "w1-08"
+  },
+  {
+    "userId": "nina",
+    "matchId": "w1-08"
+  },
+  {
+    "userId": "me",
+    "matchId": "w1-06"
+  },
+  {
+    "userId": "lena",
+    "matchId": "w1-19"
+  },
+  {
+    "userId": "sara",
+    "matchId": "w1-19"
+  },
+  {
+    "userId": "luca",
+    "matchId": "w1-07"
+  },
+  {
+    "userId": "jonas",
+    "matchId": "w1-22"
+  },
+  {
+    "userId": "nina",
+    "matchId": "w1-22"
+  },
+  {
+    "userId": "jonas",
+    "matchId": "w1-11"
+  },
+  {
+    "userId": "tim",
+    "matchId": "w2-11"
+  },
+  {
+    "userId": "lena",
+    "matchId": "w2-16"
+  },
+  {
+    "userId": "nina",
+    "matchId": "w2-09"
+  },
+  {
+    "userId": "sara",
+    "matchId": "w2-25"
+  },
+  {
+    "userId": "luca",
+    "matchId": "w2-17"
+  },
+  {
+    "userId": "tim",
+    "matchId": "w2-21"
+  },
+  {
+    "userId": "luca",
+    "matchId": "w2-01"
+  },
+  {
+    "userId": "nina",
+    "matchId": "w2-01"
+  }
 ]

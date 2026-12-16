@@ -16,32 +16,32 @@ interface Step {
 
 /** Die drei ersten Schritte nach der Anmeldung; `null`, wenn alles erledigt oder ausgeblendet ist */
 export function useStartSteps(world: World): Step[] | null {
-  const { openTeamFlow, openFriends } = useUi()
+  const { openTeamFlow, openPost } = useUi()
   const [hidden] = useState(() => localStorage.getItem(HIDDEN) === '1')
   if (!account || hidden) return null
+  const team = world.myTeams[0]
+  const mates = team ? world.friends.some((u) => u.teamIds.includes(team.id)) || world.teamInvites.some((i) => i.teamId === team.id) : false
   const steps: Step[] = [
     {
-      title: 'Dein Team wählen',
-      hint: 'Deine Spiele kommen dann von selbst in den Kalender, und Freunde sehen, wo du spielst.',
+      title: 'Team wählen',
+      hint: 'Deine Spiele kommen in den Kalender, und deine Crew sieht, wann du spielst.',
       action: 'Team wählen',
-      done: world.myTeams.length > 0,
+      done: Boolean(team),
       go: () => openTeamFlow({ teamId: null }),
     },
     {
-      title: 'Freunde einladen',
-      hint: 'Schick deinen Link. Wer ihn öffnet, ist in deiner Crew.',
-      action: 'Link teilen',
-      done: world.friends.length > 0,
-      go: openFriends,
+      title: 'Team einladen',
+      hint: 'Schick den Link in den Team-Chat. Wer dabei ist, postet Resultate mit dir.',
+      action: 'Team einladen',
+      done: mates,
+      go: () => openTeamFlow({ teamId: team?.id ?? null }),
     },
     {
-      title: 'Erstes Spiel vormerken',
-      hint: 'Such dir in der Fanzone ein Spiel aus und sag, dass du hingehst.',
-      action: 'Spiele finden',
-      done: world.matches.some((i) => i.iGo || i.iCheckedIn) || world.plans.length > 0,
-      go: () => {
-        window.location.hash = '#/fanzone'
-      },
+      title: 'Erstes Resultat oder «Ich spiele heute»',
+      hint: 'Sag an, wenn du spielst, oder poste das Resultat deines letzten Spiels.',
+      action: 'Posten',
+      done: world.matches.some((i) => i.myReport || i.iPlay),
+      go: () => openPost(),
     },
   ]
   return steps.every((s) => s.done) ? null : steps

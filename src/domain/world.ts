@@ -1,5 +1,5 @@
 import { regionKey } from './regions'
-import type { Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
+import type { Cheer, Comment, MatchPlayer, ResultFlag, ResultStatus, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -23,6 +23,20 @@ export interface RawData {
   invitations: Invitation[]
   meetups: Meetup[]
   teamInvites: TeamInvite[]
+  matchPlayers: MatchPlayer[]
+  comments: Comment[]
+  cheers: Cheer[]
+  resultFlags: ResultFlag[]
+  /** Personen, die ich blockiert habe */
+  blocks: string[]
+}
+
+/** Kommentar mit Person */
+export interface CommentEntry {
+  id: string
+  user: User
+  body: string
+  at: Date
 }
 
 /** Der Spielbericht einer Person zu einem Spiel */
@@ -77,6 +91,21 @@ export interface MatchInfo {
   /** Was dieses Spiel für mich neu freischalten würde */
   fresh: { venue: boolean; league: boolean; canton: boolean; sport: boolean }
   isNew: boolean
+  /** Wer aus der Crew angesagt hat, dass sie oder er spielt, ich eingeschlossen */
+  playing: User[]
+  /** Ich habe «Ich spiele heute» gesagt */
+  iPlay: boolean
+  /** Kommentare, älteste zuerst */
+  comments: CommentEntry[]
+  /** «Hopp!» je Person, die spielt */
+  cheers: Map<string, number>
+  /** Personen, denen ich «Hopp!» gesagt habe */
+  myCheers: Set<string>
+  /** Wer das Resultat aus einem Bericht übernommen hat */
+  resultBy: User | null
+  resultStatus: ResultStatus
+  /** Mein Vorschlag, falls ich das Resultat bestritten habe */
+  myFlag: { home: number; away: number } | null
 }
 
 export interface ScoredCheckIn {
@@ -157,6 +186,8 @@ export interface World {
   myScoredPerDay: Map<string, number>
   /** Abmachungen zu kommenden Spielen, an denen ich beteiligt bin, nach Anstoss */
   plans: Plan[]
+  /** Personen, die ich blockiert habe */
+  blocks: string[]
 }
 
 function byId<T extends { id: string }>(items: T[]): Map<string, T> {
@@ -248,6 +279,19 @@ export function buildWorld(raw: RawData): World {
     going.set(i.matchId, list)
   }
 
+  const playersByMatch = new Map<string, MatchPlayer[]>()
+  for (const p of raw.matchPlayers) {
+    if (p.status !== 'plays' || !users.has(p.userId)) continue
+    playersByMatch.set(p.matchId, [...(playersByMatch.get(p.matchId) ?? []), p])
+  }
+  const commentsByMatch = new Map<string, CommentEntry[]>()
+  for (const c of raw.comments) {
+    const user = users.get(c.userId)
+    if (!user) continue
+    commentsByMatch.set(c.matchId, [...(commentsByMatch.get(c.matchId) ?? []), { id: c.id, user, body: c.body, at: new Date(c.at) }])
+  }
+  for (const list of commentsByMatch.values()) list.sort((a, b) => a.at.getTime() - b.at.getTime())
+
   const infos: MatchInfo[] = raw.matches
     .map((match) => {
       const league = leagues.get(match.leagueId)!
@@ -312,6 +356,16 @@ export function buildWorld(raw: RawData): World {
         myScore: mine.checkIns.find((c) => c.checkIn.matchId === match.id)?.score ?? null,
         fresh,
         isNew: fresh.venue || fresh.league || fresh.canton || fresh.sport,
+        playing: (playersByMatch.get(match.id) ?? []).map((p) => users.get(p.userId)!),
+        iPlay: (playersByMatch.get(match.id) ?? []).some((p) => p.userId === me.id),
+        comments: commentsByMatch.get(match.id) ?? [],
+        cheers: raw.cheers
+          .filter((c) => c.matchId === match.id)
+          .reduce((map, c) => map.set(c.toId, (map.get(c.toId) ?? 0) + 1), new Map<string, number>()),
+        myCheers: new Set(raw.cheers.filter((c) => c.matchId === match.id && c.fromId === me.id).map((c) => c.toId)),
+        resultBy: (match.resultBy && users.get(match.resultBy)) || (!match.result ? (written.find((r) => r.result) && users.get(written.find((r) => r.result)!.userId)) : null) || null,
+        resultStatus: match.resultStatus ?? (match.result ? 'confirmed' : written.some((r) => r.result) ? 'reported' : 'none'),
+        myFlag: raw.resultFlags.find((f) => f.matchId === match.id && f.userId === me.id) ?? null,
       }
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime())
@@ -361,6 +415,7 @@ export function buildWorld(raw: RawData): World {
     ranking: [...standings.values()].sort((a, b) => b.points - a.points || a.user.name.localeCompare(b.user.name)),
     feed,
     myScoredPerDay,
+    blocks: raw.blocks,
   }
 }
 

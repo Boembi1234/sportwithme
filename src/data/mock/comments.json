@@ -1,0 +1,9 @@
+[
+  { "id": "c-seed-1", "matchId": "p8-23", "userId": "lena", "body": "Sieben Tore, stark! Wer hat den Hattrick gemacht?" },
+  { "id": "c-seed-2", "matchId": "p8-23", "userId": "tim", "body": "Das dritte Drittel war unser bestes der Saison." },
+  { "id": "c-seed-3", "matchId": "p8-23", "userId": "luca", "body": "Nächstes Heimspiel bin ich dabei." },
+  { "id": "c-seed-4", "matchId": "p8-10", "userId": "nina", "body": "Gratuliere! Die Stimmung auf der Tribüne war super." },
+  { "id": "c-seed-5", "matchId": "p8-15", "userId": "sara", "body": "Sechs Tore auswärts, so geht das." },
+  { "id": "c-seed-6", "matchId": "p7-19", "userId": "lena", "body": "Knapp. Nächstes Mal klappt es." },
+  { "id": "c-seed-7", "matchId": "p8-17", "userId": "jonas", "body": "Kopf hoch, Sara." }
+]

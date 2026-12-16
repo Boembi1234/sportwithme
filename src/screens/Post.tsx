@@ -1,5 +1,5 @@
 import { myBadges } from '../domain/badges'
-import { ArrowLeft, Camera, CaretRight, Trash, TShirt, UsersThree } from '@phosphor-icons/react'
+import { ArrowLeft, Binoculars, Camera, CaretRight, Check, Trophy, Trash, TShirt } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort, formatTime } from '../domain/dates'
@@ -20,7 +20,7 @@ const BEFORE = 1 * HOUR
 const AFTER = 3 * HOUR
 const OWN_DAYS = 14
 
-type Step = { k: 'choose' } | { k: 'fan' } | { k: 'own' } | { k: 'post'; matchId: string }
+type Step = { k: 'choose' } | { k: 'play' } | { k: 'fan' } | { k: 'own' } | { k: 'post'; matchId: string }
 
 function Choice({ icon, title, meta, onClick }: { icon: ReactNode; title: string; meta: string; onClick(): void }) {
   return (
@@ -51,7 +51,7 @@ function MatchChoice({ info, meta, onClick }: { info: MatchInfo; meta: string; o
 }
 
 function Flow({ start, onClose }: { start: Step; onClose(): void }) {
-  const { world, checkIn } = useAppData()
+  const { world, checkIn, setPlaying } = useAppData()
   const { openReport, openTeamFlow, showReward, simulateLocation, setSimulateLocation } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
@@ -82,14 +82,75 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     title = 'Posten'
     body = (
       <div className="mt-4">
-        <Choice
-          icon={<UsersThree size={28} aria-hidden />}
-          title="Ich bin als Fan da"
-          meta="Einchecken, Foto vom Stadion oder Selfie, ein Satz dazu"
-          onClick={() => go({ k: 'fan' })}
-        />
-        <Choice icon={<TShirt size={28} aria-hidden />} title="Ich habe gespielt" meta="Resultat, deine Werte, Foto und Notiz" onClick={() => go({ k: 'own' })} />
+        <Choice icon={<TShirt size={28} aria-hidden />} title="Ich spiele heute" meta="Deine Crew sieht, dass du spielst, und kann vorbeikommen" onClick={() => go({ k: 'play' })} />
+        <Choice icon={<Binoculars size={28} aria-hidden />} title="Ich schaue zu" meta="Einchecken, Foto vom Spiel, ein Satz dazu" onClick={() => go({ k: 'fan' })} />
+        <Choice icon={<Trophy size={28} aria-hidden />} title="Resultat posten" meta="Wie es ausging, deine Tore und Assists, ein Foto" onClick={() => go({ k: 'own' })} />
       </div>
+    )
+  }
+
+  if (step.k === 'play') {
+    title = 'Ich spiele heute'
+    const dayEnd = new Date(at)
+    dayEnd.setHours(23, 59, 59, 999)
+    const todays = world.matches
+      .filter((m) => m.ownMatch && !isOver(m, at) && m.start <= dayEnd)
+      .sort((a, b) => a.start.getTime() - b.start.getTime())
+    const teamOf = (m: MatchInfo) => world.myTeams.find((t) => t.id === m.home.id || t.id === m.away.id)?.id ?? null
+    body = (
+      <>
+        {world.myTeams.length === 0 ? (
+          <>
+            <p className="t-body mt-2">Füge zuerst dein Team hinzu. Dann erscheinen deine Spiele hier.</p>
+            <Button
+              variant="primary"
+              className="mt-4"
+              onClick={() => {
+                onClose()
+                openTeamFlow({ teamId: null })
+              }}
+            >
+              Team hinzufügen
+            </Button>
+          </>
+        ) : todays.length === 0 ? (
+          <p className="t-body mt-4">Heute hat dein Team kein Spiel im Kalender.</p>
+        ) : (
+          <>
+            <p className="t-meta mt-1 text-ink-2">Tippe dein Spiel an. Deine Crew sieht es in Home.</p>
+            <div className="mt-2">
+              {todays.map((m) => (
+                <button
+                  key={m.match.id}
+                  type="button"
+                  aria-pressed={m.iPlay}
+                  onClick={() => setPlaying(m.match.id, teamOf(m), !m.iPlay)}
+                  className="flex min-h-16 w-full items-center gap-3 border-b border-line py-3 text-left active:bg-surface"
+                >
+                  <SportIcon sport={m.sport} size={24} aria-hidden className="shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="t-body-strong block truncate">
+                      {m.home.name} gegen {m.away.name}
+                    </span>
+                    <span className="t-meta block truncate text-ink-2">
+                      {formatTime(m.start)}, {m.venue.name}
+                    </span>
+                  </span>
+                  <span
+                    className={[
+                      't-meta-strong flex h-9 shrink-0 items-center gap-1 rounded-full px-3',
+                      m.iPlay ? 'bg-ink text-paper' : 'bg-surface',
+                    ].join(' ')}
+                  >
+                    {m.iPlay && <Check size={16} weight="bold" aria-hidden />}
+                    {m.iPlay ? 'Du spielst' : 'Ich spiele'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </>
     )
   }
 
@@ -112,13 +173,27 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
             />
           ))}
         </div>
-        {candidates.length === 0 && <p className="t-body mt-4">Gerade läuft kein Spiel. In der Fanzone siehst du, was heute und am Wochenende ansteht.</p>}
+        {candidates.length === 0 && (
+          <>
+            <p className="t-body mt-4">Gerade läuft kein Spiel in deiner Nähe. In der Fanzone siehst du, was heute und am Wochenende ansteht.</p>
+            <Button
+              variant="primary"
+              className="mt-4"
+              onClick={() => {
+                onClose()
+                window.location.hash = '#/fanzone'
+              }}
+            >
+              Spiele ansehen
+            </Button>
+          </>
+        )}
       </>
     )
   }
 
   if (step.k === 'own') {
-    title = 'Welches Spiel?'
+    title = 'Resultat posten'
     const own = world.matches
       .filter((m) => m.ownMatch && isOver(m, at) && at.getTime() - m.start.getTime() < OWN_DAYS * 24 * HOUR)
       .sort((a, b) => b.start.getTime() - a.start.getTime())
@@ -146,7 +221,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
                 <MatchChoice
                   key={m.match.id}
                   info={m}
-                  meta={[formatDateShort(m.start), m.myReport ? 'Bericht geschrieben' : 'noch kein Bericht'].join(', ')}
+                  meta={[formatDateShort(m.start), m.myReport ? 'Resultat gepostet' : 'noch kein Resultat'].join(', ')}
                   onClick={() => {
                     onClose()
                     openReport(m.match.id)
@@ -291,7 +366,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   )
 }
 
-/** Das grosse Plus: als Fan einchecken und posten oder das eigene Spiel festhalten */
+/** Das grosse Plus: ich spiele heute, ich schaue zu oder ein Resultat posten */
 export function PostSheet() {
   const { post, closePost } = useUi()
   if (!post) return null

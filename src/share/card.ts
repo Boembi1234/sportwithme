@@ -97,7 +97,7 @@ export interface CardOptions {
   photo?: string
 }
 
-const TONE = { win: '#0E9F4F', loss: ACCENT, draw: '#62666D', fan: '#D4246F', ink: INK } as const
+const TONE = { win: '#0E9F4F', loss: '#3A3D42', draw: '#62666D', fan: '#D4246F', ink: INK } as const
 type Tone = keyof typeof TONE
 
 function hexAlpha(hex: string, alpha: number) {

@@ -1,4 +1,4 @@
-import type { CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
@@ -14,6 +14,7 @@ import reportsJson from './mock/reports.json'
 import applauseJson from './mock/applause.json'
 import invitationsJson from './mock/invitations.json'
 import meetupsJson from './mock/meetups.json'
+import commentsJson from './mock/comments.json'
 
 interface RawMatch {
   id: string
@@ -53,6 +54,17 @@ interface StoredState {
   teamInvites?: TeamInvite[]
   /** Kalender-Abos je Team */
   calendars?: Record<string, string>
+  /** Meine Ansagen «Ich spiele heute» */
+  playing?: MatchPlayer[]
+  comments?: Comment[]
+  /** Kommentare der Beispieldaten, die ich gelöscht habe, gibt es nicht; nur eigene */
+  cheers?: Cheer[]
+  flags?: ResultFlag[]
+  /** Korrigierte Resultate nach Meldungen */
+  results?: Record<string, MatchResult>
+  blocks?: string[]
+  /** Eigener Name und Foto in der Demo */
+  profile?: { name?: string; avatar?: string | null }
 }
 
 interface Custom {
@@ -63,6 +75,12 @@ interface Custom {
 }
 
 const EMPTY: Custom = { venues: [], leagues: [], teams: [], matches: [] }
+/** Initialen aus Vor- und Nachname, wie in der Datenbank */
+export function initialsOf(name: string) {
+  const [first = '', second = ''] = name.trim().split(/\s+/)
+  return (first.slice(0, 1) + (second.slice(0, 1) || first.slice(1, 2))).toUpperCase()
+}
+
 const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const same = (a: string, b: string) => normalize(a) === normalize(b)
 
@@ -130,7 +148,7 @@ export class LocalDataSource implements DataSource {
         // beginnt die Demo deshalb mit den Ausgangsdaten.
         if (state.anchor === dayKey(this.anchor)) return state
         // Selbst Erfasstes hängt nicht an der Woche und bleibt erhalten
-        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites, calendars: state.calendars }
+        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites, calendars: state.calendars, blocks: state.blocks, profile: state.profile }
         this.save(next)
         return next
       }
@@ -172,14 +190,26 @@ export class LocalDataSource implements DataSource {
   async getUsers() {
     const state = this.load()
     const joined = (state.teamInvites ?? []).filter((i) => i.status === 'joined')
-    return (usersJson as User[]).map((user) => {
-      if (user.isMe) return { ...user, teamIds: state.myTeamIds ?? user.teamIds }
+    const blocked = new Set(state.blocks ?? [])
+    return (usersJson as User[]).filter((u) => !blocked.has(u.id)).map((user) => {
+      if (user.isMe) {
+        const name = state.profile?.name ?? user.name
+        return { ...user, name, initials: initialsOf(name), teamIds: state.myTeamIds ?? user.teamIds, avatarUrl: state.profile?.avatar ?? undefined }
+      }
       const extra = joined.filter((i) => i.toUserId === user.id && !user.teamIds.includes(i.teamId)).map((i) => i.teamId)
       return extra.length ? { ...user, teamIds: [...user.teamIds, ...extra] } : user
     })
   }
   async getMatches() {
-    return [...this.matches, ...this.custom().matches]
+    const state = this.load()
+    const fixed = state.results ?? {}
+    return [...this.matches, ...this.custom(state).matches].map((m) => {
+      if (fixed[m.id]) return { ...m, result: fixed[m.id], resultStatus: 'confirmed' as const }
+      if (m.result) return { ...m, resultStatus: 'confirmed' as const }
+      // Ohne Verbandsresultat gilt das erste Resultat aus einem Bericht
+      const first = REPORTS.find((r) => r.matchId === m.id && r.result)
+      return first ? { ...m, result: first.result, resultBy: first.userId, resultStatus: 'reported' as const } : m
+    })
   }
 
   async getTeamInvites() {
@@ -431,6 +461,106 @@ export class LocalDataSource implements DataSource {
       })
     }
     return this.getCheckIns()
+  }
+
+  async getMatchPlayers(): Promise<MatchPlayer[]> {
+    // Beispielfreunde, deren Team heute spielt, haben angesagt
+    const today = dayKey(now())
+    const users = usersJson as User[]
+    const friends: MatchPlayer[] = this.matches
+      .filter((m) => dayKey(new Date(m.start)) === today)
+      .flatMap((m) =>
+        users
+          .filter((u) => !u.isMe && (u.teamIds.includes(m.homeTeamId) || u.teamIds.includes(m.awayTeamId)))
+          .map((u) => ({
+            userId: u.id,
+            matchId: m.id,
+            teamId: u.teamIds.includes(m.homeTeamId) ? m.homeTeamId : m.awayTeamId,
+            status: 'plays' as const,
+            at: new Date(new Date(m.start).getTime() - 6 * 3600_000).toISOString(),
+          })),
+      )
+    return [...friends, ...(this.load().playing ?? [])]
+  }
+
+  async setPlaying(matchId: string, teamId: string | null, plays: boolean) {
+    const state = this.load()
+    const others = (state.playing ?? []).filter((p) => p.matchId !== matchId)
+    const mine: MatchPlayer[] = plays ? [{ userId: ME, matchId, teamId: teamId ?? undefined, status: 'plays', at: now().toISOString() }] : []
+    this.save({ ...state, playing: [...others, ...mine] })
+    return this.getMatchPlayers()
+  }
+
+  async getComments(): Promise<Comment[]> {
+    const seeded = (commentsJson as Omit<Comment, 'at'>[]).map((c, i) => ({
+      ...c,
+      at: new Date(new Date(this.reportTime(c.matchId)).getTime() + (i % 3 + 1) * 40 * 60_000).toISOString(),
+    }))
+    const blocked = new Set(this.load().blocks ?? [])
+    return [...seeded, ...(this.load().comments ?? [])].filter((c) => !blocked.has(c.userId) && this.startById.has(c.matchId))
+  }
+
+  async addComment(matchId: string, body: string) {
+    const state = this.load()
+    const comment: Comment = { id: newId('c'), matchId, userId: ME, body: body.trim().slice(0, 500), at: now().toISOString() }
+    this.save({ ...state, comments: [...(state.comments ?? []), comment] })
+    return this.getComments()
+  }
+
+  async deleteComment(id: string) {
+    const state = this.load()
+    this.save({ ...state, comments: (state.comments ?? []).filter((c) => c.id !== id) })
+    return this.getComments()
+  }
+
+  async getCheers(): Promise<Cheer[]> {
+    return this.load().cheers ?? []
+  }
+
+  async setCheer(matchId: string, toId: string, on: boolean) {
+    const state = this.load()
+    const others = (state.cheers ?? []).filter((c) => !(c.matchId === matchId && c.toId === toId))
+    this.save({ ...state, cheers: on ? [...others, { matchId, fromId: ME, toId }] : others })
+    return this.getCheers()
+  }
+
+  async getResultFlags(): Promise<ResultFlag[]> {
+    return this.load().flags ?? []
+  }
+
+  async flagResult(matchId: string, home: number, away: number) {
+    const state = this.load()
+    const flags = [...(state.flags ?? []).filter((f) => f.matchId !== matchId), { matchId, userId: ME, home, away }]
+    // In der Demo stimmt ein Teamkollege zu: Zwei gleiche Meldungen korrigieren das Resultat
+    this.save({ ...state, flags: flags.filter((f) => f.matchId !== matchId), results: { ...state.results, [matchId]: { home, away } } })
+  }
+
+  async deleteReport(matchId: string) {
+    const state = this.load()
+    this.save({ ...state, reports: this.myReports(state).filter((r) => r.matchId !== matchId) })
+    return this.getReports()
+  }
+
+  async getBlocks() {
+    return this.load().blocks ?? []
+  }
+
+  async block(userId: string, on: boolean) {
+    const state = this.load()
+    const ids = new Set(state.blocks ?? [])
+    if (on) ids.add(userId)
+    else ids.delete(userId)
+    this.save({ ...state, blocks: [...ids] })
+    return [...ids]
+  }
+
+  async reportContent(_target: FlagTarget, _id: string, _reason?: string) {
+    // In der Demo prüft niemand Meldungen
+  }
+
+  async updateProfile(input: { name?: string; avatar?: string | null }) {
+    const state = this.load()
+    this.save({ ...state, profile: { ...state.profile, ...input } })
   }
 
   async reset() {

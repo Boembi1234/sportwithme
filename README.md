@@ -39,6 +39,34 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
 
 ## Was drin ist
 
+Stand nach der Build-Spec, Phase 1 (`supabase/build-spec.sql` enthält die
+Datenbank-Änderungen dazu):
+
+- **Home** (Start, früher «Crew»): höchstens zwei Hinweise oben (Teameinladung,
+  «Heute spielst du», «Wie ist es ausgegangen?», offene Abmachung), dann
+  «Live» mit «Ich komme schauen» und «Hopp!», «Heute», «Diese Woche» und
+  «Resultate» als endloser Feed (20 Beiträge pro Schritt). Auf den Karten
+  stehen keine Punkte mehr, dafür die letzten zwei Kommentare und ein
+  ⋯-Menü zum Melden und Blockieren.
+- **Posten** (das Plus): «Ich spiele heute», «Ich schaue zu», «Resultat
+  posten». Das Resultat geht über Zahlenfelder; 0:0 ohne Eingabe fragt
+  nach. Danach eine Zusammenfassung mit Saison, Serie, Meilenstein oder
+  Saisonbestwert und «Teilen». Den eigenen Bericht kann man löschen.
+- **Resultate aus der Crew** zeigen, wer sie erfasst hat, und haben
+  «Resultat stimmt nicht?». Zwei gleiche Meldungen korrigieren es.
+- **Kommentare** im Spiel-Detail, bis 500 Zeichen, eigene löschbar.
+- **Profil** beginnt mit der Spielerkarte, dann Spiele pro Team,
+  Spielverlauf, Sammlung (mit «Zugeschaut») und Abzeichen getrennt nach
+  Spieler und Fan. Freundesprofile sehen gleich aus, mit «Gemeinsam».
+- **Einladen**: Jede Person hat einen kurzen Link `/i/<code>`. Ohne Konto
+  öffnet er eine eigene Seite (wer einlädt, nächstes Spiel, wie viele
+  Freunde schon dabei sind); nach der Anmeldung seid ihr befreundet.
+- **Einstellungen** (Zahnrad im Profil): Name, Foto, Sichtbarkeit,
+  Blockierte, Abmelden, Konto löschen.
+- Die Karte (MapLibre) lädt erst, wenn man sie öffnet.
+
+Ältere Beschreibung der einzelnen Teile:
+
 - **Karte** (Start): ein Pin pro Halle und Tag, Datumsstreifen über 14 Tage,
   Filter «Freunde spielen», «Freunde gehen hin», «Neu für mich». Ein Pin
   öffnet ein Sheet mit den Spielen der Halle.
@@ -138,14 +166,15 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   enthalten. Google und Apple brauchen eigene OAuth-Zugänge.
 - **Öffentliche Spielseite**: Ein geteilter Link `/spiel/<id>` zeigt ohne
   Konto eine eigene Seite: Halle auf der Karte, Teams und Resultat, wie
-  viele hingehen oder dort waren (nur Anzahlen, Funktion `match_crowd`),
-  was das erste Spiel an Punkten bringt, und «Mitmachen». Nach der
+  viele hingehen oder dort waren (nur Anzahlen, Funktion `match_crowd`)
+  und «Mitmachen». Nach der
   Anmeldung landet man wieder beim Spiel. Demo-Spiele öffnen die Demo.
 - **Link-Vorschau**: `index.html` hat Open-Graph-Angaben und ein
   Vorschaubild (`public/og.png`). Die Edge Function
-  `netlify/edge-functions/match-preview.ts` setzt bei `/spiel/<id>` Titel
-  und Beschreibung des Spiels ein, damit WhatsApp und Co. Teams, Datum und
-  Halle zeigen.
+  `netlify/edge-functions/link-preview.ts` setzt bei `/spiel/<id>`,
+  `/i/<code>`, `/team/<id>` und `/t/<code>` Titel und Beschreibung ein
+  (Datenbank-Funktion `og_info`), damit WhatsApp und Co. eine echte
+  Vorschau zeigen.
 - **Teilen-Bild**: Wie eine Feed-Karte: eigenes Foto oder die Halle auf der
   Karte, Schleier in der Farbe des Ausgangs (grün Sieg, rot Niederlage,
   pink als Fan), Teams und Resultat in Weiss, Stempel, Punkte. Hochkant für
@@ -244,7 +273,8 @@ Konto und Backend (Supabase)
 - Anmeldung mit E-Mail und Passwort. Für den PoC ist die Bestätigung per
   E-Mail im Projekt ausgeschaltet, weil der eingebaute Mailversand von
   Supabase nur an Mitglieder des Projekts schickt.
-- Freunde kommen über einen persönlichen Link (`/freund/<id>`); die
+- Freunde kommen über einen persönlichen Link (`/i/<code>`, alte Links
+  `/freund/<id>` gehen weiter); die
   Freundschaft gilt in beide Richtungen. Keine Suche nach Personen, keine
   Anfragen zum Bestätigen.
 - Zusagen, Check-ins, Berichte und Applaus sehen nur ich und meine Freunde.

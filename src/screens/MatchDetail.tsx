@@ -5,6 +5,8 @@ import {
   Camera,
   Check,
   Export,
+  PaperPlaneRight,
+  Trash,
   MapPin,
   UsersThree,
 } from "@phosphor-icons/react";
@@ -13,7 +15,7 @@ import { isOver } from "../domain/reports";
 import { formatDateLong, formatTime } from "../domain/dates";
 import type { ScoreResult } from "../domain/scoring";
 import { SPORT_LABEL, type User } from "../domain/types";
-import { previewScore, type MatchInfo } from "../domain/world";
+import type { MatchInfo } from "../domain/world";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Avatar } from "../ui/Avatar";
@@ -44,6 +46,11 @@ function people(info: MatchInfo, over: boolean): PersonRow[] {
     seen.add(user.id);
     rows.push({ user, playing, status });
   };
+  for (const user of info.playing) {
+    if (info.friendsPlaying.some((u) => u.id === user.id)) continue;
+    const team = user.teamIds.includes(info.home.id) ? info.home : info.away;
+    add(user, true, `${over ? "spielte" : "spielt"} bei ${team.name}`);
+  }
   for (const user of info.friendsPlaying) {
     const team = user.teamIds.includes(info.home.id) ? info.home : info.away;
     add(user, true, `${over ? "spielte" : "spielt"} bei ${team.name}`);
@@ -118,6 +125,176 @@ function CheckedIn({
   );
 }
 
+const COMMENT_MAX = 500;
+
+/** Wer das Resultat erfasst hat, und eine Korrektur melden */
+function ResultSource({ info }: { info: MatchInfo }) {
+  const { world, flagResult } = useAppData();
+  const [open, setOpen] = useState(false);
+  const [home, setHome] = useState("");
+  const [away, setAway] = useState("");
+  const [sent, setSent] = useState(false);
+  if (!info.result || info.match.result) return null;
+  const by = info.resultBy;
+  const mine = by?.id === world.me.id;
+  const who = by ? (mine ? "von dir" : `von ${by.name}`) : "aus der Crew";
+  const field = (label: string, value: string, set: (v: string) => void) => (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      aria-label={label}
+      value={value}
+      onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 3))}
+      className="t-title tabular h-12 w-16 rounded-md bg-surface text-center outline-none focus-visible:ring-2 focus-visible:ring-ink"
+    />
+  );
+  return (
+    <div className="mt-1">
+      <p className="t-meta text-right text-ink-2">
+        Erfasst {who}
+        {info.resultStatus === "confirmed" ? ", bestätigt" : ""}
+      </p>
+      {info.myFlag || sent ? (
+        <p role="status" className="t-meta mt-1 text-right text-ink-2">
+          Du hast {info.myFlag?.home ?? home}:{info.myFlag?.away ?? away}{" "}
+          gemeldet.
+        </p>
+      ) : open ? (
+        <form
+          className="mt-2 rounded-md border border-line p-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (home === "" || away === "") return;
+            await flagResult(info.match.id, Number(home), Number(away));
+            setSent(true);
+            setOpen(false);
+          }}
+        >
+          <p className="t-body-strong">Wie ging es aus?</p>
+          <div className="mt-2 flex items-center gap-2">
+            {field(`Tore ${info.home.name}`, home, setHome)}
+            <span className="t-title">:</span>
+            {field(`Tore ${info.away.name}`, away, setAway)}
+            <Button
+              type="submit"
+              variant="primary"
+              className="ml-auto w-auto!"
+              disabled={home === "" || away === ""}
+            >
+              Melden
+            </Button>
+          </div>
+          <p className="t-meta mt-2 text-ink-2">
+            Melden zwei Personen dasselbe Resultat, wird es korrigiert.
+          </p>
+        </form>
+      ) : (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="t-meta-strong flex h-11 items-center"
+          >
+            Resultat stimmt nicht?
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Kommentare zum Spiel; eigene lassen sich löschen */
+function Comments({ info }: { info: MatchInfo }) {
+  const { world, addComment, deleteComment } = useAppData();
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const text = body.trim();
+  return (
+    <section>
+      <h3 className="t-title mt-8">
+        {info.comments.length
+          ? `${info.comments.length} ${info.comments.length === 1 ? "Kommentar" : "Kommentare"}`
+          : "Kommentare"}
+      </h3>
+      <ul className="mt-1">
+        {info.comments.map((c) => {
+          const mine = c.user.id === world.me.id;
+          return (
+            <li key={c.id} className="flex gap-3 py-2">
+              <Avatar user={c.user} size={24} />
+              <p className="t-body min-w-0 flex-1 break-words">
+                <span className="t-body-strong">
+                  {mine ? "Du" : c.user.name.split(" ")[0]}
+                </span>{" "}
+                {c.body}
+              </p>
+              {mine && (
+                <button
+                  type="button"
+                  aria-label="Kommentar löschen"
+                  onClick={() => {
+                    if (window.confirm("Kommentar löschen?"))
+                      void deleteComment(c.id);
+                  }}
+                  className="-my-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-2 active:bg-surface"
+                >
+                  <Trash size={20} aria-hidden />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <form
+        className="mt-2 flex items-end gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!text) return;
+          setBusy(true);
+          setProblem("");
+          try {
+            await addComment(info.match.id, text);
+            setBody("");
+          } catch {
+            setProblem("Der Kommentar liess sich nicht senden. Versuch es nochmals.");
+          }
+          setBusy(false);
+        }}
+      >
+        <textarea
+          aria-label="Kommentar schreiben"
+          value={body}
+          maxLength={COMMENT_MAX}
+          rows={1}
+          placeholder="Kommentieren"
+          onChange={(e) => setBody(e.target.value)}
+          className="t-body min-h-11 flex-1 resize-none rounded-md bg-surface px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        />
+        <button
+          type="submit"
+          aria-label="Senden"
+          disabled={!text || busy}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-paper active:bg-accent-pressed disabled:bg-line disabled:text-ink-3"
+        >
+          <PaperPlaneRight size={20} weight="fill" aria-hidden />
+        </button>
+      </form>
+      {body.length > COMMENT_MAX - 50 && (
+        <p className="t-meta tabular mt-1 text-right text-ink-2">
+          {body.length} von {COMMENT_MAX}
+        </p>
+      )}
+      {problem && (
+        <p role="alert" className="t-meta mt-2 text-accent-pressed">
+          {problem}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function Content({
   info,
   justCheckedIn,
@@ -129,7 +306,6 @@ function Content({
   const { openPlan } = useUi();
   const over = isOver(info, now());
   const rows = people(info, over);
-  const preview = previewScore(world, info);
   const result = info.result;
 
   return (
@@ -151,6 +327,7 @@ function Content({
       {result?.note && (
         <p className="t-meta mt-1 text-right text-ink-2">{result.note}</p>
       )}
+      <ResultSource info={info} />
 
       <dl className="mt-6 divide-y divide-line border-y border-line">
         <div className="flex min-h-14 items-center gap-3 py-2">
@@ -244,25 +421,8 @@ function Content({
             <CheckedIn info={info} score={info.myScore} fresh={justCheckedIn} />
           </div>
         </>
-      ) : (
-        !over && (
-          <>
-            <div className="mt-8 flex items-baseline justify-between">
-              <h3 className="t-title">Mögliche Punkte</h3>
-              {!preview.unscored && (
-                <span className="t-title tabular">{preview.total}</span>
-              )}
-            </div>
-            {unscoredText(preview) ? (
-              <p className="t-meta mt-3 text-ink-2">{unscoredText(preview)}</p>
-            ) : (
-              <div className="mt-1">
-                <ScoreBreakdown lines={preview.lines} info={info} />
-              </div>
-            )}
-          </>
-        )
-      )}
+      ) : null}
+      <Comments info={info} />
     </div>
   );
 }
@@ -287,11 +447,11 @@ export function MatchDetail() {
   if (over && info.ownMatch) {
     footer = info.myReport ? (
       <Button variant="secondary" onClick={() => openReport(info.match.id)}>
-        Spielbericht bearbeiten
+        Resultat bearbeiten
       </Button>
     ) : (
       <Button variant="primary" onClick={() => openReport(info.match.id)}>
-        Spielbericht schreiben
+        Resultat posten
       </Button>
     );
   } else if (!over && info.iCheckedIn) {

@@ -40,7 +40,8 @@ Neutrale Basis ohne Farbstich, genau eine Akzentfarbe.
 | `accent-tint` | `#FDEBEE` | Fläche hinter Erspieltem (Punktezeile, neuer Bonus) |
 
 Feed-Töne (nur als Schleier und Rollen-Marke auf Feed-Karten, sonst nirgends):
-`win` `#0E9F4F` gespielt und gewonnen, `loss` `#E4002B` gespielt und verloren,
+`win` `#0E9F4F` gespielt und gewonnen, `loss` `#3A3D42` gespielt und verloren
+(dunkelgrau: Rot steht nur für Aktionen),
 `draw` `#62666D` unentschieden, `fan` `#D4246F` zugeschaut. So sieht man
 ohne Text, wer gespielt und wer zugeschaut hat.
 

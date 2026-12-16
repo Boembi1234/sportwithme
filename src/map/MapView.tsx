@@ -68,6 +68,8 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
   // Startet die App auf einem anderen Tab, ist der Container noch 0 Pixel gross
   const [visible, setVisible] = useState(false)
   const framed = useRef(false)
+  // Bis die Karte steht, liegt eine ruhige Fläche darüber
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const instance = new MapLibreMap({
@@ -85,6 +87,7 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
     // Quellen kommen aus den Kacheldaten; der Hinweis startet eingeklappt.
     instance.addControl(new AttributionControl({ compact: true }), 'bottom-left')
     instance.once('load', () => {
+      setReady(true)
       const element = container.current?.querySelector('.maplibregl-ctrl-attrib')
       element?.classList.remove('maplibregl-compact-show')
       element?.removeAttribute('open')
@@ -191,6 +194,11 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
       {/* MapLibre setzt `position: relative` auf seinen Container, darum die Hülle */}
       <div className="absolute inset-0">
         <div ref={container} className="h-full w-full" />
+        {!ready && (
+          <div role="status" className="t-meta absolute inset-0 grid place-items-center bg-surface text-ink-2">
+            Karte lädt
+          </div>
+        )}
       </div>
       {groups.map(({ anchor, members }) => {
         const marker = markers.current.get(anchor.venueId)
