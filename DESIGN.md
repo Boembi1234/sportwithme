@@ -402,3 +402,6 @@ Feed belebt:
   `skeleton` und `pop-in`.
 - **Laden und Offline:** Skelett statt weissem Screen, Leiste «Offline,
   Stand HH:MM», Berichte warten in einer Warteschlange.
+- **Tabs bleiben:** Home, Spiele, Plus, Sammlung, Profil. Den Vorschlag des
+  Audits (F9), «Sammlung» ins Profil zu verschieben und einen Crew-Tab
+  einzuführen, haben wir verworfen. Die Sammlung bleibt eigener Tab.
