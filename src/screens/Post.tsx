@@ -196,9 +196,9 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
 
   if (step.k === 'own') {
     title = 'Resultat posten'
-    const own = world.matches
-      .filter((m) => m.ownMatch && isOver(m, at) && at.getTime() - m.start.getTime() < OWN_DAYS * 24 * HOUR)
-      .sort((a, b) => b.start.getTime() - a.start.getTime())
+    const recent = world.matches.filter((m) => m.ownMatch && isOver(m, at) && at.getTime() - m.start.getTime() < OWN_DAYS * 24 * HOUR)
+    // Schon gepostete Resultate stehen nicht mehr hier; bearbeiten geht im Spiel
+    const own = recent.filter((m) => !m.myReport).sort((a, b) => b.start.getTime() - a.start.getTime())
     body = (
       <>
         {world.myTeams.length === 0 ? (
@@ -217,13 +217,13 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
           </>
         ) : (
           <>
-            <p className="t-meta mt-1 text-ink-2">Deine Spiele der letzten {OWN_DAYS} Tage.</p>
+            <p className="t-meta mt-1 text-ink-2">Deine Spiele der letzten {OWN_DAYS} Tage ohne Resultat.</p>
             <div className="mt-2">
               {own.map((m) => (
                 <MatchChoice
                   key={m.match.id}
                   info={m}
-                  meta={[formatDateShort(m.start), m.myReport ? 'Resultat gepostet' : 'noch kein Resultat'].join(', ')}
+                  meta={`${formatDateShort(m.start)}, noch kein Resultat`}
                   onClick={() => {
                     onClose()
                     openReport(m.match.id)
@@ -231,7 +231,13 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
                 />
               ))}
             </div>
-            {own.length === 0 && <p className="t-body mt-4">In den letzten {OWN_DAYS} Tagen hast du kein Spiel gespielt.</p>}
+            {own.length === 0 && (
+              <p className="t-body mt-4">
+                {recent.length > 0
+                  ? `Alle Resultate der letzten ${OWN_DAYS} Tage sind gepostet.`
+                  : `In den letzten ${OWN_DAYS} Tagen hast du kein Spiel gespielt.`}
+              </p>
+            )}
           </>
         )}
         <Choice icon={<Plus size={28} aria-hidden />} title="Spiel fehlt?" meta="Selbst erfassen: Plauschspiel, Firmenliga, beim Team eines Freundes" onClick={() => go({ k: 'other' })} />
