@@ -1,6 +1,6 @@
 import { countryOf, regionLabel } from '../domain/regions'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFanzoneFilter, withFriends as friendsThere } from './Fanzone'
+import { byRole, mine, useFanzoneFilter } from './Fanzone'
 import { CornersOut, X } from '@phosphor-icons/react'
 import { dayKey } from '../domain/dates'
 import { POINTS } from '../domain/scoring'
@@ -53,7 +53,7 @@ export function MapScreen() {
   const { world } = useAppData()
   const { openMatch } = useUi()
   // Tag, Sportart und «Freunde oder Nähe» kommen aus der Fanzone
-  const { who, setWho, sport, day: selectedDay, days } = useFanzoneFilter()
+  const { who, setWho, role, sport, day: selectedDay, days } = useFanzoneFilter()
   const [venueId, setVenueId] = useState<string | null>(null)
   const [listOpen, setListOpen] = useState(false)
 
@@ -75,8 +75,8 @@ export function MapScreen() {
     [upcoming, selectedDay, sport],
   )
   const visible = useMemo(
-    () => (who === 'freunde' ? dayMatches.filter(friendsThere) : dayMatches),
-    [dayMatches, who],
+    () => (who === 'freunde' ? dayMatches.filter((i) => i.iGo || byRole(i, role)) : who === 'meine' ? dayMatches.filter(mine) : dayMatches),
+    [dayMatches, who, role],
   )
   const pins = useMemo(() => toPins(visible), [visible])
 
@@ -84,7 +84,7 @@ export function MapScreen() {
   const venue = venueMatches[0]?.venue ?? null
 
   // Neue Auswahl: Halle schliessen
-  useEffect(() => setVenueId(null), [selectedDay, sport, who])
+  useEffect(() => setVenueId(null), [selectedDay, sport, who, role])
 
   function selectVenue(id: string | null) {
     setVenueId(id)
@@ -97,7 +97,7 @@ export function MapScreen() {
 
   const withFriends = visible.filter((i) => i.friendsPlaying.length + i.friendsGoing.length > 0).length
   const title =
-    who === 'freunde' && dayMatches.length > 0
+    who !== 'naehe' && dayMatches.length > 0
       ? `${visible.length} von ${plural(dayMatches.length, 'Spiel', 'Spielen')}`
       : visible.length === 0
         ? 'Keine Spiele'

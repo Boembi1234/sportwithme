@@ -10,6 +10,10 @@ import { PostSheet } from './screens/Post'
 import { Reward } from './screens/Reward'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
+import { TeamSheet, TeamTab } from './screens/TeamPage'
+import { SearchSheet } from './screens/Search'
+import { RecapSheet } from './screens/Recap'
+import { PhotoStep } from './screens/PhotoStep'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { Welcome, shouldWelcome } from './screens/Welcome'
 import { account } from './data'
@@ -21,10 +25,10 @@ import { DemoBanner } from './ui/DemoBanner'
 // Die Karte (MapLibre) lädt erst, wenn jemand sie öffnet
 const MapScreen = lazy(() => import('./screens/MapScreen').then((m) => ({ default: m.MapScreen })))
 
-const TABS: TabId[] = ['crew', 'fanzone', 'profil']
+const TABS: TabId[] = ['crew', 'fanzone', 'team', 'profil']
 
 // Frühere Tabs führen in die Fanzone
-const OLD: Record<string, [TabId, 'liste' | 'karte']> = { karte: ['fanzone', 'karte'], spiele: ['fanzone', 'liste'], team: ['profil', 'liste'] }
+const OLD: Record<string, [TabId, 'liste' | 'karte']> = { karte: ['fanzone', 'karte'], spiele: ['fanzone', 'liste'], home: ['crew', 'liste'] }
 
 function readTab(): TabId {
   const raw = window.location.hash.replace('#/', '')
@@ -70,9 +74,14 @@ export default function App() {
             <Fanzone view={fanView} onView={setFanView} map={mapSeen ? <Suspense fallback={<div className="t-meta grid flex-1 place-items-center bg-surface text-ink-2">Karte lädt</div>}><MapScreen /></Suspense> : null} />
           </div>
           {tab === 'crew' && <CrewScreen />}
+          {tab === 'team' && <TeamTab />}
           {tab === 'profil' && <ProfileScreen />}
           <PostButtonBar tab={tab} onChange={changeTab} />
           <TeamFlow />
+          <TeamSheet />
+          <SearchSheet />
+          <RecapSheet />
+          {account && <PhotoStep />}
           <MatchDetail />
           <ReportSheet />
           <ShareSheet />

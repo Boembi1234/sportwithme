@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { DotsThree, Flag, Prohibit, UserPlus } from "@phosphor-icons/react";
 import { useState } from "react";
 import { account, dataSource } from "../data";
@@ -13,6 +14,108 @@ import { Sheet } from "../ui/Sheet";
 import { friendUrl, inviteUrl } from "./Account";
 
 import { PlayerProfile } from "../ui/PlayerProfile";
+import { leaderboard, mainLabel, type BoardKind } from "../domain/leaderboard";
+import { Chip } from "../ui/Chip";
+
+const UNIT: Record<BoardKind, [string, string]> = {
+  played: ["Spiel", "Spiele"],
+  main: ["", ""],
+  watched: ["Punkt", "Punkte"],
+};
+
+/** Crew-Ranglisten: gespielt, Hauptwert, zugeschaut */
+function Boards({ onOpen }: { onOpen(user: User): void }) {
+  const { world } = useAppData();
+  const [kind, setKind] = useState<BoardKind>("played");
+  const main = mainLabel(world);
+  const rows = leaderboard(world, kind, now());
+  const tabs: [BoardKind, string][] = [
+    ["played", t("crew.board.played")],
+    ["main", main],
+    ["watched", t("crew.board.watched")],
+  ];
+  return (
+    <section className="mt-8">
+      <h3 className="t-title">{t("crew.board")}</h3>
+      <div className="mt-3 flex gap-2" role="tablist">
+        {tabs.map(([id, label]) => (
+          <Chip key={id} active={kind === id} onToggle={() => setKind(id)}>
+            {label}
+          </Chip>
+        ))}
+      </div>
+      <ol className="mt-3">
+        {rows.map((row, i) => {
+          const [one, many] =
+            kind === "main" ? [main, main] : UNIT[kind];
+          return (
+            <li key={row.user.id}>
+              <button
+                type="button"
+                disabled={row.user.isMe}
+                onClick={() => onOpen(row.user)}
+                className={[
+                  "flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left",
+                  row.user.isMe ? "" : "active:bg-surface",
+                ].join(" ")}
+              >
+                <span className="t-body-strong tabular w-6 text-ink-2">
+                  {i + 1}
+                </span>
+                <Avatar user={row.user} />
+                <span className="t-body-strong min-w-0 flex-1 truncate">
+                  {row.user.isMe ? "Du" : row.user.name}
+                </span>
+                <span className="t-meta tabular text-ink-2">
+                  {row.value} {row.value === 1 ? one : many}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Offene Anfragen an mich */
+function Requests() {
+  const { world, answerFriend } = useAppData();
+  const incoming = world.friendRequests.incoming;
+  if (incoming.length === 0) return null;
+  return (
+    <section className="mt-6">
+      <h3 className="t-title">{t("crew.requests")}</h3>
+      <ul className="mt-1">
+        {incoming.map((user) => (
+          <li
+            key={user.id}
+            className="flex min-h-14 items-center gap-3 border-b border-line py-2"
+          >
+            <Avatar user={user} />
+            <span className="t-body-strong min-w-0 flex-1 truncate">
+              {user.name}
+            </span>
+            <button
+              type="button"
+              onClick={() => answerFriend(user.id, false)}
+              className="t-meta-strong min-h-11 px-3 text-ink-2"
+            >
+              Ablehnen
+            </button>
+            <button
+              type="button"
+              onClick={() => answerFriend(user.id, true)}
+              className="t-meta-strong min-h-11 rounded-full bg-ink px-4 text-paper"
+            >
+              Annehmen
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 const SHOWN = 5;
 
@@ -191,7 +294,19 @@ export function FriendsSheet() {
             {note}
           </p>
         )}
-        <ul className="mt-6">
+        <Requests />
+        {friends.length > 0 && (
+          <Boards
+            onOpen={(user) => {
+              closeFriends();
+              openFriend(user.id);
+            }}
+          />
+        )}
+        {friends.length > 0 && (
+          <h3 className="t-title mt-8">Alle ({friends.length})</h3>
+        )}
+        <ul className="mt-2">
           {friends.map((user) => (
             <li key={user.id}>
               <button

@@ -1,8 +1,8 @@
-import type { Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { FriendRequests, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
-import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
+import type { DataSource, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -31,6 +31,8 @@ interface RawMatch {
 }
 
 interface StoredState {
+  /** Abmachungen von Freunden, denen ich beigetreten bin: «organizer:match» */
+  joinedMeetups?: string[]
   /** Montag der Woche, auf die sich die Spiel-IDs beziehen */
   anchor: string
   goingMatchIds: string[]
@@ -65,7 +67,34 @@ interface StoredState {
   blocks?: string[]
   /** Eigener Name und Foto in der Demo */
   profile?: { name?: string; avatar?: string | null }
+  /** Kader, sobald ich ihn in der Demo verändert habe */
+  roster?: RosterSpot[]
+  spotFollows?: string[]
+  potm?: PotmVote[]
+  /** Angenommene und offene Anfragen der Demo */
+  newFriends?: User[]
+  requested?: string[]
+  declined?: string[]
+  /** Änderungen an Teams: Name, Farbe, Wappen */
+  teamPatches?: Record<string, Partial<Team>>
 }
+
+/** Namen im Kader meines Demo-Teams, die noch kein Konto haben */
+const DEMO_SPOTS: { name: string; number: number; position: string }[] = [
+  { name: 'Nico Brunner', number: 7, position: 'Sturm' },
+  { name: 'Marco Steiner', number: 11, position: 'Sturm' },
+  { name: 'Lukas Gerber', number: 4, position: 'Verteidigung' },
+  { name: 'Fabian Zürcher', number: 23, position: 'Verteidigung' },
+  { name: 'Simon Keller', number: 1, position: 'Tor' },
+  { name: 'David Huber', number: 15, position: 'Sturm' },
+  { name: 'Yannick Moser', number: 9, position: 'Center' },
+  { name: 'Andrin Weber', number: 19, position: 'Verteidigung' },
+  { name: 'Joel Baumgartner', number: 30, position: 'Tor' },
+  { name: 'Remo Fischer', number: 14, position: 'Center' },
+]
+
+/** Wer in der Demo eine Freundschaft anfragt */
+const DEMO_REQUEST: User = { id: 'mia', name: 'Mia Graf', initials: 'MG', teamIds: ['volero'] }
 
 interface Custom {
   venues: Venue[]
@@ -178,9 +207,16 @@ export class LocalDataSource implements DataSource {
   async getLeagues() {
     return [...(leaguesJson as League[]), ...this.custom().leagues]
   }
-  async getTeams() {
+  async getTeams(): Promise<Team[]> {
     const calendars = this.load().calendars ?? {}
-    return [...(teamsJson as Team[]), ...this.custom().teams].map((t) => (calendars[t.id] ? { ...t, calendarUrl: calendars[t.id] } : t))
+    const patches = this.load().teamPatches ?? {}
+    return [...(teamsJson as Team[]), ...this.custom().teams].map((t) => ({
+      ...t,
+      inviteCode: t.id,
+      ...(t.id === 'pfanni' ? { createdBy: ME } : {}),
+      ...(calendars[t.id] ? { calendarUrl: calendars[t.id] } : {}),
+      ...patches[t.id],
+    }))
   }
 
   async setTeamCalendar(teamId: string, url: string) {
@@ -191,7 +227,7 @@ export class LocalDataSource implements DataSource {
     const state = this.load()
     const joined = (state.teamInvites ?? []).filter((i) => i.status === 'joined')
     const blocked = new Set(state.blocks ?? [])
-    return (usersJson as User[]).filter((u) => !blocked.has(u.id)).map((user) => {
+    return [...(usersJson as User[]), ...(state.newFriends ?? [])].filter((u) => !blocked.has(u.id)).map((user) => {
       if (user.isMe) {
         const name = state.profile?.name ?? user.name
         return { ...user, name, initials: initialsOf(name), teamIds: state.myTeamIds ?? user.teamIds, avatarUrl: state.profile?.avatar ?? undefined }
@@ -381,7 +417,11 @@ export class LocalDataSource implements DataSource {
       status: i.toUserId === ME ? (state.answers?.[`${i.fromUserId}:${i.matchId}`] ?? ('open' as InvitationStatus)) : (i.status ?? ('open' as InvitationStatus)),
     }))
     const fromMe = (state.invites ?? []).map((i) => ({ fromUserId: ME, ...i }))
-    return [...toMe, ...fromMe]
+    const joined = (state.joinedMeetups ?? [])
+      .map((key) => key.split(':'))
+      .filter(([fromUserId, matchId]) => !toMe.some((i) => i.fromUserId === fromUserId && i.matchId === matchId && i.toUserId === ME))
+      .map(([fromUserId, matchId]) => ({ fromUserId, toUserId: ME, matchId, status: 'going' as InvitationStatus }))
+    return [...toMe, ...fromMe, ...joined]
   }
 
   async getMeetups(): Promise<Meetup[]> {
@@ -414,6 +454,17 @@ export class LocalDataSource implements DataSource {
     const ids = new Set(state.goingMatchIds)
     if (going) ids.add(matchId)
     this.save({ ...state, answers, goingMatchIds: [...ids] })
+    return this.getInvitations()
+  }
+
+  async joinMeetup(matchId: string, organizerId: string) {
+    const state = this.load()
+    const key = `${organizerId}:${matchId}`
+    const joinedMeetups = [...new Set([...(state.joinedMeetups ?? []), key])]
+    const answers = { ...state.answers, [key]: 'going' as const }
+    const ids = new Set(state.goingMatchIds)
+    ids.add(matchId)
+    this.save({ ...state, joinedMeetups, answers, goingMatchIds: [...ids] })
     return this.getInvitations()
   }
 
@@ -561,6 +612,183 @@ export class LocalDataSource implements DataSource {
   async updateProfile(input: { name?: string; avatar?: string | null }) {
     const state = this.load()
     this.save({ ...state, profile: { ...state.profile, ...input } })
+  }
+
+  private demoRoster(): RosterSpot[] {
+    const users = usersJson as User[]
+    const claimed = users.flatMap((u) =>
+      u.teamIds.map((teamId): RosterSpot => ({
+        id: `spot-${teamId}-${u.id}`,
+        teamId,
+        userId: u.id,
+        name: u.name,
+        number: u.isMe ? 8 : u.id === 'tim' ? 21 : undefined,
+        position: u.isMe ? 'Center' : undefined,
+        role: u.isMe ? 'admin' : 'player',
+      })),
+    )
+    const open = DEMO_SPOTS.map((spot, i): RosterSpot => ({ id: `spot-pfanni-${i}`, teamId: 'pfanni', userId: null, role: 'player', ...spot }))
+    return [...claimed, ...open]
+  }
+
+  async getRoster() {
+    const state = this.load()
+    const base = state.roster ?? this.demoRoster()
+    // Meine Teams aus dem Team-Bereich ergänzen
+    const mine = state.myTeamIds ?? (usersJson as User[]).find((u) => u.isMe)!.teamIds
+    const me = (await this.getUsers()).find((u) => u.isMe)!
+    const extra = mine
+      .filter((teamId) => !base.some((r) => r.teamId === teamId && r.userId === ME))
+      .map((teamId): RosterSpot => ({ id: `spot-${teamId}-${ME}`, teamId, userId: ME, name: me.name, role: 'player' }))
+    return [...base.filter((r) => r.userId !== ME || mine.includes(r.teamId)).map((r) => (r.userId === ME ? { ...r, name: me.name } : r)), ...extra]
+  }
+
+  private async saveRoster(next: RosterSpot[]) {
+    const state = this.load()
+    this.save({ ...state, roster: next })
+    return this.getRoster()
+  }
+
+  async addSpot(teamId: string, spot: { name: string; number?: number; position?: string }) {
+    return this.saveRoster([...(await this.getRoster()), { id: newId('spot'), teamId, userId: null, role: 'player', ...spot, name: spot.name.trim() }])
+  }
+
+  async updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }) {
+    return this.saveRoster(
+      (await this.getRoster()).map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              ...(patch.name !== undefined ? { name: patch.name } : {}),
+              ...(patch.number !== undefined ? { number: patch.number ?? undefined } : {}),
+              ...(patch.position !== undefined ? { position: patch.position ?? undefined } : {}),
+              ...(patch.role !== undefined ? { role: patch.role } : {}),
+            }
+          : r,
+      ),
+    )
+  }
+
+  async removeSpot(id: string) {
+    return this.saveRoster((await this.getRoster()).filter((r) => r.id !== id))
+  }
+
+  async getSpotFollows() {
+    return this.load().spotFollows ?? []
+  }
+
+  async followSpot(id: string, on: boolean) {
+    const state = this.load()
+    const list = new Set(state.spotFollows ?? [])
+    if (on) list.add(id)
+    else list.delete(id)
+    this.save({ ...state, spotFollows: [...list] })
+    return [...list]
+  }
+
+  async joinTeam(code: string, spotId?: string) {
+    const teamId = code
+    const roster = await this.getRoster()
+    if (spotId && roster.some((r) => r.id === spotId && r.userId === null)) {
+      await this.saveRoster(roster.filter((r) => !(r.teamId === teamId && r.userId === ME)).map((r) => (r.id === spotId ? { ...r, userId: ME } : r)))
+    }
+    await this.setMyTeam(teamId, true)
+    return teamId
+  }
+
+  async updateTeam(teamId: string, patch: TeamPatch) {
+    const state = this.load()
+    const next: Partial<Team> = { ...state.teamPatches?.[teamId] }
+    if (patch.name !== undefined) next.name = patch.name.trim()
+    if (patch.label !== undefined) next.label = patch.label.trim() || undefined
+    if (patch.color !== undefined) next.color = patch.color ?? undefined
+    if (patch.crest !== undefined) next.crestUrl = patch.crest ?? undefined
+    this.save({ ...state, teamPatches: { ...state.teamPatches, [teamId]: next } })
+  }
+
+  async getPotmVotes() {
+    return this.load().potm ?? []
+  }
+
+  async votePotm(matchId: string, nomineeId: string | null) {
+    const state = this.load()
+    const votes = (state.potm ?? []).filter((v) => !(v.matchId === matchId && v.voterId === ME))
+    if (nomineeId) votes.push({ matchId, voterId: ME, nomineeId })
+    this.save({ ...state, potm: votes })
+    return votes
+  }
+
+  async getFriendRequests(): Promise<FriendRequests> {
+    const state = this.load()
+    const handled = new Set([...(state.newFriends ?? []).map((u) => u.id), ...(state.declined ?? [])])
+    return { incoming: handled.has(DEMO_REQUEST.id) ? [] : [DEMO_REQUEST], outgoing: state.requested ?? [] }
+  }
+
+  async requestFriend(userId: string) {
+    const state = this.load()
+    if (userId === DEMO_REQUEST.id) {
+      await this.answerFriend(userId, true)
+      return 'accepted' as const
+    }
+    this.save({ ...state, requested: [...new Set([...(state.requested ?? []), userId])] })
+    return 'pending' as const
+  }
+
+  async answerFriend(userId: string, accept: boolean) {
+    const state = this.load()
+    if (accept && userId === DEMO_REQUEST.id) this.save({ ...state, newFriends: [...(state.newFriends ?? []), DEMO_REQUEST] })
+    else this.save({ ...state, declined: [...(state.declined ?? []), userId] })
+  }
+
+  async search(query: string): Promise<SearchHit[]> {
+    const q = normalize(query)
+    if (q.length < 2) return []
+    const users = await this.getUsers()
+    const state = this.load()
+    const people = [...users.filter((u) => !u.isMe), DEMO_REQUEST, { id: 'pascal', name: 'Pascal Roth', initials: 'PR', teamIds: [] }]
+      .filter((u, i, all) => all.findIndex((v) => v.id === u.id) === i)
+      .filter((u) => normalize(u.name).includes(q))
+      .map((u): SearchHit => ({
+        kind: 'person',
+        id: u.id,
+        title: u.name,
+        status: users.some((f) => f.id === u.id) ? 'friend' : (state.requested ?? []).includes(u.id) ? 'requested' : u.id === DEMO_REQUEST.id ? 'incoming' : 'none',
+      }))
+    const leagues = await this.getLeagues()
+    const me = users.find((u) => u.isMe)!
+    const teams = (await this.getTeams())
+      .filter((t) => !t.opponent && normalize(`${t.name} ${t.label ?? ''}`).includes(q))
+      .slice(0, 15)
+      .map((t): SearchHit => {
+        const league = leagues.find((l) => l.id === t.leagueId)
+        return { kind: 'team', id: t.id, title: [t.name, t.label].filter(Boolean).join(' '), subtitle: league?.name, sport: league?.sport, status: me.teamIds.includes(t.id) ? 'member' : 'none' }
+      })
+    return [...people.slice(0, 10), ...teams]
+  }
+
+  async createMatch(input: OtherMatchInput) {
+    const state = this.load()
+    const custom = this.custom(state)
+    const teams = await this.getTeams()
+    const team = teams.find((t) => t.id === input.teamId)!
+    let opponent: Team | undefined = teams.find((t) => t.id !== team.id && same(t.name, input.opponent))
+    const newTeams: Team[] = []
+    if (!opponent) {
+      opponent = { id: newId('t'), name: input.opponent.trim(), leagueId: team.leagueId, venueId: null, custom: true, opponent: true }
+      newTeams.push(opponent)
+    }
+    const match: Match = {
+      id: newId('m'),
+      leagueId: team.leagueId,
+      homeTeamId: input.home ? team.id : opponent.id,
+      awayTeamId: input.home ? opponent.id : team.id,
+      venueId: input.venueId,
+      start: input.start,
+      kind: input.kind,
+      createdBy: ME,
+    }
+    this.save({ ...state, custom: { ...custom, teams: [...custom.teams, ...newTeams], matches: [...custom.matches, match] } })
+    return match.id
   }
 
   async reset() {

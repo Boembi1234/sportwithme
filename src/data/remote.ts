@@ -1,3 +1,4 @@
+import { setLang } from '../i18n'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dataUrlToBlob } from '../domain/photo'
 import { normalize } from '../domain/ics'
@@ -20,8 +21,12 @@ import type {
   FlagTarget,
   MatchPlayer,
   ResultFlag,
+  FriendRequests,
+  PotmVote,
+  RosterSpot,
+  SearchHit,
 } from '../domain/types'
-import type { DataSource, FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from './source'
+import type { DataSource, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, TeamPreview, VenueInput } from './source'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -54,7 +59,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getTeams() {
-    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, opponent').limit(10000)).map(
+    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, opponent, crest_url, color, invite_code').limit(10000)).map(
       (t): Team => ({
         id: t.id,
         name: t.name,
@@ -64,6 +69,10 @@ export class RemoteDataSource implements DataSource {
         custom: t.created_by != null,
         calendarUrl: t.calendar_url ?? undefined,
         opponent: t.opponent || undefined,
+        crestUrl: t.crest_url ?? undefined,
+        color: t.color ?? undefined,
+        inviteCode: t.invite_code ?? undefined,
+        createdBy: t.created_by ?? undefined,
       }),
     )
   }
@@ -72,7 +81,7 @@ export class RemoteDataSource implements DataSource {
   async getUsers() {
     // Crew: Freunde und alle, die in einem meiner Teams spielen
     const [friendRows, myTeams, blocked] = await Promise.all([
-      this.db.from('friendships').select('friend_id').eq('user_id', this.me),
+      this.db.from('friendships').select('friend_id').eq('user_id', this.me).eq('status', 'accepted'),
       this.db.from('team_members').select('team_id').eq('user_id', this.me),
       this.getBlocks(),
     ])
@@ -82,11 +91,13 @@ export class RemoteDataSource implements DataSource {
       : []
     const ids = [...new Set([this.me, ...rows(friendRows).map((f) => f.friend_id as string), ...mates])].filter((id) => !blocked.includes(id))
     const [profiles, members] = await Promise.all([
-      this.db.from('profiles').select('id, name, initials, avatar_url').in('id', ids),
+      this.db.from('profiles').select('id, name, initials, avatar_url, lang').in('id', ids),
       this.db.from('team_members').select('team_id, user_id').in('user_id', ids),
     ])
     const teamIds = new Map<string, string[]>()
     for (const m of rows(members)) teamIds.set(m.user_id, [...(teamIds.get(m.user_id) ?? []), m.team_id])
+    // Sprache der Oberfläche aus dem eigenen Profil
+    setLang(rows(profiles).find((p) => p.id === this.me)?.lang)
     return rows(profiles).map(
       (p): User => ({
         id: p.id,
@@ -106,7 +117,7 @@ export class RemoteDataSource implements DataSource {
       const page = rows(
         await this.db
           .from('matches')
-          .select('id, league_id, home_team_id, away_team_id, venue_id, start_at, result_home, result_away, result_note, external_id, result_by, result_status')
+          .select('id, league_id, home_team_id, away_team_id, venue_id, start_at, result_home, result_away, result_note, external_id, result_by, result_status, kind, created_by')
           .order('start_at')
           .range(from, from + 999),
       )
@@ -122,6 +133,8 @@ export class RemoteDataSource implements DataSource {
           externalId: m.external_id ?? undefined,
           resultBy: m.result_by ?? undefined,
           resultStatus: m.result_status,
+          kind: m.kind && m.kind !== 'league' ? m.kind : undefined,
+          createdBy: m.created_by ?? undefined,
         })),
       )
       if (page.length < 1000) return all
@@ -249,6 +262,12 @@ export class RemoteDataSource implements DataSource {
   async invite(matchId: string, userIds: string[]) {
     const invites = userIds.map((to) => ({ from_user_id: this.me, to_user_id: to, match_id: matchId }))
     rows(await this.db.from('invitations').upsert(invites, { ignoreDuplicates: true }))
+    return this.getInvitations()
+  }
+
+  async joinMeetup(matchId: string, organizerId: string) {
+    const { error } = await this.db.rpc('join_meetup', { organizer: organizerId, match: matchId })
+    if (error) throw error
     return this.getInvitations()
   }
 
@@ -465,6 +484,164 @@ export class RemoteDataSource implements DataSource {
   async deleteAccount() {
     const { error } = await this.db.rpc('delete_my_account')
     if (error) throw new Error(error.message)
+  }
+
+  async getRoster() {
+    const list = rows(await this.db.from('team_members').select('id, team_id, user_id, role, number, position, display_name').limit(10000))
+    const ids = [...new Set(list.flatMap((m) => (m.user_id ? [m.user_id as string] : [])))]
+    const names = new Map<string, string>()
+    for (let i = 0; i < ids.length; i += 200) {
+      for (const p of rows(await this.db.from('profiles').select('id, name').in('id', ids.slice(i, i + 200)))) names.set(p.id, p.name)
+    }
+    return list.map(
+      (m): RosterSpot => ({
+        id: m.id,
+        teamId: m.team_id,
+        userId: m.user_id ?? null,
+        name: (m.user_id && names.get(m.user_id)) || m.display_name || '',
+        number: m.number ?? undefined,
+        position: m.position ?? undefined,
+        role: m.role,
+      }),
+    )
+  }
+
+  async addSpot(teamId: string, spot: { name: string; number?: number; position?: string }) {
+    rows(await this.db.from('team_members').insert({ team_id: teamId, user_id: null, display_name: spot.name.trim(), number: spot.number ?? null, position: spot.position ?? null }))
+    return this.getRoster()
+  }
+
+  async updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }) {
+    const row: Row = {}
+    if (patch.name !== undefined) row.display_name = patch.name.trim()
+    if (patch.number !== undefined) row.number = patch.number
+    if (patch.position !== undefined) row.position = patch.position
+    if (patch.role !== undefined) row.role = patch.role
+    rows(await this.db.from('team_members').update(row).eq('id', id))
+    return this.getRoster()
+  }
+
+  async removeSpot(id: string) {
+    rows(await this.db.from('team_members').delete().eq('id', id))
+    return this.getRoster()
+  }
+
+  async getSpotFollows() {
+    return rows(await this.db.from('spot_follows').select('spot_id').eq('user_id', this.me)).map((f) => f.spot_id as string)
+  }
+
+  async followSpot(id: string, on: boolean) {
+    if (on) rows(await this.db.from('spot_follows').upsert({ spot_id: id, user_id: this.me }, { ignoreDuplicates: true }))
+    else rows(await this.db.from('spot_follows').delete().eq('spot_id', id).eq('user_id', this.me))
+    return this.getSpotFollows()
+  }
+
+  async joinTeam(code: string, spotId?: string) {
+    const { data, error } = await this.db.rpc('join_team', { code, spot: spotId ?? null })
+    if (error) throw new Error(error.message)
+    return data as string
+  }
+
+  async teamPreview(code: string): Promise<TeamPreview | null> {
+    const row = rows(await this.db.rpc('team_preview', { code }))[0]
+    if (!row) return null
+    return {
+      teamId: row.team_id,
+      name: row.name,
+      label: row.label ?? undefined,
+      league: row.league,
+      sport: row.sport,
+      crestUrl: row.crest_url ?? undefined,
+      color: row.color ?? undefined,
+      roster: row.roster,
+      claimed: row.claimed,
+    }
+  }
+
+  async updateTeam(teamId: string, patch: TeamPatch) {
+    const row: Row = {}
+    if (patch.name !== undefined) row.name = patch.name.trim()
+    if (patch.label !== undefined) row.label = patch.label.trim() || null
+    if (patch.color !== undefined) row.color = patch.color
+    if (patch.crest !== undefined) {
+      const path = `${teamId}/crest.png`
+      if (patch.crest?.startsWith('data:')) {
+        const { error } = await this.db.storage.from('team-crests').upload(path, await dataUrlToBlob(patch.crest), { contentType: 'image/png', upsert: true })
+        if (error) throw error
+        row.crest_url = `${this.db.storage.from('team-crests').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`
+      } else if (patch.crest === null) {
+        await this.db.storage.from('team-crests').remove([path])
+        row.crest_url = null
+      }
+    }
+    if (Object.keys(row).length) rows(await this.db.from('teams').update(row).eq('id', teamId))
+  }
+
+  async getPotmVotes() {
+    return rows(await this.db.from('potm_votes').select('match_id, voter_id, nominee_id')).map(
+      (v): PotmVote => ({ matchId: v.match_id, voterId: v.voter_id, nomineeId: v.nominee_id }),
+    )
+  }
+
+  async votePotm(matchId: string, nomineeId: string | null) {
+    rows(await this.db.from('potm_votes').delete().eq('match_id', matchId).eq('voter_id', this.me))
+    if (nomineeId) rows(await this.db.from('potm_votes').insert({ match_id: matchId, voter_id: this.me, nominee_id: nomineeId }))
+    return this.getPotmVotes()
+  }
+
+  async getFriendRequests(): Promise<FriendRequests> {
+    const [incoming, outgoing] = await Promise.all([
+      this.db.from('friendships').select('user_id').eq('friend_id', this.me).eq('status', 'pending'),
+      this.db.from('friendships').select('friend_id').eq('user_id', this.me).eq('status', 'pending'),
+    ])
+    const ids = rows(incoming).map((r) => r.user_id as string)
+    const profiles = ids.length ? rows(await this.db.from('profiles').select('id, name, initials, avatar_url').in('id', ids)) : []
+    return {
+      incoming: profiles.map((p): User => ({ id: p.id, name: p.name, initials: p.initials, teamIds: [], avatarUrl: p.avatar_url ?? undefined })),
+      outgoing: rows(outgoing).map((r) => r.friend_id as string),
+    }
+  }
+
+  async requestFriend(userId: string) {
+    const { data, error } = await this.db.rpc('request_friend', { other: userId })
+    if (error) throw new Error(error.message)
+    return data as 'pending' | 'accepted'
+  }
+
+  async answerFriend(userId: string, accept: boolean) {
+    rows(await this.db.rpc('answer_friend', { other: userId, accept }))
+  }
+
+  async search(query: string) {
+    return rows(await this.db.rpc('search', { q: query })).map(
+      (h): SearchHit => ({ kind: h.kind, id: h.id, title: h.title, subtitle: h.subtitle ?? undefined, sport: h.sport ?? undefined, status: h.status }),
+    )
+  }
+
+  async createMatch(input: OtherMatchInput) {
+    const teams = await this.getTeams()
+    const team = teams.find((t) => t.id === input.teamId)!
+    let opponent = teams.find((t) => t.id !== team.id && t.leagueId === team.leagueId && normalize(t.name) === normalize(input.opponent))
+    if (!opponent) {
+      const id = crypto.randomUUID()
+      rows(await this.db.from('teams').insert({ id, name: input.opponent.trim(), league_id: team.leagueId, created_by: this.me, opponent: true }))
+      opponent = { id, name: input.opponent.trim(), leagueId: team.leagueId, venueId: null }
+    }
+    const created = rows(
+      await this.db
+        .from('matches')
+        .insert({
+          league_id: team.leagueId,
+          home_team_id: input.home ? team.id : opponent.id,
+          away_team_id: input.home ? opponent.id : team.id,
+          venue_id: input.venueId,
+          start_at: input.start,
+          kind: input.kind,
+          created_by: this.me,
+        })
+        .select('id'),
+    )[0]
+    return created.id as string
   }
 
   async reset() {

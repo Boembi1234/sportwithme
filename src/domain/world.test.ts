@@ -23,7 +23,7 @@ function raw(overrides: Partial<RawData> = {}): RawData {
     comments: [],
     cheers: [],
     resultFlags: [],
-    blocks: [],
+    blocks: [], roster: [], spotFollows: [], potmVotes: [], friendRequests: { incoming: [], outgoing: [] },
     checkIns: [],
     reports: [],
     applause: [],

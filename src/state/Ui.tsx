@@ -29,7 +29,18 @@ interface Ui {
   teamFlow: TeamFlow | null
   openTeamFlow(flow: TeamFlow): void
   closeTeamFlow(): void
-  /** Anmelden oder Konto erstellen */
+  /** Geöffnete Teamseite (nicht im Tab) */
+  teamPageId: string | null
+  openTeam(id: string): void
+  closeTeam(): void
+  /** Saison-Rückblick, z. B. 2025 für 2025/26 */
+  recapSeason: number | null
+  openRecap(season: number): void
+  closeRecap(): void
+  /** Suche nach Personen, Teams und Vereinen */
+  searchOpen: boolean
+  openSearch(): void
+  closeSearch(): void
   /** Profil eines Freundes */
   friendId: string | null
   openFriend(id: string): void
@@ -49,7 +60,8 @@ interface Ui {
   setSimulateLocation(on: boolean): void
 }
 
-export type TeamFlow = { teamId: string | null }
+/** create: direkt «Team anlegen» mit diesem Namen öffnen */
+export type TeamFlow = { teamId: string | null; create?: string }
 
 const Context = createContext<Ui | null>(null)
 const SIMULATE_KEY = 'sportwithme:simulate-location'
@@ -62,15 +74,16 @@ interface HistoryState {
 const MATCH_PATH = /^\/spiel\/([^/]+)\/?$/
 const TEAM_PATH = /^\/team\/([^/]+)\/?$/
 const FRIEND_PATH = /^\/freund\/([^/]+)\/?$/
+const RECAP_PATH = /^\/rueckblick\/(\d{4})(?:-\d{2})?\/?$/
 
 /** Adresse eines Teams, für den Einladungslink */
 export function teamUrl(id: string): string {
   return `${window.location.origin}/team/${encodeURIComponent(id)}`
 }
 
-function readTeamFlow(): TeamFlow | null {
+function readTeamPage(): string | null {
   const path = TEAM_PATH.exec(window.location.pathname)
-  return path ? { teamId: decodeURIComponent(path[1]) } : null
+  return path ? decodeURIComponent(path[1]) : null
 }
 
 /** Adresse eines Spiels; Uhr-Parameter und Tab bleiben erhalten */
@@ -131,13 +144,32 @@ export function UiProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const [teamFlow, setTeamFlow] = useState<TeamFlow | null>(readTeamFlow)
+  const [teamFlow, setTeamFlow] = useState<TeamFlow | null>(null)
   const openTeamFlow = useCallback((flow: TeamFlow) => setTeamFlow(flow), [])
-  const closeTeamFlow = useCallback(() => {
-    // Über einen Einladungslink geöffnet: Adresse wieder auf die App setzen
+  const closeTeamFlow = useCallback(() => setTeamFlow(null), [])
+
+  const [teamPageId, setTeamPageId] = useState<string | null>(readTeamPage)
+  const openTeam = useCallback((id: string) => setTeamPageId(id), [])
+  const closeTeam = useCallback(() => {
+    // Über einen geteilten Link geöffnet: Adresse wieder auf die App setzen
     if (TEAM_PATH.test(window.location.pathname)) window.history.replaceState(null, '', matchUrl(null))
-    setTeamFlow(null)
+    setTeamPageId(null)
   }, [])
+  const [recapSeason, setRecapSeason] = useState<number | null>(() => {
+    const m = RECAP_PATH.exec(window.location.pathname)
+    return m ? Number(m[1]) : null
+  })
+  const openRecap = useCallback((season: number) => {
+    window.history.replaceState(window.history.state, '', `/rueckblick/${season}-${String((season + 1) % 100).padStart(2, '0')}${window.location.search}`)
+    setRecapSeason(season)
+  }, [])
+  const closeRecap = useCallback(() => {
+    if (RECAP_PATH.test(window.location.pathname)) window.history.replaceState(null, '', matchUrl(null))
+    setRecapSeason(null)
+  }, [])
+  const [searchOpen, setSearchOpen] = useState(false)
+  const openSearch = useCallback(() => setSearchOpen(true), [])
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
 
   const [friendId, setFriendId] = useState<string | null>(null)
   const openFriend = useCallback((id: string) => setFriendId(id), [])
@@ -159,7 +191,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
 
   // Der Bericht liegt als eigener Eintrag über dem Detail, falls eines offen ist
   const openReport = useCallback((id: string) => {
-    window.history.pushState({ matchId: readMatchId() ?? undefined, reportMatchId: id }, '')
+    // Wechsel zwischen Spielen eines Turniers ersetzt den Eintrag im Verlauf
+    const state = { matchId: readMatchId() ?? undefined, reportMatchId: id }
+    if (readReportId()) window.history.replaceState(state, '')
+    else window.history.pushState(state, '')
     setReportMatchId(id)
   }, [])
 
@@ -196,6 +231,15 @@ export function UiProvider({ children }: { children: ReactNode }) {
       teamFlow,
       openTeamFlow,
       closeTeamFlow,
+      teamPageId,
+      openTeam,
+      closeTeam,
+      recapSeason,
+      openRecap,
+      closeRecap,
+      searchOpen,
+      openSearch,
+      closeSearch,
       friendId,
       openFriend,
       closeFriend,
@@ -210,7 +254,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

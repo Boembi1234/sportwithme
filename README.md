@@ -184,6 +184,37 @@ Datenbank-Änderungen dazu):
   wählen, Freunde einladen, erstes Spiel vormerken. Erledigtes wird
   abgehakt; die Karte verschwindet, wenn alles erledigt oder ausgeblendet ist.
 
+## Phase 2
+
+Ergänzungen aus der Build-Spec, Phase 2 (`supabase/phase2.sql` enthält die
+Datenbankänderungen; idempotent, nach `build-spec.sql` ausführen):
+
+- **Spielseite** `/spiel/:id` in drei Zuständen (vorher, läuft, vorbei): wer
+  spielt nach Team, Treffpunkte, Statistik je Person, Fotos aus Berichten und
+  Check-ins, Spieler des Spiels, Kommentare. Teamnamen öffnen die Teamseite.
+- **Teamseite** `/team/:id` und Tab «Team»: Wappen und Farbe, Kader, Spiele,
+  Resultate, Tabelle (ab zwei Teams mit Daten), Bilanz, Team-Feed. Wer das
+  Team erfasst, ist Admin.
+- **Kader und Einladung**: Plätze nur mit Namen, Freunde folgen einem Platz,
+  Link `/t/:code?spot=:id` übernimmt den Platz beim Beitritt. QR-Code in der
+  App, Fortschritt «8 von 15 dabei», Hinweis auf Home bis zur Hälfte.
+- **Spielerprofil**: Verlauf nach Saison, Saisonwerte je Team und Wettbewerb
+  mit Umschalter, Karriere, Serie, Meilensteine (10/25/50/100 Spiele, erstes
+  Tor bis 100, erster Hattrick, Spieler des Spiels).
+- **Crew** (Profil → Crew): Anfragen und Ranglisten Gespielt, Tore/Punkte,
+  Zugeschaut.
+- **Spieler des Spiels**: Teamkollegen stimmen bis 24 Stunden nach Spielende
+  ab, eine Stimme, nicht für sich selbst.
+- **Saison-Rückblick** `/rueckblick/2026-27` als Bild hochkant oder quadratisch.
+- **Team per Name**, Eishockey (Tore, Assists, Strafminuten, +/−, Paraden),
+  **Anderes Spiel** (Freundschaftsspiel, Cup, Turnier, Plauschspiel),
+  **Turniertage** (Tabs im Bericht, eine Karte im Feed), **Treffpunkt
+  beitreten**, fünf Tabs, **Suche** mit Freundschaftsanfragen, Profilfoto
+  nach der Anmeldung, Wappen auf Karten und Teilen-Bildern.
+- **Übersetzung**: `src/i18n/de.json` und `t('schlüssel')`; Sprache aus
+  `profiles.lang`. Bisher sind Navigation, Titel und die neuen Bereiche
+  umgestellt, der Rest folgt schrittweise.
+
 ## Punkte
 
 | Anlass | Punkte |

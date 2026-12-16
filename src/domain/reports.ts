@@ -9,6 +9,10 @@ export interface StatDef {
   /** Einzahl für Fliesstext, z. B. "1 Tor" */
   one: string
   step: number
+  /** Untergrenze, ohne Angabe 0 */
+  min?: number
+  /** Nur für Torhüter, z. B. Paraden */
+  goalie?: boolean
 }
 
 /** Persönliche Werte, die ein Spielbericht je Sportart erfasst */
@@ -32,6 +36,13 @@ export const REPORT_STATS: Record<Sport, StatDef[]> = {
     { key: 'points', label: 'Punkte', short: 'Punkte', one: 'Punkt', step: 1 },
     { key: 'aces', label: 'Asse', short: 'Asse', one: 'Ass', step: 1 },
     { key: 'blocks', label: 'Blocks', short: 'Blocks', one: 'Block', step: 1 },
+  ],
+  eishockey: [
+    { key: 'goals', label: 'Tore', short: 'Tore', one: 'Tor', step: 1 },
+    { key: 'assists', label: 'Assists', short: 'Assists', one: 'Assist', step: 1 },
+    { key: 'penalty', label: 'Strafminuten', short: 'Strafmin.', one: 'Strafminute', step: 2 },
+    { key: 'plusminus', label: 'Plus-Minus', short: '+/−', one: 'Plus-Minus', step: 1, min: -20 },
+    { key: 'saves', label: 'Paraden (Torhüter)', short: 'Paraden', one: 'Parade', step: 1, goalie: true },
   ],
 }
 

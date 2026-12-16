@@ -1,6 +1,6 @@
 import type { Badge } from './badges'
 import { outcome, REPORT_STATS, type Outcome } from './reports'
-import type { Sport, Team } from './types'
+import { SPORT_LABEL, type MatchKind, type Sport, type Team } from './types'
 import type { MatchInfo, ReportEntry, World } from './world'
 
 /** Ein eigenes Spiel aus Sicht der Person, die den Bericht geschrieben hat */
@@ -79,28 +79,117 @@ export function plural(n: number, one: string, many: string): string {
 }
 
 /** Sportarten, in denen ein Hattrick zählt */
-const HATTRICK_SPORTS: Sport[] = ['unihockey', 'fussball']
+const HATTRICK_SPORTS: Sport[] = ['unihockey', 'fussball', 'eishockey']
 
 function badge(id: string, title: string, description: string, icon: Badge['icon'], progress: number, target: number): Badge {
   return { id, title, description, icon, progress: Math.min(progress, target), target, earned: progress >= target }
 }
 
+/** Hauptwert je Sportart: Tore, im Volleyball Punkte */
+export function mainStat(sport: Sport): { key: string; label: string; one: string } {
+  const def = REPORT_STATS[sport][0]
+  return { key: def.key, label: def.label, one: def.one }
+}
+
+/** Saison läuft von August bis Juli; Schlüssel «2025» für 2025/26 */
+export function seasonOf(date: Date): number {
+  return date.getMonth() >= 7 ? date.getFullYear() : date.getFullYear() - 1
+}
+
+export function seasonName(season: number): string {
+  return `${season}/${String((season + 1) % 100).padStart(2, '0')}`
+}
+
+/** Spiele nach Saison, neueste Saison zuerst */
+export function bySeason(games: PlayedGame[]): { season: number; games: PlayedGame[] }[] {
+  const groups = new Map<number, PlayedGame[]>()
+  for (const g of games) {
+    const key = seasonOf(g.info.start)
+    groups.set(key, [...(groups.get(key) ?? []), g])
+  }
+  return [...groups].sort((a, b) => b[0] - a[0]).map(([season, list]) => ({ season, games: list }))
+}
+
+/** Werte einer Auswahl an Spielen: Bilanz und Summen je Statistik */
+export interface StatTotals {
+  games: number
+  won: number
+  drawn: number
+  lost: number
+  totals: Record<string, number>
+}
+
+export function totalsOf(games: PlayedGame[], sport: Sport): StatTotals {
+  const t: StatTotals = { games: 0, won: 0, drawn: 0, lost: 0, totals: {} }
+  for (const g of games) {
+    if (g.info.sport !== sport) continue
+    t.games += 1
+    if (g.outcome === 'win') t.won += 1
+    if (g.outcome === 'draw') t.drawn += 1
+    if (g.outcome === 'loss') t.lost += 1
+    for (const def of REPORT_STATS[sport]) t.totals[def.key] = (t.totals[def.key] ?? 0) + (g.entry.stats[def.key] ?? 0)
+  }
+  return t
+}
+
+/** Saisonwerte je Team und Wettbewerb (Liga oder Art des Spiels) */
+export interface SeasonLine {
+  team: Team
+  sport: Sport
+  competition: string
+  totals: StatTotals
+}
+
+export function seasonLines(world: World, games: PlayedGame[], season: number): SeasonLine[] {
+  const lines = new Map<string, { team: Team; sport: Sport; competition: string; games: PlayedGame[] }>()
+  for (const g of games) {
+    if (seasonOf(g.info.start) !== season) continue
+    const kind = g.info.match.kind
+    const competition = kind && kind !== 'league' ? KIND_LABEL[kind] : g.info.league.name || 'Liga'
+    const key = `${g.team.id}:${competition}`
+    const line = lines.get(key) ?? { team: g.team, sport: g.info.sport, competition, games: [] }
+    line.games.push(g)
+    lines.set(key, line)
+  }
+  void world
+  return [...lines.values()].map((l) => ({ team: l.team, sport: l.sport, competition: l.competition, totals: totalsOf(l.games, l.sport) }))
+}
+
+export const KIND_LABEL: Record<MatchKind, string> = {
+  league: 'Meisterschaft',
+  friendly: 'Freundschaftsspiele',
+  cup: 'Cup',
+  tournament: 'Turniere',
+  pickup: 'Plauschspiele',
+}
+
 /** Abzeichen für das eigene Spielen, getrennt von den Fan-Abzeichen */
-export function playerBadges(world: World, userId: string): Badge[] {
+export function playerBadges(world: World, userId: string, potmWins = 0): Badge[] {
   const games = playedGames(world, userId)
   if (games.length === 0) return []
-  const sports = new Set(games.map((g) => g.info.sport))
-  const wins = games.filter((g) => g.outcome === 'win').length
-  const out = [
-    badge('p-first', 'Erstes Resultat', 'Ein eigenes Spiel gepostet', 'stamp', games.length, 1),
-    badge('p-ten', 'Zehn Spiele', '10 eigene Spiele gepostet', 'medal', games.length, 10),
-    badge('p-wins', 'Siegesserie', '5 Siege gepostet', 'lightning', wins, 5),
-  ]
-  // Hattrick nur, wo Tore einzeln zählen
-  if ([...sports].some((s) => HATTRICK_SPORTS.includes(s))) {
-    const best = Math.max(0, ...games.filter((g) => HATTRICK_SPORTS.includes(g.info.sport)).map((g) => g.entry.stats.goals ?? 0))
-    out.push(badge('p-hattrick', 'Hattrick', '3 Tore in einem Spiel', 'heart', best, 3))
+  const sports = [...new Set(games.map((g) => g.info.sport))]
+  const out: Badge[] = []
+  // Meilensteine Spiele: das nächste offene zeigen, erreichte bleiben
+  for (const n of [10, 25, 50, 100]) {
+    out.push(badge(`p-games-${n}`, `${n} Spiele`, `${n} eigene Spiele gepostet`, n >= 50 ? 'medal' : 'stamp', games.length, n))
+    if (games.length < n) break
   }
+  // Meilensteine Hauptwert, je Sportart mit eigener Bezeichnung
+  for (const sport of sports) {
+    const main = mainStat(sport)
+    const total = games.filter((g) => g.info.sport === sport).reduce((sum, g) => sum + (g.entry.stats[main.key] ?? 0), 0)
+    for (const n of [1, 10, 50, 100]) {
+      const title = n === 1 ? `Erste${main.key === 'points' ? 'r' : 's'} ${main.one}` : `${n} ${main.label}`
+      out.push(badge(`p-${sport}-${main.key}-${n}`, title, `${SPORT_LABEL[sport]}: ${plural(n, main.one, main.label)}`, 'lightning', total, n))
+      if (total < n) break
+    }
+  }
+  // Erster Hattrick, nur wo Tore einzeln zählen
+  if (sports.some((s) => HATTRICK_SPORTS.includes(s))) {
+    const best = Math.max(0, ...games.filter((g) => HATTRICK_SPORTS.includes(g.info.sport)).map((g) => g.entry.stats.goals ?? 0))
+    out.push(badge('p-hattrick', 'Erster Hattrick', '3 Tore in einem Spiel', 'heart', best, 3))
+  }
+  out.push(badge('p-potm', 'Spieler des Spiels', 'Von den Teamkollegen gewählt', 'hands', potmWins, 1))
   return out
 }
 

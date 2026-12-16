@@ -1,4 +1,6 @@
+import { t } from "../i18n";
 import {
+  CalendarCheck,
   ListBullets,
   MapTrifold,
   NavigationArrow,
@@ -15,22 +17,25 @@ import { DateStrip } from "../ui/DateStrip";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Chip } from "../ui/Chip";
-import { ProfileButton } from "../ui/ProfileButton";
 import { MatchCard } from "../ui/MatchCard";
 import { previewScore } from "../domain/world";
 import { DayHeading } from "../ui/Screen";
 import { SportIcon } from "../ui/SportIcon";
 import { PlanCard } from "./Plan";
 
-const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball"];
+const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey"];
 const DAYS_AHEAD = 14;
 
-export type Who = "freunde" | "naehe";
+export type Who = "meine" | "freunde" | "naehe";
+/** Bei Freunden: alle, nur wo sie spielen, nur wo sie zuschauen */
+export type Role = "alle" | "spielen" | "zuschauen";
 
 /** Auswahl, die Liste und Karte teilen */
 interface FanzoneFilter {
   who: Who;
   setWho(who: Who): void;
+  role: Role;
+  setRole(role: Role): void;
   sport: Sport | null;
   setSport(sport: Sport | null): void;
   day: string;
@@ -41,6 +46,18 @@ interface FanzoneFilter {
 const FilterContext = createContext<FanzoneFilter | null>(null);
 export function useFanzoneFilter(): FanzoneFilter {
   return useContext(FilterContext)!;
+}
+
+/** Meine Spiele: mein Team spielt, ich spiele, gehe hin oder war dort */
+export function mine(i: MatchInfo): boolean {
+  return i.ownMatch || i.iGo || i.iPlay || i.iCheckedIn;
+}
+
+/** Freunde nach Rolle: spielen, zuschauen oder beides */
+export function byRole(i: MatchInfo, role: Role): boolean {
+  if (role === "spielen") return i.friendsPlaying.length + i.playing.filter((u) => !u.isMe).length > 0;
+  if (role === "zuschauen") return i.friendsGoing.length + i.friendsCheckedIn.length > 0;
+  return withFriends(i);
 }
 
 /** Spiele, bei denen Freunde spielen, hingehen oder dort sind */
@@ -57,14 +74,16 @@ export function withFriends(i: MatchInfo): boolean {
 /** Oben in der Fanzone: wer, Sportart, und wo ein Tag gebraucht wird der Datumsstreifen */
 function FilterBar({ showDays }: { showDays: boolean }) {
   const { world } = useAppData();
-  const { who, setWho, sport, setSport, day, setDay, days } =
+  const { who, setWho, role, setRole, sport, setSport, day, setDay, days } =
     useFanzoneFilter();
   const keys = new Set(days.map(dayKey));
   const marked = new Set(
     world.matches
       .filter(
         (i) =>
-          keys.has(i.day) && withFriends(i) && (!sport || i.sport === sport),
+          keys.has(i.day) &&
+          (who === "meine" ? mine(i) : withFriends(i)) &&
+          (!sport || i.sport === sport),
       )
       .map((i) => i.day),
   );
@@ -75,15 +94,38 @@ function FilterBar({ showDays }: { showDays: boolean }) {
         role="group"
         aria-label="Welche Spiele"
       >
+        <Chip active={who === "meine"} onToggle={() => setWho("meine")}>
+          <CalendarCheck size={20} aria-hidden className="-ml-1 mr-2" />
+          {t("games.mine")}
+        </Chip>
         <Chip active={who === "freunde"} onToggle={() => setWho("freunde")}>
           <UsersThree size={20} aria-hidden className="-ml-1 mr-2" />
-          Meine Freunde
+          {t("games.friends")}
         </Chip>
         <Chip active={who === "naehe"} onToggle={() => setWho("naehe")}>
           <NavigationArrow size={20} aria-hidden className="-ml-1 mr-2" />
-          In der Nähe
+          {t("games.nearby")}
         </Chip>
       </div>
+      {who === "freunde" && (
+        <div
+          className="mt-1 flex gap-2 px-4"
+          role="group"
+          aria-label="Freunde, die"
+        >
+          {(
+            [
+              ["alle", "Alle"],
+              ["spielen", "spielen"],
+              ["zuschauen", "schauen zu"],
+            ] as const
+          ).map(([key, label]) => (
+            <Chip key={key} active={role === key} onToggle={() => setRole(key)}>
+              {label}
+            </Chip>
+          ))}
+        </div>
+      )}
       <div
         className="no-scrollbar mt-1 flex gap-2 overflow-x-auto px-4"
         role="group"
@@ -138,7 +180,7 @@ function useHere() {
 export function FanzoneList() {
   const { world, setGoing } = useAppData();
   const { openMatch, openPlan } = useUi();
-  const { who, sport, day, days, today } = useFanzoneFilter();
+  const { who, role, sport, day, days, today } = useFanzoneFilter();
   const at = now();
   const here = useHere();
   const km = (info: MatchInfo) => metres(here, info.venue) / 1000;
@@ -147,21 +189,20 @@ export function FanzoneList() {
   const plans = world.plans.filter((p) => p.mine !== "declined" && p.mine !== "open");
   const keys = new Set(days.map(dayKey));
   const pool = world.matches.filter(
-    (i) => keys.has(i.day) && !i.ownMatch && (!sport || i.sport === sport),
+    (i) =>
+      keys.has(i.day) &&
+      (who === "meine" || !i.ownMatch) &&
+      (!sport || i.sport === sport),
   );
   const isFriends = (i: MatchInfo) =>
-    i.iGo ||
-    i.friendsPlaying.length +
-      i.friendsGoing.length +
-      i.friendsCheckedIn.length >
-      0;
+    who === "meine" ? mine(i) : i.iGo || byRole(i, role);
 
   const nearList = pool
     .filter((i) => i.day === day && km(i) <= NEAR_KM)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
   // Aufmacher: das lohnendste Spiel, Punkte plus Freunde, noch nicht vorbei
   const candidates = (
-    who === "freunde" ? pool.filter(isFriends) : nearList
+    who === "naehe" ? nearList : who === "freunde" ? pool.filter(isFriends) : []
   ).filter((i) => i.start > at);
   const worth = (i: MatchInfo) =>
     previewScore(world, i).total +
@@ -183,7 +224,7 @@ export function FanzoneList() {
     }
     return [...groups.values()];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world, sport, today]);
+  }, [world, sport, today, who, role]);
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
@@ -202,9 +243,9 @@ export function FanzoneList() {
           </div>
         </>
       )}
-      {who === "freunde" ? (
+      {who !== "naehe" ? (
         <>
-          {plans.length > 0 && (
+          {who === "freunde" && plans.length > 0 && (
             <>
               <h2 className="t-title mt-4 px-4">Abgemacht</h2>
               {plans.map((plan) => (
@@ -217,9 +258,9 @@ export function FanzoneList() {
           )}
           {friendGroups.length === 0 ? (
             <p className="t-meta mt-6 px-4 text-ink-2">
-              In den nächsten 14 Tagen spielt niemand aus deiner Crew
-              {sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der
-              Nähe».
+              {who === "meine"
+                ? "In den nächsten 14 Tagen hast du nichts vor. Unter «Freunde» und «In der Nähe» findest du Spiele."
+                : `In den nächsten 14 Tagen spielt niemand aus deiner Crew${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
             </p>
           ) : (
             friendGroups.map((list) => (
@@ -251,7 +292,7 @@ export function FanzoneList() {
   );
 }
 
-/** Zuschauen: was läuft, wo, mit wem. Liste oder Karte. */
+/** Spiele: meine, die meiner Freunde und die in der Nähe. Liste oder Karte. */
 export function Fanzone({
   view,
   onView,
@@ -266,16 +307,20 @@ export function Fanzone({
     () => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)),
     [today],
   );
-  const [who, setWho] = useState<Who>("freunde");
+  const { world } = useAppData();
+  const [who, setWho] = useState<Who>(() =>
+    world.myTeams.length > 0 ? "meine" : "freunde",
+  );
+  const [role, setRole] = useState<Role>("alle");
   const [sport, setSport] = useState<Sport | null>(null);
   const [day, setDay] = useState(dayKey(today));
   return (
     <FilterContext.Provider
-      value={{ who, setWho, sport, setSport, day, setDay, days, today }}
+      value={{ who, setWho, role, setRole, sport, setSport, day, setDay, days, today }}
     >
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex shrink-0 items-center justify-between gap-4 px-4 pb-2 pt-[max(16px,env(safe-area-inset-top))]">
-          <h1 className="t-display">Fanzone</h1>
+          <h1 className="t-display">{t("games.title")}</h1>
           <div className="flex items-center gap-2">
             <div className="flex gap-2" role="group" aria-label="Ansicht">
               <Chip active={view === "liste"} onToggle={() => onView("liste")} label="Als Liste zeigen">
@@ -285,7 +330,6 @@ export function Fanzone({
                 <MapTrifold size={20} aria-hidden className="-mx-1" />
               </Chip>
             </div>
-            <ProfileButton />
           </div>
         </header>
         {/* Die Karte zeigt immer einen Tag; die Liste nur in der Nähe */}

@@ -15,13 +15,13 @@ const FAMILY = '"Archivo Variable", system-ui, sans-serif'
 
 type Ctx = CanvasRenderingContext2D
 
-function font(ctx: Ctx, weight: number, size: number, condensed = false) {
+export function font(ctx: Ctx, weight: number, size: number, condensed = false) {
   ctx.font = `${weight} ${size}px ${FAMILY}`
   // Schmale Schnitte für Titel, wo der Browser es im Canvas unterstützt
   if ('fontStretch' in ctx) (ctx as Ctx & { fontStretch: string }).fontStretch = condensed ? 'semi-condensed' : 'normal'
 }
 
-function wrap(ctx: Ctx, text: string, maxWidth: number, maxLines = 2): string[] {
+export function wrap(ctx: Ctx, text: string, maxWidth: number, maxLines = 2): string[] {
   const lines: string[] = []
   let line = ''
   for (const word of text.split(' ')) {
@@ -232,6 +232,25 @@ export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, 
   pill(ctx, 'Sportwithme', P, P, 38, '#FFFFFF', INK)
   const points = info.myScore?.total ?? 0
   if (points > 0) pill(ctx, `+${points}`, W - P, P, 52, ACCENT, '#FFFFFF', 'right')
+
+  // Wappen der beiden Teams unter der Marke, soweit vorhanden
+  const crests = (await Promise.all(
+    [info.home, info.away].map((t) => (t.crestUrl ? loadImage(t.crestUrl).catch(() => null) : Promise.resolve(null))),
+  )).filter((img): img is HTMLImageElement => img !== null)
+  crests.forEach((img, i) => {
+    const size = story ? 120 : 96
+    const x = P + i * (size + 24)
+    const y = P + 90
+    ctx.save()
+    ctx.fillStyle = '#FFFFFF'
+    ctx.beginPath()
+    ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.clip()
+    const scale = Math.min((size * 0.8) / img.width, (size * 0.8) / img.height)
+    ctx.drawImage(img, x + (size - img.width * scale) / 2, y + (size - img.height * scale) / 2, img.width * scale, img.height * scale)
+    ctx.restore()
+  })
 
   // Stempel auf dem Bild
   const r = story ? 150 : 112

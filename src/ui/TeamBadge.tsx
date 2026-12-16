@@ -34,15 +34,43 @@ export function teamInitials(name: string): string {
 export function TeamBadge({
   name,
   muted = false,
+  crestUrl,
+  color,
+  size = 36,
 }: {
   name: string;
   muted?: boolean;
+  /** Wappen; ohne Wappen stehen die Initialen */
+  crestUrl?: string;
+  /** Vereinsfarbe als Hintergrund der Initialen */
+  color?: string;
+  size?: 36 | 64;
 }) {
+  const box = size === 64 ? "size-16 rounded-lg t-title" : "size-9 rounded-md t-meta-strong";
+  if (crestUrl)
+    return (
+      <img
+        src={crestUrl}
+        alt=""
+        className={["shrink-0 bg-paper object-contain", box].join(" ")}
+      />
+    );
+  if (color && !muted)
+    return (
+      <span
+        aria-hidden
+        style={{ backgroundColor: color }}
+        className={["grid shrink-0 place-items-center text-paper", box].join(" ")}
+      >
+        {teamInitials(name)}
+      </span>
+    );
   return (
     <span
       aria-hidden
       className={[
-        "t-meta-strong grid size-9 shrink-0 place-items-center rounded-md",
+        "grid shrink-0 place-items-center",
+        box,
         muted ? "bg-surface text-ink-2" : "bg-ink text-paper",
       ].join(" ")}
     >

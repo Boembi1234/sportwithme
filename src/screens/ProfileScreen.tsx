@@ -1,4 +1,5 @@
-import { ArrowLeft, GearSix } from '@phosphor-icons/react'
+import { t } from '../i18n'
+import { CaretRight, GearSix, UsersThree } from '@phosphor-icons/react'
 import { account } from '../data'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -8,25 +9,37 @@ import { PlayerProfile } from '../ui/PlayerProfile'
 /** Mein Profil: Spielerkarte zuerst, Einstellungen über das Zahnrad */
 export function ProfileScreen() {
   const { world, reset } = useAppData()
-  const { openAccount, openTeamFlow, openMatch } = useUi()
+  const { openAccount, openTeamFlow, openMatch, openTeam, openFriends, openRecap } = useUi()
+  const requests = world.friendRequests.incoming.length
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center justify-between px-2 pt-2">
-        <a href="#/crew" aria-label="Zurück zu Home" className="grid size-11 place-items-center rounded-full active:bg-surface">
-          <ArrowLeft size={24} aria-hidden />
-        </a>
-        <button type="button" onClick={openAccount} aria-label="Einstellungen" className="grid size-11 place-items-center rounded-full active:bg-surface">
+      <div className="flex items-center justify-between px-4 pt-4">
+        <h1 className="t-display">{t('profile.title')}</h1>
+        <button type="button" onClick={openAccount} aria-label={t('profile.settings')} className="-mr-2 grid size-11 place-items-center rounded-full active:bg-surface">
           <GearSix size={24} aria-hidden />
         </button>
       </div>
 
+      <button type="button" onClick={openFriends} className="mt-2 flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
+        <UsersThree size={24} aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="t-body-strong block">{t('profile.crew')}</span>
+          <span className="t-meta block text-ink-2">
+            {world.friends.length === 1 ? '1 Freund' : `${world.friends.length} Freunde`}, Ranglisten
+            {requests > 0 && `, ${requests === 1 ? '1 Anfrage' : `${requests} Anfragen`}`}
+          </span>
+        </span>
+        {requests > 0 && <span aria-hidden className="size-2 rounded-full bg-accent" />}
+        <CaretRight size={18} aria-hidden className="text-ink-3" />
+      </button>
+
       <div className="pt-2">
-        <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={(teamId) => openTeamFlow({ teamId })} />
+        <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} />
       </div>
 
       <div className="mt-8 px-4">
-        <Button onClick={() => openTeamFlow({ teamId: null })}>Team hinzufügen</Button>
+        <Button onClick={() => openTeamFlow({ teamId: null })}>{t('profile.addTeam')}</Button>
       </div>
 
       {!account && (

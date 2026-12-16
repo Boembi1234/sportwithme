@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dataSource } from '../data'
-import type { FixtureInput, FixtureResult, ReportInput, TeamInput, VenueInput } from '../data/source'
-import type { FlagTarget, Team, Venue, CheckInPost } from '../domain/types'
+import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
+import type { FlagTarget, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
@@ -15,6 +15,7 @@ interface AppData {
   /** Freunde zu einem Spiel einladen, mit Treffpunkt */
   invite(matchId: string, userIds: string[], note?: string): Promise<void>
   answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<void>
+  joinMeetup(matchId: string, organizerId: string): Promise<void>
   createVenue(input: VenueInput): Promise<Venue>
   /** Team erfassen und ihm gleich beitreten */
   createTeam(input: TeamInput): Promise<Team>
@@ -33,6 +34,18 @@ interface AppData {
   block(userId: string, on: boolean): Promise<void>
   reportContent(target: FlagTarget, id: string, reason?: string): Promise<void>
   updateProfile(input: { name?: string; avatar?: string | null }): Promise<void>
+  addSpot(teamId: string, spot: { name: string; number?: number; position?: string }): Promise<void>
+  updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }): Promise<void>
+  removeSpot(id: string): Promise<void>
+  followSpot(id: string, on: boolean): Promise<void>
+  /** Team-Link einlösen; gibt das Team zurück */
+  joinTeam(code: string, spotId?: string): Promise<string>
+  updateTeam(teamId: string, patch: TeamPatch): Promise<void>
+  votePotm(matchId: string, nomineeId: string | null): Promise<void>
+  requestFriend(userId: string): Promise<'pending' | 'accepted'>
+  answerFriend(userId: string, accept: boolean): Promise<void>
+  /** «Anderes Spiel» erfassen; gibt die Spiel-ID zurück */
+  createMatch(input: OtherMatchInput): Promise<string>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
   reset(): Promise<void>
 }
@@ -40,7 +53,7 @@ interface AppData {
 const Context = createContext<AppData | null>(null)
 
 async function loadAll(): Promise<RawData> {
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows, potmVotes, friendRequests] = await Promise.all([
     dataSource.getVenues(),
     dataSource.getLeagues(),
     dataSource.getTeams(),
@@ -58,8 +71,12 @@ async function loadAll(): Promise<RawData> {
     dataSource.getCheers(),
     dataSource.getResultFlags(),
     dataSource.getBlocks(),
+    dataSource.getRoster(),
+    dataSource.getSpotFollows(),
+    dataSource.getPotmVotes(),
+    dataSource.getFriendRequests(),
   ])
-  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks }
+  return { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows, potmVotes, friendRequests }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
@@ -109,6 +126,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const answerInvitation = useCallback(async (matchId: string, fromUserId: string, going: boolean) => {
     const invitations = await dataSource.answerInvitation(matchId, fromUserId, going)
+    const attendances = await dataSource.getAttendances()
+    setRaw((prev) => (prev ? { ...prev, invitations, attendances } : prev))
+  }, [])
+
+  const joinMeetup = useCallback(async (matchId: string, organizerId: string) => {
+    const invitations = await dataSource.joinMeetup(matchId, organizerId)
     const attendances = await dataSource.getAttendances()
     setRaw((prev) => (prev ? { ...prev, invitations, attendances } : prev))
   }, [])
@@ -200,6 +223,51 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw(await loadAll())
   }, [])
 
+  const addSpot = useCallback(async (teamId: string, spot: { name: string; number?: number; position?: string }) => {
+    const roster = await dataSource.addSpot(teamId, spot)
+    setRaw((prev) => (prev ? { ...prev, roster } : prev))
+  }, [])
+  const updateSpot = useCallback(async (id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }) => {
+    const roster = await dataSource.updateSpot(id, patch)
+    setRaw((prev) => (prev ? { ...prev, roster } : prev))
+  }, [])
+  const removeSpot = useCallback(async (id: string) => {
+    const roster = await dataSource.removeSpot(id)
+    setRaw((prev) => (prev ? { ...prev, roster } : prev))
+  }, [])
+  const followSpot = useCallback(async (id: string, on: boolean) => {
+    const spotFollows = await dataSource.followSpot(id, on)
+    setRaw((prev) => (prev ? { ...prev, spotFollows } : prev))
+  }, [])
+  const joinTeam = useCallback(async (code: string, spotId?: string) => {
+    const teamId = await dataSource.joinTeam(code, spotId)
+    setRaw(await loadAll())
+    return teamId
+  }, [])
+  const updateTeam = useCallback(async (teamId: string, patch: TeamPatch) => {
+    await dataSource.updateTeam(teamId, patch)
+    const teams = await dataSource.getTeams()
+    setRaw((prev) => (prev ? { ...prev, teams } : prev))
+  }, [])
+  const votePotm = useCallback(async (matchId: string, nomineeId: string | null) => {
+    const potmVotes = await dataSource.votePotm(matchId, nomineeId)
+    setRaw((prev) => (prev ? { ...prev, potmVotes } : prev))
+  }, [])
+  const requestFriend = useCallback(async (userId: string) => {
+    const result = await dataSource.requestFriend(userId)
+    setRaw(await loadAll())
+    return result
+  }, [])
+  const answerFriend = useCallback(async (userId: string, accept: boolean) => {
+    await dataSource.answerFriend(userId, accept)
+    setRaw(await loadAll())
+  }, [])
+  const createMatch = useCallback(async (input: OtherMatchInput) => {
+    const id = await dataSource.createMatch(input)
+    setRaw(await loadAll())
+    return id
+  }, [])
+
   const reset = useCallback(async () => {
     await dataSource.reset()
     setRaw(await loadAll())
@@ -212,10 +280,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             world: buildWorld(raw),
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures,
             setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
-            block, reportContent, updateProfile, reset,
+            block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
+            requestFriend, answerFriend, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, answerFriend, createMatch, reset],
   )
 
   // Die lokalen Daten sind sofort da; ein Ladezustand wird erst mit einem

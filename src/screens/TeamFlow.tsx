@@ -20,7 +20,7 @@ import { Field, FIELD } from '../ui/Field'
 import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 
-const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball']
+const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
 
 type Step =
   | { k: 'sport' }
@@ -99,7 +99,7 @@ const EMPTY_TEAM = { name: '', label: '', sport: 'unihockey' as Sport, league: '
 const EMPTY_FIXTURE = { opponent: '', home: true, date: '', time: '', venueId: null as string | null }
 const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['kind'], lat: 0, lng: 0 }
 
-function Flow({ start, onClose }: { start: Step; onClose(): void }) {
+function Flow({ start, initialName, onClose }: { start: Step; initialName?: string; onClose(): void }) {
   const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam } = useAppData()
   const { openMatch } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
@@ -108,7 +108,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   const back = () => setSteps((prev) => prev.slice(0, -1))
 
   const [query, setQuery] = useState('')
-  const [teamForm, setTeamForm] = useState(EMPTY_TEAM)
+  const [teamForm, setTeamForm] = useState({ ...EMPTY_TEAM, name: initialName ?? '' })
   const [fixture, setFixture] = useState(EMPTY_FIXTURE)
   const [venueForm, setVenueForm] = useState(EMPTY_VENUE)
   const [venueQuery, setVenueQuery] = useState('')
@@ -237,22 +237,58 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   }
 
   if (step.k === 'sport') {
-    title = 'Welche Sportart spielst du?'
+    title = 'Dein Team'
+    const q = query.trim()
+    const found = q ? clubs.filter((club) => matches(q, club.name)).slice(0, 20) : []
     body = (
-      <div className="mt-2">
-        {SPORTS.map((sport) => (
-          <Row
-            key={sport}
-            title={SPORT_LABEL[sport]}
-            meta={`${clubs.filter((c) => c.sport === sport).length} Vereine`}
-            lead={<SportIcon sport={sport} size={24} aria-hidden />}
-            onClick={() => {
-              setQuery('')
-              go({ k: 'clubs', sport })
-            }}
-          />
-        ))}
-      </div>
+      <>
+        <label className="relative mt-4 block">
+          <span className="sr-only">Team oder Verein</span>
+          <MagnifyingGlass size={20} aria-hidden className="absolute left-4 top-4 text-ink-2" />
+          <input className={`${FIELD} pl-12`} placeholder="Team oder Verein suchen" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        {q ? (
+          <div className="mt-2">
+            {found.map((club) => (
+              <Row
+                key={`${club.sport}:${club.name}`}
+                title={club.name}
+                meta={`${SPORT_LABEL[club.sport]}, ${club.teams.map((t) => [t.label, leagueById.get(t.leagueId)!.name].filter(Boolean).join(' ')).join(', ')}`}
+                lead={<SportIcon sport={club.sport} size={24} aria-hidden />}
+                onClick={() => go({ k: 'club', name: club.name, sport: club.sport })}
+              />
+            ))}
+            {found.length === 0 && <p className="t-meta mt-4 text-ink-2">Kein Team mit diesem Namen.</p>}
+          </div>
+        ) : (
+          <div className="mt-2">
+            <p className="t-meta mt-2 text-ink-2">Oder nach Sportart</p>
+            {SPORTS.map((sport) => (
+              <Row
+                key={sport}
+                title={SPORT_LABEL[sport]}
+                meta={`${clubs.filter((c) => c.sport === sport).length} Vereine`}
+                lead={<SportIcon sport={sport} size={24} aria-hidden />}
+                onClick={() => {
+                  setQuery('')
+                  go({ k: 'clubs', sport })
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </>
+    )
+    footer = (
+      <Button
+        icon={<Plus size={20} aria-hidden />}
+        onClick={() => {
+          setTeamForm({ ...EMPTY_TEAM, name: q })
+          go({ k: 'newTeam' })
+        }}
+      >
+        Team fehlt? Selbst erfassen
+      </Button>
     )
   }
 
@@ -977,5 +1013,6 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
 export function TeamFlow() {
   const { teamFlow, closeTeamFlow } = useUi()
   if (!teamFlow) return null
-  return <Flow key={teamFlow.teamId ?? 'suche'} start={teamFlow.teamId ? { k: 'team', teamId: teamFlow.teamId } : { k: 'sport' }} onClose={closeTeamFlow} />
+  const start: Step = teamFlow.teamId ? { k: 'team', teamId: teamFlow.teamId } : teamFlow.create !== undefined ? { k: 'newTeam' } : { k: 'sport' }
+  return <Flow key={teamFlow.teamId ?? 'suche'} start={start} initialName={teamFlow.create} onClose={closeTeamFlow} />
 }

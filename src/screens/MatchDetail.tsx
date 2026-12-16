@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { regionLabel } from "../domain/regions";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -23,7 +24,6 @@ import { Button } from "../ui/Button";
 import {
   ApplauseButton,
   ReportNotes,
-  ReportPhotos,
   ReportStats,
 } from "../ui/ReportBody";
 import { ScoreBreakdown } from "../ui/ScoreBreakdown";
@@ -31,6 +31,17 @@ import { Sheet } from "../ui/Sheet";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
 import { useCountUp } from "../ui/useCountUp";
+import { phaseOf } from "../domain/matchday";
+import {
+  Gallery,
+  joinableMeetup,
+  Lineups,
+  Meetups,
+  PhaseLine,
+  possessive,
+  Potm,
+  TeamLink,
+} from "./Matchday";
 
 interface PersonRow {
   user: User;
@@ -316,17 +327,18 @@ function Content({
       </p>
       <h2 className="t-display mt-2">
         <span className="flex items-baseline justify-between gap-4">
-          <span className="text-balance">{info.home.name}</span>
+          <TeamLink team={info.home} />
           {result && <span className="tabular">{result.home}</span>}
         </span>
         <span className="flex items-baseline justify-between gap-4">
-          <span className="text-balance">{info.away.name}</span>
+          <TeamLink team={info.away} />
           {result && <span className="tabular">{result.away}</span>}
         </span>
       </h2>
       {result?.note && (
         <p className="t-meta mt-1 text-right text-ink-2">{result.note}</p>
       )}
+      <PhaseLine phase={phaseOf(info, now())} />
       <ResultSource info={info} />
 
       <dl className="mt-6 divide-y divide-line border-y border-line">
@@ -387,6 +399,10 @@ function Content({
         </Button>
       )}
 
+      {!over && <Meetups info={info} />}
+      <Lineups info={info} />
+      {over && <Potm info={info} />}
+
       {info.reports.length > 0 && (
         <>
           <h3 className="t-title mt-8">
@@ -402,9 +418,6 @@ function Content({
             <ReportStats info={info} me={world.me} />
           </div>
           <ReportNotes info={info} me={world.me} />
-          <div className="flex">
-            <ReportPhotos info={info} me={world.me} />
-          </div>
           <div className="mt-2">
             <ApplauseButton
               info={info}
@@ -413,6 +426,8 @@ function Content({
           </div>
         </>
       )}
+
+      <Gallery info={info} />
 
       {info.iCheckedIn && info.myScore ? (
         <>
@@ -428,7 +443,7 @@ function Content({
 }
 
 export function MatchDetail() {
-  const { world, setGoing } = useAppData();
+  const { world, setGoing, joinMeetup } = useAppData();
   const { matchId, closeMatch, openReport, openShare, openPost, openPlan } =
     useUi();
   const current = matchId ? (world.matchById.get(matchId) ?? null) : null;
@@ -471,6 +486,23 @@ export function MatchDetail() {
           onClick={() => openPost(info.match.id)}
         >
           Posten
+        </Button>
+      </div>
+    );
+  } else if (!over && joinableMeetup(info)) {
+    // Einem bestehenden Treffpunkt beitreten geht vor neu abmachen
+    const meetup = joinableMeetup(info)!;
+    footer = (
+      <div className="flex flex-col gap-2">
+        <Button
+          variant="primary"
+          icon={<UsersThree size={20} aria-hidden />}
+          onClick={() => joinMeetup(info.match.id, meetup.organizer.id)}
+        >
+          {t("match.joinMeetup", { name: possessive(meetup.organizer.name.split(" ")[0]) })}
+        </Button>
+        <Button variant="quiet" onClick={() => openPlan(info.match.id)}>
+          {t("match.newMeetup")}
         </Button>
       </div>
     );

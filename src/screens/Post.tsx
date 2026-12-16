@@ -1,5 +1,5 @@
 import { myBadges } from '../domain/badges'
-import { ArrowLeft, Binoculars, Camera, CaretRight, Check, Trophy, Trash, TShirt } from '@phosphor-icons/react'
+import { ArrowLeft, Binoculars, Camera, CaretRight, Check, Plus, Trophy, Trash, TShirt } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort, formatTime } from '../domain/dates'
@@ -12,6 +12,7 @@ import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { Switch } from '../ui/Switch'
+import { OtherGame } from './OtherGame'
 
 const NOTE_MAX = 140
 const HOUR = 3_600_000
@@ -20,7 +21,7 @@ const BEFORE = 1 * HOUR
 const AFTER = 3 * HOUR
 const OWN_DAYS = 14
 
-type Step = { k: 'choose' } | { k: 'play' } | { k: 'fan' } | { k: 'own' } | { k: 'post'; matchId: string }
+type Step = { k: 'choose' } | { k: 'play' } | { k: 'fan' } | { k: 'own' } | { k: 'other' } | { k: 'post'; matchId: string }
 
 function Choice({ icon, title, meta, onClick }: { icon: ReactNode; title: string; meta: string; onClick(): void }) {
   return (
@@ -230,9 +231,22 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
               ))}
             </div>
             {own.length === 0 && <p className="t-body mt-4">In den letzten {OWN_DAYS} Tagen hast du kein Spiel gespielt.</p>}
+            <Choice icon={<Plus size={28} aria-hidden />} title="Anderes Spiel" meta="Freundschaftsspiel, Cup, Turnier oder Plauschspiel" onClick={() => go({ k: 'other' })} />
           </>
         )}
       </>
+    )
+  }
+
+  if (step.k === 'other') {
+    title = 'Anderes Spiel'
+    body = (
+      <OtherGame
+        onCreated={(id) => {
+          onClose()
+          openReport(id)
+        }}
+      />
     )
   }
 

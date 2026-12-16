@@ -1,5 +1,5 @@
 import { regionKey } from './regions'
-import type { Cheer, Comment, MatchPlayer, ResultFlag, ResultStatus, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
+import type { FriendRequests, PotmVote, RosterSpot, Cheer, Comment, MatchPlayer, ResultFlag, ResultStatus, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -29,6 +29,11 @@ export interface RawData {
   resultFlags: ResultFlag[]
   /** Personen, die ich blockiert habe */
   blocks: string[]
+  roster: RosterSpot[]
+  /** Kaderplätze ohne Konto, denen ich folge */
+  spotFollows: string[]
+  potmVotes: PotmVote[]
+  friendRequests: FriendRequests
 }
 
 /** Kommentar mit Person */
@@ -106,6 +111,16 @@ export interface MatchInfo {
   resultStatus: ResultStatus
   /** Mein Vorschlag, falls ich das Resultat bestritten habe */
   myFlag: { home: number; away: number } | null
+  /** Abmachungen von mir und Freunden; meine Antwort, falls ich dabei bin */
+  meetups: MatchMeetup[]
+}
+
+export interface MatchMeetup {
+  organizer: User
+  note?: string
+  /** Wer zugesagt hat, ohne Veranstalter */
+  going: User[]
+  mine: 'organizer' | InvitationStatus | null
 }
 
 export interface ScoredCheckIn {
@@ -135,6 +150,8 @@ export interface ReportItem {
   info: MatchInfo
   /** Zeitpunkt des jüngsten Berichts */
   at: Date
+  /** Turniertag: alle Spiele desselben Teams am selben Tag und Ort, nach Anpfiff */
+  tournament?: MatchInfo[]
 }
 
 export type FeedItem = CheckInItem | ReportItem
@@ -188,6 +205,11 @@ export interface World {
   plans: Plan[]
   /** Personen, die ich blockiert habe */
   blocks: string[]
+  /** Kader aller sichtbaren Teams */
+  roster: RosterSpot[]
+  spotFollows: string[]
+  potmVotes: PotmVote[]
+  friendRequests: FriendRequests
 }
 
 function byId<T extends { id: string }>(items: T[]): Map<string, T> {
@@ -366,6 +388,7 @@ export function buildWorld(raw: RawData): World {
         resultBy: (match.resultBy && users.get(match.resultBy)) || (!match.result ? (written.find((r) => r.result) && users.get(written.find((r) => r.result)!.userId)) : null) || null,
         resultStatus: match.resultStatus ?? (match.result ? 'confirmed' : written.some((r) => r.result) ? 'reported' : 'none'),
         myFlag: raw.resultFlags.find((f) => f.matchId === match.id && f.userId === me.id) ?? null,
+        meetups: meetupsOf(raw, me, users, match.id),
       }
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime())
@@ -397,8 +420,21 @@ export function buildWorld(raw: RawData): World {
       info,
       at: new Date(Math.max(...info.reports.map((r) => r.at.getTime()))),
     }))
+  // Turniertage: gleiches Team, gleicher Tag und Ort ergeben einen Beitrag
+  const byDay = new Map<string, ReportItem>()
+  const grouped: ReportItem[] = []
+  for (const item of reportItems.sort((a, b) => b.at.getTime() - a.at.getTime())) {
+    const key = `${item.info.reports[0].team.id}:${item.info.day}:${item.info.venue.id}`
+    const first = byDay.get(key)
+    if (!first) {
+      byDay.set(key, item)
+      grouped.push(item)
+      continue
+    }
+    first.tournament = [...(first.tournament ?? [first.info]), item.info].sort((a, b) => a.start.getTime() - b.start.getTime())
+  }
   // Stabil sortiert: bei gleicher Zeit bleiben Check-ins nach Namen geordnet
-  const feed: FeedItem[] = [...reportItems, ...checkInItems].sort((a, b) => b.at.getTime() - a.at.getTime())
+  const feed: FeedItem[] = [...grouped, ...checkInItems].sort((a, b) => b.at.getTime() - a.at.getTime())
 
   return {
     me,
@@ -416,6 +452,10 @@ export function buildWorld(raw: RawData): World {
     feed,
     myScoredPerDay,
     blocks: raw.blocks,
+    roster: raw.roster,
+    spotFollows: raw.spotFollows,
+    potmVotes: raw.potmVotes,
+    friendRequests: raw.friendRequests,
   }
 }
 
@@ -437,6 +477,26 @@ export function previewScore(world: World, info: MatchInfo): ScoreResult {
 }
 
 const PLAN_ORDER: Record<PlanMember['status'], number> = { organizer: 0, going: 1, open: 2, declined: 3 }
+
+function meetupsOf(raw: RawData, me: User, users: Map<string, User>, matchId: string): MatchMeetup[] {
+  const organizers = new Set<string>()
+  for (const m of raw.meetups) if (m.matchId === matchId) organizers.add(m.fromUserId)
+  for (const i of raw.invitations) if (i.matchId === matchId) organizers.add(i.fromUserId)
+  const list: MatchMeetup[] = []
+  for (const id of organizers) {
+    const organizer = users.get(id)
+    if (!organizer) continue
+    const invites = raw.invitations.filter((i) => i.matchId === matchId && i.fromUserId === id)
+    list.push({
+      organizer,
+      note: raw.meetups.find((m) => m.matchId === matchId && m.fromUserId === id)?.note,
+      going: invites.filter((i) => i.status === 'going' && users.has(i.toUserId)).map((i) => users.get(i.toUserId)!),
+      mine: id === me.id ? 'organizer' : (invites.find((i) => i.toUserId === me.id)?.status ?? null),
+    })
+  }
+  // Meine zuerst, dann die grösste
+  return list.sort((a, b) => Number(b.mine === 'organizer') - Number(a.mine === 'organizer') || b.going.length - a.going.length)
+}
 
 function buildPlans(raw: RawData, me: User, users: Map<string, User>, matchById: Map<string, MatchInfo>): Plan[] {
   const groups = new Map<string, { fromUserId: string; matchId: string }>()

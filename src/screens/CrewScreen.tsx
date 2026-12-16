@@ -1,3 +1,4 @@
+import { potmWinners } from "../domain/matchday";
 import {
   Binoculars,
   ChatCircle,
@@ -5,6 +6,7 @@ import {
   DotsThree,
   Flag,
   HandFist,
+  MagnifyingGlass,
   Medal,
   Prohibit,
   TShirt,
@@ -41,12 +43,12 @@ import {
   ReportPhotos,
   ReportStats,
 } from "../ui/ReportBody";
-import { ProfileButton } from "../ui/ProfileButton";
 import { VenueMap } from "../ui/VenueMap";
 import { Screen } from "../ui/Screen";
 import { PlanCard } from "./Plan";
 import { Sheet } from "../ui/Sheet";
 import { plural } from "../domain/player";
+import { rosterProgress } from "../domain/team";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
 
@@ -128,7 +130,16 @@ function ScoreOverlay({
               lost ? "opacity-75" : "",
             ].join(" ")}
           >
-            <span className="t-title min-w-0 truncate">{team.name}</span>
+            <span className="t-title flex min-w-0 items-center gap-2">
+              {team.crestUrl && (
+                <img
+                  src={team.crestUrl}
+                  alt=""
+                  className="size-6 shrink-0 self-center rounded-full bg-paper object-contain"
+                />
+              )}
+              <span className="truncate">{team.name}</span>
+            </span>
             {score !== undefined && (
               <span className="t-numeral tabular leading-none">{score}</span>
             )}
@@ -443,6 +454,36 @@ function ReportPost({
             <ScoreOverlay info={info} tone={tone} label={label} />
           </VenueMap>
         )}
+        {item.tournament && (
+          <span className="block px-4 pt-3">
+            <span className="t-body-strong block">
+              Turnier · {item.tournament.length} Spiele
+            </span>
+            <span className="mt-1 block divide-y divide-line border-y border-line">
+              {item.tournament.map((g) => {
+                const own = info.reports[0].team.id;
+                const opp = g.home.id === own ? g.away : g.home;
+                const r = g.result;
+                const o = outcome(g, own);
+                return (
+                  <span key={g.match.id} className="flex min-h-10 items-center gap-2">
+                    <span
+                      aria-hidden
+                      className={[
+                        "size-2 shrink-0 rounded-full",
+                        o === "win" ? "bg-win" : o === "loss" ? "bg-loss" : o === "draw" ? "bg-draw" : "bg-line",
+                      ].join(" ")}
+                    />
+                    <span className="t-body min-w-0 flex-1 truncate">gegen {opp.name}</span>
+                    <span className="t-body-strong tabular">
+                      {r ? (g.home.id === own ? `${r.home}:${r.away}` : `${r.away}:${r.home}`) : "–"}
+                    </span>
+                  </span>
+                );
+              })}
+            </span>
+          </span>
+        )}
         <span className="block px-4 pt-3">
           <ReportStats info={info} me={me} compact />
           {highlights.length > 0 && (
@@ -673,8 +714,8 @@ function LiveCard({
 
 /** Home: was heute bei mir ansteht, wer gerade spielt, was diese Woche kommt, wie es lief */
 export function CrewScreen() {
-  const { world, setApplause, answerTeamInvite, setPlaying } = useAppData();
-  const { openMatch, openReport, openShare, openFriends } = useUi();
+  const { world, setApplause, answerTeamInvite, setPlaying, answerFriend } = useAppData();
+  const { openMatch, openReport, openShare, openFriends, openSearch } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [allWeek, setAllWeek] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -732,6 +773,7 @@ export function CrewScreen() {
   const week = ahead.filter(
     (info) => info.start >= tomorrow && info.start < weekEnd,
   );
+  const winners = potmWinners(world, now());
   const feed = world.feed.filter((item) =>
     item.kind === "report"
       ? item.info.reports.some(
@@ -767,7 +809,26 @@ export function CrewScreen() {
   const myTeam = (info: MatchInfo) =>
     world.myTeams.find((t) => t.id === info.home.id || t.id === info.away.id);
 
+  // Team unter der Hälfte dabei: daran erinnern, es einzuladen
+  const lagging = world.myTeams
+    .map((team) => ({ team, ...rosterProgress(world, team.id) }))
+    .find((p) => p.total > 1 && p.claimed < p.total / 2);
+
   const banners = [
+    ...world.friendRequests.incoming.map((user) => (
+      <Banner
+        key={`request-${user.id}`}
+        title={`${firstName(user)} möchte in deine Crew`}
+        meta={user.name}
+      >
+        <Button variant="selected" onClick={() => answerFriend(user.id, true)}>
+          Annehmen
+        </Button>
+        <Button variant="secondary" onClick={() => answerFriend(user.id, false)}>
+          Ablehnen
+        </Button>
+      </Banner>
+    )),
     ...teamInvites.map(({ team, from, league }) => (
       <Banner
         key={`team-${team.id}`}
@@ -816,6 +877,24 @@ export function CrewScreen() {
           </Banner>,
         ]
       : []),
+    ...(lagging
+      ? [
+          <Banner
+            key="team-progress"
+            title={`${lagging.claimed} von ${lagging.total} dabei`}
+            meta={`Hol ${lagging.team.name} dazu, dann seht ihr eure Spiele und Resultate zusammen.`}
+          >
+            <Button
+              variant="primary"
+              onClick={() => {
+                window.location.hash = "#/team";
+              }}
+            >
+              Team einladen
+            </Button>
+          </Banner>,
+        ]
+      : []),
     ...world.plans
       .filter((plan) => plan.mine === "open")
       .map((plan) => (
@@ -838,7 +917,14 @@ export function CrewScreen() {
           >
             <UserPlus size={24} aria-hidden />
           </button>
-          <ProfileButton />
+          <button
+            type="button"
+            aria-label="Personen, Teams und Vereine suchen"
+            onClick={openSearch}
+            className="-mr-2 grid size-11 place-items-center rounded-full active:bg-surface"
+          >
+            <MagnifyingGlass size={24} aria-hidden />
+          </button>
         </div>
       }
     >
@@ -964,9 +1050,10 @@ export function CrewScreen() {
                   item.info.reports.length > 1
                     ? `${entry.user.id === world.me.id ? "Du" : firstName(entry.user)}: `
                     : "";
-                return reportHighlights(world, entry).map(
-                  (label) => who + label,
-                );
+                const labels = reportHighlights(world, entry);
+                if (winners.get(item.info.match.id) === entry.user.id)
+                  labels.unshift("Spieler des Spiels");
+                return labels.map((label) => who + label);
               })}
               onOpen={() => openMatch(item.info.match.id)}
               onApplause={(on) => setApplause(item.info.match.id, on)}

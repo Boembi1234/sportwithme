@@ -1,4 +1,5 @@
-import { Camera, ShareNetwork, Trash } from '@phosphor-icons/react'
+import { tournamentOf } from '../domain/matchday'
+import { Camera, Check, ShareNetwork, Trash } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { formatDateShort } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
@@ -198,6 +199,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
                 label={def.label}
                 value={stats[def.key]}
                 step={def.step}
+                min={def.min}
                 onChange={(value) => setStats((prev) => ({ ...prev, [def.key]: value }))}
               />
             </li>
@@ -277,7 +279,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
 /** Resultat posten: Resultat, persönliche Werte, Foto, Notiz; danach die Zusammenfassung */
 export function ReportSheet() {
   const { world } = useAppData()
-  const { reportMatchId, closeReport } = useUi()
+  const { reportMatchId, closeReport, openReport } = useUi()
   const current = reportMatchId ? (world.matchById.get(reportMatchId) ?? null) : null
 
   // Inhalt bleibt während der Ausblendung stehen
@@ -286,8 +288,30 @@ export function ReportSheet() {
   const info = current ?? last
   if (!info) return null
 
+  const games = tournamentOf(world, info)
   return (
     <Sheet open={current !== null} onClose={closeReport} label={`Spielbericht ${info.home.name} gegen ${info.away.name}`} bare>
+      {games.length > 1 && (
+        <div role="tablist" aria-label="Spiele des Turniers" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2 pt-4">
+          {games.map((g, i) => {
+            const on = g.match.id === info.match.id
+            const opponent = world.me.teamIds.includes(g.home.id) ? g.away : g.home
+            return (
+              <button
+                key={g.match.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => openReport(g.match.id)}
+                className={['t-meta-strong flex h-11 shrink-0 items-center gap-1 rounded-full px-4', on ? 'bg-ink text-paper' : 'bg-surface text-ink'].join(' ')}
+              >
+                {i + 1}. {opponent.name}
+                {g.myReport && <Check size={14} weight="bold" aria-label="gepostet" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
       <Form key={info.match.id} info={info} onDone={closeReport} />
     </Sheet>
   )

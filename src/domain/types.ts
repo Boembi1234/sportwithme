@@ -1,10 +1,11 @@
-export type Sport = 'unihockey' | 'fussball' | 'handball' | 'volleyball'
+export type Sport = 'unihockey' | 'fussball' | 'handball' | 'volleyball' | 'eishockey'
 
 export const SPORT_LABEL: Record<Sport, string> = {
   unihockey: 'Unihockey',
   fussball: 'Fussball',
   handball: 'Handball',
   volleyball: 'Volleyball',
+  eishockey: 'Eishockey',
 }
 
 export interface Venue {
@@ -40,7 +41,55 @@ export interface Team {
   calendarUrl?: string
   /** Nur als Gegner aus einem Spielplan angelegt, bis jemand das Team selbst hinzufügt */
   opponent?: boolean
+  /** Wappen als Bildadresse */
+  crestUrl?: string
+  /** Vereinsfarbe als Hex-Wert */
+  color?: string
+  /** Code für den Team-Link /t/:code */
+  inviteCode?: string
+  /** Wer das Team erfasst hat; ist Admin */
+  createdBy?: string
 }
+
+/** Platz im Kader: mit Konto (userId) oder nur als Name, bis die Person dabei ist */
+export interface RosterSpot {
+  id: string
+  teamId: string
+  userId: string | null
+  /** Angezeigter Name; bei Plätzen mit Konto der Profilname */
+  name: string
+  number?: number
+  position?: string
+  role: 'player' | 'coach' | 'admin'
+}
+
+/** Stimme für den Spieler des Spiels */
+export interface PotmVote {
+  matchId: string
+  voterId: string
+  nomineeId: string
+}
+
+/** Offene Freundschaftsanfragen */
+export interface FriendRequests {
+  /** Wer mich angefragt hat */
+  incoming: User[]
+  /** Wen ich angefragt habe */
+  outgoing: string[]
+}
+
+/** Treffer der Suche */
+export interface SearchHit {
+  kind: 'person' | 'team' | 'club'
+  id: string
+  title: string
+  subtitle?: string
+  sport?: Sport
+  status: 'friend' | 'requested' | 'incoming' | 'member' | 'none'
+}
+
+/** Art eines Spiels; ausser «league» selbst erfasst */
+export type MatchKind = 'league' | 'cup' | 'friendly' | 'tournament' | 'pickup'
 
 export interface MatchResult {
   home: number
@@ -64,6 +113,10 @@ export interface Match {
   resultBy?: string
   /** Verbandsresultat oder bestätigt: confirmed; aus einem Bericht: reported */
   resultStatus?: ResultStatus
+  /** Ohne Angabe ein Meisterschaftsspiel */
+  kind?: MatchKind
+  /** Wer das Spiel selbst erfasst hat */
+  createdBy?: string
 }
 
 export interface User {

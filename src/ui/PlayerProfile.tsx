@@ -1,9 +1,12 @@
-import { Binoculars, CaretRight, TShirt } from '@phosphor-icons/react'
+import { Binoculars, CaretRight, Fire, Medal, TShirt } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { badgesFor } from '../domain/badges'
 import { now } from '../domain/clock'
 import { formatDateShort, formatDayMonthNumeric } from '../domain/dates'
-import { playedGames, playerBadges, plural, statLine, teamRecords, together } from '../domain/player'
+import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, teamRecords, together, totalsOf } from '../domain/player'
+import { potmWinners } from '../domain/matchday'
+import { recapReady } from '../domain/recap'
+import { Chip } from './Chip'
 import { REPORT_STATS } from '../domain/reports'
 import { POINTS } from '../domain/scoring'
 import { SPORT_LABEL, type Sport, type User } from '../domain/types'
@@ -15,7 +18,7 @@ import { Stat } from './Stat'
 import { SwissMap } from './SwissMap'
 import { TeamBadge } from './TeamBadge'
 
-const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball']
+const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
 const HISTORY = 6
 
 const OUTCOME = {
@@ -37,6 +40,8 @@ interface PlayerProfileProps {
   onOpenTeam?(teamId: string): void
   /** Erscheint direkt unter der Spielerkarte, z. B. die nächsten Spiele */
   after?: React.ReactNode
+  /** Saison-Rückblick öffnen; nur im eigenen Profil */
+  onOpenRecap?(season: number): void
 }
 
 /**
@@ -44,7 +49,7 @@ interface PlayerProfileProps {
  * Spiele pro Team, Spielverlauf, Sammlung als Fan, Abzeichen. Für mich und
  * für Freunde gleich; bei Freunden kommt «Gemeinsam» dazu.
  */
-export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: PlayerProfileProps) {
+export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, onOpenRecap }: PlayerProfileProps) {
   const isMe = user.id === world.me.id
   const first = user.name.split(' ')[0]
   const records = useMemo(() => teamRecords(world, user.id), [world, user.id])
@@ -53,7 +58,21 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
   const standing = world.standings.get(user.id)
   const [all, setAll] = useState(false)
   const fanBadges = badgesFor(world, user.id)
-  const ownBadges = playerBadges(world, user.id)
+  const winners = useMemo(() => potmWinners(world, now()), [world])
+  const potmWins = games.filter((g) => winners.get(g.info.match.id) === user.id).length
+  const ownBadges = playerBadges(world, user.id, potmWins)
+  const streak = playerStreak(world, user.id, now())
+  const seasons = useMemo(() => bySeason(games), [games])
+  const sports = [...new Set(games.map((g) => g.info.sport))]
+  const [sport, setSport] = useState<Sport | null>(null)
+  const activeSport = sport ?? sports[0] ?? null
+  const sportTeams = records.filter((r) => r.sport === activeSport && r.games > 0)
+  const [teamId, setTeamId] = useState<string | null>(null)
+  const season = seasons[0]?.season ?? seasonOf(now())
+  const lines = activeSport
+    ? seasonLines(world, games, season).filter((l) => l.sport === activeSport && (!teamId || l.team.id === teamId))
+    : []
+  const shownGames = all ? games : games.slice(0, HISTORY)
 
   return (
     <div>
@@ -64,6 +83,12 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
           <div className="min-w-0">
             <h2 className="t-display truncate">{user.name}</h2>
             <p className="t-meta text-paper/70">{seasonLabel(now())}</p>
+            {streak >= 2 && (
+              <p className="t-meta-strong mt-1 flex items-center gap-1">
+                <Fire size={16} weight="fill" className="text-accent" aria-hidden />
+                {streak} Spiele in Folge gepostet
+              </p>
+            )}
           </div>
         </div>
         {records.length === 0 ? (
@@ -78,7 +103,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
                   onClick={() => onOpenTeam?.(r.team.id)}
                   className="flex w-full items-center gap-3 rounded-md bg-paper/10 p-2 text-left active:bg-paper/20"
                 >
-                  <TeamBadge name={r.team.name} />
+                  <TeamBadge name={r.team.name} crestUrl={r.team.crestUrl} color={r.team.color} />
                   <span className="min-w-0 flex-1">
                     <span className="t-body-strong block truncate">{[r.team.name, r.team.label].filter(Boolean).join(' ')}</span>
                     <span className="t-meta flex items-center gap-1 text-paper/70">
@@ -96,27 +121,77 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
 
       {after}
 
-      {/* Spiele pro Team */}
-      {records.some((r) => r.games > 0) && (
+      {onOpenRecap &&
+        seasons
+          .filter((x) => recapReady(x.season, now()))
+          .slice(0, 2)
+          .map((x) => (
+            <button
+              key={x.season}
+              type="button"
+              onClick={() => onOpenRecap(x.season)}
+              className="mx-4 mt-4 flex min-h-14 w-[calc(100%-2rem)] items-center gap-3 rounded-lg bg-accent px-4 py-3 text-left text-paper active:bg-accent-pressed"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="t-body-strong block">Dein Rückblick {seasonName(x.season)}</span>
+                <span className="t-meta block text-paper/80">{plural(x.games.length, 'Spiel', 'Spiele')}, als Bild zum Teilen</span>
+              </span>
+              <CaretRight size={18} aria-hidden />
+            </button>
+          ))}
+
+      {/* Saisonwerte je Team und Wettbewerb */}
+      {activeSport && (
         <section className="mt-8">
-          <h3 className="t-title px-4">{isMe ? 'Meine Spiele' : 'Spiele'}</h3>
-          {records
-            .filter((r) => r.games > 0)
-            .map((r) => (
-              <div key={r.team.id} className="mt-3 px-4">
+          <h3 className="t-title px-4">Saison {seasonName(season)}</h3>
+          {(sports.length > 1 || sportTeams.length > 1) && (
+            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4">
+              {sports.length > 1 &&
+                sports.map((sp) => (
+                  <Chip
+                    key={sp}
+                    active={sp === activeSport}
+                    onToggle={() => {
+                      setSport(sp)
+                      setTeamId(null)
+                    }}
+                  >
+                    {SPORT_LABEL[sp]}
+                  </Chip>
+                ))}
+              {sportTeams.length > 1 && (
+                <>
+                  <Chip active={!teamId} onToggle={() => setTeamId(null)}>
+                    Alle Teams
+                  </Chip>
+                  {sportTeams.map((r) => (
+                    <Chip key={r.team.id} active={teamId === r.team.id} onToggle={() => setTeamId(r.team.id)}>
+                      {r.team.name}
+                    </Chip>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+          {lines.length === 0 ? (
+            <p className="t-meta mt-2 px-4 text-ink-2">In dieser Saison noch keine Spiele.</p>
+          ) : (
+            lines.map((l) => (
+              <div key={`${l.team.id}:${l.competition}`} className="mt-4 px-4">
                 <p className="t-meta flex items-center gap-2 text-ink-2">
-                  <SportIcon sport={r.sport} size={16} aria-hidden />
-                  {[r.team.name, r.team.label].filter(Boolean).join(' ')}
+                  <SportIcon sport={l.sport} size={16} aria-hidden />
+                  {l.team.name}, {l.competition}
                 </p>
-                <dl className="mt-2 flex gap-4">
-                  <Stat label="Spiele" value={r.games} />
-                  <Stat label="S-U-N" value={`${r.won}-${r.drawn}-${r.lost}`} />
-                  {REPORT_STATS[r.sport].slice(0, 2).map((def) => (
-                    <Stat key={def.key} label={def.short} value={r.totals[def.key] ?? 0} />
+                <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3">
+                  <Stat label="Spiele" value={l.totals.games} />
+                  <Stat label="S-U-N" value={`${l.totals.won}-${l.totals.drawn}-${l.totals.lost}`} />
+                  {REPORT_STATS[l.sport].map((def) => (
+                    <Stat key={def.key} label={def.short} value={l.totals.totals[def.key] ?? 0} />
                   ))}
                 </dl>
               </div>
-            ))}
+            ))
+          )}
         </section>
       )}
 
@@ -124,8 +199,11 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
       {games.length > 0 && (
         <section className="mt-8">
           <h3 className="t-title px-4">Spielverlauf</h3>
-          <ul className="mt-2">
-            {(all ? games : games.slice(0, HISTORY)).map((g) => {
+          {bySeason(shownGames).map((group) => (
+          <div key={group.season}>
+          <p className="t-meta-strong mt-4 px-4 text-ink-2">Saison {seasonName(group.season)}</p>
+          <ul className="mt-1">
+            {group.games.map((g) => {
               const o = g.outcome ? OUTCOME[g.outcome] : null
               const r = g.info.result
               const own = r ? (g.team.id === g.info.home.id ? `${r.home}:${r.away}` : `${r.away}:${r.home}`) : '–'
@@ -138,7 +216,12 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
                       <span className="sr-only">{o?.title ?? 'Ohne Resultat'}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="t-body-strong block truncate">gegen {g.opponent.name}</span>
+                      <span className="t-body-strong flex items-center gap-1 truncate">
+                        gegen {g.opponent.name}
+                        {winners.get(g.info.match.id) === user.id && (
+                          <Medal size={16} weight="fill" className="shrink-0 text-accent" aria-label="Spieler des Spiels" />
+                        )}
+                      </span>
                       <span className="t-meta block truncate text-ink-2">
                         {formatDateShort(g.info.start)}
                         {line && `, ${line}`}
@@ -150,11 +233,32 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after }: P
               )
             })}
           </ul>
+          </div>
+          ))}
           {games.length > HISTORY && (
             <button type="button" onClick={() => setAll(!all)} className="t-meta-strong mx-4 h-11 text-ink-2 underline underline-offset-4">
               {all ? 'Weniger zeigen' : `Alle ${games.length} Spiele`}
             </button>
           )}
+          <h4 className="t-body-strong mt-6 px-4">Karriere</h4>
+          {sports.map((sp) => {
+            const t = totalsOf(games, sp)
+            return (
+              <div key={sp} className="mt-2 px-4">
+                <p className="t-meta flex items-center gap-2 text-ink-2">
+                  <SportIcon sport={sp} size={16} aria-hidden />
+                  {SPORT_LABEL[sp]}, {plural(seasons.filter((x) => x.games.some((g) => g.info.sport === sp)).length, 'Saison', 'Saisons')}
+                </p>
+                <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3">
+                  <Stat label="Spiele" value={t.games} />
+                  <Stat label="Siege" value={t.won} />
+                  {REPORT_STATS[sp].slice(0, 2).map((def) => (
+                    <Stat key={def.key} label={def.short} value={t.totals[def.key] ?? 0} />
+                  ))}
+                </dl>
+              </div>
+            )
+          })}
         </section>
       )}
 

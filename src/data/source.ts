@@ -1,4 +1,4 @@
-import type { Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
@@ -36,6 +36,40 @@ export interface FixtureInput {
   venueId: string
   /** Kennung beim Verband; ein bekanntes Spiel wird nachgeführt statt doppelt erfasst */
   externalId?: string
+}
+
+/** Ein selbst erfasstes Spiel ausserhalb des Spielplans («Anderes Spiel») */
+export interface OtherMatchInput {
+  teamId: string
+  /** Name des Gegners als freier Text */
+  opponent: string
+  /** Anspielzeit als ISO-Zeitstempel */
+  start: string
+  venueId: string
+  kind: MatchKind
+  home: boolean
+}
+
+/** Was Admins an einem Team ändern */
+export interface TeamPatch {
+  name?: string
+  label?: string
+  color?: string | null
+  /** Neue Data-URL hochladen, null entfernt das Wappen */
+  crest?: string | null
+}
+
+/** Vorschau eines Team-Links, auch ohne Konto */
+export interface TeamPreview {
+  teamId: string
+  name: string
+  label?: string
+  league: string
+  sport: string
+  crestUrl?: string
+  color?: string
+  roster: number
+  claimed: number
 }
 
 export interface FixtureResult {
@@ -79,6 +113,8 @@ export interface DataSource {
   invite(matchId: string, userIds: string[]): Promise<Invitation[]>
   /** Auf die Einladung einer Person antworten */
   answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<Invitation[]>
+  /** Der Abmachung eines Freundes beitreten, auch ohne Einladung */
+  joinMeetup(matchId: string, organizerId: string): Promise<Invitation[]>
   /** Nur Demo: lässt eingeladene Freunde antworten, weil es kein Backend gibt */
   demoReplies?(matchId: string): Promise<Invitation[]>
   getTeamInvites(): Promise<TeamInvite[]>
@@ -130,6 +166,34 @@ export interface DataSource {
   acceptInvite?(code: string): Promise<string>
   /** Nur mit Konto: Konto mit allen Daten löschen */
   deleteAccount?(): Promise<void>
+  /** Kader aller Teams, die ich sehe */
+  getRoster(): Promise<RosterSpot[]>
+  /** Einen Namen in den Kader eintragen */
+  addSpot(teamId: string, spot: { name: string; number?: number; position?: string }): Promise<RosterSpot[]>
+  /** Nummer, Position, Name oder Rolle eines Kaderplatzes ändern */
+  updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }): Promise<RosterSpot[]>
+  removeSpot(id: string): Promise<RosterSpot[]>
+  /** Kaderplätze ohne Konto, denen ich folge */
+  getSpotFollows(): Promise<string[]>
+  followSpot(id: string, on: boolean): Promise<string[]>
+  /** Team-Link einlösen; mit Platz übernimmt man ihn. Gibt das Team zurück */
+  joinTeam(code: string, spotId?: string): Promise<string>
+  /** Team-Link ohne Konto ansehen */
+  teamPreview?(code: string): Promise<TeamPreview | null>
+  /** Name, Farbe und Wappen eines Teams ändern (nur Admins) */
+  updateTeam(teamId: string, patch: TeamPatch): Promise<void>
+  getPotmVotes(): Promise<PotmVote[]>
+  /** Für den Spieler des Spiels stimmen; null nimmt die Stimme zurück */
+  votePotm(matchId: string, nomineeId: string | null): Promise<PotmVote[]>
+  /** Offene Freundschaftsanfragen in beide Richtungen */
+  getFriendRequests(): Promise<FriendRequests>
+  /** Freundschaft anfragen; gibt zurück, ob sie schon gilt */
+  requestFriend(userId: string): Promise<'pending' | 'accepted'>
+  answerFriend(userId: string, accept: boolean): Promise<void>
+  /** Personen, Teams und Vereine suchen */
+  search(query: string): Promise<SearchHit[]>
+  /** Ein Spiel ausserhalb des Spielplans erfassen; gibt die Spiel-ID zurück */
+  createMatch(input: OtherMatchInput): Promise<string>
   /** Lokalen Zustand auf die Ausgangsdaten zurücksetzen */
   reset(): Promise<void>
 }

@@ -1,10 +1,16 @@
-import { Binoculars, House, Plus, type Icon } from '@phosphor-icons/react'
+import { t } from '../i18n'
+import { CalendarBlank, House, Plus, ShieldStar, UserCircle, type Icon } from '@phosphor-icons/react'
 
-export type TabId = 'crew' | 'fanzone' | 'profil'
+export type TabId = 'crew' | 'fanzone' | 'team' | 'profil'
 
-// Das Profil ist kein Tab: es sitzt als Avatar oben rechts
-const LEFT: { id: TabId; label: string; icon: Icon }[] = [{ id: 'crew', label: 'Home', icon: House }]
-const RIGHT: { id: TabId; label: string; icon: Icon }[] = [{ id: 'fanzone', label: 'Fanzone', icon: Binoculars }]
+const LEFT: { id: TabId; label: string; icon: Icon }[] = [
+  { id: 'crew', label: t('tab.home'), icon: House },
+  { id: 'fanzone', label: t('tab.games'), icon: CalendarBlank },
+]
+const RIGHT: { id: TabId; label: string; icon: Icon }[] = [
+  { id: 'team', label: t('tab.team'), icon: ShieldStar },
+  { id: 'profil', label: t('tab.profile'), icon: UserCircle },
+]
 
 export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(tab: TabId): void; onPost(): void }) {
   const tab = ({ id, label, icon: IconComponent }: (typeof LEFT)[number]) => {
@@ -24,14 +30,14 @@ export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(t
     )
   }
   return (
-    <nav aria-label="Hauptnavigation" className="shrink-0 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label={t('nav.main')} className="shrink-0 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
       <ul className="flex h-14">
         {LEFT.map(tab)}
         <li className="flex flex-1 items-center justify-center">
           {/* Das Plus ist die Hauptaktion: posten als Fan oder als Spieler */}
           <button
             type="button"
-            aria-label="Posten"
+            aria-label={t('tab.post')}
             onClick={onPost}
             className="grid size-12 place-items-center rounded-full bg-accent text-paper active:bg-accent-pressed"
           >

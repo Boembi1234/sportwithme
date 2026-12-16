@@ -1,3 +1,4 @@
+import { joinableMeetup, possessive } from "./Matchday";
 import { Check, MapPin } from "@phosphor-icons/react";
 import { useState } from "react";
 import { now } from "../domain/clock";
@@ -160,8 +161,9 @@ export function PlanCard({ plan }: { plan: Plan }) {
 }
 
 function Body({ info }: { info: MatchInfo }) {
-  const { world, invite } = useAppData();
+  const { world, invite, joinMeetup } = useAppData();
   const { closePlan } = useUi();
+  const joinable = joinableMeetup(info);
   const mine = world.plans.find(
     (p) => p.info.match.id === info.match.id && p.mine === "organizer",
   );
@@ -202,6 +204,13 @@ function Body({ info }: { info: MatchInfo }) {
     body: (
       <div className="px-4 pb-8">
         <h2 className="t-display">Abmachen</h2>
+        {joinable && !mine && (
+          <p className="t-body mt-3">
+            {joinable.organizer.name.split(" ")[0]} hat schon einen Treffpunkt
+            {joinable.note ? `: ${joinable.note}` : "."} Tritt bei oder wähle
+            Freunde für einen eigenen.
+          </p>
+        )}
         <p className="t-meta mt-1 text-ink-2">
           {info.home.name} gegen {info.away.name}, {formatDateShort(info.start)}
           , {formatTime(info.start)}
@@ -270,7 +279,20 @@ function Body({ info }: { info: MatchInfo }) {
         </ul>
       </div>
     ),
-    footer: (
+    footer: joinable && !mine && picked.size === 0 ? (
+      <Button
+        variant="primary"
+        disabled={saving}
+        onClick={async () => {
+          setSaving(true);
+          await joinMeetup(info.match.id, joinable.organizer.id);
+          setSaving(false);
+          closePlan();
+        }}
+      >
+        {possessive(joinable.organizer.name.split(" ")[0])} Treffpunkt beitreten
+      </Button>
+    ) : (
       <Button variant="primary" disabled={!ready || saving} onClick={save}>
         {saving
           ? "Wird gesendet …"
