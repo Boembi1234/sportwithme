@@ -56,6 +56,10 @@ Netlify baut mit `npm run build` und liefert `dist/` aus (`netlify.toml`).
   Teilen-Knopf lädt man Freunde in der App ein oder erzeugt eine Grafik
   (hochkant oder quadratisch) und gibt sie samt Link ans Teilen-Menü des
   Telefons weiter. Einladungen an mich stehen zuoberst im Feed.
+- **Fanzone-Liste**: Oben wählt man «Meine Freunde» (alle Spiele, bei denen
+  Freunde spielen oder hingehen, nach Tagen, Abmachungen zuoberst) oder «In
+  der Nähe» (ein Tag aus dem Datumsstreifen, Umkreis 30 km mit Distanz). Darunter
+  optional eine Sportart. Standort: echter, sonst Heimhalle, sonst Zürich.
 - **Feed-Karten**: Klar getrennt, oben Avatar mit Rollen-Marke (Trikot =
   gespielt, Fernglas = zugeschaut). Farbe des Schleiers: grün gewonnen, rot
   verloren, grau unentschieden, pink zugeschaut. Unten eine Zeile mit Liga,
