@@ -5,7 +5,7 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { now } from "../domain/clock";
 import { addDays, dayKey, formatDayHeading, startOfDay } from "../domain/dates";
 import { SPORT_LABEL, type Sport } from "../domain/types";
@@ -24,7 +24,94 @@ import { PlanCard } from "./Plan";
 const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball"];
 const DAYS_AHEAD = 14;
 
-type Who = "freunde" | "naehe";
+export type Who = "freunde" | "naehe";
+
+/** Auswahl, die Liste und Karte teilen */
+interface FanzoneFilter {
+  who: Who;
+  setWho(who: Who): void;
+  sport: Sport | null;
+  setSport(sport: Sport | null): void;
+  day: string;
+  setDay(day: string): void;
+  days: Date[];
+  today: Date;
+}
+const FilterContext = createContext<FanzoneFilter | null>(null);
+export function useFanzoneFilter(): FanzoneFilter {
+  return useContext(FilterContext)!;
+}
+
+/** Spiele, bei denen Freunde spielen, hingehen oder dort sind */
+export function withFriends(i: MatchInfo): boolean {
+  return (
+    i.iGo ||
+    i.friendsPlaying.length +
+      i.friendsGoing.length +
+      i.friendsCheckedIn.length >
+      0
+  );
+}
+
+/** Oben in der Fanzone: wer, Sportart, und wo ein Tag gebraucht wird der Datumsstreifen */
+function FilterBar({ showDays }: { showDays: boolean }) {
+  const { world } = useAppData();
+  const { who, setWho, sport, setSport, day, setDay, days } =
+    useFanzoneFilter();
+  const keys = new Set(days.map(dayKey));
+  const marked = new Set(
+    world.matches
+      .filter(
+        (i) =>
+          keys.has(i.day) && withFriends(i) && (!sport || i.sport === sport),
+      )
+      .map((i) => i.day),
+  );
+  return (
+    <div className="shrink-0 border-b border-line bg-paper pb-2">
+      <div
+        className="flex gap-2 px-4 pt-1"
+        role="group"
+        aria-label="Welche Spiele"
+      >
+        <Chip active={who === "freunde"} onToggle={() => setWho("freunde")}>
+          <UsersThree size={20} aria-hidden className="-ml-1 mr-2" />
+          Meine Freunde
+        </Chip>
+        <Chip active={who === "naehe"} onToggle={() => setWho("naehe")}>
+          <NavigationArrow size={20} aria-hidden className="-ml-1 mr-2" />
+          In der Nähe
+        </Chip>
+      </div>
+      <div
+        className="no-scrollbar mt-1 flex gap-2 overflow-x-auto px-4"
+        role="group"
+        aria-label="Sportart"
+      >
+        {SPORTS.map((s) => (
+          <Chip
+            key={s}
+            active={sport === s}
+            onToggle={() => setSport(sport === s ? null : s)}
+          >
+            <SportIcon sport={s} size={20} aria-hidden className="-ml-1 mr-2" />
+            {SPORT_LABEL[s]}
+          </Chip>
+        ))}
+      </div>
+      {showDays && (
+        <div className="mt-1">
+          <DateStrip
+            days={days}
+            selected={day}
+            marked={marked}
+            onSelect={setDay}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 const NEAR_KM = 30;
 // Ohne Standort: Zürich HB
 const FALLBACK = { lat: 47.378, lng: 8.54 };
@@ -50,14 +137,7 @@ function useHere() {
 export function FanzoneList() {
   const { world } = useAppData();
   const { openMatch } = useUi();
-  const [who, setWho] = useState<Who>("freunde");
-  const [sport, setSport] = useState<Sport | null>(null);
-  const today = useMemo(() => startOfDay(now()), []);
-  const days = useMemo(
-    () => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)),
-    [today],
-  );
-  const [day, setDay] = useState(dayKey(today));
+  const { who, sport, day, days, today } = useFanzoneFilter();
   const here = useHere();
   const km = (info: MatchInfo) => metres(here, info.venue) / 1000;
 
@@ -73,7 +153,6 @@ export function FanzoneList() {
       i.friendsCheckedIn.length >
       0;
 
-  const friendDays = new Set(pool.filter(isFriends).map((i) => i.day));
   const nearList = pool
     .filter((i) => i.day === day && km(i) <= NEAR_KM)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
@@ -88,55 +167,6 @@ export function FanzoneList() {
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
-      {/* Auswahl: wer, welche Sportart, welcher Tag */}
-      <div className="sticky top-0 z-10 border-b border-line bg-paper pb-2">
-        <div
-          className="flex gap-2 px-4 pt-1"
-          role="group"
-          aria-label="Welche Spiele"
-        >
-          <Chip active={who === "freunde"} onToggle={() => setWho("freunde")}>
-            <UsersThree size={20} aria-hidden className="-ml-1 mr-2" />
-            Meine Freunde
-          </Chip>
-          <Chip active={who === "naehe"} onToggle={() => setWho("naehe")}>
-            <NavigationArrow size={20} aria-hidden className="-ml-1 mr-2" />
-            In der Nähe
-          </Chip>
-        </div>
-        <div
-          className="no-scrollbar mt-1 flex gap-2 overflow-x-auto px-4"
-          role="group"
-          aria-label="Sportart"
-        >
-          {SPORTS.map((s) => (
-            <Chip
-              key={s}
-              active={sport === s}
-              onToggle={() => setSport(sport === s ? null : s)}
-            >
-              <SportIcon
-                sport={s}
-                size={20}
-                aria-hidden
-                className="-ml-1 mr-2"
-              />
-              {SPORT_LABEL[s]}
-            </Chip>
-          ))}
-        </div>
-        {who === "naehe" && (
-          <div className="mt-1">
-            <DateStrip
-              days={days}
-              selected={day}
-              marked={friendDays}
-              onSelect={setDay}
-            />
-          </div>
-        )}
-      </div>
-
       {who === "freunde" ? (
         <>
           {plans.length > 0 && (
@@ -211,29 +241,45 @@ export function Fanzone({
   onView(view: "liste" | "karte"): void;
   map: ReactNode;
 }) {
+  const today = useMemo(() => startOfDay(now()), []);
+  const days = useMemo(
+    () => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)),
+    [today],
+  );
+  const [who, setWho] = useState<Who>("freunde");
+  const [sport, setSport] = useState<Sport | null>(null);
+  const [day, setDay] = useState(dayKey(today));
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 items-center justify-between gap-4 px-4 pb-2 pt-[max(16px,env(safe-area-inset-top))]">
-        <h1 className="t-display">Fanzone</h1>
-        <div className="flex items-center gap-2">
-          <div className="flex gap-2" role="group" aria-label="Ansicht">
-            <Chip active={view === "liste"} onToggle={() => onView("liste")}>
-              <ListBullets size={20} aria-label="Liste" className="-mx-1" />
-            </Chip>
-            <Chip active={view === "karte"} onToggle={() => onView("karte")}>
-              <MapTrifold size={20} aria-label="Karte" className="-mx-1" />
-            </Chip>
+    <FilterContext.Provider
+      value={{ who, setWho, sport, setSport, day, setDay, days, today }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col">
+        <header className="flex shrink-0 items-center justify-between gap-4 px-4 pb-2 pt-[max(16px,env(safe-area-inset-top))]">
+          <h1 className="t-display">Fanzone</h1>
+          <div className="flex items-center gap-2">
+            <div className="flex gap-2" role="group" aria-label="Ansicht">
+              <Chip active={view === "liste"} onToggle={() => onView("liste")}>
+                <ListBullets size={20} aria-label="Liste" className="-mx-1" />
+              </Chip>
+              <Chip active={view === "karte"} onToggle={() => onView("karte")}>
+                <MapTrifold size={20} aria-label="Karte" className="-mx-1" />
+              </Chip>
+            </div>
+            <ProfileButton />
           </div>
-          <ProfileButton />
+        </header>
+        {/* Die Karte zeigt immer einen Tag; die Liste nur in der Nähe */}
+        <FilterBar showDays={view === "karte" || who === "naehe"} />
+        {/* Die Karte bleibt eingehängt, damit sie beim Wechsel nicht neu lädt */}
+        <div
+          className={
+            view === "karte" ? "flex min-h-0 flex-1 flex-col" : "hidden"
+          }
+        >
+          {map}
         </div>
-      </header>
-      {/* Die Karte bleibt eingehängt, damit sie beim Wechsel nicht neu lädt */}
-      <div
-        className={view === "karte" ? "flex min-h-0 flex-1 flex-col" : "hidden"}
-      >
-        {map}
+        {view === "liste" && <FanzoneList />}
       </div>
-      {view === "liste" && <FanzoneList />}
-    </div>
+    </FilterContext.Provider>
   );
 }

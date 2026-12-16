@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useFanzoneFilter, withFriends as friendsThere } from './Fanzone'
 import { CornersOut, X } from '@phosphor-icons/react'
-import { now } from '../domain/clock'
 import { CANTON_NAME } from '../domain/cantons'
-import { addDays, dayKey, formatDayHeading, startOfDay } from '../domain/dates'
+import { dayKey } from '../domain/dates'
 import { POINTS } from '../domain/scoring'
 import type { MatchInfo } from '../domain/world'
 import { MapView, type MapViewHandle } from '../map/MapView'
@@ -12,20 +12,9 @@ import { useUi } from '../state/Ui'
 import type { Person } from '../ui/Avatar'
 import { BonusTag } from '../ui/BonusTag'
 import { BottomSheet } from '../ui/BottomSheet'
-import { Chip } from '../ui/Chip'
-import { DateStrip } from '../ui/DateStrip'
 import { MatchRow, matchPeople } from '../ui/MatchRow'
 import { useElementHeight } from '../ui/useElementHeight'
 
-type Filter = 'friendsPlay' | 'friendsGo' | 'new'
-
-const FILTERS: { id: Filter; label: string; test(info: MatchInfo): boolean }[] = [
-  { id: 'friendsPlay', label: 'Freunde spielen', test: (i) => i.friendsPlaying.length > 0 },
-  { id: 'friendsGo', label: 'Freunde gehen hin', test: (i) => i.friendsGoing.length > 0 },
-  { id: 'new', label: 'Neu für mich', test: (i) => i.isNew },
-]
-
-const DAYS_AHEAD = 14
 const PEEK = 76
 const CHIPS_INSET = 64
 
@@ -63,11 +52,8 @@ function toPins(infos: MatchInfo[]): PinData[] {
 export function MapScreen() {
   const { world } = useAppData()
   const { openMatch } = useUi()
-  const today = useMemo(() => startOfDay(now()), [])
-  const days = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)), [today])
-
-  const [selectedDay, setSelectedDay] = useState(() => dayKey(today))
-  const [filters, setFilters] = useState<Set<Filter>>(new Set())
+  // Tag, Sportart und «Freunde oder Nähe» kommen aus der Fanzone
+  const { who, setWho, sport, day: selectedDay, days } = useFanzoneFilter()
   const [venueId, setVenueId] = useState<string | null>(null)
   const [listOpen, setListOpen] = useState(false)
 
@@ -84,36 +70,21 @@ export function MapScreen() {
     return world.matches.filter((i) => keys.has(i.day))
   }, [world, days])
 
-  const marked = useMemo(
-    () => new Set(upcoming.filter((i) => i.friendsPlaying.length + i.friendsGoing.length > 0).map((i) => i.day)),
-    [upcoming],
+  const dayMatches = useMemo(
+    () => upcoming.filter((i) => i.day === selectedDay && (!sport || i.sport === sport)),
+    [upcoming, selectedDay, sport],
   )
-
-  const dayMatches = useMemo(() => upcoming.filter((i) => i.day === selectedDay), [upcoming, selectedDay])
-  const visible = useMemo(() => {
-    if (filters.size === 0) return dayMatches
-    const active = FILTERS.filter((f) => filters.has(f.id))
-    return dayMatches.filter((i) => active.some((f) => f.test(i)))
-  }, [dayMatches, filters])
+  const visible = useMemo(
+    () => (who === 'freunde' ? dayMatches.filter(friendsThere) : dayMatches),
+    [dayMatches, who],
+  )
   const pins = useMemo(() => toPins(visible), [visible])
 
   const venueMatches = venueId ? visible.filter((i) => i.venue.id === venueId) : []
   const venue = venueMatches[0]?.venue ?? null
 
-  function selectDay(day: string) {
-    setSelectedDay(day)
-    setVenueId(null)
-  }
-
-  function toggleFilter(id: Filter) {
-    setFilters((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-    setVenueId(null)
-  }
+  // Neue Auswahl: Halle schliessen
+  useEffect(() => setVenueId(null), [selectedDay, sport, who])
 
   function selectVenue(id: string | null) {
     setVenueId(id)
@@ -126,7 +97,7 @@ export function MapScreen() {
 
   const withFriends = visible.filter((i) => i.friendsPlaying.length + i.friendsGoing.length > 0).length
   const title =
-    filters.size > 0 && dayMatches.length > 0
+    who === 'freunde' && dayMatches.length > 0
       ? `${visible.length} von ${plural(dayMatches.length, 'Spiel', 'Spielen')}`
       : visible.length === 0
         ? 'Keine Spiele'
@@ -135,7 +106,7 @@ export function MapScreen() {
     dayMatches.length === 0
       ? 'An diesem Tag ist nichts angesetzt.'
       : visible.length === 0
-        ? 'Kein Spiel passt zu den Filtern.'
+        ? 'An diesem Tag ist niemand aus deiner Crew an einem Spiel.'
         : [
             `in ${plural(pins.length, 'Halle', 'Hallen')}`,
             ...(withFriends > 0 ? [`${withFriends} mit Freunden`] : []),
@@ -143,13 +114,6 @@ export function MapScreen() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 border-b border-line bg-paper">
-        <h2 className="t-title px-4 pb-1 pt-1">{formatDayHeading(days.find((d) => dayKey(d) === selectedDay)!, today)}</h2>
-        <div className="pb-2">
-          <DateStrip days={days} selected={selectedDay} marked={marked} onSelect={selectDay} />
-        </div>
-      </header>
-
       <div
         ref={areaRef}
         className="relative min-h-0 flex-1 overflow-hidden"
@@ -163,13 +127,7 @@ export function MapScreen() {
           padding={{ top: CHIPS_INSET, bottom: sheetHeight }}
         />
 
-        <div className="no-scrollbar absolute inset-x-0 top-3 z-10 flex gap-2 overflow-x-auto px-4 py-1">
-          {FILTERS.map((f) => (
-            <Chip key={f.id} floating active={filters.has(f.id)} onToggle={() => toggleFilter(f.id)}>
-              {f.label}
-            </Chip>
-          ))}
-        </div>
+
 
         {!venue && pins.length > 0 && (
           <button
@@ -228,10 +186,10 @@ export function MapScreen() {
                     <button
                       type="button"
                       data-no-drag
-                      onClick={() => setFilters(new Set())}
+                      onClick={() => setWho('naehe')}
                       className="t-body-strong -mr-2 -mt-1 flex h-11 shrink-0 items-center rounded-md px-2 active:bg-surface"
                     >
-                      Filter zurücksetzen
+                      Alle Spiele zeigen
                     </button>
                   )}
                 </div>
