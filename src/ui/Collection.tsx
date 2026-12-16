@@ -7,10 +7,9 @@ import type { World } from '../domain/world'
 import { BadgeGrid, BADGE_ICON } from './BadgeGrid'
 import { SportIcon } from './SportIcon'
 import { Stamp } from './Stamp'
-import { SwissMap } from './SwissMap'
+import { CountryMaps } from './CountryMaps'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
-const CANTONS = 26
 
 /** Eine Halle im Pass: erster Besuch für den Stempel, dazu wie oft */
 interface VenueStamp {
@@ -104,7 +103,7 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
           [
             ['Spiele', standing?.checkIns.length ?? 0],
             ['Hallen', standing?.collection.venues.size ?? 0],
-            ['Kantone', cantons.size],
+            ['Regionen', cantons.size],
             ['Punkte', standing?.points ?? 0],
           ] as const
         ).map(([label, value]) => (
@@ -117,15 +116,11 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
 
       {goals && <Goals badges={fanBadges} />}
 
-      <section className="mt-8 px-4">
-        <div className="flex items-baseline justify-between">
-          <h3 className="t-title">Kantone</h3>
-          <p className="t-meta tabular text-ink-2">
-            {cantons.size} von {CANTONS}
-          </p>
-        </div>
+      {/* Länder: Europa, darunter die Detailkarten mit Kantonen und Regionen */}
+      <section className="mt-8">
+        <h3 className="t-title px-4">Länder</h3>
         <div className="mt-3">
-          <SwissMap unlocked={cantons} />
+          <CountryMaps keys={cantons} />
         </div>
       </section>
 

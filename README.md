@@ -202,7 +202,8 @@ Datenbankänderungen; idempotent, nach `build-spec.sql` ausführen):
 - **Crew** (Profil → Crew): Anfragen und Ranglisten Gespielt, Tore/Punkte,
   Zugeschaut.
 - **Tab «Sammlung»**: der Groundhopping-Pass mit Zahlen, nächsten Zielen,
-  Kantonskarte, Sportarten, einem Stempel pro besuchter Halle und den
+  Länderkarten (Europa, Schweiz, Deutschland), Sportarten, einem Stempel pro
+  besuchter Halle und den
   Fan-Abzeichen. Bei Freunden steht die Sammlung im Profil.
 - **Saison-Rückblick** `/rueckblick/2026-27` als Bild hochkant oder quadratisch.
 - **Team per Name**, Eishockey (Tore, Assists, Strafminuten, +/−, Paraden),
