@@ -531,9 +531,11 @@ export function MatchDetail() {
 
   if (!info) return null;
   const over = isOver(info, now());
+  // Eigenes Resultat geht ab Anpfiff, z. B. gleich nach dem Abpfiff in der Garderobe
+  const started = info.start.getTime() <= now().getTime();
 
   let footer = null;
-  if (over && info.ownMatch) {
+  if (started && info.ownMatch) {
     footer = info.myReport ? (
       <Button variant="secondary" onClick={() => openReport(info.match.id)}>
         Resultat bearbeiten

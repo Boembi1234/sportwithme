@@ -124,7 +124,21 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     const pending = pendingReport(world, at, readSkipped())
     const today = todays[0]
     let moment: ReactNode = null
-    if (pending) {
+    if (today && today.start <= at && !today.myReport) {
+      // Das Spiel läuft oder ist eben fertig: Resultat schon posten
+      moment = (
+        <Moment
+          eyebrow={`Seit ${formatTime(today.start)}`}
+          title={`Gegen ${opponent(world, today).name}`}
+          meta="Abgepfiffen? Resultat, Tore, ein Foto."
+          action="Resultat posten"
+          onClick={() => {
+            onClose()
+            openReport(today.match.id)
+          }}
+        />
+      )
+    } else if (pending) {
       const opp = opponent(world, pending)
       moment = (
         <Moment
@@ -167,7 +181,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         <div className="mt-4">
           {!today && <SmallChoice icon={<TShirt size={24} aria-hidden />} title="Ich spiele heute" onClick={() => go({ k: 'play' })} />}
           <SmallChoice icon={<Binoculars size={24} aria-hidden />} title="Ich schaue zu" onClick={() => go({ k: 'fan' })} />
-          {!pending && <SmallChoice icon={<Trophy size={24} aria-hidden />} title="Resultat posten" onClick={() => go({ k: 'own' })} />}
+          {Boolean(pending) === Boolean(today && today.start <= at && !today.myReport) && <SmallChoice icon={<Trophy size={24} aria-hidden />} title="Resultat posten" onClick={() => go({ k: 'own' })} />}
           <SmallChoice icon={<Plus size={24} aria-hidden />} title="Spiel erfassen" onClick={() => go({ k: 'other' })} />
         </div>
       </>
@@ -296,7 +310,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
 
   if (step.k === 'own') {
     title = 'Resultat posten'
-    const recent = world.matches.filter((m) => m.ownMatch && isOver(m, at) && at.getTime() - m.start.getTime() < OWN_DAYS * 24 * HOUR)
+    const recent = world.matches.filter((m) => m.ownMatch && m.start <= at && at.getTime() - m.start.getTime() < OWN_DAYS * 24 * HOUR)
     // Schon gepostete Resultate stehen nicht mehr hier; bearbeiten geht im Spiel
     const own = recent.filter((m) => !m.myReport).sort((a, b) => b.start.getTime() - a.start.getTime())
     body = (

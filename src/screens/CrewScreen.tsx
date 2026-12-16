@@ -709,7 +709,7 @@ function LiveCard({
   me: User;
 }) {
   const { setGoing, setCheer } = useAppData();
-  const { openMatch } = useUi();
+  const { openMatch, openReport } = useUi();
   const star = playing.find((u) => u.id !== me.id);
   const cheered = star ? info.myCheers.has(star.id) : false;
   const cheers = star ? (info.cheers.get(star.id) ?? 0) : 0;
@@ -756,8 +756,17 @@ function LiveCard({
           <span className="truncate">{info.venue.name}</span>
         </span>
       </button>
-      {(!iPlay || star) && (
+      {(!iPlay || star || !info.myReport) && (
       <div className="flex gap-2 px-3 pb-3">
+        {iPlay && !info.myReport && (
+          <button
+            type="button"
+            onClick={() => openReport(info.match.id)}
+            className="t-meta-strong flex h-11 flex-1 items-center justify-center rounded-md bg-accent text-paper active:bg-accent-pressed"
+          >
+            Resultat posten
+          </button>
+        )}
         {!iPlay && (
         <button
           type="button"
