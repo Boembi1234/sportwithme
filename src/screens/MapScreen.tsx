@@ -143,8 +143,8 @@ export function MapScreen() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 border-b border-line bg-paper pt-[env(safe-area-inset-top)]">
-        <h1 className="t-title px-4 pb-1 pt-3">{formatDayHeading(days.find((d) => dayKey(d) === selectedDay)!, today)}</h1>
+      <header className="shrink-0 border-b border-line bg-paper">
+        <h2 className="t-title px-4 pb-1 pt-1">{formatDayHeading(days.find((d) => dayKey(d) === selectedDay)!, today)}</h2>
         <div className="pb-2">
           <DateStrip days={days} selected={selectedDay} marked={marked} onSelect={selectDay} />
         </div>

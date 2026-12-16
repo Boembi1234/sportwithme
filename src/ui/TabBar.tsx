@@ -1,11 +1,11 @@
-import { CalendarDots, MapTrifold, UserCircle, UsersThree, type Icon } from '@phosphor-icons/react'
+import { Binoculars, TShirt, UserCircle, UsersThree, type Icon } from '@phosphor-icons/react'
 
-export type TabId = 'crew' | 'karte' | 'spiele' | 'profil'
+export type TabId = 'crew' | 'fanzone' | 'team' | 'profil'
 
 const TABS: { id: TabId; label: string; icon: Icon }[] = [
   { id: 'crew', label: 'Crew', icon: UsersThree },
-  { id: 'karte', label: 'Karte', icon: MapTrifold },
-  { id: 'spiele', label: 'Spiele', icon: CalendarDots },
+  { id: 'fanzone', label: 'Fanzone', icon: Binoculars },
+  { id: 'team', label: 'Team', icon: TShirt },
   { id: 'profil', label: 'Profil', icon: UserCircle },
 ]
 

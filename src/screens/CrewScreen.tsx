@@ -4,7 +4,7 @@ import { now } from '../domain/clock'
 import { addDays, formatDateShort, formatDayHeading, formatTime, startOfDay } from '../domain/dates'
 import type { ScoreKey } from '../domain/scoring'
 import type { User } from '../domain/types'
-import { isOver, outcome, pendingReport, reportHighlights } from '../domain/reports'
+import { isOver, outcome, reportHighlights } from '../domain/reports'
 import type { CheckInItem, MatchInfo, ReportItem } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -215,11 +215,10 @@ function Heading({ children }: { children: string }) {
 /** Startscreen: wer aus der Crew gerade wo ist, was ansteht und was passiert ist */
 export function CrewScreen() {
   const { world, setApplause, answerInvitation, answerTeamInvite } = useAppData()
-  const { openMatch, openReport, openShare, openFriend, openFriends } = useUi()
+  const { openMatch, openShare, openFriend, openFriends } = useUi()
   const [teamId, setTeamId] = useState<string | null>(null)
   const [allWeek, setAllWeek] = useState(false)
   const at = now()
-  const pending = pendingReport(world, at)
   const invitations = world.matches.filter((info) => info.invitedBy.length > 0 && !isOver(info, at))
   const teamInvites = world.teamInvites.flatMap((invite) => {
     if (invite.toUserId !== world.me.id || invite.status !== 'open') return []
@@ -364,17 +363,6 @@ export function CrewScreen() {
           </div>
         )
       })}
-      {pending && (
-        <div className="mt-3 border-b border-line px-4 pb-4">
-          <p className="t-body-strong">Dein Spiel ist vorbei</p>
-          <p className="t-meta text-ink-2">
-            {pending.home.name} gegen {pending.away.name}, {formatDateShort(pending.start)}
-          </p>
-          <Button variant="secondary" className="mt-3" onClick={() => openReport(pending.match.id)}>
-            Spielbericht schreiben
-          </Button>
-        </div>
-      )}
 
       {world.friends.length > 0 && (
         <>
