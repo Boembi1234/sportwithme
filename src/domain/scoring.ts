@@ -45,6 +45,8 @@ export interface ScoreInput {
   leagueId: string
   canton: string
   sport: Sport
+  /** Ort ohne Standort: weder Halle noch Kanton zählen */
+  approx?: boolean
   /** Die Person spielt selbst in einem der beiden Teams */
   ownMatch: boolean
   /** Mindestens ein Freund spielt in einem der beiden Teams */
@@ -58,12 +60,12 @@ export interface ScoreInput {
 }
 
 /** Was an diesem Spiel neu wäre, unabhängig davon, ob es gewertet wird */
-export function newItems(input: Pick<ScoreInput, 'venueId' | 'leagueId' | 'canton' | 'sport' | 'collection'>) {
+export function newItems(input: Pick<ScoreInput, 'venueId' | 'leagueId' | 'canton' | 'sport' | 'collection' | 'approx'>) {
   const c = input.collection
   return {
-    venue: !c.venues.has(input.venueId),
+    venue: !input.approx && !c.venues.has(input.venueId),
     league: !c.leagues.has(input.leagueId),
-    canton: !c.cantons.has(input.canton),
+    canton: !input.approx && !c.cantons.has(input.canton),
     sport: !c.sports.has(input.sport),
   }
 }
@@ -89,9 +91,11 @@ export function scoreCheckIn(input: ScoreInput): ScoreResult {
 }
 
 /** Trägt ein besuchtes Spiel in die Sammlung ein (auch ohne Punkte, ausser bei eigenen Spielen). */
-export function collect(collection: Collection, input: Pick<ScoreInput, 'venueId' | 'leagueId' | 'canton' | 'sport'>) {
-  collection.venues.add(input.venueId)
+export function collect(collection: Collection, input: Pick<ScoreInput, 'venueId' | 'leagueId' | 'canton' | 'sport' | 'approx'>) {
+  if (!input.approx) {
+    collection.venues.add(input.venueId)
+    collection.cantons.add(input.canton)
+  }
   collection.leagues.add(input.leagueId)
-  collection.cantons.add(input.canton)
   collection.sports.add(input.sport)
 }

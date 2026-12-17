@@ -16,6 +16,8 @@ export interface VenueInput {
   kind: Venue['kind']
   lat: number
   lng: number
+  /** Ort ohne Standort, siehe `Venue.approx` */
+  approx?: boolean
 }
 
 export interface TeamInput {

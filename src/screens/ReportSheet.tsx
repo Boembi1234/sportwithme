@@ -76,19 +76,19 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
       setQueuedNow(Boolean(account) && !navigator.onLine)
       setPosted(true)
     } catch {
-      setProblem('Der Bericht liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+      setProblem('Das Resultat liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
     }
     setSaving(false)
   }
 
   async function remove() {
-    if (!(await confirmAction({ title: 'Deinen Bericht zu diesem Spiel löschen?', text: 'Resultat, Werte, Foto und Notiz verschwinden aus dem Feed.', action: 'Löschen' }))) return
+    if (!(await confirmAction({ title: 'Deinen Post zu diesem Spiel löschen?', text: 'Resultat, Werte, Foto und Notiz verschwinden aus dem Feed.', action: 'Löschen' }))) return
     setSaving(true)
     try {
       await deleteReport(info.match.id)
       onDone()
     } catch {
-      setProblem('Der Bericht liess sich nicht löschen. Prüfe die Verbindung und versuch es nochmals.')
+      setProblem('Der Post liess sich nicht löschen. Prüfe die Verbindung und versuch es nochmals.')
     }
     setSaving(false)
   }
@@ -204,7 +204,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
           className="t-body mt-3 block w-full resize-none rounded-md bg-surface px-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ink"
         />
         <p id="report-note-hint" className="t-meta mt-2 text-ink-2">
-          Freiwillig. Deine Freunde sehen den Bericht im Feed.
+          Freiwillig. Deine Freunde sehen den Post im Feed.
         </p>
       </div>
       <div className="shrink-0 border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
@@ -218,7 +218,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
         </Button>
         {info.myReport && (
           <button type="button" disabled={saving} onClick={remove} className="t-meta-strong mt-2 flex h-11 w-full items-center justify-center gap-2 text-ink-2 active:bg-surface">
-            <Trash size={20} aria-hidden /> Bericht löschen
+            <Trash size={20} aria-hidden /> Post löschen
           </button>
         )}
       </div>
@@ -240,7 +240,7 @@ export function ReportSheet() {
 
   const games = tournamentOf(world, info)
   return (
-    <Sheet open={current !== null} onClose={closeReport} label={`Spielbericht ${info.home.name} gegen ${info.away.name}`} bare>
+    <Sheet open={current !== null} onClose={closeReport} label={`Resultat posten: ${info.home.name} gegen ${info.away.name}`} bare>
       {games.length > 1 && (
         <div role="tablist" aria-label="Spiele des Turniers" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2 pt-4">
           {games.map((g, i) => {

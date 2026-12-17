@@ -20,6 +20,8 @@ export interface Venue {
   lat: number
   lng: number
   custom?: boolean
+  /** Nur als Text bekannt, ohne Standort: nicht auf der Karte, zählt nicht für die Sammlung */
+  approx?: boolean
 }
 
 export interface League {

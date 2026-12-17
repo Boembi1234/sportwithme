@@ -32,6 +32,7 @@ import {
   reportHighlights,
 } from "../domain/reports";
 import type { CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
+import { OPEN_PLACE } from "../domain/place";
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
@@ -214,7 +215,7 @@ function CardFoot({ info, others }: { info: MatchInfo; others: User[] }) {
         className="shrink-0 text-ink-2"
       />
       <span className="t-meta min-w-0 truncate text-ink-2">
-        {leagueLabel(info)}, {info.venue.name}
+        {[leagueLabel(info), info.venue.name === OPEN_PLACE ? '' : info.venue.name].filter(Boolean).join(', ')}
       </span>
       <span className="ml-auto shrink-0">
         <AvatarStack
@@ -988,11 +989,12 @@ export function CrewScreen() {
     return () => observer.disconnect();
   }, [more, shown]);
 
-  // Mein Spiel heute, zu dem ich noch nicht «Ich spiele» gesagt habe
+  // Mein Spiel heute, das ich noch nicht angekündigt habe
   const gameDay = world.matches.find(
     (info) =>
       info.ownMatch &&
       !info.iPlay &&
+      !info.myReport &&
       info.start >= today &&
       info.start < tomorrow &&
       !isOver(info, at),
@@ -1027,7 +1029,7 @@ export function CrewScreen() {
               className="t-body-strong flex h-13 items-center gap-2 rounded-md bg-accent px-4 text-paper active:bg-accent-pressed"
             >
               <TShirt size={20} weight="fill" aria-hidden />
-              Ich spiele heute
+              Spiel ankündigen
             </button>
           </Banner>,
         ]

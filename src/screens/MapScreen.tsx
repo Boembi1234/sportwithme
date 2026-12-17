@@ -25,6 +25,8 @@ function plural(n: number, one: string, many: string) {
 function toPins(infos: MatchInfo[]): PinData[] {
   const byVenue = new Map<string, MatchInfo[]>()
   for (const info of infos) {
+    // Orte ohne Standort haben keine Nadel
+    if (info.venue.approx) continue
     const list = byVenue.get(info.venue.id) ?? []
     list.push(info)
     byVenue.set(info.venue.id, list)

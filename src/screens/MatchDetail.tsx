@@ -434,9 +434,11 @@ function Content({
           <dt className="sr-only">Ort</dt>
           <dd className="flex-1">
             <span className="t-body block">{info.venue.name}</span>
-            <span className="t-meta block text-ink-2">
-              {info.venue.city}, {regionLabel(info.venue)}
-            </span>
+            {!info.venue.approx && (
+              <span className="t-meta block text-ink-2">
+                {info.venue.city}, {regionLabel(info.venue)}
+              </span>
+            )}
           </dd>
         </div>
       </dl>
@@ -480,7 +482,7 @@ function Content({
       {info.reports.length > 0 && (
         <>
           <h3 className="t-title mt-8">
-            {info.reports.length === 1 ? "Spielbericht" : "Spielberichte"}
+            {info.reports.length === 1 ? "Post zum Spiel" : "Posts zum Spiel"}
           </h3>
           {info.reports.length === 1 && (
             <p className="t-meta mt-1 text-ink-2">

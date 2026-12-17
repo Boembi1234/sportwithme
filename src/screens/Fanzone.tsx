@@ -195,7 +195,7 @@ export function FanzoneList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement
   );
 
   const nearList = pool
-    .filter((i) => i.day === day && km(i) <= NEAR_KM)
+    .filter((i) => i.day === day && !i.venue.approx && km(i) <= NEAR_KM)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
   // Aufmacher: das lohnendste Spiel, Punkte plus Freunde, noch nicht vorbei
   const candidates = (

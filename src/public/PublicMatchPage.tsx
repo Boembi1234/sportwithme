@@ -63,7 +63,7 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
           <li className="flex items-center gap-3 py-2">
             <MapPin size={24} aria-hidden className="shrink-0" />
             <span className="t-body min-w-0">
-              {match.venue.name}, {match.venue.city}
+              {[match.venue.name, match.venue.city].filter(Boolean).join(', ')}
               <span className="t-meta block text-ink-2">{regionLabel(match.venue)}</span>
             </span>
           </li>

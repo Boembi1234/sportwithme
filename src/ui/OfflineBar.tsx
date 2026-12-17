@@ -7,7 +7,7 @@ export function OfflineBar() {
   if (!offline && queued === 0) return null
   const parts = [
     offline ? (staleAt ? `Offline, Stand ${formatTime(staleAt)}` : 'Offline') : 'Wieder online',
-    queued > 0 ? `${queued} ${queued === 1 ? 'Bericht wird' : 'Berichte werden'} gesendet` : '',
+    queued > 0 ? `${queued} ${queued === 1 ? 'Resultat wird' : 'Resultate werden'} gesendet` : '',
   ].filter(Boolean)
   return (
     <div role="status" className="on-dark flex h-11 shrink-0 items-center justify-between gap-2 bg-loss pl-4 pr-1 text-paper">

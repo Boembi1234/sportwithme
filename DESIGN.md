@@ -380,7 +380,7 @@ Feed belebt:
 - **Import-Schritt**: oben das Feld «Kalender-Link» mit Sekundärknopf «Kalender abrufen». Datei und eingefügter Text sind die Ausnahme und liegen eingeklappt darunter («Ohne Link: Datei oder Text»).
 - **Termin-Zeile**: Gegner in `body-strong`, darunter Datum, Zeit, Heim oder Auswärts, dann die Halle. Eine Halle, die angelegt wird, heisst «Neue Halle: Name, Ort (Kanton)» in Tinte-2, mit Textknopf «Andere Halle wählen» in Tinte. Schon erfasste, unveränderte Termine stehen ganz in Tinte-3; verschobene tragen «verschoben» in der Meta-Zeile.
 - **Primärknopf** nennt, was passiert: «12 Spiele übernehmen». Die Rückmeldung danach sagt dasselbe: «12 Spiele importiert, 6 Hallen angelegt.»
-- **Team-Seite**: Mit hinterlegtem Abo wird «Spielplan aktualisieren» zum schwarzen Knopf, weil das die häufigste Handlung ist; «Spiel erfassen» bleibt sekundär.
+- **Team-Seite**: Mit hinterlegtem Abo wird «Spielplan aktualisieren» zum schwarzen Knopf, weil das die häufigste Handlung ist; «Spiel hinzufügen» bleibt sekundär.
 
 ## Änderungen: Design-Audit
 
@@ -391,8 +391,8 @@ Feed belebt:
   Niederlagen ohne Animation. Schrift je nach Teamfarbe schwarz oder weiss
   (Kontrast mindestens 4,5:1).
 - **Plus nach Moment:** zuoberst eine schwarze Fläche mit dem, was gerade
-  ansteht (Resultat posten, «Ich spiele, 16:00» oder «Ansagen»), die übrigen
-  Wege kleiner darunter.
+  ansteht (Resultat posten oder «Ankündigen»), die drei Wege kleiner
+  darunter.
 - **Teamfarbe** wird nach dem Beitritt erfragt und trägt Feiermoment und
   Teilen-Bild.
 - **Teilen-Bild für eigene Resultate:** Teamfarbe, Resultat sehr gross,
@@ -405,3 +405,29 @@ Feed belebt:
 - **Tabs bleiben:** Home, Spiele, Plus, Sammlung, Profil. Den Vorschlag des
   Audits (F9), «Sammlung» ins Profil zu verschieben und einen Crew-Tab
   einzuführen, haben wir verworfen. Die Sammlung bleibt eigener Tab.
+
+## Änderungen: Spiele eintragen
+
+Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
+
+- **Drei Wege im Plus, immer dieselben:** «Spiel posten» (gespielt),
+  «Spiel ankündigen» (kommt noch), «Ich schaue zu». Keiner endet in einem
+  Hinweis «Füge zuerst dein Team hinzu».
+- **Eine Sprache:** *posten* für Gespieltes («Spiel posten», auf einem
+  bekannten Spiel «Resultat posten»), *ankündigen* für Kommendes
+  («Ankündigen», danach «Angekündigt»), *hinzufügen* nur für den Spielplan
+  eines Teams. Nicht mehr: ansagen, erfassen, eintragen, Bericht.
+- **Schnelles Formular:** ein Bildschirm mit Team, Gegner, Resultat und der
+  Hauptstatistik. Das Resultat steht in zwei grossen Feldern (`display`,
+  64 px hoch) mit den Teamnamen darunter. Datum als Chips «Heute»,
+  «Gestern», «Anderes Datum». Alles Weitere liegt hinter «Mehr angeben».
+- **Fehlendes benennen:** Ist der Primärknopf gesperrt, steht darunter in
+  `meta`, was noch fehlt («Es fehlt noch: der Gegner, das Resultat.»).
+- **Ohne Team:** Der eingetippte Name wird als Team gemerkt und beim
+  nächsten Mal als Chip angeboten. Passt er zu einem Team mit Spielplan,
+  erscheint es darunter mit «Hier spiele ich».
+- **Ort ohne Standort:** Ein frei eingetippter Ort oder «Ort offen» hat
+  keine Nadel auf der Karte, steht nicht in der Hallensuche und zählt nicht
+  für Hallen und Kantone. «Ort offen» wird im Feed nicht angezeigt.
+- **Startschritte:** zuerst «Erstes Spiel posten», dann «Team mit Spielplan
+  wählen», dann «Crew einladen».

@@ -1,5 +1,6 @@
 import { Binoculars, CaretRight, MapPin, TShirt } from '@phosphor-icons/react'
 import { formatTime } from '../domain/dates'
+import { placeLabel } from '../domain/place'
 import type { User } from '../domain/types'
 import type { MatchInfo, Plan } from '../domain/world'
 
@@ -36,7 +37,7 @@ export function PlannedRow({ info, plan, today, onOpen }: { info: MatchInfo; pla
         <span className="t-body-strong block truncate">{info.home.name}</span>
         <span className="t-body-strong block truncate">{info.away.name}</span>
         <span className="t-meta block truncate text-ink-2">
-          {info.venue.name}, {info.venue.city}
+          {placeLabel(info.venue)}
         </span>
         {plan?.note && (
           <span className="t-meta mt-1 flex items-start gap-1">

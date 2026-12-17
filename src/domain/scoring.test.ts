@@ -63,3 +63,15 @@ describe('scoreCheckIn', () => {
     })
   })
 })
+
+describe('Ort ohne Standort', () => {
+  it('gibt keine Punkte für Halle und Kanton und sammelt sie nicht', () => {
+    const collection = emptyCollection()
+    const result = scoreCheckIn(input({ collection, venueId: 'offen', approx: true }))
+    expect(result.lines.map((l) => l.key)).toEqual(['visit', 'newLeague', 'newSport'])
+    collect(collection, { venueId: 'offen', leagueId: 'uh-lupl-m', canton: 'ZH', sport: 'unihockey', approx: true })
+    expect(collection.venues.size).toBe(0)
+    expect(collection.cantons.size).toBe(0)
+    expect(collection.leagues.has('uh-lupl-m')).toBe(true)
+  })
+})

@@ -35,18 +35,18 @@ export function useStartSteps(world: World): Step[] | null {
   const team = world.myTeams[0]
   const steps: Step[] = [
     {
-      title: 'Team wählen',
-      hint: 'Deine Spiele kommen in den Kalender, und deine Crew sieht, wann du spielst.',
-      action: 'Team wählen',
-      done: Boolean(team),
-      go: () => openTeamFlow({ teamId: null }),
+      title: 'Erstes Spiel posten',
+      hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste in der Crew.',
+      action: 'Spiel posten',
+      done: world.matches.some((i) => i.myReport),
+      go: () => openPost(undefined, 'played'),
     },
     {
-      title: 'Erstes Resultat oder «Ich spiele heute»',
-      hint: 'Sag an, wenn du spielst, oder poste das Resultat deines letzten Spiels.',
-      action: 'Posten',
-      done: world.matches.some((i) => i.myReport || i.iPlay),
-      go: () => openPost(),
+      title: 'Team mit Spielplan wählen',
+      hint: 'Dann stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Crew sieht, wann du spielst.',
+      action: 'Team suchen',
+      done: Boolean(team),
+      go: () => openTeamFlow({ teamId: null }),
     },
     {
       title: 'Crew einladen',

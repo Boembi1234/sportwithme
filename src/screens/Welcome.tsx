@@ -71,7 +71,7 @@ export function Welcome({ onDone }: { onDone(): void }) {
           Sieh, wann deine Freunde spielen und wie es lief
         </h1>
         <p className="t-body mt-2 text-ink-2">
-          Sag an, wenn du spielst. Poste dein Resultat nach dem Spiel. Deine Crew schaut zu, feuert an und kommentiert.
+          Poste dein Resultat nach dem Spiel und kündige an, wann du spielst. Deine Crew schaut zu, feuert an und kommentiert.
         </p>
         <div className="mt-5">
           <SampleCard />

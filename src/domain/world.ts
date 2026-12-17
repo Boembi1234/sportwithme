@@ -253,7 +253,7 @@ export function buildWorld(raw: RawData): World {
       const venue = venues.get(m.venueId)!
       const others = raw.users.filter((u) => u.id !== user.id)
       const day = dayKey(new Date(m.start))
-      const item = { venueId: venue.id, leagueId: league.id, canton: regionKey(venue), sport: league.sport }
+      const item = { venueId: venue.id, leagueId: league.id, canton: regionKey(venue), sport: league.sport, approx: venue.approx }
       const score = scoreCheckIn({
         ...item,
         ownMatch: plays(user, m),
@@ -343,6 +343,7 @@ export function buildWorld(raw: RawData): World {
         leagueId: league.id,
         canton: regionKey(venue),
         sport: league.sport,
+        approx: venue.approx,
         collection: mine.collection,
       })
       return {

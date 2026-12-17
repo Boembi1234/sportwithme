@@ -1,5 +1,6 @@
 import { formatDateLong, formatDayMonthNumeric, formatTime } from '../domain/dates'
 import { outcome, REPORT_STATS } from '../domain/reports'
+import { placeLabel } from '../domain/place'
 import { SPORT_LABEL } from '../domain/types'
 import type { MatchInfo } from '../domain/world'
 import geo from '../data/geo/cantons.json'
@@ -278,7 +279,7 @@ export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, 
     }
     return { team, score, other, size, lines }
   })
-  const meta = [`${formatDateLong(info.start)}, ${formatTime(info.start)}`, `${info.venue.name}, ${info.venue.city}`, `${SPORT_LABEL[info.sport]}, ${info.league.name}`]
+  const meta = [`${formatDateLong(info.start)}, ${formatTime(info.start)}`, placeLabel(info.venue), `${SPORT_LABEL[info.sport]}, ${info.league.name}`]
   const stats = over && info.myReport && story ? REPORT_STATS[info.sport] : null
 
   let y = H - P

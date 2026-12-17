@@ -12,8 +12,9 @@ interface Ui {
   /** Spiel, das gerade geteilt wird */
   shareMatchId: string | null
   /** Posten-Sheet; mit Spiel direkt beim Post zu diesem Spiel */
-  post: { matchId: string | null } | null
-  openPost(matchId?: string): void
+  post: { matchId: string | null; start?: 'played' | 'announce' } | null
+  /** Ohne Angabe die Auswahl; mit Spiel der Fan-Post; mit `start` gleich «Spiel posten» oder «Spiel ankündigen» */
+  openPost(matchId?: string, start?: 'played' | 'announce'): void
   closePost(): void
   /** Belohnung nach einem frischen Check-in; earned: Abzeichen, die vorher fehlten */
   reward: { matchId: string; before: string[] } | null
@@ -119,8 +120,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const [shareMatchId, setShareMatchId] = useState<string | null>(null)
-  const [post, setPost] = useState<{ matchId: string | null } | null>(null)
-  const openPost = useCallback((matchId?: string) => setPost({ matchId: matchId ?? null }), [])
+  const [post, setPost] = useState<{ matchId: string | null; start?: 'played' | 'announce' } | null>(null)
+  const openPost = useCallback((matchId?: string, start?: 'played' | 'announce') => setPost({ matchId: matchId ?? null, start }), [])
   const closePost = useCallback(() => setPost(null), [])
   const [reward, setReward] = useState<{ matchId: string; before: string[] } | null>(null)
   const showReward = useCallback((matchId: string, before: string[]) => setReward({ matchId, before }), [])

@@ -98,7 +98,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
           </div>
         </div>
         {records.length === 0 ? (
-          <p className="t-meta mt-4 text-paper/70">{isMe ? 'Du spielst in keinem Team. Füge deins hinzu, dann postest du Resultate.' : `${first} spielt in keinem Team.`}</p>
+          <p className="t-meta mt-4 text-paper/70">{isMe ? 'Noch keine Bilanz. Poste dein erstes Spiel, dann beginnt hier deine Saison.' : `${first} spielt in keinem Team.`}</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {records.map((r) => (

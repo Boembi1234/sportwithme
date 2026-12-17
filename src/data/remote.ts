@@ -32,6 +32,12 @@ import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, ty
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** Wirft bei einem Fehler der Datenbank, damit er nicht still verschluckt wird */
+/** `approx: false` aus der Datenbank fällt weg, wie in den Beispieldaten */
+function tidyVenue(v: Venue): Venue {
+  const { approx, ...rest } = v
+  return approx ? { ...rest, approx: true } : rest
+}
+
 function rows<T = Row>({ data, error }: { data: unknown; error: { message: string } | null }): T[] {
   if (error) throw new Error(error.message)
   return (data ?? []) as T[]
@@ -49,7 +55,7 @@ export class RemoteDataSource implements DataSource {
   ) {}
 
   async getVenues() {
-    return rows<Venue>(await this.db.from('venues').select('id, name, city, canton, country, kind, lat, lng').limit(10000))
+    return rows<Venue>(await this.db.from('venues').select('id, name, city, canton, country, kind, lat, lng, approx').limit(10000)).map(tidyVenue)
   }
 
   async getLeagues() {
@@ -287,7 +293,9 @@ export class RemoteDataSource implements DataSource {
   }
 
   async createVenue(input: VenueInput) {
-    return rows<Venue>(await this.db.from('venues').insert({ ...input, created_by: this.me }).select('id, name, city, canton, country, kind, lat, lng'))[0]
+    return tidyVenue(
+      rows<Venue>(await this.db.from('venues').insert({ ...input, approx: input.approx ?? false, created_by: this.me }).select('id, name, city, canton, country, kind, lat, lng, approx'))[0],
+    )
   }
 
   async createTeam(input: TeamInput) {

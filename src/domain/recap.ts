@@ -48,10 +48,10 @@ export function recap(world: World, userId: string, season: number): Recap {
   const main = mainStat(sport ?? 'unihockey')
   const mainValue = games.filter((g) => g.info.sport === sport).reduce((sum, g) => sum + (g.entry.stats[main.key] ?? 0), 0)
 
-  const venues = new Set(games.map((g) => g.info.venue.id))
+  const venues = new Set(games.filter((g) => !g.info.venue.approx).map((g) => g.info.venue.id))
   for (const c of world.standings.get(userId)?.checkIns ?? []) {
     const info = world.matchById.get(c.checkIn.matchId)
-    if (info && seasonOf(info.start) === season) venues.add(info.venue.id)
+    if (info && seasonOf(info.start) === season && !info.venue.approx) venues.add(info.venue.id)
   }
 
   const best = [...games].sort((a, b) => score(b) - score(a))[0] ?? null

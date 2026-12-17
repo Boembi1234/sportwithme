@@ -80,7 +80,7 @@ function SearchBody({ onClose }: { onClose(): void }) {
         <div className="mt-6">
           <p className="t-body">Nichts gefunden zu «{query.trim()}».</p>
           <button type="button" onClick={() => { onClose(); openTeamFlow({ teamId: null, create: query.trim() }) }} className="t-body-strong mt-2 h-11">
-            Team fehlt? Selbst erfassen
+            Team fehlt? Neu anlegen
           </button>
         </div>
       )}

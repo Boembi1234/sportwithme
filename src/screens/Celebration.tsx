@@ -41,7 +41,10 @@ interface Highlight {
 
 function highlights(world: World, info: MatchInfo, teamId: string, stats: Record<string, number>): Highlight[] {
   const list: Highlight[] = []
-  const games = playedGames(world, world.me.id).filter((g) => g.team.id === teamId)
+  const all = playedGames(world, world.me.id)
+  const games = all.filter((g) => g.team.id === teamId)
+  // Schon mit einem anderen Team gepostet: dann ist es nicht das erste Resultat überhaupt
+  const elsewhere = all.some((g) => g.team.id !== teamId)
   const count = games.some((g) => g.info.match.id === info.match.id) ? games.length : games.length + 1
   if ((stats.goals ?? 0) >= 3) list.push({ id: 'hattrick', title: stats.goals === 3 ? 'Hattrick' : `${stats.goals} Tore in einem Spiel` })
   const earlier = games.filter((g) => g.info.match.id !== info.match.id)
@@ -50,7 +53,7 @@ function highlights(world: World, info: MatchInfo, teamId: string, stats: Record
     return value > 0 && earlier.length > 0 && def.key !== 'penalty' && def.key !== 'cards' && earlier.every((g) => (g.entry.stats[def.key] ?? 0) < value)
   })
   if (best && !(best.key === 'goals' && (stats.goals ?? 0) >= 3)) list.push({ id: 'best', title: `Saisonbestwert: ${plural(stats[best.key], best.one, best.label)}` })
-  if (MILESTONES.includes(count)) list.push({ id: 'milestone', title: count === 1 ? 'Dein erstes Resultat' : `${count}. Spiel mit diesem Team` })
+  if (MILESTONES.includes(count)) list.push({ id: 'milestone', title: count === 1 ? (elsewhere ? 'Erstes Spiel mit diesem Team' : 'Dein erstes Resultat') : `${count}. Spiel mit diesem Team` })
   return list
 }
 
