@@ -30,6 +30,14 @@ export interface League {
   name: string
 }
 
+/** Liga eines Teams, das nur mit Name und Sportart angelegt wurde */
+export const OPEN_LEAGUE = 'Liga offen'
+
+/** Liganame für die Anzeige; die offene Liga bleibt leer */
+export function leagueName(league: Pick<League, 'name'> | undefined): string {
+  return !league || league.name === OPEN_LEAGUE ? '' : league.name
+}
+
 export interface Team {
   id: string
   name: string

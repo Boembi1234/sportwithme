@@ -24,7 +24,7 @@ import {
   formatTime,
   startOfDay,
 } from "../domain/dates";
-import type { FlagTarget, User } from "../domain/types";
+import { leagueName, type FlagTarget, type User } from "../domain/types";
 import {
   isOver,
   outcome,
@@ -1067,7 +1067,7 @@ export function CrewScreen() {
       <Banner
         key={`team-${team.id}`}
         title={`${firstName(from)} holt dich ins Team`}
-        meta={`${[team.name, team.label].filter(Boolean).join(" ")}, ${league.name}`}
+        meta={[[team.name, team.label].filter(Boolean).join(" "), leagueName(league)].filter(Boolean).join(", ")}
       >
         <Button variant="selected" onClick={() => answerTeamInvite(team.id, true)}>
           Ich spiele hier

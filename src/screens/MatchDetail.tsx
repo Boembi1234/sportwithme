@@ -17,7 +17,8 @@ import { now } from "../domain/clock";
 import { isOver } from "../domain/reports";
 import { formatDateLong, formatTime } from "../domain/dates";
 import type { ScoreResult } from "../domain/scoring";
-import { SPORT_LABEL, type User } from "../domain/types";
+import type { User } from "../domain/types";
+import { leagueLabel } from "../ui/MatchCard";
 import type { MatchInfo } from "../domain/world";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
@@ -400,7 +401,7 @@ function Content({
     <div className="px-4 pb-8">
       <p className="t-meta flex items-center gap-2 text-ink-2">
         <SportIcon sport={info.sport} size={20} aria-hidden />
-        {SPORT_LABEL[info.sport]}, {info.league.name}
+        {leagueLabel(info)}
       </p>
       <h2 className="t-display mt-2">
         <span className="flex items-baseline justify-between gap-4">

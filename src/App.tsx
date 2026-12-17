@@ -14,7 +14,7 @@ import { TeamSheet } from './screens/TeamPage'
 import { CollectionScreen } from './screens/CollectionScreen'
 import { SearchSheet } from './screens/Search'
 import { RecapSheet } from './screens/Recap'
-import { PhotoStep } from './screens/PhotoStep'
+import { FirstSteps } from './screens/Onboarding'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { Welcome, shouldWelcome } from './screens/Welcome'
 import { account, dataSource } from './data'
@@ -98,7 +98,7 @@ export default function App() {
           <TeamSheet />
           <SearchSheet />
           <RecapSheet />
-          {account && <PhotoStep />}
+          <FirstSteps />
           <MatchDetail />
           <ReportSheet />
           <ShareSheet />

@@ -8,7 +8,7 @@ import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
 import { readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
 import { located } from '../domain/place'
-import { SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
+import { leagueName, SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
 import type { World } from '../domain/world'
 // Die Kartenauswahl braucht MapLibre; das lädt erst bei Bedarf
 const MapPicker = lazy(() => import('../map/MapPicker').then((m) => ({ default: m.MapPicker })))
@@ -136,7 +136,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
   const leagueById = useMemo(() => new Map(world.leagues.map((l) => [l.id, l])), [world])
   const teamMeta = (team: Team) => {
     const league = leagueById.get(team.leagueId)!
-    return [team.label, SPORT_LABEL[league.sport], league.name].filter(Boolean).join(', ')
+    return [team.label, SPORT_LABEL[league.sport], leagueName(league)].filter(Boolean).join(', ')
   }
 
   const clubs = useMemo(() => {
@@ -257,7 +257,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
               <Row
                 key={`${club.sport}:${club.name}`}
                 title={club.name}
-                meta={`${SPORT_LABEL[club.sport]}, ${club.teams.map((t) => [t.label, leagueById.get(t.leagueId)!.name].filter(Boolean).join(' ')).join(', ')}`}
+                meta={`${SPORT_LABEL[club.sport]}, ${club.teams.map((t) => [t.label, leagueName(leagueById.get(t.leagueId))].filter(Boolean).join(' ')).join(', ')}`}
                 lead={<SportIcon sport={club.sport} size={24} aria-hidden />}
                 onClick={() => go({ k: 'club', name: club.name, sport: club.sport })}
               />
@@ -312,7 +312,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
             <Row
               key={club.name}
               title={club.name}
-              meta={club.teams.map((t) => [t.label, leagueById.get(t.leagueId)!.name].filter(Boolean).join(' ')).join(', ')}
+              meta={club.teams.map((t) => [t.label, leagueName(leagueById.get(t.leagueId))].filter(Boolean).join(' ')).join(', ')}
               onClick={() => go({ k: 'club', name: club.name, sport })}
             />
           ))}
@@ -492,7 +492,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
 
   if (step.k === 'newTeam') {
     title = 'Team anlegen'
-    const leagues = world.leagues.filter((l) => l.sport === teamForm.sport)
+    const leagues = world.leagues.filter((l) => l.sport === teamForm.sport && leagueName(l))
     const ready = teamForm.name.trim().length > 1 && teamForm.league.trim().length > 1
     body = (
       <>

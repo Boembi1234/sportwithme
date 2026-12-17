@@ -3,19 +3,20 @@ import { useState } from 'react'
 import { account, dataSource } from '../data'
 import { friendUrl, inviteUrl } from '../screens/Account'
 import { shareLink } from './share'
+import { now } from '../domain/clock'
 import type { World } from '../domain/world'
 import { useUi } from '../state/Ui'
 
 const HIDDEN = 'sportwithme:start-steps-hidden'
 const INVITED = 'sportwithme:crew-invited'
 
-/** Eigenen Einladungslink teilen; danach gilt der Schritt als erledigt */
-async function inviteCrew(onDone: () => void) {
+/** Eigenen Einladungslink teilen; danach gilt der Schritt «Crew einladen» als erledigt */
+export async function shareCrewLink() {
   const code = await dataSource.getInviteCode?.().catch(() => null)
-  const url = code ? inviteUrl(code) : friendUrl(account!.id)
+  // Ohne Konto (Demo) führt der Link auf die Startseite
+  const url = code ? inviteUrl(code) : account ? friendUrl(account.id) : window.location.origin
   await shareLink('Komm in meine Crew auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:', url)
   localStorage.setItem(INVITED, '1')
-  onDone()
 }
 
 interface Step {
@@ -33,6 +34,8 @@ export function useStartSteps(world: World): Step[] | null {
   const [invited, setInvited] = useState(() => localStorage.getItem(INVITED) === '1')
   if (!account || hidden) return null
   const team = world.myTeams[0]
+  const at = now()
+  const hasSchedule = Boolean(team?.calendarUrl) || world.matches.some((i) => i.ownMatch && i.start > at)
   const steps: Step[] = [
     {
       title: 'Erstes Spiel posten',
@@ -41,19 +44,27 @@ export function useStartSteps(world: World): Step[] | null {
       done: world.matches.some((i) => i.myReport),
       go: () => openPost(undefined, 'played'),
     },
-    {
-      title: 'Team mit Spielplan wählen',
-      hint: 'Dann stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Crew sieht, wann du spielst.',
-      action: 'Team suchen',
-      done: Boolean(team),
-      go: () => openTeamFlow({ teamId: null }),
-    },
+    team
+      ? {
+          title: 'Spielplan holen',
+          hint: 'Mit dem Kalender deines Verbands stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Crew sieht, wann du spielst.',
+          action: 'Spielplan holen',
+          done: hasSchedule,
+          go: () => openTeamFlow({ teamId: team.id }),
+        }
+      : {
+          title: 'Team wählen',
+          hint: 'Dein Team steht auf deinem Profil und bei jedem Resultat. Name und Sportart genügen.',
+          action: 'Team suchen',
+          done: false,
+          go: () => openTeamFlow({ teamId: null }),
+        },
     {
       title: 'Crew einladen',
       hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.',
       action: 'Link teilen',
       done: invited || world.friends.length > 0,
-      go: () => void inviteCrew(() => setInvited(true)),
+      go: () => void shareCrewLink().then(() => setInvited(true)),
     },
   ]
   return steps.every((s) => s.done) ? null : steps

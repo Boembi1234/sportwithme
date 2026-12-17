@@ -1,6 +1,6 @@
 import type { Badge } from './badges'
 import { outcome, REPORT_STATS, type Outcome } from './reports'
-import { SPORT_LABEL, type MatchKind, type Sport, type Team } from './types'
+import { leagueName, SPORT_LABEL, type MatchKind, type Sport, type Team } from './types'
 import type { MatchInfo, ReportEntry, World } from './world'
 
 /** Ein eigenes Spiel aus Sicht der Person, die den Bericht geschrieben hat */
@@ -46,7 +46,7 @@ export function teamRecords(world: World, userId: string): TeamRecord[] {
   const records = new Map<string, TeamRecord>()
   const start = (team: Team): TeamRecord => {
     const league = world.leagues.find((l) => l.id === team.leagueId)
-    return { team, sport: league?.sport ?? 'unihockey', league: league?.name ?? '', games: 0, won: 0, drawn: 0, lost: 0, totals: {} }
+    return { team, sport: league?.sport ?? 'unihockey', league: leagueName(league), games: 0, won: 0, drawn: 0, lost: 0, totals: {} }
   }
   // Teams ohne Bericht erscheinen trotzdem, mit leerer Bilanz
   for (const id of user?.teamIds ?? []) {
@@ -145,7 +145,7 @@ export function seasonLines(world: World, games: PlayedGame[], season: number): 
   for (const g of games) {
     if (seasonOf(g.info.start) !== season) continue
     const kind = g.info.match.kind
-    const competition = kind && kind !== 'league' ? KIND_LABEL[kind] : g.info.league.name || 'Liga'
+    const competition = kind && kind !== 'league' ? KIND_LABEL[kind] : leagueName(g.info.league) || 'Liga'
     const key = `${g.team.id}:${competition}`
     const line = lines.get(key) ?? { team: g.team, sport: g.info.sport, competition, games: [] }
     line.games.push(g)

@@ -4,6 +4,7 @@ import type { MatchInfo } from '../domain/world'
 import { AvatarStack, type Person } from './Avatar'
 import { BonusTag } from './BonusTag'
 import { SportIcon } from './SportIcon'
+import { leagueName } from '../domain/types'
 
 function firstName(name: string) {
   return name.split(' ')[0]
@@ -72,7 +73,7 @@ export function MatchRow({ info, hideVenue = false, detailed = false, bonuses = 
         <span className="t-body-strong block truncate">{info.away.name}</span>
         <span className="t-meta mt-0.5 block truncate text-ink-2">
           {showDate && `${formatDateShort(info.start)}, `}
-          {hideVenue ? info.league.name : `${info.venue.name}, ${info.league.name}`}
+          {[hideVenue ? '' : info.venue.name, leagueName(info.league)].filter(Boolean).join(', ')}
         </span>
         {sentence && <span className="sr-only">{sentence}</span>}
         {bonuses && (info.fresh.sport || info.fresh.league) && (

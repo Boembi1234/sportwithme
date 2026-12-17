@@ -431,3 +431,25 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   für Hallen und Kantone. «Ort offen» wird im Feed nicht angezeigt.
 - **Startschritte:** zuerst «Erstes Spiel posten», dann «Team mit Spielplan
   wählen», dann «Crew einladen».
+
+## Änderungen: Geführter Einstieg
+
+- **Drei Schritte nach der Anmeldung**, ganzer Bildschirm, links
+  ausgerichtet: «Wo spielst du?» (Team), «Dein letztes Spiel?» (Resultat),
+  «Deine Saison läuft» (Spielerkarte und Crew-Link). Oben ein Fortschritt
+  aus drei Strichen und «Überspringen»; jeder Schritt lässt sich auslassen.
+- **Team in zwei Angaben:** Name und Sportart. Gibt es das Team schon,
+  steht es darunter mit «Hier spiele ich». Liga, Halle und Spielplan werden
+  hier nicht gefragt. Wer nur zuschaut, springt direkt zur Crew.
+- **Erstes Spiel:** Hat das Team einen Spielplan, stehen die letzten Spiele
+  ohne Resultat zur Auswahl. Sonst das schnelle Formular, das Team ist
+  schon gesetzt.
+- **Der Lohn sofort:** Nach dem Posten die Feier, danach die eigene
+  Spielerkarte mit Bilanz pro Team («1 Spiel, 1 Sieg, 1 Tor»).
+- **Spielplan als Angebot am Schluss**, keine Bedingung. Der zweite
+  Startschritt heisst für Leute mit Team «Spielplan holen».
+- **Liga offen:** Ein Team ohne Liga zeigt nur die Sportart. Der Platzhalter
+  «Liga offen» erscheint nirgends, und es gibt keine Tabelle.
+- **Wer ihn sieht:** neue Konten ohne Resultat und ohne Check-in, einmal pro
+  Gerät. Danach folgt die Frage nach dem Profilfoto. Zum Anschauen in der
+  Demo: `?einstieg` an die Adresse hängen.

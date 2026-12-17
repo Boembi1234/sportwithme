@@ -6,7 +6,8 @@ import { formatDateShort } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
 import { outcome } from '../domain/reports'
 import { isTeamAdmin, leagueTable, seasonRecord, teamMatches } from '../domain/team'
-import { SPORT_LABEL, type Team } from '../domain/types'
+import { leagueName, type Team } from '../domain/types'
+import { leagueText } from '../ui/MatchCard'
 import type { World } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -123,7 +124,8 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
   const admin = isTeamAdmin(world, team)
   const record = seasonRecord(world, team.id, at)
   const { upcoming, played } = teamMatches(world, team.id, at)
-  const table = league ? leagueTable(world, league.id, at) : []
+  // Teams ohne bekannte Liga teilen sich keine Tabelle
+  const table = league && leagueName(league) ? leagueTable(world, league.id, at) : []
 
   return (
     <>
@@ -135,7 +137,7 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
             {league && (
               <p className="t-meta flex items-center gap-1 text-ink-2">
                 <SportIcon sport={league.sport} size={16} aria-hidden />
-                {league.name.toLowerCase().includes(SPORT_LABEL[league.sport].toLowerCase()) ? league.name : `${SPORT_LABEL[league.sport]}, ${league.name}`}
+                {leagueText(league)}
               </p>
             )}
           </div>
