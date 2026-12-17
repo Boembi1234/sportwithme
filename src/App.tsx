@@ -17,7 +17,7 @@ import { RecapSheet } from './screens/Recap'
 import { PhotoStep } from './screens/PhotoStep'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { Welcome, shouldWelcome } from './screens/Welcome'
-import { account } from './data'
+import { account, dataSource } from './data'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -54,6 +54,18 @@ export default function App() {
   // Einmal geladen, bleibt die Karte eingehängt
   const [mapSeen, setMapSeen] = useState(false)
   if (fanView === 'karte' && tab === 'fanzone' && !mapSeen) setMapSeen(true)
+
+  // Testphase: einmal pro Tag melden, dass die App offen war
+  useEffect(() => {
+    if (!account) return
+    const key = 'sportwithme:usage-day'
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+    if (localStorage.getItem(key) === today) return
+    dataSource.markUsageDay?.().then(
+      () => localStorage.setItem(key, today),
+      () => undefined,
+    )
+  }, [])
 
   useEffect(() => {
     const onHash = () => setTab(readTab())

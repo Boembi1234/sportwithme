@@ -473,6 +473,17 @@ export class RemoteDataSource implements DataSource {
     if (Object.keys(patch).length) rows(await this.db.from('profiles').update(patch).eq('id', this.me))
   }
 
+  async sendFeedback(body: string, screen: string) {
+    const { error } = await this.db.from('feedback').insert({ body: body.trim().slice(0, 1000), screen: screen.slice(0, 40) })
+    if (error) throw new Error(error.message)
+  }
+
+  async markUsageDay() {
+    const { error } = await this.db.from('usage_days').insert({})
+    // Schon gemeldet (gleicher Tag) ist kein Fehler
+    if (error && error.code !== '23505') throw new Error(error.message)
+  }
+
   async getInviteCode() {
     return rows(await this.db.from('profiles').select('invite_code').eq('id', this.me))[0]?.invite_code as string
   }

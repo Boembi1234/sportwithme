@@ -1,5 +1,7 @@
 import { t } from '../i18n'
-import { CaretRight, GearSix, UsersThree } from '@phosphor-icons/react'
+import { CaretRight, ChatCircleText, GearSix, UsersThree } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { FeedbackSheet } from './FeedbackSheet'
 import { account } from '../data'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
@@ -11,6 +13,7 @@ export function ProfileScreen() {
   const { world, reset } = useAppData()
   const { openAccount, openTeamFlow, openMatch, openTeam, openFriends, openRecap } = useUi()
   const requests = world.friendRequests.incoming.length
+  const [feedback, setFeedback] = useState(false)
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
@@ -33,6 +36,18 @@ export function ProfileScreen() {
         {requests > 0 && <span aria-hidden className="size-2 rounded-full bg-accent" />}
         <CaretRight size={18} aria-hidden className="text-ink-3" />
       </button>
+
+      {account && (
+        <button type="button" onClick={() => setFeedback(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
+          <ChatCircleText size={24} aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="t-body-strong block">Feedback geben</span>
+            <span className="t-meta block text-ink-2">Was fehlt, was nervt, was gefällt dir?</span>
+          </span>
+          <CaretRight size={18} aria-hidden className="text-ink-3" />
+        </button>
+      )}
+      {account && <FeedbackSheet open={feedback} onClose={() => setFeedback(false)} />}
 
       <div className="pt-2">
         <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} />

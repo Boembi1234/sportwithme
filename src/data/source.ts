@@ -167,6 +167,10 @@ export interface DataSource {
   getInviteCode?(): Promise<string>
   /** Nur mit Konto: Einladung annehmen; gibt die einladende Person zurück */
   acceptInvite?(code: string): Promise<string>
+  /** Nur mit Konto: Rückmeldung aus der Testphase senden */
+  sendFeedback?(body: string, screen: string): Promise<void>
+  /** Nur mit Konto: heutigen Nutzungstag melden (einmal pro Tag) */
+  markUsageDay?(): Promise<void>
   /** Nur mit Konto: Konto mit allen Daten löschen */
   deleteAccount?(): Promise<void>
   /** Kader aller Teams, die ich sehe */
