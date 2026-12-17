@@ -36,6 +36,7 @@ import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
+import { sharedMilestone } from "../domain/compare";
 import { PlannedRow } from "../ui/Planned";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
@@ -847,7 +848,12 @@ export function FeedPosts({
               return reportHighlights(world, entry).map(
                 (label) => who + label,
               );
-            })}
+            }).concat(
+              item.info.reports.flatMap((entry) => {
+                const milestone = sharedMilestone(world, item.info, entry.user, now());
+                return milestone ? [milestone] : [];
+              }),
+            )}
             onOpen={() => onOpenMatch(item.info.match.id)}
             onApplause={(on) => setApplause(item.info.match.id, on)}
             onShare={() => openShare(item.info.match.id)}

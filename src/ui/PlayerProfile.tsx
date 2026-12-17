@@ -2,6 +2,7 @@ import { CaretRight, Fire, TShirt } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
+import { Compare } from './Compare'
 import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, teamRecords, together, totalsOf } from '../domain/player'
 import { recapReady } from '../domain/recap'
 import { readSkipped } from '../domain/skipped'
@@ -125,6 +126,8 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
       </section>
 
       {after}
+
+      {!isMe && <Compare world={world} user={user} />}
 
       {posts && (
         <div role="tablist" aria-label="Profil" className="sticky top-0 z-10 mt-6 flex gap-2 border-b border-line bg-paper px-4 pb-2 pt-1">
