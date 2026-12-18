@@ -581,7 +581,6 @@ export function MatchDetail() {
     ? null
     : world.plans.find((p) => p.info.match.id === info.match.id && p.mine === "open");
 
-  const mine = world.plans.some((p) => p.info.match.id === info.match.id && p.mine === "organizer");
   let footer = null;
   if (invite && !info.ownMatch) {
     footer = <InviteAnswers plan={invite} />;
@@ -602,7 +601,7 @@ export function MatchDetail() {
         icon={<UserPlus size={20} aria-hidden />}
         onClick={() => openPlan(info.match.id)}
       >
-        {info.invited.length ? "Weitere Freunde einladen" : "Freunde einladen"}
+        Einladen
       </Button>
     );
   } else if (!over && info.iCheckedIn) {
@@ -626,7 +625,7 @@ export function MatchDetail() {
       </div>
     );
   } else if (!over && joinableMeetup(info)) {
-    // Einem bestehenden Treffpunkt beitreten geht vor neu abmachen
+    // Einem bestehenden Treffpunkt beitreten geht vor selbst einladen
     const meetup = joinableMeetup(info)!;
     footer = (
       <div className="flex flex-col gap-2">
@@ -638,7 +637,7 @@ export function MatchDetail() {
           {t("match.joinMeetup", { name: possessive(meetup.organizer.name.split(" ")[0]) })}
         </Button>
         <Button variant="quiet" onClick={() => openPlan(info.match.id)}>
-          {t("match.newMeetup")}
+          Einladen
         </Button>
       </div>
     );
@@ -660,10 +659,10 @@ export function MatchDetail() {
         <Button
           variant="primary"
           className="min-w-0 flex-1"
-          icon={mine ? <UserPlus size={20} aria-hidden /> : <UsersThree size={20} aria-hidden />}
+          icon={<UserPlus size={20} aria-hidden />}
           onClick={() => openPlan(info.match.id)}
         >
-          {mine ? "Weitere einladen" : "Mit Crew abmachen"}
+          Einladen
         </Button>
       </div>
     );

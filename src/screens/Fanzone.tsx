@@ -346,7 +346,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
         <>
           {who === "freunde" && plans.length > 0 && (
             <>
-              <h2 className="t-title mt-4 px-4">Abgemacht</h2>
+              <h2 className="t-title mt-4 px-4">Mit Freunden</h2>
               {plans.map((plan) => (
                 <PlanCard
                   key={`${plan.organizer.id}-${plan.info.match.id}`}

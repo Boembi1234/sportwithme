@@ -541,3 +541,12 @@ sind Follower-Anfragen: eine Zeile, eine Liste, zwei Knöpfe.
 - **Kalender:** unter Terminen mit eigener Einladung «Eingeladen: 2 von 5
   kommen».
 - **Erinnern** (Glocke) steht im Backlog unter der finalen Phase.
+
+## Änderungen: Ein Wort fürs Einladen
+
+Zu einem Spiel heisst es überall **«Einladen»** (Knopf mit UserPlus), egal ob
+es das eigene Spiel ist, ob schon jemand eingeladen ist oder ob ein Treffpunkt
+dazukommt. Das Blatt heisst «Einladen», darin «Wen einladen?», der Knopf unten
+«2 Freunde einladen». «Mit Crew abmachen», «Weitere einladen» und «Neu
+abmachen» gibt es nicht mehr. Wer einlädt, «lädt ein» (statt «macht ab»).
+«Freunde einladen» ohne Spiel bleibt für das Einladen in die App.

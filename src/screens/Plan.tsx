@@ -15,7 +15,7 @@ import { Sheet } from "../ui/Sheet";
 
 const NOTE_MAX = 80;
 const STATUS: Record<PlanMember["status"], string> = {
-  organizer: "macht ab",
+  organizer: "lädt ein",
   going: "kommt",
   open: "noch offen",
   declined: "kann nicht",
@@ -85,10 +85,10 @@ export function PlanCard({ plan }: { plan: Plan }) {
               {mineOrganizer
                 ? plays
                   ? "Du spielst und hast eingeladen"
-                  : "Du machst ab"
+                  : "Du lädst ein"
                 : plays
                   ? `${firstName(organizer)} spielt und lädt dich ein`
-                  : `${firstName(organizer)} macht ab`}
+                  : `${firstName(organizer)} lädt ein`}
             </span>
             <span className="t-body-strong block truncate">
               {info.home.name}
@@ -214,7 +214,7 @@ function Body({ info }: { info: MatchInfo }) {
   return {
     body: (
       <div className="px-4 pb-8">
-        <h2 className="t-display">{own ? "Freunde einladen" : "Mit Crew abmachen"}</h2>
+        <h2 className="t-display">Einladen</h2>
         {own && (
           <p className="t-body mt-3">
             Du spielst. Wer zusagt, siehst du im Spiel unter «Deine Fans».
@@ -239,7 +239,7 @@ function Body({ info }: { info: MatchInfo }) {
           onChange={(e) => setNote(e.target.value)}
         />
         <div className="mt-8 flex items-center justify-between gap-4">
-          <h3 className="t-title">{own ? "Wen einladen?" : "Wer kommt mit?"}</h3>
+          <h3 className="t-title">Wen einladen?</h3>
           {own && selectable.length > 1 && (
             <button
               type="button"
@@ -330,13 +330,9 @@ function Body({ info }: { info: MatchInfo }) {
         {saving
           ? "Wird gesendet …"
           : picked.size > 0
-            ? own
-              ? picked.size === 1
-                ? "1 Freund einladen"
-                : `${picked.size} Freunde einladen`
-              : picked.size === 1
-                ? "Mit 1 Freund abmachen"
-                : `Mit ${picked.size} Freunden abmachen`
+            ? picked.size === 1
+              ? "1 Freund einladen"
+              : `${picked.size} Freunde einladen`
             : mine
               ? own
                 ? "Nachricht speichern"
@@ -386,7 +382,7 @@ function Inner({
     <Sheet
       open={open}
       onClose={onClose}
-      label={`${info.ownMatch ? "Einladen" : "Mit Crew abmachen"}: ${info.home.name} gegen ${info.away.name}`}
+      label={`Einladen: ${info.home.name} gegen ${info.away.name}`}
       footer={footer}
     >
       {body}

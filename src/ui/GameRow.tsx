@@ -140,7 +140,7 @@ export function HeroGame({ info, today, onOpen, onPlan, onGo }: HeroGameProps) {
           onClick={onPlan}
           className="t-body-strong flex h-13 flex-1 items-center justify-center rounded-md bg-accent text-paper active:bg-accent-pressed"
         >
-          Mit Crew abmachen
+          Einladen
         </button>
       </div>
     </section>

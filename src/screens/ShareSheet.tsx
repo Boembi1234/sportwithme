@@ -110,7 +110,7 @@ function Body({ info }: { info: MatchInfo }) {
               openPlan(info.match.id)
             }}
           >
-            {info.ownMatch ? 'Freunde einladen' : 'Mit Freunden abmachen'}
+            Einladen
           </Button>
         </>
       )}

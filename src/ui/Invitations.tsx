@@ -241,7 +241,7 @@ export function Invitations({ className = '' }: { className?: string }) {
                 ))}
               </ul>
             ) : (
-              <p className="t-body text-ink-2">Du hast für kommende Spiele niemanden eingeladen. Im Spiel geht das mit «Mit Crew abmachen».</p>
+              <p className="t-body text-ink-2">Du hast für kommende Spiele niemanden eingeladen. Im Spiel geht das mit «Einladen».</p>
             )}
           </div>
         </div>

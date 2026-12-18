@@ -645,7 +645,7 @@ function UpcomingLink({
       ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
       : next && week.length === 0
         ? `Als Nächstes: ${formatDayHeading(next.start, todayDate)}, ${formatTime(next.start)}`
-        : "Spiele finden und abmachen";
+        : "Spiele finden und Freunde einladen";
   return (
     <button
       type="button"
