@@ -39,6 +39,7 @@ import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
 import { sharedMilestone } from "../domain/compare";
 import { PlannedRow } from "../ui/Planned";
+import { InviteDeck } from "../ui/InviteDeck";
 import { upcomingEntries } from "../domain/calendar";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
@@ -54,7 +55,6 @@ import {
 } from "../ui/ReportBody";
 import { TeamBadge } from "../ui/TeamBadge";
 import { Screen } from "../ui/Screen";
-import { PlanCard } from "./Plan";
 import { Sheet } from "../ui/Sheet";
 import { plural } from "../domain/player";
 import { SportIcon } from "../ui/SportIcon";
@@ -1008,7 +1008,8 @@ export function CrewScreen() {
   // Was ich vorhabe: als Spieler (Team oder angesagt) und als Fan, noch nicht vorbei
   const planned = upcomingEntries(world, at);
   const playCount = planned.filter((e) => e.role === "play").length;
-  const watchCount = planned.length - playCount;
+  const maybeCount = planned.filter((e) => e.maybe).length;
+  const watchCount = planned.length - playCount - maybeCount;
   const myPlan = (info: MatchInfo) =>
     world.plans.find(
       (p) => p.info.match.id === info.match.id && (p.mine === "organizer" || p.mine === "going"),
@@ -1057,13 +1058,6 @@ export function CrewScreen() {
           </Banner>,
         ]
       : []),
-    ...world.plans
-      .filter((plan) => plan.mine === "open")
-      .map((plan) => (
-        <div key={`plan-${plan.organizer.id}-${plan.info.match.id}`}>
-          <PlanCard plan={plan} />
-        </div>
-      )),
     ...teamInvites.map(({ team, from, league }) => (
       <Banner
         key={`team-${team.id}`}
@@ -1140,6 +1134,8 @@ export function CrewScreen() {
       )}
 
       {news && <SinceLine news={news} at={at} />}
+      {/* Einladungen zuerst: sie brauchen eine Antwort, und das vor dem Spiel */}
+      <InviteDeck className="mt-6" />
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
 
@@ -1148,7 +1144,7 @@ export function CrewScreen() {
           <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-4">
             Dein Kalender
             <span className="t-meta text-ink-2">
-              {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : ""].filter(Boolean).join(", ")}
+              {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : "", maybeCount ? `${maybeCount} offen` : ""].filter(Boolean).join(", ")}
             </span>
           </h2>
           <div className="mt-1">
@@ -1157,6 +1153,7 @@ export function CrewScreen() {
                 key={e.info.match.id}
                 info={e.info}
                 role={e.role}
+                maybe={e.maybe}
                 plan={myPlan(e.info)}
                 today={today}
                 onOpen={() => openMatch(e.info.match.id)}

@@ -1,4 +1,4 @@
-import type { FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
@@ -117,7 +117,8 @@ export interface DataSource {
   /** Freunde an ein Spiel einladen */
   invite(matchId: string, userIds: string[]): Promise<Invitation[]>
   /** Auf die Einladung einer Person antworten */
-  answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<Invitation[]>
+  /** Antwort auf eine Einladung; «going» meldet mich auch an, alles andere ab */
+  answerInvitation(matchId: string, fromUserId: string, status: InvitationStatus): Promise<Invitation[]>
   /** Der Abmachung eines Freundes beitreten, auch ohne Einladung */
   joinMeetup(matchId: string, organizerId: string): Promise<Invitation[]>
   /** Nur Demo: lässt eingeladene Freunde antworten, weil es kein Backend gibt */

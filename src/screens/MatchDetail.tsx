@@ -39,6 +39,7 @@ import { phaseOf } from "../domain/matchday";
 import { calendarRole } from "../domain/calendar";
 import { RoleTag } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
+import { InviteAnswers } from "../ui/InviteDeck";
 import {
   Gallery,
   joinableMeetup,
@@ -401,10 +402,12 @@ function Content({
   const rows = people(info, over);
   const result = info.result;
   const role = calendarRole(info);
+  const maybe = !role && world.plans.some((p) => p.info.match.id === info.match.id && p.mine === "maybe");
 
   return (
     <div className="px-4 pb-8">
       {role && <RoleTag role={role} past={over} className="mb-2" />}
+      {maybe && <RoleTag role="watch" maybe className="mb-2" />}
       <p className="t-meta flex items-center gap-2 text-ink-2">
         <SportIcon sport={info.sport} size={20} aria-hidden />
         {leagueLabel(info)}
@@ -558,8 +561,15 @@ export function MatchDetail() {
   // Eigenes Resultat geht ab Anpfiff, z. B. gleich nach dem Abpfiff in der Garderobe
   const started = info.start.getTime() <= now().getTime();
 
+  // Eine Einladung an mich, die noch auf Antwort wartet
+  const invite = over
+    ? null
+    : world.plans.find((p) => p.info.match.id === info.match.id && (p.mine === "open" || p.mine === "maybe"));
+
   let footer = null;
-  if (started && info.ownMatch) {
+  if (invite && !info.ownMatch) {
+    footer = <InviteAnswers plan={invite} />;
+  } else if (started && info.ownMatch) {
     footer = info.myReport ? (
       <Button variant="secondary" onClick={() => openReport(info.match.id)}>
         Resultat bearbeiten

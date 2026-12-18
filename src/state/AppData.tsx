@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { account, dataSource } from '../data'
 import { LoadingShell } from '../ui/LoadingShell'
 import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
-import type { FlagTarget, PotmVote, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
+import type { FlagTarget, InvitationStatus, PotmVote, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
@@ -15,7 +15,7 @@ interface AppData {
   setApplause(matchId: string, on: boolean): Promise<void>
   /** Freunde zu einem Spiel einladen, mit Treffpunkt */
   invite(matchId: string, userIds: string[], note?: string): Promise<void>
-  answerInvitation(matchId: string, fromUserId: string, going: boolean): Promise<void>
+  answerInvitation(matchId: string, fromUserId: string, status: InvitationStatus): Promise<void>
   joinMeetup(matchId: string, organizerId: string): Promise<void>
   createVenue(input: VenueInput): Promise<Venue>
   /** Team erfassen und ihm gleich beitreten */
@@ -257,8 +257,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }, 2500)
   }, [])
 
-  const answerInvitation = useCallback(async (matchId: string, fromUserId: string, going: boolean) => {
-    const invitations = await dataSource.answerInvitation(matchId, fromUserId, going)
+  const answerInvitation = useCallback(async (matchId: string, fromUserId: string, status: InvitationStatus) => {
+    const invitations = await dataSource.answerInvitation(matchId, fromUserId, status)
     const attendances = await dataSource.getAttendances()
     setRaw((prev) => (prev ? { ...prev, invitations, attendances } : prev))
   }, [])

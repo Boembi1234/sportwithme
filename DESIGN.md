@@ -489,3 +489,26 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   («Ich spiele: A gegen B», Halle als Ort, Link zum Spiel). Ein Abo, das
   sich selbst nachführt, ist das noch nicht.
 - Das Spieldetail nennt die Rolle zuoberst («Du spielst», «Du schaust zu»).
+
+## Änderungen: Einladungen beantworten
+
+- **Einladungen stehen zuoberst auf Home**, vor allen anderen Hinweisen, und
+  oben in «Spiele» (Kalender und Freunde). Sie zählen nicht zu den zwei
+  Hinweisen, die Home sonst zeigt.
+- **Eine Karte pro Einladung:** wer einlädt («Lena spielt und lädt dich
+  ein»), Datum und Zeit, die Teams in `title`, Halle, Treffpunkt, wer schon
+  dabei ist. Darunter immer dieselben drei Antworten: «Ich komme» (Rot,
+  ganze Breite), «Vielleicht» und «Kann nicht» (sekundär, halbe Breite).
+- **Mehrere Einladungen** liegen nebeneinander zum Wischen. Die Karte ist
+  86 % breit, damit die nächste hervorschaut; oben rechts «2 von 3». Jede
+  Antwort nimmt die Karte weg, die nächste rückt nach.
+- **Rückmeldung mit Rückgängig:** «Zugesagt. Lena sieht es, und es steht in
+  deinem Kalender.», «Abgesagt. Lena sieht es.», «Gemerkt. Kurz vor dem
+  Spiel fragen wir nochmals.»
+- **Vielleicht** ist ein eigener Status (`maybe`). Das Spiel steht im
+  Kalender als offener Termin: hohler pinker Punkt, blasser Balken,
+  Etikett «Vielleicht», Datumskachel nur umrandet. Zwei Tage vor Anpfiff
+  kommt die Einladung zurück in den Stapel. Wer eingeladen hat, sieht
+  «vielleicht». In die Datei für den Handy-Kalender kommen nur Zusagen.
+- **Im Spieldetail** stehen dieselben drei Antworten unten, solange eine
+  Einladung offen oder auf «Vielleicht» ist.

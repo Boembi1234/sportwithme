@@ -14,15 +14,18 @@ export const ROLE_TONE: Record<CalendarRole, { text: string; bg: string; Icon: t
 }
 
 /** «Du spielst» oder «Du schaust zu» mit Symbol in der Rollenfarbe */
-export function RoleTag({ role, past = false, className = '' }: { role: CalendarRole; past?: boolean; className?: string }) {
+export function RoleTag({ role, past = false, maybe = false, className = '' }: { role: CalendarRole; past?: boolean; maybe?: boolean; className?: string }) {
   const { text, Icon } = ROLE_TONE[role]
   return (
     <span className={['t-meta-strong flex items-center gap-1', text, className].join(' ')}>
-      <Icon size={16} weight="fill" aria-hidden className="shrink-0" />
-      {past ? ROLE_LABEL[role].past : ROLE_LABEL[role].now}
+      <Icon size={16} weight={maybe ? 'regular' : 'fill'} aria-hidden className="shrink-0" />
+      {maybe ? MAYBE_LABEL : past ? ROLE_LABEL[role].past : ROLE_LABEL[role].now}
     </span>
   )
 }
+
+/** Antwort auf eine Einladung, die noch offen bleiben soll */
+export const MAYBE_LABEL = 'Vielleicht'
 
 interface MonthGridProps {
   month: Date
@@ -35,8 +38,8 @@ interface MonthGridProps {
 
 /** Monat mit Punkten: schwarz, wo ich spiele, pink, wo ich zuschaue */
 export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }: MonthGridProps) {
-  const roles = new Map<string, Set<CalendarRole>>()
-  for (const e of entries) roles.set(e.info.day, (roles.get(e.info.day) ?? new Set()).add(e.role))
+  const roles = new Map<string, Set<CalendarRole | 'maybe'>>()
+  for (const e of entries) roles.set(e.info.day, (roles.get(e.info.day) ?? new Set()).add(e.maybe ? 'maybe' : e.role))
   const todayKey = dayKey(today)
   return (
     <section aria-label={`Kalender ${monthTitle(month)}`} className="px-2 pt-2">
@@ -69,6 +72,7 @@ export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }
             day.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }),
             here?.has('play') ? 'du spielst' : '',
             here?.has('watch') ? 'du schaust zu' : '',
+            here?.has('maybe') ? 'vielleicht' : '',
           ]
             .filter(Boolean)
             .join(', ')
@@ -94,6 +98,7 @@ export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }
               <span className="mt-1 flex h-1.5 gap-1">
                 {here?.has('play') && <span className="size-1.5 rounded-full bg-ink" />}
                 {here?.has('watch') && <span className="size-1.5 rounded-full bg-fan" />}
+                {here?.has('maybe') && !here.has('watch') && <span className="size-1.5 rounded-full inset-ring-1 inset-ring-fan" />}
               </span>
             </button>
           )
@@ -115,7 +120,7 @@ export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }
 
 /** Termin in der Agenda: Rolle als Farbbalken links, Zeit, Teams, Ort; vorbei mit Resultat */
 export function CalendarRow({ entry, onOpen }: { entry: CalendarEntry; onOpen(): void }) {
-  const { info, role, past, teamId } = entry
+  const { info, role, past, teamId, maybe } = entry
   const score = past && info.result ? (teamId ? ownScore(info, teamId) : `${info.result.home}:${info.result.away}`) : null
   const place = info.venue.name === OPEN_PLACE ? '' : placeLabel(info.venue)
   return (
@@ -124,7 +129,7 @@ export function CalendarRow({ entry, onOpen }: { entry: CalendarEntry; onOpen():
       onClick={onOpen}
       className={['flex w-full items-stretch gap-3 py-2 pl-4 pr-4 text-left active:bg-surface', past ? 'opacity-60' : ''].join(' ')}
     >
-      <span aria-hidden className={['w-1 shrink-0 rounded-full', ROLE_TONE[role].bg].join(' ')} />
+      <span aria-hidden className={['w-1 shrink-0 rounded-full', maybe ? 'bg-fan/30' : ROLE_TONE[role].bg].join(' ')} />
       <span className="flex w-11 shrink-0 flex-col gap-1 py-1">
         <time dateTime={info.match.start} className="t-body-strong tabular">
           {formatTime(info.start)}
@@ -132,7 +137,7 @@ export function CalendarRow({ entry, onOpen }: { entry: CalendarEntry; onOpen():
         <SportIcon sport={info.sport} size={20} aria-hidden className="text-ink-2" />
       </span>
       <span className="min-w-0 flex-1 py-1">
-        <RoleTag role={role} past={past} />
+        <RoleTag role={role} past={past} maybe={maybe} />
         <span className="t-body-strong block truncate">{info.home.name}</span>
         <span className="t-body-strong block truncate">{info.away.name}</span>
         {place && <span className="t-meta block truncate text-ink-2">{place}</span>}

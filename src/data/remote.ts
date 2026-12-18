@@ -26,6 +26,7 @@ import type {
   PotmVote,
   RosterSpot,
   SearchHit,
+  InvitationStatus,
 } from '../domain/types'
 import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type VenueInput } from './source'
 
@@ -279,16 +280,17 @@ export class RemoteDataSource implements DataSource {
     return this.getInvitations()
   }
 
-  async answerInvitation(matchId: string, fromUserId: string, going: boolean) {
+  async answerInvitation(matchId: string, fromUserId: string, status: InvitationStatus) {
+    const going = status === 'going'
     rows(
       await this.db
         .from('invitations')
-        .update({ status: going ? 'going' : 'declined' })
+        .update({ status })
         .eq('from_user_id', fromUserId)
         .eq('to_user_id', this.me)
         .eq('match_id', matchId),
     )
-    if (going) await this.setAttendance(matchId, true)
+    await this.setAttendance(matchId, going)
     return this.getInvitations()
   }
 

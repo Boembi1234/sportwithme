@@ -3,5 +3,10 @@
     "fromUserId": "lena",
     "matchId": "w1-11",
     "note": "16:30 beim Haupteingang, danach Pizza"
+  },
+  {
+    "fromUserId": "nina",
+    "matchId": "w1-09",
+    "note": "Treffpunkt Sektor D, ich hab Tickets"
   }
 ]

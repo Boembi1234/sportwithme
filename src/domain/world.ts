@@ -482,7 +482,7 @@ export function previewScore(world: World, info: MatchInfo): ScoreResult {
   })
 }
 
-const PLAN_ORDER: Record<PlanMember['status'], number> = { organizer: 0, going: 1, open: 2, declined: 3 }
+const PLAN_ORDER: Record<PlanMember['status'], number> = { organizer: 0, going: 1, maybe: 2, open: 3, declined: 4 }
 
 function meetupsOf(raw: RawData, me: User, users: Map<string, User>, matchId: string): MatchMeetup[] {
   const organizers = new Set<string>()

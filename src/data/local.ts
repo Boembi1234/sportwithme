@@ -448,11 +448,12 @@ export class LocalDataSource implements DataSource {
     return this.getInvitations()
   }
 
-  async answerInvitation(matchId: string, fromUserId: string, going: boolean) {
+  async answerInvitation(matchId: string, fromUserId: string, status: InvitationStatus) {
     const state = this.load()
-    const answers = { ...state.answers, [`${fromUserId}:${matchId}`]: going ? ('going' as const) : ('declined' as const) }
+    const answers = { ...state.answers, [`${fromUserId}:${matchId}`]: status }
     const ids = new Set(state.goingMatchIds)
-    if (going) ids.add(matchId)
+    if (status === 'going') ids.add(matchId)
+    else ids.delete(matchId)
     this.save({ ...state, answers, goingMatchIds: [...ids] })
     return this.getInvitations()
   }

@@ -17,6 +17,8 @@ export interface CalendarEntry {
   past: boolean
   /** Mein Team in diesem Spiel, falls ich spiele; für das Resultat aus meiner Sicht */
   teamId?: string | null
+  /** Eingeladen, geantwortet «Vielleicht»: steht im Kalender, aber offen */
+  maybe?: boolean
 }
 
 /**
@@ -34,7 +36,11 @@ export function calendarEntries(world: World, at: Date): CalendarEntry[] {
   return world.matches
     .flatMap((info) => {
       const role = calendarRole(info)
-      if (!role) return []
+      if (!role) {
+        // «Vielleicht» auf eine Einladung: als offener Termin zum Zuschauen
+        const maybe = world.plans.some((p) => p.info.match.id === info.match.id && p.mine === 'maybe')
+        return maybe ? [{ info, role: 'watch' as const, past: isOver(info, at), teamId: null, maybe: true }] : []
+      }
       const away = world.me.teamIds.includes(info.away.id) && !world.me.teamIds.includes(info.home.id)
       const teamId = role === 'play' ? (info.myReport?.team.id ?? (away ? info.away.id : info.home.id)) : null
       return [{ info, role, past: isOver(info, at), teamId }]

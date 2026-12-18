@@ -15,5 +15,33 @@
     "toUserId": "sara",
     "matchId": "w1-11",
     "status": "open"
+  },
+  {
+    "fromUserId": "jonas",
+    "toUserId": "me",
+    "matchId": "w1-16"
+  },
+  {
+    "fromUserId": "jonas",
+    "toUserId": "tim",
+    "matchId": "w1-16",
+    "status": "going"
+  },
+  {
+    "fromUserId": "nina",
+    "toUserId": "me",
+    "matchId": "w1-09"
+  },
+  {
+    "fromUserId": "nina",
+    "toUserId": "luca",
+    "matchId": "w1-09",
+    "status": "going"
+  },
+  {
+    "fromUserId": "nina",
+    "toUserId": "lena",
+    "matchId": "w1-09",
+    "status": "open"
   }
 ]

@@ -150,7 +150,7 @@ create table public.invitations (
   from_user_id uuid not null default auth.uid() references public.profiles on delete cascade,
   to_user_id uuid not null references public.profiles on delete cascade,
   match_id text not null references public.matches on delete cascade,
-  status text not null default 'open' check (status in ('open', 'going', 'declined')),
+  status text not null default 'open' check (status in ('open', 'going', 'maybe', 'declined')),
   primary key (from_user_id, to_user_id, match_id)
 );
 

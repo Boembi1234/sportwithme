@@ -27,6 +27,7 @@ import { SportIcon } from "../ui/SportIcon";
 import { PlanCard } from "./Plan";
 import { CalendarRow, MonthGrid, ROLE_TONE } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
+import { InviteDeck } from "../ui/InviteDeck";
 import { plural } from "../domain/player";
 
 const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey"];
@@ -224,6 +225,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
   const coming = inMonth.filter((e) => !e.past);
   const done = inMonth.filter((e) => e.past);
   const upcoming = all.filter((e) => !e.past);
+  const sure = upcoming.filter((e) => !e.maybe).length;
   const byDay = (list: CalendarEntry[]) => {
     const groups = new Map<string, CalendarEntry[]>();
     for (const e of list) groups.set(e.info.day, [...(groups.get(e.info.day) ?? []), e]);
@@ -241,6 +243,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
   );
   return (
     <div ref={scrollRef} className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto">
+      <InviteDeck className="mt-4 border-b border-line pb-4" />
       <MonthGrid
         month={month}
         today={today}
@@ -249,17 +252,17 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
         onMonth={(delta) => setMonth(shiftMonth(month, delta))}
         onSelect={onDay}
       />
-      {upcoming.length > 0 && (
+      {sure > 0 && (
         <button
           type="button"
-          onClick={() => saveToCalendar(upcoming)}
+          onClick={() => saveToCalendar(upcoming.filter((e) => !e.maybe))}
           className="flex min-h-14 w-full items-center gap-3 border-y border-line px-4 py-2 text-left active:bg-surface"
         >
           <CalendarPlus size={24} aria-hidden className="shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="t-body-strong block">Im Handy-Kalender speichern</span>
             <span className="t-meta block text-ink-2">
-              {plural(upcoming.length, "kommendes Spiel", "kommende Spiele")}, als Datei für deinen Kalender
+              {plural(sure, "kommendes Spiel", "kommende Spiele")}, als Datei für deinen Kalender
             </span>
           </span>
           <CaretRight size={16} aria-hidden className="shrink-0 text-ink-2" />
@@ -296,7 +299,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
   const km = (info: MatchInfo) => metres(here, info.venue) / 1000;
 
   // Offene Einladungen stehen in Home; hier nur, was schon abgemacht ist
-  const plans = world.plans.filter((p) => p.mine !== "declined" && p.mine !== "open");
+  const plans = world.plans.filter((p) => p.mine === "organizer" || p.mine === "going");
   const keys = new Set(days.map(dayKey));
   const pool = world.matches.filter(
     (i) => keys.has(i.day) && (!sport || i.sport === sport) && shown(i, who, role),
@@ -331,6 +334,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
 
   return (
     <div ref={scrollRef} className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto">
+      <InviteDeck className="mt-4 border-b-8 border-surface pb-4" />
       {hero && (
         <HeroGame
           info={hero}

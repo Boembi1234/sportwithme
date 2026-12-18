@@ -184,7 +184,8 @@ export interface Applause {
   matchId: string
 }
 
-export type InvitationStatus = 'open' | 'going' | 'declined'
+/** «maybe»: «Vielleicht», später entscheiden */
+export type InvitationStatus = 'open' | 'going' | 'maybe' | 'declined'
 
 /** Einladung an ein Spiel, von einer Person an eine andere */
 export interface Invitation {
