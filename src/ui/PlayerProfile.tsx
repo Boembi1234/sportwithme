@@ -42,6 +42,8 @@ interface PlayerProfileProps {
   posts?: React.ReactNode
   /** Saison-Rückblick öffnen; nur im eigenen Profil */
   onOpenRecap?(season: number): void
+  /** Eigenes Profil ohne Spiel: «Erstes Spiel posten» auf der Karte */
+  onPost?(): void
 }
 
 /**
@@ -49,7 +51,7 @@ interface PlayerProfileProps {
  * Spiele pro Team, Spielverlauf, Sammlung als Fan, Abzeichen. Für mich und
  * für Freunde gleich; bei Freunden kommt «Gemeinsam» dazu.
  */
-export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, posts, onOpenRecap }: PlayerProfileProps) {
+export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, posts, onOpenRecap, onPost }: PlayerProfileProps) {
   const [tab, setTab] = useState<ProfileTab>('posts')
   // Ohne Beiträge (eigenes Profil) steht alles untereinander
   const show = (t: ProfileTab) => !posts || tab === t
@@ -74,7 +76,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
   return (
     <div>
-      <PlayerCard user={user} records={records} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} />
+      <PlayerCard user={user} records={records} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} />
 
       {after}
 

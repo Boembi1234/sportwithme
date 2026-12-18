@@ -11,7 +11,7 @@ import { PlayerProfile } from '../ui/PlayerProfile'
 /** Mein Profil: Spielerkarte zuerst, Einstellungen über das Zahnrad */
 export function ProfileScreen() {
   const { world, reset } = useAppData()
-  const { openAccount, openTeamFlow, openMatch, openTeam, openFriends, openRecap } = useUi()
+  const { openAccount, openTeamFlow, openMatch, openTeam, openFriends, openRecap, openPost } = useUi()
   const requests = world.friendRequests.incoming.length
   const [feedback, setFeedback] = useState(false)
 
@@ -50,7 +50,7 @@ export function ProfileScreen() {
       {account && <FeedbackSheet open={feedback} onClose={() => setFeedback(false)} />}
 
       <div className="pt-2">
-        <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} />
+        <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} onPost={() => openPost(undefined, 'played')} />
       </div>
 
       <div className="mt-8 px-4">

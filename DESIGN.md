@@ -453,3 +453,17 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
 - **Wer ihn sieht:** neue Konten ohne Resultat und ohne Check-in, einmal pro
   Gerät. Danach folgt die Frage nach dem Profilfoto. Zum Anschauen in der
   Demo: `?einstieg` an die Adresse hängen.
+
+## Änderungen: Nutzen zeigen
+
+- **Beispiel auf der leeren Spielerkarte:** Solange ich kein Spiel gepostet
+  habe, zeigt meine Karte ein gestrichelt umrandetes Beispiel «deine Karte
+  nach acht Spielen» (Spiele, Siege, Hauptwert, Serie) und darunter, was
+  sonst noch entsteht. Im Profil folgt der Knopf «Erstes Spiel posten», im
+  Einstieg nicht. Bei Freunden erscheint das Beispiel nie.
+- **Was ein Post bewirkt:** Die Feier endet mit zwei Zeilen unter einer
+  feinen Linie: der Platz in der Crew-Rangliste («Neu auf Platz 2 von 6 in
+  deiner Crew, nach Toren», ein Aufstieg in `body-strong`) und wer es sieht
+  («Lena, Jonas und 4 weitere sehen es im Feed»). Ohne Crew steht dort die
+  Einladung, sie zu holen. Spiele ausserhalb der Hauptsportart zählen in der
+  Rangliste nach Spielen.

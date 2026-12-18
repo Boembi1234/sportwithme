@@ -1,7 +1,8 @@
 import { CaretRight, Fire } from '@phosphor-icons/react'
 import { now } from '../domain/clock'
 import { mainStat, plural, statLine, type TeamRecord } from '../domain/player'
-import { SPORT_LABEL, type User } from '../domain/types'
+import { Button } from './Button'
+import { SPORT_LABEL, type Sport, type User } from '../domain/types'
 import { Avatar } from './Avatar'
 import { SportIcon } from './SportIcon'
 import { TeamBadge } from './TeamBadge'
@@ -19,14 +20,19 @@ export function PlayerCard({
   streak,
   isMe,
   onOpenTeam,
+  onPost,
 }: {
   user: User
   records: TeamRecord[]
   streak: number
   isMe: boolean
   onOpenTeam?(teamId: string): void
+  /** Ohne eigenes Spiel: Knopf «Erstes Spiel posten» unter dem Beispiel */
+  onPost?(): void
 }) {
   const first = user.name.split(' ')[0]
+  // Noch kein Spiel gepostet: zeigen, was hier entsteht
+  const preview = isMe && !records.some((r) => r.games > 0)
   return (
     <section aria-label="Spielerkarte" className="mx-4 rounded-lg bg-ink p-4 text-paper">
       <div className="flex items-center gap-4">
@@ -43,7 +49,7 @@ export function PlayerCard({
         </div>
       </div>
       {records.length === 0 ? (
-        <p className="t-meta mt-4 text-paper/70">{isMe ? 'Noch keine Bilanz. Poste dein erstes Spiel, dann beginnt hier deine Saison.' : `${first} spielt in keinem Team.`}</p>
+        !isMe && <p className="t-meta mt-4 text-paper/70">{first} spielt in keinem Team.</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {records.map((r) => (
@@ -73,6 +79,42 @@ export function PlayerCard({
           ))}
         </ul>
       )}
+      {preview && <Example sport={records[0]?.sport ?? 'unihockey'} onPost={onPost} />}
     </section>
+  )
+}
+
+/**
+ * Beispiel auf der leeren Karte: so sieht die Saison nach ein paar Spielen
+ * aus. Gestrichelt umrandet und beschriftet, damit es niemand für echt hält.
+ */
+function Example({ sport, onPost }: { sport: Sport; onPost?(): void }) {
+  const main = mainStat(sport)
+  const values: [number, string][] = [
+    [8, 'Spiele'],
+    [5, 'Siege'],
+    [11, main.label],
+    [4, 'am Stück'],
+  ]
+  return (
+    <div className="mt-4">
+      <div className="rounded-md border border-dashed border-paper/40 p-3">
+        <p className="t-meta text-paper/70">Beispiel: deine Karte nach acht Spielen</p>
+        <dl className="mt-2 grid grid-cols-4 gap-2">
+          {values.map(([value, label]) => (
+            <div key={label} className="flex min-w-0 flex-col-reverse">
+              <dt className="t-meta truncate text-paper/70">{label}</dt>
+              <dd className="t-title tabular">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="t-meta mt-3 border-t border-paper/20 pt-3 text-paper/70">Dazu dein Platz in der Crew-Rangliste, Abzeichen und am Saisonende dein Rückblick als Bild.</p>
+      </div>
+      {onPost && (
+        <Button variant="primary" className="mt-4" onClick={onPost}>
+          Erstes Spiel posten
+        </Button>
+      )}
+    </div>
   )
 }

@@ -1,5 +1,6 @@
-import { Medal, ShareNetwork } from '@phosphor-icons/react'
+import { Medal, Ranking, ShareNetwork, UsersThree } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
+import { audienceText, rankMove, rankText } from '../domain/benefit'
 import { now } from '../domain/clock'
 import { formatDateShort, formatTime } from '../domain/dates'
 import { mainStat, playedGames, playerStreak, plural, seasonOf } from '../domain/player'
@@ -116,6 +117,8 @@ export function Celebration({
   const shownStats = REPORT_STATS[fresh.sport].filter((d) => (stats[d.key] ?? 0) !== 0 && d.key !== 'penalty' && d.key !== 'cards')
   const next = world.matches.filter((i) => i.ownMatch && i.start > now()).sort((a, b) => a.start.getTime() - b.start.getTime())[0]
   const run = !loss
+  const move = rankMove(world, fresh, stats, now())
+  const audience = audienceText(world.friends.map((u) => u.name.split(' ')[0]))
   const streakAt = 300 + (shownStats.length + 1) * STEP_MS
 
   useEffect(() => {
@@ -132,7 +135,15 @@ export function Celebration({
       : ended === 'draw'
         ? 'Punkt geteilt.'
         : 'Gepostet.'
-  const spoken = [headline, score, ...shownStats.map((d) => plural(stats[d.key], d.one, d.label)), streak >= 2 ? `${streak} Spiele am Stück gepostet` : '', ...items.map((i) => i.title)]
+  const spoken = [
+    headline,
+    score,
+    ...shownStats.map((d) => plural(stats[d.key], d.one, d.label)),
+    streak >= 2 ? `${streak} Spiele am Stück gepostet` : '',
+    ...items.map((i) => i.title),
+    move ? rankText(move) : '',
+    audience,
+  ]
     .filter(Boolean)
     .join('. ')
 
@@ -190,6 +201,20 @@ export function Celebration({
               </div>
             </div>
           )}
+
+          {/* Was das Resultat bewirkt: Platz in der Crew und wer es sieht */}
+          <ul className="mt-8 flex flex-col gap-4 border-t pt-6" style={{ borderColor: `${fg}33` }}>
+            {move && (
+              <li className="flex items-start gap-3">
+                <Ranking size={24} aria-hidden className="shrink-0" />
+                <span className={move.place < move.before ? 't-body-strong' : 't-body'}>{rankText(move)}</span>
+              </li>
+            )}
+            <li className="flex items-start gap-3">
+              <UsersThree size={24} aria-hidden className="shrink-0" />
+              <span className="t-body">{audience}</span>
+            </li>
+          </ul>
         </div>
       </div>
       <div className="flex shrink-0 gap-2 border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
