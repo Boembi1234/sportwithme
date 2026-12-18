@@ -47,6 +47,8 @@ interface StoredState {
   /** Einladungen, die ich verschickt habe */
   invites?: { matchId: string; toUserId: string; status: InvitationStatus }[]
   /** Meine Antworten auf Einladungen, Schlüssel "von:spiel" */
+  /** In der Demo entfernte Freunde */
+  removedFriends?: string[]
   answers?: Record<string, InvitationStatus>
   /** Treffpunkte meiner Abmachungen je Spiel */
   meetupNotes?: Record<string, string>
@@ -227,7 +229,7 @@ export class LocalDataSource implements DataSource {
   async getUsers() {
     const state = this.load()
     const joined = (state.teamInvites ?? []).filter((i) => i.status === 'joined')
-    const blocked = new Set(state.blocks ?? [])
+    const blocked = new Set([...(state.blocks ?? []), ...(state.removedFriends ?? [])])
     return [...(usersJson as User[]), ...(state.newFriends ?? [])].filter((u) => !blocked.has(u.id)).map((user) => {
       if (user.isMe) {
         const name = state.profile?.name ?? user.name
@@ -734,6 +736,11 @@ export class LocalDataSource implements DataSource {
     }
     this.save({ ...state, requested: [...new Set([...(state.requested ?? []), userId])] })
     return 'pending' as const
+  }
+
+  async removeFriend(userId: string) {
+    const state = this.load()
+    this.save({ ...state, removedFriends: [...new Set([...(state.removedFriends ?? []), userId])] })
   }
 
   async answerFriend(userId: string, accept: boolean) {

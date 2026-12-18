@@ -200,6 +200,8 @@ export interface DataSource {
   /** Freundschaft anfragen; gibt zurück, ob sie schon gilt */
   requestFriend(userId: string): Promise<'pending' | 'accepted'>
   answerFriend(userId: string, accept: boolean): Promise<void>
+  /** Freundschaft beenden, in beide Richtungen */
+  removeFriend(userId: string): Promise<void>
   /** Personen, Teams und Vereine suchen */
   search(query: string): Promise<SearchHit[]>
   /** Ein Spiel ausserhalb des Spielplans erfassen; gibt die Spiel-ID zurück */

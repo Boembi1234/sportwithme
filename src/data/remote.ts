@@ -99,7 +99,8 @@ export class RemoteDataSource implements DataSource {
     const mates = teamIdsOfMine.length
       ? rows(await this.db.from('team_members').select('user_id').in('team_id', teamIdsOfMine).not('user_id', 'is', null)).map((m) => m.user_id as string)
       : []
-    const ids = [...new Set([this.me, ...rows(friendRows).map((f) => f.friend_id as string), ...mates])].filter((id) => !blocked.includes(id))
+    const friendIds = new Set(rows(friendRows).map((f) => f.friend_id as string))
+    const ids = [...new Set([this.me, ...friendIds, ...mates])].filter((id) => !blocked.includes(id))
     const [profiles, members] = await Promise.all([
       this.db.from('profiles').select('id, name, initials, avatar_url, lang').in('id', ids),
       this.db.from('team_members').select('team_id, user_id').in('user_id', ids),
@@ -116,6 +117,7 @@ export class RemoteDataSource implements DataSource {
         teamIds: teamIds.get(p.id) ?? [],
         isMe: p.id === this.me || undefined,
         avatarUrl: p.avatar_url ?? undefined,
+        viaTeam: (p.id !== this.me && !friendIds.has(p.id)) || undefined,
       }),
     )
   }
@@ -637,6 +639,15 @@ export class RemoteDataSource implements DataSource {
 
   async answerFriend(userId: string, accept: boolean) {
     rows(await this.db.rpc('answer_friend', { other: userId, accept }))
+  }
+
+  async removeFriend(userId: string) {
+    rows(
+      await this.db
+        .from('friendships')
+        .delete()
+        .or(`and(user_id.eq.${this.me},friend_id.eq.${userId}),and(user_id.eq.${userId},friend_id.eq.${this.me})`),
+    )
   }
 
   async search(query: string) {

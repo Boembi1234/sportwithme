@@ -41,15 +41,15 @@ export function rankMove(world: World, info: MatchInfo, stats: Record<string, nu
   }
 }
 
-/** Satz für die Feier: «Neu auf Platz 2 von 6 in deiner Crew, nach Toren» */
+/** Satz für die Feier: «Neu auf Platz 2 von 6 unter deinen Freunden, nach Toren» */
 export function rankText(move: RankMove): string {
-  const where = `Platz ${move.place} von ${move.of} in deiner Crew, nach ${move.by}`
+  const where = `Platz ${move.place} von ${move.of} unter deinen Freunden, nach ${move.by}`
   return move.place < move.before ? `Neu auf ${where}` : where
 }
 
 /** Wer das Resultat im Feed sieht: «Lena, Jonas und 4 weitere sehen es im Feed» */
 export function audienceText(names: string[]): string {
-  if (names.length === 0) return 'Noch sieht es niemand. Lade deine Crew ein, dann seht ihr eure Spiele gegenseitig.'
+  if (names.length === 0) return 'Noch sieht es niemand. Lade Freunde ein, dann seht ihr eure Spiele gegenseitig.'
   if (names.length === 1) return `${names[0]} sieht es im Feed.`
   if (names.length === 2) return `${names[0]} und ${names[1]} sehen es im Feed.`
   return `${names[0]}, ${names[1]} und ${names.length - 2} ${names.length === 3 ? 'weitere Person' : 'weitere'} sehen es im Feed.`

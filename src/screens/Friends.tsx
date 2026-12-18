@@ -1,7 +1,7 @@
 import { FeedPosts } from "./CrewScreen";
-import { confirmAction } from "../ui/Feedback";
+import { confirmAction, showToast } from "../ui/Feedback";
 import { t } from "../i18n";
-import { DotsThree, Flag, Prohibit, UserPlus } from "@phosphor-icons/react";
+import { DotsThree, Flag, Prohibit, UserMinus, UserPlus } from "@phosphor-icons/react";
 import { useState } from "react";
 import { account, dataSource } from "../data";
 import { now } from "../domain/clock";
@@ -126,7 +126,7 @@ const POSTS = 5;
 
 /** Profil eines Freundes: gleich aufgebaut wie das eigene, dazu «Gemeinsam» */
 export function FriendSheet() {
-  const { world, block, reportContent } = useAppData();
+  const { world, block, reportContent, removeFriend } = useAppData();
   const { friendId, closeFriend, openMatch } = useUi();
   const current = friendId
     ? (world.friends.find((u) => u.id === friendId) ?? null)
@@ -212,6 +212,21 @@ export function FriendSheet() {
             >
               <Prohibit size={20} aria-hidden /> Blockieren
             </button>
+            {!user.viaTeam && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!(await confirmAction({ title: `${first} als Freund entfernen?`, text: "Ihr seht danach nicht mehr, wann der andere spielt. Du kannst jederzeit wieder eine Anfrage schicken.", action: "Entfernen" }))) return;
+                  await removeFriend(user.id);
+                  setMenu(false);
+                  closeFriend();
+                  showToast(`${first} entfernt.`);
+                }}
+                className="t-body flex h-11 w-full items-center gap-3 rounded-sm px-2 text-left active:bg-line"
+              >
+                <UserMinus size={20} aria-hidden /> Als Freund entfernen
+              </button>
+            )}
           </div>
         )}
         {notice && (
@@ -271,32 +286,64 @@ export function FriendSheet() {
   );
 }
 
-/** Alle Freunde und der Link, über den weitere dazukommen */
+/** Freunde: wer befreundet ist, mit «Entfernen»; dazu Anfragen und Rangliste */
 export function FriendsSheet() {
-  const { world } = useAppData();
+  const { world, removeFriend } = useAppData();
   const { friendsOpen, closeFriends, openFriend, openAccount } = useUi();
   const [note, setNote] = useState("");
+  const [tab, setTab] = useState<"freunde" | "rangliste">("freunde");
+  const [busy, setBusy] = useState<string | null>(null);
   const friends = [...world.friends].sort((a, b) =>
     a.name.localeCompare(b.name, "de"),
   );
+  const requests = world.friendRequests.incoming.length;
 
   async function share() {
     const code = await dataSource.getInviteCode?.().catch(() => null);
     const url = code ? inviteUrl(code) : friendUrl(account!.id);
     const text =
-      "Komm in meine Crew auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:";
+      "Komm zu mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:";
     setNote(await shareLink(text, url));
   }
 
+  async function remove(user: User) {
+    const first = user.name.split(" ")[0];
+    if (!(await confirmAction({ title: `${first} als Freund entfernen?`, text: "Ihr seht danach nicht mehr, wann der andere spielt. Du kannst jederzeit wieder eine Anfrage schicken.", action: "Entfernen" }))) return;
+    setBusy(user.id);
+    try {
+      await removeFriend(user.id);
+      showToast(`${first} entfernt.`);
+    } catch {
+      showToast("Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.");
+    }
+    setBusy(null);
+  }
+
+  const open = (user: User) => {
+    closeFriends();
+    openFriend(user.id);
+  };
+
+  const tabButton = (id: "freunde" | "rangliste", label: string, count?: number) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={tab === id}
+      onClick={() => setTab(id)}
+      className={[
+        "t-body-strong flex h-12 flex-1 items-center justify-center gap-2 border-b-2",
+        tab === id ? "border-ink text-ink" : "border-line text-ink-2",
+      ].join(" ")}
+    >
+      {label}
+      {count !== undefined && <span className="t-meta tabular">{count}</span>}
+    </button>
+  );
+
   return (
-    <Sheet open={friendsOpen} onClose={closeFriends} label="Deine Crew">
+    <Sheet open={friendsOpen} onClose={closeFriends} label="Freunde">
       <div className="px-4 pb-8">
-        <h2 className="t-display">Deine Crew</h2>
-        <p className="t-meta mt-1 text-ink-2">
-          {account
-            ? "Schick deinen Link. Wer ihn öffnet, kann dich hinzufügen, und ihr seht gegenseitig, wo ihr spielt und zuschaut."
-            : "Das sind Beispielfreunde der Demo. Mit einem Konto lädst du deine eigenen Freunde ein."}
-        </p>
+        <h2 className="t-display">Freunde</h2>
         {account ? (
           <Button
             variant="primary"
@@ -307,16 +354,21 @@ export function FriendsSheet() {
             Freunde einladen
           </Button>
         ) : (
-          <Button
-            variant="primary"
-            className="mt-4"
-            onClick={() => {
-              closeFriends();
-              openAccount();
-            }}
-          >
-            Anmelden oder Konto erstellen
-          </Button>
+          <>
+            <p className="t-meta mt-1 text-ink-2">
+              Das sind Beispielfreunde der Demo. Mit einem Konto lädst du deine eigenen Freunde ein.
+            </p>
+            <Button
+              variant="primary"
+              className="mt-4"
+              onClick={() => {
+                closeFriends();
+                openAccount();
+              }}
+            >
+              Anmelden oder Konto erstellen
+            </Button>
+          </>
         )}
         {note && (
           <p role="status" className="t-meta mt-2 break-all text-ink-2">
@@ -324,41 +376,51 @@ export function FriendsSheet() {
           </p>
         )}
         <Requests />
-        {friends.length > 0 && (
-          <Boards
-            onOpen={(user) => {
-              closeFriends();
-              openFriend(user.id);
-            }}
-          />
-        )}
-        {friends.length > 0 && (
-          <h3 className="t-title mt-8">Alle ({friends.length})</h3>
-        )}
-        <ul className="mt-2">
-          {friends.map((user) => (
-            <li key={user.id}>
-              <button
-                type="button"
-                className="flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left active:bg-surface"
-                onClick={() => {
-                  closeFriends();
-                  openFriend(user.id);
-                }}
-              >
-                <Avatar user={user} />
-                <span className="t-body-strong min-w-0 flex-1 truncate">
-                  {user.name}
-                </span>
-                <span className="t-meta tabular text-ink-2">
-                  {world.standings.get(user.id)?.points ?? 0} Punkte
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {friends.length === 0 && (
-          <p className="t-meta mt-4 text-ink-2">Noch niemand in deiner Crew.</p>
+        <div role="tablist" className="mt-6 flex">
+          {tabButton("freunde", "Deine Freunde", friends.length)}
+          {tabButton("rangliste", "Rangliste")}
+        </div>
+        {tab === "rangliste" ? (
+          friends.length > 0 ? (
+            <Boards onOpen={open} />
+          ) : (
+            <p className="t-meta mt-4 text-ink-2">Die Rangliste startet, sobald du Freunde hast.</p>
+          )
+        ) : friends.length === 0 ? (
+          <p className="t-meta mt-4 text-ink-2">
+            Noch keine Freunde. Schick deinen Link{requests ? " oder nimm eine Anfrage an" : ""}.
+          </p>
+        ) : (
+          <ul className="mt-1">
+            {friends.map((user) => (
+              <li key={user.id} className="flex min-h-16 items-center gap-3 border-b border-line py-2">
+                <button
+                  type="button"
+                  onClick={() => open(user)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-70"
+                >
+                  <Avatar user={user} link={false} />
+                  <span className="min-w-0">
+                    <span className="t-body-strong block truncate">{user.name}</span>
+                    <span className="t-meta block truncate text-ink-2">
+                      {user.viaTeam ? "Aus deinem Team" : `${world.standings.get(user.id)?.points ?? 0} Punkte`}
+                    </span>
+                  </span>
+                </button>
+                {!user.viaTeam && (
+                  <button
+                    type="button"
+                    disabled={busy === user.id}
+                    onClick={() => remove(user)}
+                    aria-label={`${user.name} als Freund entfernen`}
+                    className="t-meta-strong min-h-11 shrink-0 rounded-full bg-surface px-4 text-ink active:bg-line"
+                  >
+                    {busy === user.id ? "…" : "Entfernen"}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </Sheet>

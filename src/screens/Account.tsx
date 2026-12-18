@@ -137,7 +137,7 @@ function Settings() {
       <div className="mt-6 flex items-center gap-3 border-y border-line py-3">
         <div className="min-w-0 flex-1">
           <p className="t-body-strong">Profil öffentlich</p>
-          <p className="t-meta text-ink-2">{isPublic ? 'Alle mit Link sehen dein Profil.' : 'Nur deine Crew sieht dein Profil.'}</p>
+          <p className="t-meta text-ink-2">{isPublic ? 'Alle mit Link sehen dein Profil.' : 'Nur deine Freunde sehen dein Profil.'}</p>
         </div>
         <Switch
           label="Profil öffentlich"
@@ -147,7 +147,7 @@ function Settings() {
               const { error } = await supabase.from('profiles').update({ visibility: on ? 'public' : 'crew' }).eq('id', account!.id)
               if (error) throw error
               setPublic(on)
-            }, on ? 'Dein Profil ist öffentlich.' : 'Nur deine Crew sieht dein Profil.')
+            }, on ? 'Dein Profil ist öffentlich.' : 'Nur deine Freunde sehen dein Profil.')
           }
         />
       </div>

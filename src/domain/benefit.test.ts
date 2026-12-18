@@ -11,11 +11,11 @@ describe('placeAmong', () => {
 
 describe('rankText', () => {
   it('meldet einen Aufstieg', () => {
-    expect(rankText({ place: 2, before: 4, of: 6, by: 'Toren' })).toBe('Neu auf Platz 2 von 6 in deiner Crew, nach Toren')
+    expect(rankText({ place: 2, before: 4, of: 6, by: 'Toren' })).toBe('Neu auf Platz 2 von 6 unter deinen Freunden, nach Toren')
   })
 
   it('nennt sonst nur den Platz', () => {
-    expect(rankText({ place: 3, before: 3, of: 5, by: 'Spielen' })).toBe('Platz 3 von 5 in deiner Crew, nach Spielen')
+    expect(rankText({ place: 3, before: 3, of: 5, by: 'Spielen' })).toBe('Platz 3 von 5 unter deinen Freunden, nach Spielen')
   })
 })
 

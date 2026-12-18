@@ -209,7 +209,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
 
   if (step === 'game') {
     title = 'Dein letztes Spiel?'
-    lead = 'Gegner, Resultat, deine Tore. Damit beginnt deine Saison: Bilanz, Serie und Rangliste in der Crew.'
+    lead = 'Gegner, Resultat, deine Tore. Damit beginnt deine Saison: Bilanz, Serie und Rangliste unter Freunden.'
     body =
       open.length > 0 && !other ? (
         <>
@@ -255,9 +255,9 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
 
   if (step === 'crew') {
     const records = teamRecords(world, world.me.id)
-    title = hasReport ? 'Deine Saison läuft' : 'Hol deine Crew'
+    title = hasReport ? 'Deine Saison läuft' : 'Hol deine Freunde'
     lead = hasReport
-      ? 'Das ist deine Spielerkarte. Mit jedem Spiel wächst sie: Bilanz, Serie und Rangliste in der Crew.'
+      ? 'Das ist deine Spielerkarte. Mit jedem Spiel wächst sie: Bilanz, Serie und Rangliste unter Freunden.'
       : 'Sportwithme lebt von den Leuten, mit denen du spielst und zuschaust.'
     body = (
       <>

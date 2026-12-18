@@ -653,7 +653,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
         <Button
           variant={joined === team.id ? 'primary' : 'secondary'}
           onClick={async () => {
-            const note = await shareLink(`Wir sind auf Sportwithme: ${team.name}. Komm ins Team, dann sieht deine Crew, wann wir spielen.`, teamLink(team))
+            const note = await shareLink(`Wir sind auf Sportwithme: ${team.name}. Komm ins Team, dann sehen deine Freunde, wann wir spielen.`, teamLink(team))
             if (note) setNotice(note)
           }}
         >

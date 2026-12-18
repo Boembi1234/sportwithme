@@ -108,7 +108,7 @@ function Example({ sport, onPost }: { sport: Sport; onPost?(): void }) {
             </div>
           ))}
         </dl>
-        <p className="t-meta mt-3 border-t border-paper/20 pt-3 text-paper/70">Dazu dein Platz in der Crew-Rangliste, Abzeichen und am Saisonende dein Rückblick als Bild.</p>
+        <p className="t-meta mt-3 border-t border-paper/20 pt-3 text-paper/70">Dazu dein Platz in der Rangliste unter Freunden, Abzeichen und am Saisonende dein Rückblick als Bild.</p>
       </div>
       {onPost && (
         <Button variant="primary" className="mt-4" onClick={onPost}>

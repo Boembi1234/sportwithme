@@ -45,6 +45,7 @@ interface AppData {
   votePotm(matchId: string, nomineeId: string | null): Promise<void>
   requestFriend(userId: string): Promise<'pending' | 'accepted'>
   answerFriend(userId: string, accept: boolean): Promise<void>
+  removeFriend(userId: string): Promise<void>
   /** «Anderes Spiel» erfassen; gibt die Spiel-ID zurück */
   createMatch(input: OtherMatchInput): Promise<string>
   /** Zusagen und Check-ins auf den Ausgangsstand setzen */
@@ -395,6 +396,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     await dataSource.answerFriend(userId, accept)
     setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
+  const removeFriend = useCallback(async (userId: string) => {
+    await dataSource.removeFriend(userId)
+    setRaw((await loadAll(readCache()?.raw)).raw)
+  }, [])
   const createMatch = useCallback(async (input: OtherMatchInput) => {
     const id = await dataSource.createMatch(input)
     setRaw((await loadAll(readCache()?.raw)).raw)
@@ -414,10 +419,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures,
             setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
-            requestFriend, answerFriend, createMatch, reset,
+            requestFriend, answerFriend, removeFriend, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, answerFriend, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, answerFriend, removeFriend, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(

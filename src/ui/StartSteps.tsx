@@ -15,7 +15,7 @@ export async function shareCrewLink() {
   const code = await dataSource.getInviteCode?.().catch(() => null)
   // Ohne Konto (Demo) führt der Link auf die Startseite
   const url = code ? inviteUrl(code) : account ? friendUrl(account.id) : window.location.origin
-  await shareLink('Komm in meine Crew auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:', url)
+  await shareLink('Komm zu mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:', url)
   localStorage.setItem(INVITED, '1')
 }
 
@@ -39,7 +39,7 @@ export function useStartSteps(world: World): Step[] | null {
   const steps: Step[] = [
     {
       title: 'Erstes Spiel posten',
-      hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste in der Crew.',
+      hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste unter Freunden.',
       action: 'Spiel posten',
       done: world.matches.some((i) => i.myReport),
       go: () => openPost(undefined, 'played'),
@@ -47,7 +47,7 @@ export function useStartSteps(world: World): Step[] | null {
     team
       ? {
           title: 'Spielplan holen',
-          hint: 'Mit dem Kalender deines Verbands stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Crew sieht, wann du spielst.',
+          hint: 'Mit dem Kalender deines Verbands stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Freunde sehen, wann du spielst.',
           action: 'Spielplan holen',
           done: hasSchedule,
           go: () => openTeamFlow({ teamId: team.id }),
@@ -60,7 +60,7 @@ export function useStartSteps(world: World): Step[] | null {
           go: () => openTeamFlow({ teamId: null }),
         },
     {
-      title: 'Crew einladen',
+      title: 'Freunde einladen',
       hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.',
       action: 'Link teilen',
       done: invited || world.friends.length > 0,

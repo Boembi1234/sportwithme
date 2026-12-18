@@ -187,7 +187,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     // Immer dieselben drei Wege, mit oder ohne Team
     const ways: { icon: Icon; title: string; meta: string; to: Step }[] = [
       { icon: Trophy, title: 'Spiel posten', meta: 'Gespielt? Resultat, deine Tore, ein Foto', to: { k: 'played' } },
-      { icon: Megaphone, title: 'Spiel ankündigen', meta: 'Deine Crew sieht, wann du spielst, und kann vorbeikommen', to: { k: 'announce' } },
+      { icon: Megaphone, title: 'Spiel ankündigen', meta: 'Deine Freunde sehen, wann du spielst, und können vorbeikommen', to: { k: 'announce' } },
       { icon: Binoculars, title: 'Ich schaue zu', meta: 'Einchecken, Foto vom Spiel, ein Satz dazu', to: { k: 'fan' } },
     ]
     body = (
@@ -240,7 +240,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     title = 'Spiel ankündigen'
     body = (
       <>
-        <p className="t-meta mt-1 text-ink-2">Deine Crew sieht, wann du spielst, und kann vorbeikommen.</p>
+        <p className="t-meta mt-1 text-ink-2">Deine Freunde sehen, wann du spielst, und können vorbeikommen.</p>
         <div className="mt-2">
           {upcomingOwn.slice(0, 5).map((m) => (
             <button
@@ -277,7 +277,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         onFindTeam={findTeam}
         onAnnounced={(matchId) => {
           onClose()
-          showToast('Angekündigt. Lade deine Crew ein, zuzuschauen.')
+          showToast('Angekündigt. Lade Freunde ein, zuzuschauen.')
           openMatch(matchId)
         }}
       />

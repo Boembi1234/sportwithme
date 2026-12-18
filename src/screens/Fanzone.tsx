@@ -357,7 +357,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
           )}
           {friendGroups.length === 0 && !hero ? (
             <p className="t-meta mt-6 px-4 text-ink-2">
-              {`In den nächsten 14 Tagen spielt niemand aus deiner Crew${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
+              {`In den nächsten 14 Tagen spielt keiner deiner Freunde${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
             </p>
           ) : (
             friendGroups.map((list) => (

@@ -128,7 +128,7 @@ function Steps() {
   const steps = [
     ['Team wählen', 'Dann kennt die App deine Spiele.'],
     ['Nach dem Spiel posten', 'Ein Tipp aufs Plus: Resultat, Tore, Foto.'],
-    ['Crew einladen', 'Link schicken. Ab dann seht ihr euch gegenseitig.'],
+    ['Freunde einladen', 'Link schicken. Ab dann seht ihr euch gegenseitig.'],
   ]
   return (
     <ol aria-hidden className="flex flex-col gap-5 rounded-lg border border-line p-5">
@@ -155,7 +155,7 @@ const PAGES: { title: string; lead: string; body: ReactNode }[] = [
   },
   {
     title: 'Spielen und posten',
-    lead: 'Nach dem Spiel postest du dein Resultat. Deine Crew sieht es sofort, applaudiert und kommentiert.',
+    lead: 'Nach dem Spiel postest du dein Resultat. Deine Freunde sehen es sofort, applaudieren und kommentieren.',
     body: <SampleCard />,
   },
   {
@@ -175,7 +175,7 @@ const PAGES: { title: string; lead: string; body: ReactNode }[] = [
   },
   {
     title: 'In drei Schritten startklar',
-    lead: 'Team wählen, nach dem Spiel posten, Crew einladen. Den Rest zeigt dir die App.',
+    lead: 'Team wählen, nach dem Spiel posten, Freunde einladen. Den Rest zeigt dir die App.',
     body: <Steps />,
   },
 ]

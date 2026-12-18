@@ -139,6 +139,8 @@ export interface User {
   teamIds: string[]
   isMe?: boolean
   avatarUrl?: string
+  /** Nur über ein gemeinsames Team in der Liste, ohne Freundschaft */
+  viaTeam?: boolean
 }
 
 /** Zusage "Ich gehe hin" */

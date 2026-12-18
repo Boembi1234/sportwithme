@@ -585,3 +585,19 @@ Fragezeichen im Kopf von Home (zwischen Crew und Suche).
   Anmelden, Umschauen), die Beispielkarte steht dort nicht nochmals. Gesehen
   oder übersprungen merkt sich `sportwithme:tour`. Links auf Freunde oder
   Spiele (andere Pfade als `/`) zeigen sie nicht.
+
+## Änderungen: Freunde statt Crew
+
+- **Wort:** In der Oberfläche heisst es überall «Freunde» statt «Crew»
+  («Deine Freunde sehen es», «Rangliste unter Freunden», «Freunde
+  einladen»). Im Code heisst der Home-Screen weiter `CrewScreen`.
+- **Übersicht «Freunde»** (Home, Symbol oben, und Profil): oben «Freunde
+  einladen», darunter offene Anfragen mit «Ablehnen» und «Annehmen», dann
+  zwei Tabs «Deine Freunde» mit Zahl und «Rangliste». Jede Zeile: Avatar,
+  Name, Punkte, rechts ein grauer Knopf «Entfernen». Antippen der Zeile
+  öffnet das Profil.
+- **Entfernen** fragt kurz nach («Jonas als Freund entfernen?») und beendet
+  die Freundschaft in beide Richtungen; Meldung «Jonas entfernt.». Dasselbe
+  im Profil über das Menü («Als Freund entfernen»).
+- **Teamkollegen ohne Freundschaft** stehen mit «Aus deinem Team» in der
+  Liste, ohne «Entfernen»: Sie sind über das Team verbunden.

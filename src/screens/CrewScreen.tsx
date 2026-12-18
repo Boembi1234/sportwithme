@@ -640,7 +640,7 @@ function UpcomingLink({
         : `Heute ${plural(today.length, "Spiel", "Spiele")} von Freunden`
       : week.length > 0
         ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
-        : "Diese Woche spielt niemand aus deiner Crew";
+        : "Diese Woche spielt keiner deiner Freunde";
   const meta =
     today.length > 0
       ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
@@ -1083,8 +1083,8 @@ export function CrewScreen() {
             type="button"
             aria-label={
               requests > 0
-                ? `Crew: ${requests} ${requests === 1 ? "Anfrage" : "Anfragen"}`
-                : "Crew verwalten und Freunde einladen"
+                ? `Freunde: ${requests} ${requests === 1 ? "Anfrage" : "Anfragen"}`
+                : "Freunde ansehen und einladen"
             }
             onClick={openFriends}
             className="relative -mr-2 grid size-11 place-items-center rounded-full active:bg-surface"

@@ -155,7 +155,7 @@ function ResultSource({ info }: { info: MatchInfo }) {
   if (!info.result || info.match.result) return null;
   const by = info.resultBy;
   const mine = by?.id === world.me.id;
-  const who = by ? (mine ? "von dir" : `von ${by.name}`) : "aus der Crew";
+  const who = by ? (mine ? "von dir" : `von ${by.name}`) : "von Freunden";
   const field = (label: string, value: string, set: (v: string) => void) => (
     <input
       type="text"

@@ -9,7 +9,7 @@ import { SportIcon } from '../ui/SportIcon'
 import { TeamBadge } from '../ui/TeamBadge'
 
 const STATUS: Record<SearchHit['status'], string> = {
-  friend: 'In deiner Crew',
+  friend: 'Befreundet',
   requested: 'Angefragt',
   incoming: 'Hat dich angefragt',
   member: 'Dein Team',

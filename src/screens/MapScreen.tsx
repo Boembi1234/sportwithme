@@ -108,7 +108,7 @@ export function MapScreen() {
     dayMatches.length === 0
       ? 'An diesem Tag ist nichts angesetzt.'
       : visible.length === 0
-        ? who === 'kalender' ? 'An diesem Tag hast du nichts vor.' : 'An diesem Tag spielt niemand aus deiner Crew.'
+        ? who === 'kalender' ? 'An diesem Tag hast du nichts vor.' : 'An diesem Tag spielt keiner deiner Freunde.'
         : [
             `in ${plural(pins.length, 'Halle', 'Hallen')}`,
             ...(withFriends > 0 ? [`${withFriends} mit Freunden`] : []),

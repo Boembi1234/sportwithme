@@ -267,7 +267,7 @@ export function QuickGame({
     <>
       {!hideIntro && (
         <p className="t-meta mt-1 text-ink-2">
-          {played ? 'Resultat und deine Tore genügen. Deine Crew sieht es im Feed, und es zählt für deine Saison.' : 'Deine Crew sieht, wann du spielst, und kann vorbeikommen.'}
+          {played ? 'Resultat und deine Tore genügen. Deine Freunde sehen es im Feed, und es zählt für deine Saison.' : 'Deine Freunde sehen, wann du spielst, und können vorbeikommen.'}
         </p>
       )}
 
