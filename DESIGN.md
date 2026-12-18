@@ -550,3 +550,11 @@ dazukommt. Das Blatt heisst «Einladen», darin «Wen einladen?», der Knopf unt
 «2 Freunde einladen». «Mit Crew abmachen», «Weitere einladen» und «Neu
 abmachen» gibt es nicht mehr. Wer einlädt, «lädt ein» (statt «macht ab»).
 «Freunde einladen» ohne Spiel bleibt für das Einladen in die App.
+
+## Änderungen: Unihockey-Icon
+
+Unihockey hat ein eigenes Icon statt der gekreuzten Eishockey-Stöcke von
+Phosphor: ein Stock mit gebogener Schaufel (Schaufel als dicker Strich, 30)
+und rechts unten der Ball mit drei Löchern. Gezeichnet im Phosphor-Raster
+(256er Fläche, Strich 16, runde Enden), damit es neben Fussball und
+Volleyball gleich schwer wirkt. Liegt in `src/ui/SportIcon.tsx`.
