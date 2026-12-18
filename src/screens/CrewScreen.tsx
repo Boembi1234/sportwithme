@@ -10,6 +10,7 @@ import {
   Flag,
   HandFist,
   MagnifyingGlass,
+  Question,
   Medal,
   Prohibit,
   TShirt,
@@ -901,7 +902,7 @@ function SinceLine({ news, at }: { news: SinceLast; at: Date }) {
 
 export function CrewScreen() {
   const { world, answerTeamInvite, setPlaying } = useAppData();
-  const { openMatch, openReport, openFriends, openSearch } = useUi();
+  const { openMatch, openReport, openFriends, openSearch, openTour } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -1094,6 +1095,14 @@ export function CrewScreen() {
                 {requests}
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            aria-label="Wie Sportwithme funktioniert"
+            onClick={openTour}
+            className="-mr-2 grid size-11 place-items-center rounded-full active:bg-surface"
+          >
+            <Question size={24} aria-hidden />
           </button>
           <button
             type="button"

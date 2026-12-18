@@ -2,6 +2,7 @@ import { ChatCircle, TShirt } from '@phosphor-icons/react'
 import { useState } from 'react'
 import type { Venue } from '../domain/types'
 import { Button } from '../ui/Button'
+import { avatarArt } from '../ui/avatarArt'
 import { VenueMap } from '../ui/VenueMap'
 import { EmailSignIn } from './SignIn'
 
@@ -15,7 +16,7 @@ export function shouldWelcome() {
 const SAMPLE_VENUE: Venue = { id: 'sample', name: 'Sporthalle Farlifang', city: 'Zumikon', canton: 'ZH', kind: 'halle', lat: 47.331, lng: 8.623 }
 
 /** Beispiel einer Resultat-Karte, wie sie im Feed erscheint */
-function SampleCard() {
+export function SampleCard() {
   return (
     <figure aria-label="Beispiel: Lena hat mit UHC Pfannenstiel Egg 7:3 gewonnen und zwei Tore geschossen" className="overflow-hidden rounded-lg border border-line">
       <VenueMap venue={SAMPLE_VENUE} flush>
@@ -34,7 +35,7 @@ function SampleCard() {
       <figcaption className="px-4 py-3" aria-hidden>
         <p className="flex items-center gap-2">
           <span className="relative">
-            <span className="t-caption grid size-8 place-items-center rounded-full bg-surface font-semibold">LM</span>
+            <img src={avatarArt('lena')} alt="" width={32} height={32} className="size-8 rounded-full bg-surface" />
             <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-win text-paper ring-2 ring-paper">
               <TShirt size={9} weight="fill" />
             </span>
@@ -52,8 +53,9 @@ function SampleCard() {
 }
 
 /**
- * Erster Start ohne Konto: worum es geht, dann Mitmachen per E-Mail-Link,
- * Anmelden mit bestehendem Konto oder erst die Demo anschauen.
+ * Erster Start ohne Konto, nach der Einführung: Mitmachen per E-Mail-Link,
+ * Anmelden mit bestehendem Konto oder erst die Demo anschauen. Die
+ * Beispielkarte steht schon in der Einführung.
  */
 export function Welcome({ onDone }: { onDone(): void }) {
   const [joining, setJoining] = useState<'link' | 'password' | null>(null)
@@ -68,14 +70,11 @@ export function Welcome({ onDone }: { onDone(): void }) {
       <div className="flex flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
         <p className="t-title">Sportwithme</p>
         <h1 id="welcome-title" className="t-display mt-6">
-          Sieh, wann deine Freunde spielen und wie es lief
+          Mach mit
         </h1>
         <p className="t-body mt-2 text-ink-2">
-          Poste dein Resultat nach dem Spiel und kündige an, wann du spielst. Deine Crew schaut zu, feuert an und kommentiert.
+          Mit Konto siehst du deine echten Freunde und ihre Spiele. Ohne Konto schaust du dich zuerst mit Beispielfreunden um.
         </p>
-        <div className="mt-5">
-          <SampleCard />
-        </div>
 
         <div className="mt-auto pt-8">
           {joining ? (

@@ -558,3 +558,24 @@ Phosphor: ein Stock mit gebogener Schaufel (Schaufel als dicker Strich, 30)
 und rechts unten der Ball mit drei Löchern. Gezeichnet im Phosphor-Raster
 (256er Fläche, Strich 16, runde Enden), damit es neben Fussball und
 Volleyball gleich schwer wirkt. Liegt in `src/ui/SportIcon.tsx`.
+
+## Änderungen: Einführung
+
+Drei Seiten zum Wischen, beim ersten Öffnen und jederzeit über das
+Fragezeichen im Kopf von Home (zwischen Crew und Suche).
+
+- **Aufbau jeder Seite:** Bild mittig in der freien Fläche, darunter Titel
+  (`display`) und ein, zwei Sätze, nahe am Daumen. Titel stehen auf allen
+  Seiten auf derselben Höhe. Unten Punkte als Fortschritt (aktiver Punkt
+  lang) und rechts «Weiter», auf der letzten Seite «Los geht’s». Oben rechts
+  «Überspringen».
+- **1, wofür:** «Deine Freunde spielen überall». Drei Freunde in drei
+  Sportarten, beim Resultat nur «? : ?». «Genau dafür gibt es Sportwithme.»
+- **2, was es kann:** «Spielen, posten, hingehen» mit der Beispielkarte
+  (Sieg, Resultat, Kommentar).
+- **3, wie starten:** «In drei Schritten startklar»: Team wählen, nach dem
+  Spiel posten, Crew einladen. Nummeriert, weil es eine Reihenfolge ist.
+- **Ablauf:** Einführung zuerst; ohne Konto folgt «Mach mit» (Mitmachen,
+  Anmelden, Umschauen), die Beispielkarte steht dort nicht nochmals. Gesehen
+  oder übersprungen merkt sich `sportwithme:tour`. Links auf Freunde oder
+  Spiele (andere Pfade als `/`) zeigen sie nicht.

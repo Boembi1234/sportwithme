@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { SEEN_TOUR, shouldTour } from './tour'
 
 interface Ui {
   /** Geöffnetes Spiel-Detail */
@@ -39,6 +40,10 @@ interface Ui {
   openRecap(season: number): void
   closeRecap(): void
   /** Suche nach Personen, Teams und Vereinen */
+  /** Einführung: beim ersten Öffnen und über das Fragezeichen auf Home */
+  tourOpen: boolean
+  openTour(): void
+  closeTour(): void
   searchOpen: boolean
   openSearch(): void
   closeSearch(): void
@@ -168,6 +173,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
     if (RECAP_PATH.test(window.location.pathname)) window.history.replaceState(null, '', matchUrl(null))
     setRecapSeason(null)
   }, [])
+  const [tourOpen, setTourOpen] = useState(shouldTour)
+  const openTour = useCallback(() => setTourOpen(true), [])
+  const closeTour = useCallback(() => {
+    localStorage.setItem(SEEN_TOUR, '1')
+    setTourOpen(false)
+  }, [])
   const [searchOpen, setSearchOpen] = useState(false)
   const openSearch = useCallback(() => setSearchOpen(true), [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])
@@ -238,6 +249,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       recapSeason,
       openRecap,
       closeRecap,
+      tourOpen,
+      openTour,
+      closeTour,
       searchOpen,
       openSearch,
       closeSearch,
@@ -255,7 +269,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, tourOpen, openTour, closeTour, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

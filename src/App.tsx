@@ -15,6 +15,7 @@ import { CollectionScreen } from './screens/CollectionScreen'
 import { SearchSheet } from './screens/Search'
 import { RecapSheet } from './screens/Recap'
 import { FirstSteps } from './screens/Onboarding'
+import { Tour } from './screens/Tour'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { Welcome, shouldWelcome } from './screens/Welcome'
 import { account, dataSource } from './data'
@@ -51,6 +52,13 @@ function PostButtonBar({ tab, onChange }: { tab: TabId; onChange(tab: TabId): vo
   const invites = pendingInvites(world.plans).length
   const badges = { crew: { count: invites, label: invites === 1 ? '1 offene Einladung' : `${invites} offene Einladungen` } }
   return <TabBar active={tab} onChange={onChange} onPost={() => openPost()} badges={badges} />
+}
+
+/** Zuerst die Einführung, danach (ohne Konto) Mitmachen oder Umschauen */
+function FirstOpen({ welcome, onWelcomeDone }: { welcome: boolean; onWelcomeDone(): void }) {
+  const { tourOpen } = useUi()
+  if (tourOpen) return <Tour />
+  return welcome ? <Welcome onDone={onWelcomeDone} /> : null
 }
 
 export default function App() {
@@ -115,7 +123,7 @@ export default function App() {
           <FriendsSheet />
           <FriendLinkSheet />
           <AccountSheet />
-          {welcome && <Welcome onDone={() => setWelcome(false)} />}
+          <FirstOpen welcome={welcome} onWelcomeDone={() => setWelcome(false)} />
         </div>
       </UiProvider>
     </AppDataProvider>
