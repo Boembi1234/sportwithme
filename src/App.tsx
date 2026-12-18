@@ -21,6 +21,8 @@ import { account, dataSource } from './data'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
+import { useAppData } from './state/AppData'
+import { pendingInvites } from './ui/InviteDeck'
 import { DemoBanner } from './ui/DemoBanner'
 import { OfflineBar } from './ui/OfflineBar'
 import { FeedbackHost } from './ui/Feedback'
@@ -44,7 +46,11 @@ function readTab(): TabId {
 /** Tab-Leiste; das Plus braucht den Ui-Zustand und steht deshalb im Provider */
 function PostButtonBar({ tab, onChange }: { tab: TabId; onChange(tab: TabId): void }) {
   const { openPost } = useUi()
-  return <TabBar active={tab} onChange={onChange} onPost={() => openPost()} />
+  const { world } = useAppData()
+  // Offene Einladungen als Zahl an Home, damit man sie auch von anderen Tabs aus sieht
+  const invites = pendingInvites(world.plans).length
+  const badges = { crew: { count: invites, label: invites === 1 ? '1 offene Einladung' : `${invites} offene Einladungen` } }
+  return <TabBar active={tab} onChange={onChange} onPost={() => openPost()} badges={badges} />
 }
 
 export default function App() {

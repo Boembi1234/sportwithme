@@ -19,6 +19,11 @@ const keyOf = (plan: Plan) => `${plan.organizer.id}:${plan.info.match.id}`
 /** In dieser Sitzung mit «Vielleicht» beantwortet: nicht gleich wieder zeigen */
 const deferred = new Set<string>()
 
+/** Einladungen, die jetzt eine Antwort brauchen; dieselben wie im Stapel */
+export function pendingInvites(plans: Plan[]): Plan[] {
+  return dueInvites(plans, now()).filter((p) => !deferred.has(keyOf(p)))
+}
+
 function names(list: string[]): string {
   if (list.length <= 1) return list[0] ?? ''
   if (list.length === 2) return `${list[0]} und ${list[1]}`
@@ -127,7 +132,7 @@ export function InviteDeck({ className = '' }: { className?: string }) {
   const [index, setIndex] = useState(0)
   const strip = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  const items = dueInvites(world.plans, now()).filter((p) => !deferred.has(keyOf(p)))
+  const items = pendingInvites(world.plans)
   if (items.length === 0) return null
   const many = items.length > 1
   const shown = Math.min(index, items.length - 1) + 1

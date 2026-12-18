@@ -12,18 +12,30 @@ const RIGHT: { id: TabId; label: string; icon: Icon }[] = [
   { id: 'profil', label: t('tab.profile'), icon: UserCircle },
 ]
 
-export function TabBar({ active, onChange, onPost }: { active: TabId; onChange(tab: TabId): void; onPost(): void }) {
+/** Zahl am Tab, z. B. offene Einladungen an Home */
+export type TabBadges = Partial<Record<TabId, { count: number; label: string }>>
+
+export function TabBar({ active, onChange, onPost, badges = {} }: { active: TabId; onChange(tab: TabId): void; onPost(): void; badges?: TabBadges }) {
   const tab = ({ id, label, icon: IconComponent }: (typeof LEFT)[number]) => {
     const current = id === active
+    const badge = badges[id]
     return (
       <li key={id} className="flex-1">
         <button
           type="button"
           aria-current={current ? 'page' : undefined}
           onClick={() => onChange(id)}
+          aria-label={badge && badge.count > 0 ? `${label}, ${badge.label}` : undefined}
           className={['t-caption flex h-full w-full flex-col items-center justify-center gap-1', current ? 'text-ink' : 'text-ink-2'].join(' ')}
         >
-          <IconComponent size={24} weight={current ? 'fill' : 'regular'} aria-hidden />
+          <span className="relative">
+            <IconComponent size={24} weight={current ? 'fill' : 'regular'} aria-hidden />
+            {badge && badge.count > 0 && (
+              <span aria-hidden className="t-caption tabular absolute -right-2.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 font-semibold text-paper ring-2 ring-paper">
+                {badge.count}
+              </span>
+            )}
+          </span>
           {label}
         </button>
       </li>

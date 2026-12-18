@@ -512,3 +512,6 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   «vielleicht». In die Datei für den Handy-Kalender kommen nur Zusagen.
 - **Im Spieldetail** stehen dieselben drei Antworten unten, solange eine
   Einladung offen oder auf «Vielleicht» ist.
+- **Zahl am Home-Tab:** offene Einladungen (dieselben wie im Stapel) als
+  roter Kreis oben rechts am Haus, `caption` fett, mit weissem Rand. Der
+  Screenreader hört «Home, 2 offene Einladungen».
