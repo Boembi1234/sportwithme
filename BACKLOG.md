@@ -1,0 +1,35 @@
+# Backlog
+
+Ideen und offene Punkte, die besprochen, aber noch nicht gebaut sind. Neueste
+zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
+
+## Als Nächstes möglich
+
+- **Kalender-Abo für das Handy.** Heute gibt es «Im Handy-Kalender speichern»
+  als .ics-Datei; sie hält nur den Stand beim Speichern fest. Ein Abo
+  (webcal-Link) würde sich selbst nachführen, wenn ein Spiel verschoben wird
+  oder neue Zusagen dazukommen. Braucht eine Netlify-Funktion, die die Termine
+  einer Person aus Supabase liest, und einen persönlichen, geheimen Link pro
+  Person (in den Einstellungen erneuerbar). Sollte im Gratis-Plan liegen.
+- **Spielplan ohne Link (swiss unihockey).** Team suchen, Spielplan direkt
+  übernehmen. Braucht einen API-Schlüssel von swiss unihockey; ohne Schlüssel
+  antwortet api-v2.swissunihockey.ch mit 401.
+- **Saisonziele und Rekorde** auf der Spielerkarte.
+- **Teilen-Bild für Fans** (Check-in, gesammelte Hallen).
+- **Einladungstext für Testpersonen**, zum Verschicken per WhatsApp.
+
+## Kleinigkeiten
+
+- Die Rückgängig-Meldung liegt im Spieldetail kurz über den Knöpfen unten
+  (fünf Sekunden). Meldung über einer Sheet-Fusszeile anheben.
+- Ein im Einstieg angelegtes Team hat «Liga offen». Ein späterer
+  Kalender-Import setzt die Liga nicht nach.
+- Teams, die im schnellen Formular eingetippt werden, bleiben Gast-Teams und
+  stehen nicht unter «Meine Teams».
+
+## Für die finale Phase
+
+- Push-Benachrichtigungen (Einladungen, Resultate der Crew).
+- E-Mails: Bestätigung bei der Anmeldung, deutsche Vorlagen in Supabase,
+  Versand über einen eigenen SMTP-Dienst.
+- Version für App Store und Play Store.
