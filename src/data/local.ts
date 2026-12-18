@@ -386,7 +386,15 @@ export class LocalDataSource implements DataSource {
     const friends = REPORTS
       .filter((r) => r.userId !== ME)
       .map((r) => ({ ...r, at: this.reportTime(r.matchId) }))
-    const mine = this.myReports(this.load()).map((r) => ({ userId: ME, ...r }))
+    // Beispielberichte kennen ihr Team nicht: Es ist das Team, in dem ich in der
+    // Demo starte. So zählen sie richtig, auch wenn ich das Team verlasse.
+    const seedTeams = (usersJson as User[]).find((u) => u.isMe)!.teamIds
+    const matches = new Map((await this.getMatches()).map((m) => [m.id, m]))
+    const mine = this.myReports(this.load()).map((r) => {
+      const match = matches.get(r.matchId)
+      const teamId = r.teamId ?? (match ? [match.awayTeamId, match.homeTeamId].find((id) => seedTeams.includes(id)) : undefined)
+      return { userId: ME, ...r, ...(teamId ? { teamId } : {}) }
+    })
     return [...friends, ...mine]
   }
 
@@ -398,8 +406,14 @@ export class LocalDataSource implements DataSource {
 
   async saveReport(matchId: string, input: ReportInput, at: Date) {
     const state = this.load()
-    const others = this.myReports(state).filter((r) => r.matchId !== matchId)
-    this.save({ ...state, reports: [...others, { matchId, at: at.toISOString(), ...input }] })
+    const mine = this.myReports(state)
+    const others = mine.filter((r) => r.matchId !== matchId)
+    // Das Team zum Bericht merken: die Seite des Spiels, auf der ich Mitglied bin
+    const match = (await this.getMatches()).find((m) => m.id === matchId)
+    const teamIds = (await this.getUsers()).find((u) => u.isMe)?.teamIds ?? []
+    const own = match ? [match.homeTeamId, match.awayTeamId].filter((id) => teamIds.includes(id)) : []
+    const teamId = own.length === 1 ? own[0] : mine.find((r) => r.matchId === matchId)?.teamId
+    this.save({ ...state, reports: [...others, { matchId, at: at.toISOString(), ...input, ...(teamId ? { teamId } : {}) }] })
     return this.getReports()
   }
 

@@ -85,13 +85,14 @@ export function QuickGame({
   const { world, createMatch, createVenue, saveReport, setMyTeam, setPlaying } = useAppData()
   const played = mode === 'played'
   const leagueOf = (team: Team) => world.leagues.find((l) => l.id === team.leagueId)
-  // Meine Teams, die mit Spielplan zuerst, dann die gemerkten Gast-Teams
-  const mine = world.me.teamIds
-    .flatMap((id) => world.teams.find((t) => t.id === id) ?? [])
-    .sort((a, b) => Number(Boolean(a.guest)) - Number(Boolean(b.guest)))
+  // Zur Wahl stehen nur meine festen Teams. Namen früherer Einzelspiele
+  // schlägt das Textfeld vor, sie sind keine Teams.
+  const joined = world.me.teamIds.flatMap((id) => world.teams.find((t) => t.id === id) ?? [])
+  const mine = joined.filter((t) => !t.guest)
+  const earlier = joined.filter((t) => t.guest)
 
   const [teamId, setTeamId] = useState<string>(lockTeamId ?? mine[0]?.id ?? NEW)
-  const team = mine.find((t) => t.id === teamId)
+  const team = (lockTeamId ? joined : mine).find((t) => t.id === teamId)
   const locked = Boolean(lockTeamId && team)
   const other = !team
   const [newSport, setNewSport] = useState<Sport>(() => (localStorage.getItem(LAST_SPORT) as Sport | null) ?? 'fussball')
@@ -294,10 +295,19 @@ export function QuickGame({
                 <input
                   className="t-body block h-13 w-full rounded-md bg-surface px-4 text-ink outline-none placeholder:text-ink-3 focus:inset-ring-2 focus:inset-ring-ink"
                   placeholder="z. B. FC Seen Senioren oder Team Bühler"
+                  list="einzelspiel-namen"
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
                 />
               </label>
+              <datalist id="einzelspiel-namen">
+                {earlier
+                  .filter((t) => leagueOf(t)?.sport === newSport)
+                  .map((t) => (
+                    <option key={t.id} value={t.name} />
+                  ))}
+              </datalist>
+              {mine.length > 0 && <p className="t-meta mt-2 text-ink-2">Zählt als einzelnes Spiel. Deine Teamliste bleibt, wie sie ist.</p>}
               {known.length > 0 && (
                 <ul className="mt-1 border-y border-line">
                   {known.map((t) => (

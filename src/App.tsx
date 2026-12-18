@@ -11,6 +11,7 @@ import { Reward } from './screens/Reward'
 import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
 import { TeamSheet } from './screens/TeamPage'
+import { TeamsSheet } from './screens/Teams'
 import { CollectionScreen } from './screens/CollectionScreen'
 import { SearchSheet } from './screens/Search'
 import { RecapSheet } from './screens/Recap'
@@ -108,8 +109,9 @@ export default function App() {
           {tab === 'sammlung' && <CollectionScreen />}
           {tab === 'profil' && <ProfileScreen />}
           <PostButtonBar tab={tab} onChange={changeTab} />
-          <TeamFlow />
+          <TeamsSheet />
           <TeamSheet />
+          <TeamFlow />
           <SearchSheet />
           <RecapSheet />
           <FirstSteps />

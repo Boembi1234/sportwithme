@@ -54,7 +54,9 @@ function highlights(world: World, info: MatchInfo, teamId: string, stats: Record
     return value > 0 && earlier.length > 0 && def.key !== 'penalty' && def.key !== 'cards' && earlier.every((g) => (g.entry.stats[def.key] ?? 0) < value)
   })
   if (best && !(best.key === 'goals' && (stats.goals ?? 0) >= 3)) list.push({ id: 'best', title: `Saisonbestwert: ${plural(stats[best.key], best.one, best.label)}` })
-  if (MILESTONES.includes(count)) list.push({ id: 'milestone', title: count === 1 ? (elsewhere ? 'Erstes Spiel mit diesem Team' : 'Dein erstes Resultat') : `${count}. Spiel mit diesem Team` })
+  // Ein einzelnes Spiel (Plausch, Firmenliga) ist kein Team mit eigener Zählung
+  const single = Boolean(world.teams.find((t) => t.id === teamId)?.guest)
+  if (MILESTONES.includes(count) && !(single && elsewhere)) list.push({ id: 'milestone', title: count === 1 ? (elsewhere ? 'Erstes Spiel mit diesem Team' : 'Dein erstes Resultat') : `${count}. Spiel mit diesem Team` })
   return list
 }
 

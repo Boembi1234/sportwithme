@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { CaretRight, ChatCircleText, GearSix, UsersThree } from '@phosphor-icons/react'
+import { CaretRight, ChatCircleText, GearSix, ShieldStar, UsersThree } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { FeedbackSheet } from './FeedbackSheet'
 import { account } from '../data'
@@ -11,7 +11,7 @@ import { PlayerProfile } from '../ui/PlayerProfile'
 /** Mein Profil: Spielerkarte zuerst, Einstellungen über das Zahnrad */
 export function ProfileScreen() {
   const { world, reset } = useAppData()
-  const { openAccount, openTeamFlow, openMatch, openTeam, openFriends, openRecap, openPost } = useUi()
+  const { openAccount, openTeams, openMatch, openTeam, openFriends, openRecap, openPost } = useUi()
   const requests = world.friendRequests.incoming.length
   const [feedback, setFeedback] = useState(false)
 
@@ -37,6 +37,17 @@ export function ProfileScreen() {
         <CaretRight size={18} aria-hidden className="text-ink-3" />
       </button>
 
+      <button type="button" onClick={openTeams} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
+        <ShieldStar size={24} aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="t-body-strong block">{t('profile.teams')}</span>
+          <span className="t-meta block truncate text-ink-2">
+            {world.myTeams.length === 0 ? 'Noch kein Team, hier hinzufügen' : world.myTeams.map((team) => [team.name, team.label].filter(Boolean).join(' ')).join(', ')}
+          </span>
+        </span>
+        <CaretRight size={18} aria-hidden className="text-ink-3" />
+      </button>
+
       {account && (
         <button type="button" onClick={() => setFeedback(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
           <ChatCircleText size={24} aria-hidden />
@@ -51,10 +62,6 @@ export function ProfileScreen() {
 
       <div className="pt-2">
         <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} onPost={() => openPost(undefined, 'played')} />
-      </div>
-
-      <div className="mt-8 px-4">
-        <Button onClick={() => openTeamFlow({ teamId: null })}>{t('profile.addTeam')}</Button>
       </div>
 
       {!account && (

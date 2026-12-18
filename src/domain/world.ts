@@ -329,7 +329,8 @@ export function buildWorld(raw: RawData): World {
           const user = users.get(r.userId)!
           return {
             user,
-            team: user.teamIds.includes(away.id) && !user.teamIds.includes(home.id) ? away : home,
+            // Das gemerkte Team gilt; ältere Berichte ohne Angabe richten sich nach der Mitgliedschaft
+            team: r.teamId === away.id ? away : r.teamId === home.id ? home : user.teamIds.includes(away.id) && !user.teamIds.includes(home.id) ? away : home,
             at: new Date(r.at),
             stats: r.stats,
             photo: r.photo,

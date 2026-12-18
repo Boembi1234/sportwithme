@@ -16,13 +16,31 @@ interface SheetProps {
   children: ReactNode
 }
 
+/**
+ * Offene Sheets in der Reihenfolge, in der sie aufgingen. Das zuletzt
+ * geöffnete liegt oben, egal wo es im Baum steht: Ein Sheet, das aus einem
+ * anderen heraus aufgeht, darf nie dahinter verschwinden.
+ */
+const stack: symbol[] = []
+
 /** Volles Sheet über dem ganzen Screen, mit abgedunkeltem Hintergrund. */
 export function Sheet({ open, onClose, label, footer, bare = false, action, lead, children }: SheetProps) {
   // `mounted` hält das Sheet während der Ausblendung im Baum
   const [mounted, setMounted] = useState(open)
   const [shown, setShown] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
-  const dialogRef = useRef<HTMLDivElement>(null)
+  const id = useRef(Symbol('sheet'))
+  const [level, setLevel] = useState(0)
+
+  useEffect(() => {
+    if (!open) return
+    const own = id.current
+    stack.push(own)
+    setLevel(stack.length - 1)
+    return () => {
+      stack.splice(stack.indexOf(own), 1)
+    }
+  }, [open])
 
   useEffect(() => {
     if (open) {
@@ -41,8 +59,7 @@ export function Sheet({ open, onClose, label, footer, bare = false, action, lead
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       // Liegen zwei Sheets übereinander, schliesst Escape nur das obere
-      const dialogs = document.querySelectorAll('[role="dialog"]')
-      if (dialogs[dialogs.length - 1] === dialogRef.current) onClose()
+      if (stack[stack.length - 1] === id.current) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -51,14 +68,14 @@ export function Sheet({ open, onClose, label, footer, bare = false, action, lead
   if (!mounted) return null
 
   return (
-    <div className="absolute inset-0 z-40">
+    // Ebenen 40 bis 44, darüber liegen Einstieg (45) und Feier (50)
+    <div className="absolute inset-0" style={{ zIndex: 40 + Math.min(level, 4) }}>
       <div
         aria-hidden
         onClick={onClose}
         className={['absolute inset-0 bg-scrim transition-opacity duration-[280ms]', shown ? 'opacity-100' : 'opacity-0'].join(' ')}
       />
       <div
-        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}

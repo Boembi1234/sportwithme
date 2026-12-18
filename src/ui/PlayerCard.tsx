@@ -1,6 +1,6 @@
 import { CaretRight, Fire } from '@phosphor-icons/react'
 import { now } from '../domain/clock'
-import { mainStat, plural, statLine, type TeamRecord } from '../domain/player'
+import { mainStat, plural, SINGLE_GAMES, statLine, type TeamRecord } from '../domain/player'
 import { Button } from './Button'
 import { SPORT_LABEL, type Sport, type User } from '../domain/types'
 import { Avatar } from './Avatar'
@@ -17,13 +17,20 @@ function seasonLabel(date: Date) {
 export function PlayerCard({
   user,
   records,
+  single = { games: 0, won: 0 },
+  sport,
   streak,
   isMe,
   onOpenTeam,
   onPost,
 }: {
   user: User
+  /** Feste Teams der Person */
   records: TeamRecord[]
+  /** Spiele ohne festes Team, zusammengezählt */
+  single?: { games: number; won: number }
+  /** Sportart fürs Beispiel auf der leeren Karte */
+  sport?: Sport
   streak: number
   isMe: boolean
   onOpenTeam?(teamId: string): void
@@ -32,7 +39,7 @@ export function PlayerCard({
 }) {
   const first = user.name.split(' ')[0]
   // Noch kein Spiel gepostet: zeigen, was hier entsteht
-  const preview = isMe && !records.some((r) => r.games > 0)
+  const preview = isMe && single.games === 0 && !records.some((r) => r.games > 0)
   return (
     <section aria-label="Spielerkarte" className="mx-4 rounded-lg bg-ink p-4 text-paper">
       <div className="flex items-center gap-4">
@@ -48,7 +55,7 @@ export function PlayerCard({
           )}
         </div>
       </div>
-      {records.length === 0 ? (
+      {records.length === 0 && single.games === 0 ? (
         !isMe && <p className="t-meta mt-4 text-paper/70">{first} spielt in keinem Team.</p>
       ) : (
         <ul className="mt-4 space-y-2">
@@ -77,9 +84,19 @@ export function PlayerCard({
               </button>
             </li>
           ))}
+          {single.games > 0 && (
+            <li className="flex items-center gap-3 rounded-md bg-paper/10 p-2">
+              <span className="min-w-0 flex-1">
+                <span className="t-body-strong block">{SINGLE_GAMES}</span>
+                <span className="t-meta block text-paper/70">
+                  {[plural(single.games, 'Spiel', 'Spiele'), plural(single.won, 'Sieg', 'Siege')].join(', ')}
+                </span>
+              </span>
+            </li>
+          )}
         </ul>
       )}
-      {preview && <Example sport={records[0]?.sport ?? 'unihockey'} onPost={onPost} />}
+      {preview && <Example sport={records[0]?.sport ?? sport ?? 'unihockey'} onPost={onPost} />}
     </section>
   )
 }

@@ -55,6 +55,10 @@ interface Ui {
   friendsOpen: boolean
   openFriends(): void
   closeFriends(): void
+  /** Liste «Meine Teams» */
+  teamsOpen: boolean
+  openTeams(): void
+  closeTeams(): void
   accountOpen: boolean
   openAccount(): void
   closeAccount(): void
@@ -67,7 +71,11 @@ interface Ui {
 }
 
 /** create: direkt «Team anlegen» mit diesem Namen öffnen */
-export type TeamFlow = { teamId: string | null; create?: string }
+/**
+ * Team suchen oder anlegen (ohne `teamId`), oder direkt in den Spielplan
+ * eines Teams: Kalender holen (`import`) oder ein Spiel hinzufügen (`fixture`).
+ */
+export type TeamFlow = { teamId: null; create?: string } | { teamId: string; step: 'import' | 'fixture' }
 
 const Context = createContext<Ui | null>(null)
 const SIMULATE_KEY = 'sportwithme:simulate-location'
@@ -189,6 +197,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [friendsOpen, setFriendsOpen] = useState(false)
   const openFriends = useCallback(() => setFriendsOpen(true), [])
   const closeFriends = useCallback(() => setFriendsOpen(false), [])
+  const [teamsOpen, setTeamsOpen] = useState(false)
+  const openTeams = useCallback(() => setTeamsOpen(true), [])
+  const closeTeams = useCallback(() => setTeamsOpen(false), [])
   const [accountOpen, setAccountOpen] = useState(false)
   const openAccount = useCallback(() => setAccountOpen(true), [])
   const closeAccount = useCallback(() => setAccountOpen(false), [])
@@ -261,6 +272,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       friendsOpen,
       openFriends,
       closeFriends,
+      teamsOpen,
+      openTeams,
+      closeTeams,
       accountOpen,
       openAccount,
       closeAccount,
@@ -269,7 +283,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, tourOpen, openTour, closeTour, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, closePost, reward, showReward, closeReward, planMatchId, openPlan, closePlan, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, tourOpen, openTour, closeTour, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, teamsOpen, openTeams, closeTeams, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

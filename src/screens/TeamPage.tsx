@@ -1,11 +1,11 @@
-import { Camera, Gear } from '@phosphor-icons/react'
+import { Camera, Gear, Plus } from '@phosphor-icons/react'
 import { showToast } from '../ui/Feedback'
 import { useRef, useState } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
 import { outcome } from '../domain/reports'
-import { isTeamAdmin, leagueTable, seasonRecord, teamMatches } from '../domain/team'
+import { isTeamAdmin, leagueTable, seasonRecord, teamLink, teamMatches } from '../domain/team'
 import { leagueName, type Team } from '../domain/types'
 import { leagueText } from '../ui/MatchCard'
 import type { World } from '../domain/world'
@@ -17,7 +17,9 @@ import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { Stat } from '../ui/Stat'
 import { TeamBadge } from '../ui/TeamBadge'
-import { TEAM_COLORS } from '../ui/TeamLook'
+import { shareLink } from '../ui/share'
+import { TEAM_COLORS, TeamLook } from '../ui/TeamLook'
+import { useLeaveTeam } from './Teams'
 
 
 const title = (team: Team) => [team.name, team.label].filter(Boolean).join(' ')
@@ -116,11 +118,14 @@ function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose
 
 export function TeamBody({ team, world }: { team: Team; world: World }) {
   const { setMyTeam } = useAppData()
-  const { openMatch, openTeamFlow } = useUi()
+  const { openMatch, openTeamFlow, closeTeamFlow, closeTeam } = useUi()
+  const leave = useLeaveTeam()
   const [editing, setEditing] = useState(false)
+  const [note, setNote] = useState('')
   const at = now()
   const league = world.leagues.find((l) => l.id === team.leagueId)
-  const member = world.me.teamIds.includes(team.id)
+  // Ein einzelnes Spiel (Plausch, Firmenliga) ist kein Team zum Beitreten oder Verwalten
+  const member = !team.guest && world.me.teamIds.includes(team.id)
   const admin = isTeamAdmin(world, team)
   const record = seasonRecord(world, team.id, at)
   const { upcoming, played } = teamMatches(world, team.id, at)
@@ -147,8 +152,17 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
             </button>
           )}
         </div>
-        {!member && (
-          <Button variant="primary" className="mt-4" onClick={() => setMyTeam(team.id, true)}>
+        {!member && !team.guest && (
+          <Button
+            variant="primary"
+            className="mt-4"
+            onClick={async () => {
+              await setMyTeam(team.id, true)
+              // Die Teamsuche darunter hat ihren Zweck erfüllt
+              closeTeamFlow()
+              showToast(`Du spielst jetzt bei ${title(team)}. Die Spiele des Teams sind deine.`)
+            }}
+          >
             Ich spiele hier
           </Button>
         )}
@@ -163,12 +177,30 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
         </dl>
       )}
 
-      {upcoming.length > 0 && (
+      {(upcoming.length > 0 || member) && (
         <>
-          <h3 className="t-title mt-8 px-4">Nächste Spiele</h3>
+          <h3 className="t-title mt-8 px-4">Spielplan</h3>
+          <p className="t-meta px-4 text-ink-2">
+            {upcoming.length === 0
+              ? 'Noch keine kommenden Spiele. Wer den Spielplan holt, holt ihn für das ganze Team.'
+              : upcoming.length === 1
+                ? '1 kommendes Spiel'
+                : `${upcoming.length} kommende Spiele`}
+          </p>
           {upcoming.slice(0, 3).map((info) => (
             <MatchRow key={info.match.id} info={info} detailed showDate onSelect={() => openMatch(info.match.id)} />
           ))}
+          {upcoming.length > 3 && <p className="t-meta mt-2 px-4 text-ink-2">Alle {upcoming.length} findest du im Tab Spiele.</p>}
+          {member && (
+            <div className="mt-4 flex flex-col gap-1 px-4">
+              <Button variant="selected" onClick={() => openTeamFlow({ teamId: team.id, step: 'import' })}>
+                {team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan holen'}
+              </Button>
+              <Button variant="quiet" icon={<Plus size={20} aria-hidden />} onClick={() => openTeamFlow({ teamId: team.id, step: 'fixture' })}>
+                Einzelnes Spiel hinzufügen
+              </Button>
+            </div>
+          )}
         </>
       )}
 
@@ -237,14 +269,31 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
         </>
       )}
 
+      {/* Farbe und Wappen fehlen noch: unten, damit der Spielplan zuerst kommt */}
+      {member && !team.color && (
+        <div className="px-4">
+          <TeamLook team={team} canReplaceCrest={admin} />
+        </div>
+      )}
+
       {member && (
-        <div className="mt-8 flex flex-col gap-2 px-4">
-          <Button onClick={() => openTeamFlow({ teamId: team.id })}>Spielplan verwalten</Button>
+        <div className="mt-8 flex flex-col gap-1 border-t border-line px-4 pt-6">
+          <Button
+            onClick={async () => {
+              setNote(await shareLink(`Wir sind auf Sportwithme: ${title(team)}. Komm ins Team, dann sehen deine Freunde, wann wir spielen.`, teamLink(team)))
+            }}
+          >
+            Mitspieler einladen
+          </Button>
+          {note && (
+            <p role="status" className="t-meta mt-1 break-all text-ink-2">
+              {note}
+            </p>
+          )}
           <Button
             variant="quiet"
             onClick={async () => {
-              await setMyTeam(team.id, false)
-              showToast(`${title(team)} verlassen.`, () => void setMyTeam(team.id, true))
+              if (await leave(team)) closeTeam()
             }}
           >
             Team verlassen

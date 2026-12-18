@@ -18,10 +18,7 @@ import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { Field, FIELD } from '../ui/Field'
 import { Sheet } from '../ui/Sheet'
-import { shareLink } from '../ui/share'
-import { TeamLook } from '../ui/TeamLook'
 import { showToast } from '../ui/Feedback'
-import { isTeamAdmin, teamLink } from '../domain/team'
 import { SportIcon } from '../ui/SportIcon'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
@@ -32,7 +29,6 @@ type Step =
   | { k: 'club'; name: string; sport: Sport }
   | { k: 'link'; sport: Sport }
   | { k: 'newTeam' }
-  | { k: 'team'; teamId: string }
   | { k: 'import'; teamId: string }
   | { k: 'fixture'; teamId: string }
   | { k: 'venue' }
@@ -104,12 +100,17 @@ const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['
 
 function Flow({ start, initialName, onClose }: { start: Step; initialName?: string; onClose(): void }) {
   const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar } = useAppData()
-  const { openMatch } = useUi()
+  const { openTeam } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
-  const [joined, setJoined] = useState<string | null>(null)
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
   const back = () => setSteps((prev) => prev.slice(0, -1))
+  /** Fertig: das Sheet schliesst, die Teamseite zeigt das Ergebnis */
+  const finish = (teamId: string, message: string) => {
+    onClose()
+    openTeam(teamId)
+    showToast(message)
+  }
 
   const [query, setQuery] = useState('')
   const [teamForm, setTeamForm] = useState({ ...EMPTY_TEAM, name: initialName ?? '' })
@@ -124,6 +125,24 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
   useEffect(() => {
     if (!shapes && calendar.includes('GEO:')) void loadCantonShapes().then(setShapes)
   }, [calendar, shapes])
+  // Direkt in den Spielplan eingestiegen: mit hinterlegtem Abo gleich die aktuelle Fassung holen
+  useEffect(() => {
+    if (start.k !== 'import') return
+    const url = world.teams.find((t) => t.id === start.teamId)?.calendarUrl
+    if (!url) return
+    let live = true
+    setLink(url)
+    setLoading(true)
+    fetchCalendar(url)
+      .then((text) => live && setCalendar(text))
+      .catch((error: Error) => live && setNotice(error.message))
+      .finally(() => live && setLoading(false))
+    return () => {
+      live = false
+    }
+    // Nur beim Öffnen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   /** Zuordnung Ortstext aus dem Kalender zu Halle */
   const [assigned, setAssigned] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState('')
@@ -335,7 +354,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
       <>
         <p className="t-meta mt-1 text-ink-2">In welchem Team spielst du?</p>
         <div className="mt-2">
-          {club?.teams.map((team) => <Row key={team.id} title={teamTitle(team)} meta={teamMeta(team)} onClick={() => go({ k: 'team', teamId: team.id })} />)}
+          {club?.teams.map((team) => <Row key={team.id} title={teamTitle(team)} meta={teamMeta(team)} onClick={() => openTeam(team.id)} />)}
         </div>
       </>
     )
@@ -477,8 +496,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
             if (team) await setMyTeam(team.id, true)
             else team = await createTeam({ name: info.club, label: info.label, sport, league: info.league, venueId })
             const message = await importFixtures(team.id, ready, created, link)
-            setNotice(`${existing ? 'Du bist im Team.' : 'Team angelegt.'} ${message}`)
-            setSteps([{ k: 'team', teamId: team.id }])
+            finish(team.id, `${existing ? 'Du bist im Team.' : 'Team angelegt.'} ${message}`)
           } catch {
             setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
           }
@@ -530,8 +548,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           try {
             const team = await createTeam(teamForm)
             setTeamForm(EMPTY_TEAM)
-            setNotice('Team angelegt. Hol jetzt den Spielplan oder füge Spiele einzeln hinzu.')
-            setSteps([{ k: 'team', teamId: team.id }])
+            finish(team.id, 'Team angelegt. Hol jetzt den Spielplan.')
           } catch {
             setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
           }
@@ -544,126 +561,9 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
   }
 
   const team = 'teamId' in step ? world.teams.find((t) => t.id === step.teamId) : undefined
-  const member = team ? world.me.teamIds.includes(team.id) : false
-
-  if (step.k === 'team' && !team) {
-    title = 'Team nicht gefunden'
-    body = <p className="t-meta mt-2 text-ink-2">Dieses Team gibt es auf diesem Gerät nicht. Selbst erfasste Teams liegen in der Demo nur lokal.</p>
-    footer = <Button onClick={() => setSteps([{ k: 'sport' }])}>Team suchen</Button>
-  }
-
-  if (step.k === 'team' && team) {
-    title = team.name
-    const league = leagueById.get(team.leagueId)!
-    const venue = team.venueId ? venueById.get(team.venueId) : null
-    const upcoming = world.matches.filter((m) => (m.home.id === team.id || m.away.id === team.id) && m.start >= now())
-    body = (
-      <>
-        <p className="t-meta mt-1 flex items-center gap-2 text-ink-2">
-          <SportIcon sport={league.sport} size={20} aria-hidden />
-          {teamMeta(team)}
-        </p>
-        {venue && (
-          <p className="t-meta mt-1 text-ink-2">
-            Heimspiele: {venue.name}, {venue.city}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="t-meta mt-4 rounded-md bg-surface p-3 text-ink">
-            {notice}
-          </p>
-        )}
-
-        {member && (joined === team.id || !team.color) && <TeamLook team={team} canReplaceCrest={isTeamAdmin(world, team)} />}
-
-        <h3 className="t-title mt-8">Spielplan</h3>
-        {upcoming.length === 0 ? (
-          <p className="t-meta mt-2 text-ink-2">Noch keine kommenden Spiele. Wer den Spielplan holt, holt ihn für das ganze Team.</p>
-        ) : (
-          <div className="mt-1">
-            {upcoming.slice(0, 5).map((info) => (
-              <Row
-                key={info.match.id}
-                title={`${formatDateShort(info.start)}, ${formatTime(info.start)}`}
-                meta={`${info.home.id === team.id ? `gegen ${info.away.name}` : `bei ${info.home.name}`}, ${info.venue.name}`}
-                onClick={() => openMatch(info.match.id)}
-              />
-            ))}
-            {upcoming.length > 5 && <p className="t-meta mt-2 text-ink-2">und {upcoming.length - 5} weitere im Tab Spiele</p>}
-          </div>
-        )}
-        {member && (
-          <div className="mt-4 flex flex-col gap-2">
-            <Button
-              variant={team.calendarUrl ? 'selected' : 'secondary'}
-              onClick={async () => {
-                setCalendar('')
-                setAssigned({})
-                setNotice('')
-                setLink(team.calendarUrl ?? '')
-                go({ k: 'import', teamId: team.id })
-                // Mit hinterlegtem Abo gleich die aktuelle Fassung holen
-                if (team.calendarUrl) {
-                  setLoading(true)
-                  try {
-                    setCalendar(await fetchCalendar(team.calendarUrl))
-                  } catch (error) {
-                    setNotice((error as Error).message)
-                  }
-                  setLoading(false)
-                }
-              }}
-            >
-              {team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan importieren'}
-            </Button>
-            <Button onClick={() => { setFixture({ ...EMPTY_FIXTURE, venueId: team.venueId }); go({ k: 'fixture', teamId: team.id }) }}>Spiel hinzufügen</Button>
-          </div>
-        )}
-        {member && (
-          <Button
-            variant="quiet"
-            className="mt-8"
-            onClick={async () => {
-              await setMyTeam(team.id, false)
-              setNotice('')
-              setJoined(null)
-              showToast(`${team.name} verlassen.`, () => void setMyTeam(team.id, true))
-            }}
-          >
-            Team verlassen
-          </Button>
-        )}
-      </>
-    )
-    if (!member)
-      footer = (
-        <Button
-          variant="primary"
-          onClick={async () => {
-            await setMyTeam(team.id, true)
-            setJoined(team.id)
-            setNotice('Du spielst jetzt in diesem Team. Seine Spiele erscheinen als deine eigenen.')
-          }}
-        >
-          Ich spiele hier
-        </Button>
-      )
-    else
-      footer = (
-        <Button
-          variant={joined === team.id ? 'primary' : 'secondary'}
-          onClick={async () => {
-            const note = await shareLink(`Wir sind auf Sportwithme: ${team.name}. Komm ins Team, dann sehen deine Freunde, wann wir spielen.`, teamLink(team))
-            if (note) setNotice(note)
-          }}
-        >
-          Lade dein Team ein
-        </Button>
-      )
-  }
 
   if (step.k === 'import' && team) {
-    title = team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan importieren'
+    title = team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan holen'
     const events = importRows(team.name)
     const ready = events.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
     const unchanged = events.filter((e) => e.state === 'known').length
@@ -783,9 +683,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           setNotice('')
           try {
             const created = await createMissingVenues(ready)
-            const message = await importFixtures(team.id, ready, created, link)
-            setNotice(message)
-            back()
+            finish(team.id, await importFixtures(team.id, ready, created, link))
           } catch {
             setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
           }
@@ -844,8 +742,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
             const { added } = await addFixtures(team.id, [
               { opponent: fixture.opponent, home: fixture.home, start: new Date(`${fixture.date}T${fixture.time}`).toISOString(), venueId: fixture.venueId! },
             ])
-            setNotice(added ? 'Spiel hinzugefügt.' : 'Zu dieser Zeit steht schon ein Spiel im Spielplan.')
-            back()
+            finish(team.id, added ? 'Spiel hinzugefügt.' : 'Zu dieser Zeit steht schon ein Spiel im Spielplan.')
           } catch {
             setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
           }
@@ -963,6 +860,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
     >
       <div className="px-4 pb-8">
         <h2 className="t-display">{title}</h2>
+        {team && (step.k === 'import' || step.k === 'fixture') && <p className="t-meta mt-1 text-ink-2">{teamTitle(team)}</p>}
         {body}
       </div>
     </Sheet>
@@ -973,6 +871,6 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
 export function TeamFlow() {
   const { teamFlow, closeTeamFlow } = useUi()
   if (!teamFlow) return null
-  const start: Step = teamFlow.teamId ? { k: 'team', teamId: teamFlow.teamId } : teamFlow.create !== undefined ? { k: 'newTeam' } : { k: 'sport' }
-  return <Flow key={teamFlow.teamId ?? 'suche'} start={start} initialName={teamFlow.create} onClose={closeTeamFlow} />
+  const start: Step = teamFlow.teamId ? { k: teamFlow.step, teamId: teamFlow.teamId } : 'create' in teamFlow && teamFlow.create !== undefined ? { k: 'newTeam' } : { k: 'sport' }
+  return <Flow key={teamFlow.teamId ? `${teamFlow.teamId}:${teamFlow.step}` : 'suche'} start={start} initialName={'create' in teamFlow ? teamFlow.create : undefined} onClose={closeTeamFlow} />
 }

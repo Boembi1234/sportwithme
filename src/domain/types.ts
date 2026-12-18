@@ -173,6 +173,8 @@ export interface MatchReport {
   at: string
   /** Persönliche Werte, Schlüssel je Sportart aus `REPORT_STATS` */
   stats: Record<string, number>
+  /** Für welches Team gespielt wurde; bleibt gültig, wenn die Person das Team verlässt */
+  teamId?: string
   note?: string
   /** Foto zum Spiel: Adresse des Bilds oder Data-URL */
   photo?: string

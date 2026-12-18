@@ -4,7 +4,7 @@ import { account } from '../data'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
 import { normalize } from '../domain/ics'
-import { playerStreak, teamRecords } from '../domain/player'
+import { cardRecords, playerStreak } from '../domain/player'
 import { readSkipped } from '../domain/skipped'
 import { leagueName, OPEN_LEAGUE, SPORT_LABEL, type Sport, type Team } from '../domain/types'
 import type { World } from '../domain/world'
@@ -254,16 +254,16 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   }
 
   if (step === 'crew') {
-    const records = teamRecords(world, world.me.id)
+    const card = cardRecords(world, world.me.id)
     title = hasReport ? 'Deine Saison läuft' : 'Hol deine Freunde'
     lead = hasReport
       ? 'Das ist deine Spielerkarte. Mit jedem Spiel wächst sie: Bilanz, Serie und Rangliste unter Freunden.'
       : 'Sportwithme lebt von den Leuten, mit denen du spielst und zuschaust.'
     body = (
       <>
-        {records.length > 0 && (
+        {(card.teams.length > 0 || card.single.games > 0) && (
           <div className="-mx-4 mt-6">
-            <PlayerCard user={world.me} records={records} streak={playerStreak(world, world.me.id, at, readSkipped())} isMe />
+            <PlayerCard user={world.me} records={card.teams} single={card.single} streak={playerStreak(world, world.me.id, at, readSkipped())} isMe />
           </div>
         )}
         <h2 className="t-title mt-8">Wer soll es sehen?</h2>
@@ -273,7 +273,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
             type="button"
             onClick={() => {
               finish()
-              openTeamFlow({ teamId: myTeam.id })
+              openTeamFlow({ teamId: myTeam.id, step: 'import' })
             }}
             className="mt-6 flex min-h-16 w-full items-center gap-3 border-y border-line py-3 text-left active:bg-surface"
           >

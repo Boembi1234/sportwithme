@@ -196,6 +196,7 @@ export class RemoteDataSource implements DataSource {
         matchId: r.match_id,
         at: new Date(r.at).toISOString(),
         stats: r.stats,
+        teamId: r.team_id ?? undefined,
         note: r.note ?? undefined,
         photo: urls.get(r.photo_path),
         result: result(r),
@@ -237,10 +238,18 @@ export class RemoteDataSource implements DataSource {
   async saveReport(matchId: string, input: ReportInput, at: Date) {
     const path = `${this.me}/${matchId}.jpg`
     await this.storePhoto(path, input.photo)
+    // Das Team zum Bericht merken: die Seite des Spiels, auf der ich Mitglied bin
+    const [match, mine] = await Promise.all([
+      this.db.from('matches').select('home_team_id, away_team_id').eq('id', matchId).maybeSingle(),
+      this.db.from('team_members').select('team_id').eq('user_id', this.me),
+    ])
+    const sides = match.data ? [match.data.home_team_id as string, match.data.away_team_id as string] : []
+    const own = sides.filter((id) => (mine.data ?? []).some((m) => m.team_id === id))
     rows(
       await this.db.from('reports').upsert({
         user_id: this.me,
         match_id: matchId,
+        ...(own.length === 1 ? { team_id: own[0] } : {}),
         at: at.toISOString(),
         stats: input.stats,
         note: input.note ?? null,

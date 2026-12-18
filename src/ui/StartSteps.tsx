@@ -50,7 +50,7 @@ export function useStartSteps(world: World): Step[] | null {
           hint: 'Mit dem Kalender deines Verbands stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Freunde sehen, wann du spielst.',
           action: 'Spielplan holen',
           done: hasSchedule,
-          go: () => openTeamFlow({ teamId: team.id }),
+          go: () => openTeamFlow({ teamId: team.id, step: 'import' }),
         }
       : {
           title: 'Team wählen',

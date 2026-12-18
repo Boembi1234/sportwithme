@@ -373,7 +373,7 @@ Feed belebt:
 - **Fehlende Zuordnung** im Kalender-Import: Textknopf «Halle zuordnen» in `accent-pressed`, weil hier etwas von mir verlangt ist. Zugeordnete Hallen stehen als normale Meta-Zeile.
 - **Kartenwahl**: Karte 240 px hoch, Radius 12, feste Nadel in Stempelrot in der Mitte; man schiebt die Karte, nicht die Nadel.
 - **Hinweis nach einer Aktion** («5 Spiele importiert.»): Meta-Text auf Fläche `surface`, Radius 12, direkt unter dem Kopf. Kein Akzent, kein Icon.
-- **Meine Teams** im Profil: Zeilen mit Sport-Icon, Team und Liga, darunter ein Sekundärknopf «Team hinzufügen». Mitspielende haben wie überall den schwarzen Avatar.
+- **Meine Teams**: siehe «Teams übersichtlich» weiter unten. Mitspielende haben wie überall den schwarzen Avatar.
 
 ## Änderungen: Kalender-Abo
 
@@ -423,8 +423,8 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   «Gestern», «Anderes Datum». Alles Weitere liegt hinter «Mehr angeben».
 - **Fehlendes benennen:** Ist der Primärknopf gesperrt, steht darunter in
   `meta`, was noch fehlt («Es fehlt noch: der Gegner, das Resultat.»).
-- **Ohne Team:** Der eingetippte Name wird als Team gemerkt und beim
-  nächsten Mal als Chip angeboten. Passt er zu einem Team mit Spielplan,
+- **Ohne Team:** Der eingetippte Name gilt als einzelnes Spiel und wird
+  beim nächsten Mal im Textfeld vorgeschlagen, nicht als Chip. Passt er zu einem Team mit Spielplan,
   erscheint es darunter mit «Hier spiele ich».
 - **Ort ohne Standort:** Ein frei eingetippter Ort oder «Ort offen» hat
   keine Nadel auf der Karte, steht nicht in der Hallensuche und zählt nicht
@@ -601,3 +601,46 @@ Fragezeichen im Kopf von Home (zwischen Crew und Suche).
   im Profil über das Menü («Als Freund entfernen»).
 - **Teamkollegen ohne Freundschaft** stehen mit «Aus deinem Team» in der
   Liste, ohne «Entfernen»: Sie sind über das Team verbunden.
+
+## Änderungen: Teams übersichtlich
+
+Ziel: Auf einen Blick sehen, wo ich fest spiele, und ein Team mit einem Tipp
+verlassen. Ein Plauschspiel macht die Liste nicht länger.
+
+- **Festes Team oder einzelnes Spiel:** Ein Team ist, wo ich fest spiele; es
+  hat einen Spielplan. Ein Plauschspiel, Firmenturnier oder Aushilfseinsatz
+  ist ein einzelnes Spiel mit einem frei getippten Namen. Es steht nie in
+  «Meine Teams».
+- **Spielerkarte:** feste Teams als eigene Zeile, alle einzelnen Spiele
+  zusammen in der Zeile «Einzelne Spiele» mit Spielen und Siegen. Die Zeile
+  führt nirgends hin und hat keinen Pfeil. In den Saisonwerten gilt
+  dasselbe: «Einzelne Spiele, Plauschspiele».
+- **Formular «Spiel posten»:** Als Chips stehen nur feste Teams und «Anderes
+  Team». Unter dem Namensfeld steht für Leute mit Team: «Zählt als einzelnes
+  Spiel. Deine Teamliste bleibt, wie sie ist.»
+- **Zeile «Teams» im Profil**, direkt unter «Freunde», gleich gebaut: Icon,
+  Titel, darunter die Teamnamen oder «Noch kein Team, hier hinzufügen».
+- **Sheet «Meine Teams»**, gleich gebaut wie «Freunde»: zuoberst der
+  Primärknopf «Team hinzufügen», darunter je Team eine Zeile mit Wappen,
+  Name, Sportart und Liga und dem Stand des Spielplans («Spielplan: 3
+  kommende Spiele» oder «Kein Spielplan»). Rechts der graue Knopf
+  «Verlassen».
+- **Verlassen fragt nach:** «X verlassen? Die Spiele des Teams sind dann
+  nicht mehr deine. Was du schon gepostet hast, bleibt in deinem Verlauf.»
+  Danach die Rückmeldung mit «Rückgängig». Das Team verschwindet von der
+  Karte; gepostete Spiele bleiben im Verlauf und zählen weiter fürs richtige
+  Team, weil jeder Bericht sein Team kennt.
+- **Eine Teamseite:** Die zweite Teamansicht hinter «Spielplan verwalten»
+  gibt es nicht mehr. Reihenfolge auf der Teamseite: Kopf, Bilanz,
+  Spielplan, Resultate, Tabelle, Farbe (falls sie fehlt), dann «Mitspieler
+  einladen» und «Team verlassen».
+- **Block «Spielplan»:** Titel, darunter der Stand in Meta («3 kommende
+  Spiele» oder «Noch keine kommenden Spiele. Wer den Spielplan holt, holt
+  ihn für das ganze Team.»), die nächsten drei Spiele, dann genau ein
+  schwarzer Knopf: «Spielplan holen», mit hinterlegtem Abo «Spielplan
+  aktualisieren». Darunter still «Einzelnes Spiel hinzufügen».
+- **Nach einer Aktion** (Team angelegt, Spiele importiert, Spiel
+  hinzugefügt) schliesst das Sheet und die Teamseite zeigt das Ergebnis; die
+  Rückmeldung kommt als Toast.
+- **Sheets stapeln sich nach Öffnungszeit:** Das zuletzt geöffnete Sheet
+  liegt oben, egal wo es im Baum steht (Ebenen 40 bis 44).

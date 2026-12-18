@@ -4,7 +4,7 @@ import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
 import { Compare } from './Compare'
 import { PlayerCard } from './PlayerCard'
-import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, teamRecords, together, totalsOf } from '../domain/player'
+import { bySeason, playedGames, playerBadges, playerStreak, plural, seasonLines, seasonName, seasonOf, statLine, cardRecords, teamRecords, together, totalsOf } from '../domain/player'
 import { recapReady } from '../domain/recap'
 import { readSkipped } from '../domain/skipped'
 import { Chip } from './Chip'
@@ -66,7 +66,9 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
   const sports = [...new Set(games.map((g) => g.info.sport))]
   const [sport, setSport] = useState<Sport | null>(null)
   const activeSport = sport ?? sports[0] ?? null
-  const sportTeams = records.filter((r) => r.sport === activeSport && r.games > 0)
+  const card = useMemo(() => cardRecords(world, user.id), [world, user.id])
+  // Zur Auswahl stehen nur feste Teams; einzelne Spiele stecken in «Alle Teams»
+  const sportTeams = records.filter((r) => r.sport === activeSport && r.games > 0 && !r.team.guest)
   const [teamId, setTeamId] = useState<string | null>(null)
   const season = seasons[0]?.season ?? seasonOf(now())
   const lines = activeSport
@@ -76,7 +78,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
   return (
     <div>
-      <PlayerCard user={user} records={records} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} />
+      <PlayerCard user={user} records={card.teams} single={card.single} sport={records[0]?.sport} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} />
 
       {after}
 
@@ -152,7 +154,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
               <div key={`${l.team.id}:${l.competition}`} className="mt-4 px-4">
                 <p className="t-meta flex items-center gap-2 text-ink-2">
                   <SportIcon sport={l.sport} size={16} aria-hidden />
-                  {l.team.name}, {l.competition}
+                  {l.name}, {l.competition}
                 </p>
                 <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3">
                   <Stat label="Spiele" value={l.totals.games} />

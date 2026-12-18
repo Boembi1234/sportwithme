@@ -65,6 +65,26 @@ export function teamRecords(world: World, userId: string): TeamRecord[] {
   return [...records.values()]
 }
 
+/** Name der Sammelzeile für Spiele ohne festes Team */
+export const SINGLE_GAMES = 'Einzelne Spiele'
+
+/**
+ * Was auf der Spielerkarte steht: die festen Teams einzeln, dazu eine
+ * Sammelzeile für einzelne Spiele (Plauschspiel, Firmenliga, Aushilfe).
+ * Ein Team, das die Person verlassen hat, steht nicht mehr auf der Karte;
+ * die Spiele dafür bleiben im Verlauf und in den Saisonwerten.
+ */
+export function cardRecords(world: World, userId: string): { teams: TeamRecord[]; single: { games: number; won: number } } {
+  const user = userId === world.me.id ? world.me : world.friends.find((u) => u.id === userId)
+  const member = new Set(user?.teamIds ?? [])
+  const all = teamRecords(world, userId)
+  const guests = all.filter((r) => r.team.guest)
+  return {
+    teams: all.filter((r) => !r.team.guest && member.has(r.team.id)),
+    single: { games: guests.reduce((n, r) => n + r.games, 0), won: guests.reduce((n, r) => n + r.won, 0) },
+  }
+}
+
 /** Werte eines Berichts als kurze Zeile: «2 Tore, 1 Assist» */
 export function statLine(sport: Sport, stats: Record<string, number>): string {
   return REPORT_STATS[sport]
@@ -135,6 +155,8 @@ export function totalsOf(games: PlayedGame[], sport: Sport): StatTotals {
 /** Saisonwerte je Team und Wettbewerb (Liga oder Art des Spiels) */
 export interface SeasonLine {
   team: Team
+  /** Teamname, für einzelne Spiele die Sammelzeile */
+  name: string
   sport: Sport
   competition: string
   totals: StatTotals
@@ -146,13 +168,20 @@ export function seasonLines(world: World, games: PlayedGame[], season: number): 
     if (seasonOf(g.info.start) !== season) continue
     const kind = g.info.match.kind
     const competition = kind && kind !== 'league' ? KIND_LABEL[kind] : leagueName(g.info.league) || 'Liga'
-    const key = `${g.team.id}:${competition}`
+    // Einzelne Spiele zählen zusammen, egal unter welchem Namen sie erfasst wurden
+    const key = g.team.guest ? `einzeln:${g.info.sport}:${competition}` : `${g.team.id}:${competition}`
     const line = lines.get(key) ?? { team: g.team, sport: g.info.sport, competition, games: [] }
     line.games.push(g)
     lines.set(key, line)
   }
   void world
-  return [...lines.values()].map((l) => ({ team: l.team, sport: l.sport, competition: l.competition, totals: totalsOf(l.games, l.sport) }))
+  return [...lines.values()].map((l) => ({
+    team: l.team,
+    name: l.team.guest ? SINGLE_GAMES : l.team.name,
+    sport: l.sport,
+    competition: l.competition,
+    totals: totalsOf(l.games, l.sport),
+  }))
 }
 
 export const KIND_LABEL: Record<MatchKind, string> = {
