@@ -29,10 +29,10 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 
 ## Für die finale Phase
 
-- **Erinnern an offene Einladungen (Glocke).** In «Deine Einladungen» pro
-  Person ohne Antwort oder mit «Vielleicht» eine Glocke «Erinnern», dazu
-  «Alle Offenen erinnern». Wirkung: Die Einladung springt bei der Person
-  zuoberst in den Stapel mit «Lena erinnert dich», die Zahl am Home-Tab
+- **Erinnern an offene Einladungen (Glocke).** Unter «Einladungen», Tab
+  «Gesendet», pro Person ohne Antwort eine Glocke «Erinnern», dazu «Alle
+  Offenen erinnern». Wirkung: Die Einladung springt bei der Person zuoberst
+  unter «Erhalten» mit «Lena erinnert dich», die Zahl am Home-Tab
   zählt sie wieder; danach optional das Teilen-Menü mit fertigem
   WhatsApp-Text («Kommst du am Sa ans Spiel GC gegen Basel? Antworte hier:
   Link»). Pro Person höchstens einmal pro Tag, danach grau mit «erinnert vor

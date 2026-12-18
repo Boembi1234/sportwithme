@@ -39,8 +39,7 @@ import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
 import { sharedMilestone } from "../domain/compare";
 import { PlannedRow } from "../ui/Planned";
-import { InviteDeck } from "../ui/InviteDeck";
-import { SentInvites } from "../ui/SentInvites";
+import { Invitations } from "../ui/Invitations";
 import { upcomingEntries } from "../domain/calendar";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
@@ -1009,8 +1008,7 @@ export function CrewScreen() {
   // Was ich vorhabe: als Spieler (Team oder angesagt) und als Fan, noch nicht vorbei
   const planned = upcomingEntries(world, at);
   const playCount = planned.filter((e) => e.role === "play").length;
-  const maybeCount = planned.filter((e) => e.maybe).length;
-  const watchCount = planned.length - playCount - maybeCount;
+  const watchCount = planned.length - playCount;
   const myPlan = (info: MatchInfo) =>
     world.plans.find(
       (p) => p.info.match.id === info.match.id && (p.mine === "organizer" || p.mine === "going"),
@@ -1136,9 +1134,7 @@ export function CrewScreen() {
 
       {news && <SinceLine news={news} at={at} />}
       {/* Einladungen zuerst: sie brauchen eine Antwort, und das vor dem Spiel */}
-      <InviteDeck className="mt-6" />
-      {/* Und umgekehrt: wer auf meine Einladungen geantwortet hat */}
-      <SentInvites className="mt-6" />
+      <Invitations className="mt-6" />
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
 
@@ -1147,7 +1143,7 @@ export function CrewScreen() {
           <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-4">
             Dein Kalender
             <span className="t-meta text-ink-2">
-              {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : "", maybeCount ? `${maybeCount} offen` : ""].filter(Boolean).join(", ")}
+              {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : ""].filter(Boolean).join(", ")}
             </span>
           </h2>
           <div className="mt-1">
@@ -1156,7 +1152,6 @@ export function CrewScreen() {
                 key={e.info.match.id}
                 info={e.info}
                 role={e.role}
-                maybe={e.maybe}
                 plan={myPlan(e.info)}
                 today={today}
                 onOpen={() => openMatch(e.info.match.id)}

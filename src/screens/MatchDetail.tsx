@@ -39,9 +39,8 @@ import { phaseOf } from "../domain/matchday";
 import { calendarRole } from "../domain/calendar";
 import { RoleTag } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
-import { InviteAnswers } from "../ui/InviteDeck";
-import { SentPlanDetail } from "../ui/SentInvites";
-import { planTallyText } from "../domain/outgoing";
+import { InviteAnswers, SentFaces } from "../ui/Invitations";
+import { comingText } from "../domain/outgoing";
 import {
   Gallery,
   joinableMeetup,
@@ -404,7 +403,6 @@ function Content({
   const everyone = people(info, over);
   const result = info.result;
   const role = calendarRole(info);
-  const maybe = !role && world.plans.some((p) => p.info.match.id === info.match.id && p.mine === "maybe");
   // Meine eigene Abmachung als Fan; beim eigenen Spiel zeigt «Deine Fans» dasselbe
   const sent = info.ownMatch ? undefined : world.plans.find((p) => p.info.match.id === info.match.id && p.mine === "organizer");
   // Wen ich eingeladen habe, steht unter «Deine Einladung»; hier nur die übrigen Freunde
@@ -414,7 +412,6 @@ function Content({
   return (
     <div className="px-4 pb-8">
       {role && <RoleTag role={role} past={over} className="mb-2" />}
-      {maybe && <RoleTag role="watch" maybe className="mb-2" />}
       <p className="t-meta flex items-center gap-2 text-ink-2">
         <SportIcon sport={info.sport} size={20} aria-hidden />
         {leagueLabel(info)}
@@ -512,9 +509,11 @@ function Content({
       {!over && sent && (
         <section className="mt-8">
           <h3 className="t-title">Deine Einladung</h3>
-          <p className="t-meta-strong mt-1">{planTallyText(sent)}</p>
+          <p className="t-meta-strong mt-1">{comingText(sent)}</p>
           {sent.note && <p className="t-body mt-3 rounded-md bg-surface p-3">{sent.note}</p>}
-          <SentPlanDetail plan={sent} />
+          <div className="mt-4">
+            <SentFaces plan={sent} />
+          </div>
         </section>
       )}
 
@@ -580,7 +579,7 @@ export function MatchDetail() {
   // Eine Einladung an mich, die noch auf Antwort wartet
   const invite = over
     ? null
-    : world.plans.find((p) => p.info.match.id === info.match.id && (p.mine === "open" || p.mine === "maybe"));
+    : world.plans.find((p) => p.info.match.id === info.match.id && p.mine === "open");
 
   const mine = world.plans.some((p) => p.info.match.id === info.match.id && p.mine === "organizer");
   let footer = null;

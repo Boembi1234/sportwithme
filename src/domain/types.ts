@@ -184,8 +184,12 @@ export interface Applause {
   matchId: string
 }
 
-/** «maybe»: «Vielleicht», später entscheiden */
-export type InvitationStatus = 'open' | 'going' | 'maybe' | 'declined'
+export type InvitationStatus = 'open' | 'going' | 'declined'
+
+/** Ältere Antworten «maybe» (Vielleicht) gelten als offen; es gibt nur noch Zusagen und Absagen */
+export function invitationStatus(raw: string | null | undefined): InvitationStatus {
+  return raw === 'going' || raw === 'declined' ? raw : 'open'
+}
 
 /** Einladung an ein Spiel, von einer Person an eine andere */
 export interface Invitation {

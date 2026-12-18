@@ -17,7 +17,6 @@ const NOTE_MAX = 80;
 const STATUS: Record<PlanMember["status"], string> = {
   organizer: "macht ab",
   going: "kommt",
-  maybe: "vielleicht",
   open: "noch offen",
   declined: "kann nicht",
 };
@@ -155,13 +154,13 @@ export function PlanCard({ plan }: { plan: Plan }) {
             variant="selected"
             onClick={() => answerInvitation(info.match.id, organizer.id, "going")}
           >
-            Ich komme
+            Zusagen
           </Button>
           <Button
             variant="secondary"
             onClick={() => answerInvitation(info.match.id, organizer.id, "declined")}
           >
-            Kann nicht
+            Absagen
           </Button>
         </div>
       )}

@@ -29,6 +29,7 @@ import type {
   InvitationStatus,
 } from '../domain/types'
 import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type VenueInput } from './source'
+import { invitationStatus } from '../domain/types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -206,7 +207,7 @@ export class RemoteDataSource implements DataSource {
 
   async getInvitations() {
     return rows(await this.db.from('invitations').select('*')).map(
-      (i): Invitation => ({ fromUserId: i.from_user_id, toUserId: i.to_user_id, matchId: i.match_id, status: i.status }),
+      (i): Invitation => ({ fromUserId: i.from_user_id, toUserId: i.to_user_id, matchId: i.match_id, status: invitationStatus(i.status) }),
     )
   }
 

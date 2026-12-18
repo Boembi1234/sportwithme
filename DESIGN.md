@@ -516,26 +516,28 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   roter Kreis oben rechts am Haus, `caption` fett, mit weissem Rand. Der
   Screenreader hört «Home, 2 offene Einladungen».
 
-## Änderungen: Deine Einladungen
+## Änderungen: Einladungen so einfach wie eine Anfrage
 
-Umgekehrt zum Stapel: wer auf meine Einladungen wie geantwortet hat.
+Ersetzt den Stapel zum Wischen und die Übersicht «Deine Einladungen». Vorbild
+sind Follower-Anfragen: eine Zeile, eine Liste, zwei Knöpfe.
 
-- **Zeile auf Home** unter dem Stapel, nur solange ich zu kommenden Spielen
-  eingeladen habe: Papierflieger im grauen Kreis, «Deine Einladungen»,
-  darunter «2 Spiele, 5 kommen, 1 vielleicht, 3 offen, 1 kann nicht». Leere
-  Gruppen fallen weg.
-- **Übersicht (Sheet)** pro Spiel, nächstes zuerst: Datum und Zeit, die
-  Teams, die Zahlen fett. Dann «Kommen» als Avatare mit pinkem Häkchen,
-  «Noch keine Zusage» als Zeilen mit Name und rechts «Vielleicht» (pink)
-  oder «Keine Antwort» (grau), «Kann nicht: Nina» klein und blass zuunterst.
-  Pro Spiel «Weitere einladen» (öffnet das Einladen). Der Kopf öffnet das
-  Spiel.
-- **Kalender** (Home und Spiele): Unter Terminen, zu denen ich eingeladen
-  habe, steht mit Papierflieger «Eingeladen: 2 kommen, 1 offen».
-- **Spieldetail:** Bei einer eigenen Abmachung als Fan steht «Deine
-  Einladung» mit Treffpunkt und denselben Gruppen; die Eingeladenen stehen
-  nicht nochmals unter «Freunde», mein Treffpunkt nicht nochmals unter den
-  Treffpunkten. Unten heisst der Knopf «Weitere einladen». Beim eigenen
-  Spiel bleibt «Deine Fans».
-- **Erinnern** (Glocke) ist bewusst noch nicht gebaut; es steht im Backlog
-  unter der finalen Phase, zusammen mit Push.
+- **Home:** eine Zeile «Einladungen», links der Avatar der ersten Person,
+  die einlädt (sonst ein Papierflieger), darunter «3 neu, 1 gesendet», rechts
+  die Zahl der neuen im roten Kreis. Nur sichtbar, solange es etwas gibt.
+- **Liste (Sheet)** mit zwei Tabs: «Erhalten» und «Gesendet», je mit Zahl.
+  - Erhalten: eine Kachel pro Einladung: Avatar, «Lena lädt dich ein», das
+    Spiel, Datum und Zeit, darunter «Zusagen» (Rot) und «Absagen» (grau)
+    nebeneinander. Nach der Antwort verschwindet die Kachel; Meldung mit
+    Rückgängig.
+  - Gesendet: eine Kachel pro Spiel: Spiel, Datum, die Eingeladenen als
+    Avatare (pinkes Häkchen: kommt, graues Kreuz und blass: kann nicht, ohne
+    Zeichen: noch keine Antwort), darunter «2 von 5 kommen». Antippen öffnet
+    das Spiel; dort lädt «Weitere einladen» mehr Leute ein.
+- **«Vielleicht» gibt es nicht mehr.** Wer nicht antwortet, bleibt offen.
+  Frühere «Vielleicht»-Antworten gelten beim Lesen als offen.
+- **Spieldetail:** unten «Zusagen» und «Absagen», solange eine Einladung
+  offen ist. Bei einer eigenen Abmachung als Fan steht «Deine Einladung» mit
+  denselben Avataren und «2 von 5 kommen».
+- **Kalender:** unter Terminen mit eigener Einladung «Eingeladen: 2 von 5
+  kommen».
+- **Erinnern** (Glocke) steht im Backlog unter der finalen Phase.

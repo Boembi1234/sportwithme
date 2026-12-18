@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { planTallyText, sentPlans, tally, tallyCounts, tallyText } from './outgoing'
+import { comingText, sentPlans, tally } from './outgoing'
 import type { InvitationStatus } from './types'
 
 const at = new Date('2026-12-18T10:00:00Z')
@@ -32,20 +32,12 @@ describe('sentPlans', () => {
 
 describe('tally', () => {
   it('teilt nach Antwort auf, ohne mich als Veranstalter', () => {
-    const t = tally({ members: members('going', 'open', 'maybe', 'declined', 'going') })
-    expect([t.going.length, t.maybe.length, t.open.length, t.declined.length]).toEqual([2, 1, 1, 1])
+    const t = tally({ members: members('going', 'open', 'declined', 'going') })
+    expect([t.going.length, t.open.length, t.declined.length]).toEqual([2, 1, 1])
   })
 
-  it('zählt mehrere Einladungen zusammen', () => {
-    const c = tallyCounts([tally({ members: members('going', 'open') }), tally({ members: members('going') })])
-    expect(c).toEqual({ going: 2, maybe: 0, open: 1, declined: 0 })
-  })
-})
-
-describe('tallyText', () => {
-  it('nennt nur Gruppen mit Personen, in Ein- und Mehrzahl', () => {
-    expect(tallyText({ going: 3, maybe: 1, open: 2, declined: 1 })).toBe('3 kommen, 1 vielleicht, 2 offen, 1 kann nicht')
-    expect(tallyText({ going: 1, maybe: 0, open: 0, declined: 2 })).toBe('1 kommt, 2 können nicht')
-    expect(planTallyText({ members: members('open', 'open') })).toBe('2 offen')
+  it('zählt, wie viele von allen Eingeladenen kommen', () => {
+    expect(comingText({ members: members('going', 'open', 'declined', 'going') })).toBe('2 von 4 kommen')
+    expect(comingText({ members: members('going', 'open') })).toBe('1 von 2 kommt')
   })
 })

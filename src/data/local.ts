@@ -1,4 +1,5 @@
 import type { FriendRequests, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import { invitationStatus } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { normalize } from '../domain/ics'
@@ -414,7 +415,7 @@ export class LocalDataSource implements DataSource {
     // Einladungen der Beispielfreunde: an mich und an andere in derselben Abmachung
     const toMe = (invitationsJson as (Omit<Invitation, 'status'> & { status?: InvitationStatus })[]).map((i) => ({
       ...i,
-      status: i.toUserId === ME ? (state.answers?.[`${i.fromUserId}:${i.matchId}`] ?? ('open' as InvitationStatus)) : (i.status ?? ('open' as InvitationStatus)),
+      status: invitationStatus(i.toUserId === ME ? state.answers?.[`${i.fromUserId}:${i.matchId}`] : i.status),
     }))
     const fromMe = (state.invites ?? []).map((i) => ({ fromUserId: ME, ...i }))
     const joined = (state.joinedMeetups ?? [])
