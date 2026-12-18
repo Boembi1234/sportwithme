@@ -561,7 +561,7 @@ Volleyball gleich schwer wirkt. Liegt in `src/ui/SportIcon.tsx`.
 
 ## Änderungen: Einführung
 
-Drei Seiten zum Wischen, beim ersten Öffnen und jederzeit über das
+Sechs kurze Seiten zum Wischen, beim ersten Öffnen und jederzeit über das
 Fragezeichen im Kopf von Home (zwischen Crew und Suche).
 
 - **Aufbau jeder Seite:** Bild mittig in der freien Fläche, darunter Titel
@@ -571,9 +571,15 @@ Fragezeichen im Kopf von Home (zwischen Crew und Suche).
   «Überspringen».
 - **1, wofür:** «Deine Freunde spielen überall». Drei Freunde in drei
   Sportarten, beim Resultat nur «? : ?». «Genau dafür gibt es Sportwithme.»
-- **2, was es kann:** «Spielen, posten, hingehen» mit der Beispielkarte
-  (Sieg, Resultat, Kommentar).
-- **3, wie starten:** «In drei Schritten startklar»: Team wählen, nach dem
+- **2, posten:** «Spielen und posten» mit der Beispielkarte (Sieg,
+  Resultat, Kommentar).
+- **3, in der Nähe:** «Spiele in deiner Nähe», auch Amateurligen: drei
+  Spiele mit Zeit, Liga und Distanz (roter Pin).
+- **4, vernetzen:** «Vernetzen und einladen»: eigenes Spiel mit fünf
+  Eingeladenen (Häkchen, offen, Kreuz) und «3 von 5 kommen schauen».
+- **5, sammeln:** «Sammeln»: Schweizer Karte mit vier Kantonen in Rot,
+  darunter vier Badges (drei erreicht, eines mit Fortschrittsring).
+- **6, wie starten:** «In drei Schritten startklar»: Team wählen, nach dem
   Spiel posten, Crew einladen. Nummeriert, weil es eine Reihenfolge ist.
 - **Ablauf:** Einführung zuerst; ohne Konto folgt «Mach mit» (Mitmachen,
   Anmelden, Umschauen), die Beispielkarte steht dort nicht nochmals. Gesehen
