@@ -1,6 +1,6 @@
 import { CaretRight, MapPin } from '@phosphor-icons/react'
 import type { CalendarRole } from '../domain/calendar'
-import { RoleTag, ROLE_TONE } from './Calendar'
+import { RoleTag, ROLE_TONE, SentLine } from './Calendar'
 import { formatTime } from '../domain/dates'
 import { placeLabel } from '../domain/place'
 import type { User } from '../domain/types'
@@ -44,8 +44,10 @@ export function PlannedRow({ info, role, maybe = false, plan, today, onOpen }: {
             <span className="min-w-0">Treffpunkt: {plan.note}</span>
           </span>
         )}
+        {plan?.mine === 'organizer' && <SentLine plan={plan} />}
       </span>
       <CaretRight size={20} aria-hidden className="shrink-0 self-center text-ink-3" />
     </button>
   )
 }
+

@@ -55,15 +55,17 @@ function meetupLine(m: MatchMeetup): string {
 }
 
 /** Treffpunkte zu diesem Spiel */
-export function Meetups({ info }: { info: MatchInfo }) {
+export function Meetups({ info, hideMine = false }: { info: MatchInfo; hideMine?: boolean }) {
   const { joinMeetup } = useAppData();
   const [busy, setBusy] = useState<string | null>(null);
-  if (info.meetups.filter((m) => !(info.ownMatch && m.mine === "organizer")).length === 0) return null;
+  // Meinen eigenen zeigt das Spiel schon mit allen Antworten
+  const list = info.meetups.filter((m) => !((info.ownMatch || hideMine) && m.mine === "organizer"));
+  if (list.length === 0) return null;
   return (
     <>
       <h3 className="t-title mt-8">{t("match.meetups")}</h3>
       <ul className="mt-1">
-        {info.meetups.filter((m) => !(info.ownMatch && m.mine === "organizer")).map((m) => (
+        {list.map((m) => (
           <li
             key={m.organizer.id}
             className="flex min-h-14 items-center gap-3 py-2"

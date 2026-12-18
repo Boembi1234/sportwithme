@@ -515,3 +515,27 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
 - **Zahl am Home-Tab:** offene Einladungen (dieselben wie im Stapel) als
   roter Kreis oben rechts am Haus, `caption` fett, mit weissem Rand. Der
   Screenreader hört «Home, 2 offene Einladungen».
+
+## Änderungen: Deine Einladungen
+
+Umgekehrt zum Stapel: wer auf meine Einladungen wie geantwortet hat.
+
+- **Zeile auf Home** unter dem Stapel, nur solange ich zu kommenden Spielen
+  eingeladen habe: Papierflieger im grauen Kreis, «Deine Einladungen»,
+  darunter «2 Spiele, 5 kommen, 1 vielleicht, 3 offen, 1 kann nicht». Leere
+  Gruppen fallen weg.
+- **Übersicht (Sheet)** pro Spiel, nächstes zuerst: Datum und Zeit, die
+  Teams, die Zahlen fett. Dann «Kommen» als Avatare mit pinkem Häkchen,
+  «Noch keine Zusage» als Zeilen mit Name und rechts «Vielleicht» (pink)
+  oder «Keine Antwort» (grau), «Kann nicht: Nina» klein und blass zuunterst.
+  Pro Spiel «Weitere einladen» (öffnet das Einladen). Der Kopf öffnet das
+  Spiel.
+- **Kalender** (Home und Spiele): Unter Terminen, zu denen ich eingeladen
+  habe, steht mit Papierflieger «Eingeladen: 2 kommen, 1 offen».
+- **Spieldetail:** Bei einer eigenen Abmachung als Fan steht «Deine
+  Einladung» mit Treffpunkt und denselben Gruppen; die Eingeladenen stehen
+  nicht nochmals unter «Freunde», mein Treffpunkt nicht nochmals unter den
+  Treffpunkten. Unten heisst der Knopf «Weitere einladen». Beim eigenen
+  Spiel bleibt «Deine Fans».
+- **Erinnern** (Glocke) ist bewusst noch nicht gebaut; es steht im Backlog
+  unter der finalen Phase, zusammen mit Push.

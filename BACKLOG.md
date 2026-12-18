@@ -29,6 +29,16 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 
 ## Für die finale Phase
 
+- **Erinnern an offene Einladungen (Glocke).** In «Deine Einladungen» pro
+  Person ohne Antwort oder mit «Vielleicht» eine Glocke «Erinnern», dazu
+  «Alle Offenen erinnern». Wirkung: Die Einladung springt bei der Person
+  zuoberst in den Stapel mit «Lena erinnert dich», die Zahl am Home-Tab
+  zählt sie wieder; danach optional das Teilen-Menü mit fertigem
+  WhatsApp-Text («Kommst du am Sa ans Spiel GC gegen Basel? Antworte hier:
+  Link»). Pro Person höchstens einmal pro Tag, danach grau mit «erinnert vor
+  3 Std.». Braucht in `invitations` eine Spalte `reminded_at` (und
+  `created_at` für «seit 2 Tagen»), RLS: nur wer eingeladen hat, darf sie
+  setzen. Gehört zusammen mit Push gebaut.
 - Push-Benachrichtigungen (Einladungen, Resultate der Crew).
 - E-Mails: Bestätigung bei der Anmeldung, deutsche Vorlagen in Supabase,
   Versand über einen eigenen SMTP-Dienst.

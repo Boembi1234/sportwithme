@@ -1,7 +1,9 @@
-import { Binoculars, CaretLeft, CaretRight, TShirt } from '@phosphor-icons/react'
+import { Binoculars, CaretLeft, CaretRight, PaperPlaneTilt, TShirt } from '@phosphor-icons/react'
 import { ROLE_LABEL, monthGrid, monthTitle, type CalendarEntry, type CalendarRole } from '../domain/calendar'
 import { dayKey, formatTime } from '../domain/dates'
+import { planTallyText } from '../domain/outgoing'
 import { OPEN_PLACE, placeLabel } from '../domain/place'
+import type { Plan } from '../domain/world'
 import { ownScore } from '../screens/Celebration'
 import { SportIcon } from './SportIcon'
 
@@ -119,7 +121,7 @@ export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }
 }
 
 /** Termin in der Agenda: Rolle als Farbbalken links, Zeit, Teams, Ort; vorbei mit Resultat */
-export function CalendarRow({ entry, onOpen }: { entry: CalendarEntry; onOpen(): void }) {
+export function CalendarRow({ entry, sent, onOpen }: { entry: CalendarEntry; sent?: Plan; onOpen(): void }) {
   const { info, role, past, teamId, maybe } = entry
   const score = past && info.result ? (teamId ? ownScore(info, teamId) : `${info.result.home}:${info.result.away}`) : null
   const place = info.venue.name === OPEN_PLACE ? '' : placeLabel(info.venue)
@@ -141,11 +143,22 @@ export function CalendarRow({ entry, onOpen }: { entry: CalendarEntry; onOpen():
         <span className="t-body-strong block truncate">{info.home.name}</span>
         <span className="t-body-strong block truncate">{info.away.name}</span>
         {place && <span className="t-meta block truncate text-ink-2">{place}</span>}
+        {sent && !past && <SentLine plan={sent} />}
       </span>
       <span className="flex shrink-0 items-center gap-1">
         {score && <span className="t-body-strong tabular">{score}</span>}
         <CaretRight size={16} aria-hidden className="text-ink-2" />
       </span>
     </button>
+  )
+}
+
+/** Unter Terminen, zu denen ich eingeladen habe: wie die Antworten stehen */
+export function SentLine({ plan }: { plan: Pick<Plan, 'members'> }) {
+  return (
+    <span className="t-meta mt-1 flex items-start gap-1 text-ink-2">
+      <PaperPlaneTilt size={16} aria-hidden className="mt-0.5 shrink-0" />
+      <span className="min-w-0">Eingeladen: {planTallyText(plan)}</span>
+    </span>
   )
 }

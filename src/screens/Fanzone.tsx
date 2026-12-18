@@ -216,6 +216,8 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
   const { openMatch } = useUi();
   const { calRole, sport, day, today, month, setMonth } = useFanzoneFilter();
   const at = now();
+  // Wo ich eingeladen habe, steht unter dem Termin, wie die Antworten stehen
+  const sentBy = new Map(world.plans.filter((p) => p.mine === "organizer").map((p) => [p.info.match.id, p]));
   const all = calendarEntries(world, at).filter(
     (e) => (calRole === "alle" || e.role === calRole) && (!sport || e.info.sport === sport),
   );
@@ -237,7 +239,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
     <section key={list[0].info.day} data-day={list[0].info.day}>
       <DayHeading>{formatDayHeading(list[0].info.start, today)}</DayHeading>
       {list.map((e) => (
-        <CalendarRow key={e.info.match.id} entry={e} onOpen={() => openMatch(e.info.match.id)} />
+        <CalendarRow key={e.info.match.id} entry={e} sent={sentBy.get(e.info.match.id)} onOpen={() => openMatch(e.info.match.id)} />
       ))}
     </section>
   );

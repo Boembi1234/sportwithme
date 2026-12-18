@@ -40,6 +40,7 @@ import { crewWeekend } from "../domain/weekend";
 import { sharedMilestone } from "../domain/compare";
 import { PlannedRow } from "../ui/Planned";
 import { InviteDeck } from "../ui/InviteDeck";
+import { SentInvites } from "../ui/SentInvites";
 import { upcomingEntries } from "../domain/calendar";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
@@ -1136,6 +1137,8 @@ export function CrewScreen() {
       {news && <SinceLine news={news} at={at} />}
       {/* Einladungen zuerst: sie brauchen eine Antwort, und das vor dem Spiel */}
       <InviteDeck className="mt-6" />
+      {/* Und umgekehrt: wer auf meine Einladungen geantwortet hat */}
+      <SentInvites className="mt-6" />
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
 

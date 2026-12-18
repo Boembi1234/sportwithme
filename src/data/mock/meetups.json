@@ -8,5 +8,10 @@
     "fromUserId": "nina",
     "matchId": "w1-09",
     "note": "Treffpunkt Sektor D, ich hab Tickets"
+  },
+  {
+    "fromUserId": "me",
+    "matchId": "w1-05",
+    "note": "17:30 beim Eingang Sektor C"
   }
 ]

@@ -40,6 +40,8 @@ import { calendarRole } from "../domain/calendar";
 import { RoleTag } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
 import { InviteAnswers } from "../ui/InviteDeck";
+import { SentPlanDetail } from "../ui/SentInvites";
+import { planTallyText } from "../domain/outgoing";
 import {
   Gallery,
   joinableMeetup,
@@ -399,10 +401,15 @@ function Content({
 }) {
   const { world, setApplause } = useAppData();
   const over = isOver(info, now());
-  const rows = people(info, over);
+  const everyone = people(info, over);
   const result = info.result;
   const role = calendarRole(info);
   const maybe = !role && world.plans.some((p) => p.info.match.id === info.match.id && p.mine === "maybe");
+  // Meine eigene Abmachung als Fan; beim eigenen Spiel zeigt «Deine Fans» dasselbe
+  const sent = info.ownMatch ? undefined : world.plans.find((p) => p.info.match.id === info.match.id && p.mine === "organizer");
+  // Wen ich eingeladen habe, steht unter «Deine Einladung»; hier nur die übrigen Freunde
+  const invitedIds = new Set(sent?.members.map((m) => m.user.id));
+  const rows = everyone.filter((r) => !invitedIds.has(r.user.id));
 
   return (
     <div className="px-4 pb-8">
@@ -470,7 +477,7 @@ function Content({
 
       {!over && info.ownMatch ? (
         <FanOverview info={info} />
-      ) : (
+      ) : sent && !over && rows.length === 0 ? null : (
       <>
       <h3 className="t-title mt-8">Freunde</h3>
       {rows.length === 0 ? (
@@ -502,7 +509,16 @@ function Content({
       </>
       )}
 
-      {!over && <Meetups info={info} />}
+      {!over && sent && (
+        <section className="mt-8">
+          <h3 className="t-title">Deine Einladung</h3>
+          <p className="t-meta-strong mt-1">{planTallyText(sent)}</p>
+          {sent.note && <p className="t-body mt-3 rounded-md bg-surface p-3">{sent.note}</p>}
+          <SentPlanDetail plan={sent} />
+        </section>
+      )}
+
+      {!over && <Meetups info={info} hideMine={Boolean(sent)} />}
 
       {info.reports.length > 0 && (
         <>
@@ -566,6 +582,7 @@ export function MatchDetail() {
     ? null
     : world.plans.find((p) => p.info.match.id === info.match.id && (p.mine === "open" || p.mine === "maybe"));
 
+  const mine = world.plans.some((p) => p.info.match.id === info.match.id && p.mine === "organizer");
   let footer = null;
   if (invite && !info.ownMatch) {
     footer = <InviteAnswers plan={invite} />;
@@ -644,10 +661,10 @@ export function MatchDetail() {
         <Button
           variant="primary"
           className="min-w-0 flex-1"
-          icon={<UsersThree size={20} aria-hidden />}
+          icon={mine ? <UserPlus size={20} aria-hidden /> : <UsersThree size={20} aria-hidden />}
           onClick={() => openPlan(info.match.id)}
         >
-          Mit Crew abmachen
+          {mine ? "Weitere einladen" : "Mit Crew abmachen"}
         </Button>
       </div>
     );
