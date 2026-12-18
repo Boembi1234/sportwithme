@@ -1,7 +1,8 @@
 import { t } from "../i18n";
 import {
-  CalendarCheck,
-  Ticket,
+  CalendarDots,
+  CalendarPlus,
+  CaretRight,
   ListBullets,
   MapTrifold,
   NavigationArrow,
@@ -9,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ReactNode, RefObject } from "react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { calendarEntries, calendarRole, shiftMonth, type CalendarEntry, type CalendarRole } from "../domain/calendar";
 import { now } from "../domain/clock";
 import { addDays, dayKey, formatDayHeading, startOfDay } from "../domain/dates";
 import { SPORT_LABEL, type Sport } from "../domain/types";
@@ -23,11 +25,16 @@ import { previewScore } from "../domain/world";
 import { DayHeading } from "../ui/Screen";
 import { SportIcon } from "../ui/SportIcon";
 import { PlanCard } from "./Plan";
+import { CalendarRow, MonthGrid, ROLE_TONE } from "../ui/Calendar";
+import { saveToCalendar } from "../ui/calendarExport";
+import { plural } from "../domain/player";
 
 const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey"];
 const DAYS_AHEAD = 14;
 
-export type Who = "geplant" | "meine" | "freunde" | "naehe";
+export type Who = "kalender" | "freunde" | "naehe";
+/** Im Kalender: alles, nur wo ich spiele, nur wo ich zuschaue */
+export type CalRole = "alle" | CalendarRole;
 /** Bei Freunden: alle, nur wo sie spielen, nur wo sie zuschauen */
 export type Role = "alle" | "spielen" | "zuschauen";
 
@@ -37,6 +44,10 @@ interface FanzoneFilter {
   setWho(who: Who): void;
   role: Role;
   setRole(role: Role): void;
+  calRole: CalRole;
+  setCalRole(role: CalRole): void;
+  month: Date;
+  setMonth(month: Date): void;
   sport: Sport | null;
   setSport(sport: Sport | null): void;
   day: string;
@@ -49,14 +60,10 @@ export function useFanzoneFilter(): FanzoneFilter {
   return useContext(FilterContext)!;
 }
 
-/** Meine Spiele: mein Team spielt, ich spiele, gehe hin oder war dort */
-/** Spiele, zu denen ich zugesagt habe: als Fan oder angesagt als Spieler */
-export function planned(i: MatchInfo): boolean {
-  return i.iGo || i.iPlay;
-}
-
-export function mine(i: MatchInfo): boolean {
-  return i.ownMatch || i.iGo || i.iPlay || i.iCheckedIn;
+/** Im Kalender: ich spiele oder schaue zu, je nach Auswahl */
+export function inCalendar(i: MatchInfo, calRole: CalRole): boolean {
+  const r = calendarRole(i);
+  return r !== null && (calRole === "alle" || r === calRole);
 }
 
 /** Freunde nach Rolle: spielen, zuschauen oder beides */
@@ -78,28 +85,26 @@ export function withFriends(i: MatchInfo): boolean {
 }
 
 /** Spiele in den nächsten Tagen, wie sie die aktuelle Auswahl zeigt (ohne Sportart) */
-function shown(i: MatchInfo, who: Who, role: Role): boolean {
-  if (who === "geplant") return planned(i);
-  if (who === "meine") return mine(i);
+function shown(i: MatchInfo, who: Who, role: Role, calRole: CalRole = "alle"): boolean {
+  if (who === "kalender") return inCalendar(i, calRole);
   if (who === "freunde") return !i.ownMatch && (i.iGo || byRole(i, role));
   return !i.ownMatch;
 }
 
 const WHO_ICON: Record<Who, ReactNode> = {
-  geplant: <Ticket size={18} aria-hidden />,
-  meine: <CalendarCheck size={18} aria-hidden />,
+  kalender: <CalendarDots size={18} aria-hidden />,
   freunde: <UsersThree size={18} aria-hidden />,
   naehe: <NavigationArrow size={18} aria-hidden />,
 };
 
 /** Eine Zeile Auswahl (wer, Sportart, Rolle), darunter die Tage mit Punkten */
-function FilterBar({ onDay }: { onDay(day: string): void }) {
+function FilterBar({ onDay, strip }: { onDay(day: string): void; strip: boolean }) {
   const { world } = useAppData();
-  const { who, setWho, role, setRole, sport, setSport, day, days } =
+  const { who, setWho, role, setRole, calRole, setCalRole, sport, setSport, day, days } =
     useFanzoneFilter();
   const keys = new Set(days.map(dayKey));
   const upcoming = world.matches.filter(
-    (i) => keys.has(i.day) && (who === "naehe" || shown(i, who, role)),
+    (i) => keys.has(i.day) && (who === "naehe" || shown(i, who, role, calRole)),
   );
   // Nur Sportarten anbieten, die in der Auswahl vorkommen
   const sports = SPORTS.filter(
@@ -117,8 +122,7 @@ function FilterBar({ onDay }: { onDay(day: string): void }) {
           active
           onChange={setWho}
           options={[
-            { value: "geplant", label: "Geplant", icon: WHO_ICON.geplant },
-            { value: "meine", label: t("games.mine"), icon: WHO_ICON.meine },
+            { value: "kalender", label: "Mein Kalender", short: "Kalender", icon: WHO_ICON.kalender },
             { value: "freunde", label: t("games.friends"), icon: WHO_ICON.freunde },
             { value: "naehe", label: t("games.nearby"), icon: WHO_ICON.naehe },
           ]}
@@ -137,6 +141,19 @@ function FilterBar({ onDay }: { onDay(day: string): void }) {
             })),
           ]}
         />
+        {who === "kalender" && (
+          <SelectChip<CalRole>
+            label="Im Kalender"
+            value={calRole}
+            active={calRole !== "alle"}
+            onChange={setCalRole}
+            options={[
+              { value: "alle", label: "Spielen und zuschauen", short: "Rolle" },
+              { value: "play", label: "Ich spiele", short: "Spielen", icon: <ROLE_TONE.play.Icon size={18} weight="fill" aria-hidden /> },
+              { value: "watch", label: "Ich schaue zu", short: "Zuschauen", icon: <ROLE_TONE.watch.Icon size={18} weight="fill" aria-hidden /> },
+            ]}
+          />
+        )}
         {who === "freunde" && (
           <SelectChip<Role>
             label="Freunde, die"
@@ -151,9 +168,11 @@ function FilterBar({ onDay }: { onDay(day: string): void }) {
           />
         )}
       </div>
-      <div className="mt-1">
-        <DateStrip days={days} selected={day} marked={marked} onSelect={onDay} />
-      </div>
+      {strip && (
+        <div className="mt-1">
+          <DateStrip days={days} selected={day} marked={marked} onSelect={onDay} />
+        </div>
+      )}
     </div>
   );
 }
@@ -179,7 +198,96 @@ function useHere() {
 }
 
 /** Liste: oben «Für dich», dann die Spiele nach Tag. In der Nähe: nur der gewählte Tag. */
-export function FanzoneList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> }) {
+export function FanzoneList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElement | null>; onDay(day: string): void }) {
+  const { who } = useFanzoneFilter();
+  if (who === "kalender") return <CalendarList scrollRef={scrollRef} onDay={onDay} />;
+  return <GamesList scrollRef={scrollRef} />;
+}
+
+const monthLong = new Intl.DateTimeFormat("de-CH", { month: "long" });
+
+/**
+ * Mein Kalender: Monat oben, darunter die Termine nach Tag. Was vorbei ist,
+ * steht im laufenden Monat am Schluss, damit das Nächste zuoberst bleibt.
+ */
+function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElement | null>; onDay(day: string): void }) {
+  const { world } = useAppData();
+  const { openMatch } = useUi();
+  const { calRole, sport, day, today, month, setMonth } = useFanzoneFilter();
+  const at = now();
+  const all = calendarEntries(world, at).filter(
+    (e) => (calRole === "alle" || e.role === calRole) && (!sport || e.info.sport === sport),
+  );
+  const inMonth = all.filter(
+    (e) => e.info.start.getFullYear() === month.getFullYear() && e.info.start.getMonth() === month.getMonth(),
+  );
+  const coming = inMonth.filter((e) => !e.past);
+  const done = inMonth.filter((e) => e.past);
+  const upcoming = all.filter((e) => !e.past);
+  const byDay = (list: CalendarEntry[]) => {
+    const groups = new Map<string, CalendarEntry[]>();
+    for (const e of list) groups.set(e.info.day, [...(groups.get(e.info.day) ?? []), e]);
+    return [...groups.values()];
+  };
+  const monthName = monthLong.format(month);
+  const what = calRole === "play" ? "spielst du nicht" : calRole === "watch" ? "schaust du nirgends zu" : "hast du nichts vor";
+  const day$ = (list: CalendarEntry[]) => (
+    <section key={list[0].info.day} data-day={list[0].info.day}>
+      <DayHeading>{formatDayHeading(list[0].info.start, today)}</DayHeading>
+      {list.map((e) => (
+        <CalendarRow key={e.info.match.id} entry={e} onOpen={() => openMatch(e.info.match.id)} />
+      ))}
+    </section>
+  );
+  return (
+    <div ref={scrollRef} className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto">
+      <MonthGrid
+        month={month}
+        today={today}
+        selected={day}
+        entries={all}
+        onMonth={(delta) => setMonth(shiftMonth(month, delta))}
+        onSelect={onDay}
+      />
+      {upcoming.length > 0 && (
+        <button
+          type="button"
+          onClick={() => saveToCalendar(upcoming)}
+          className="flex min-h-14 w-full items-center gap-3 border-y border-line px-4 py-2 text-left active:bg-surface"
+        >
+          <CalendarPlus size={24} aria-hidden className="shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="t-body-strong block">Im Handy-Kalender speichern</span>
+            <span className="t-meta block text-ink-2">
+              {plural(upcoming.length, "kommendes Spiel", "kommende Spiele")}, als Datei für deinen Kalender
+            </span>
+          </span>
+          <CaretRight size={16} aria-hidden className="shrink-0 text-ink-2" />
+        </button>
+      )}
+      {inMonth.length === 0 ? (
+        <p className="t-meta mt-6 px-4 text-ink-2">
+          Im {monthName} {what}. Tippe bei einem Spiel auf «Ich komme», oder hol den Spielplan deines Teams, dann steht es hier.
+        </p>
+      ) : (
+        <>
+          {byDay(coming).map(day$)}
+          {done.length > 0 && (
+            <>
+              <h2 className="t-meta-strong mt-6 border-t border-line px-4 pt-4 text-ink-2">
+                {coming.length > 0 ? `Schon vorbei im ${monthName}` : `Im ${monthName}`}
+              </h2>
+              {byDay(done).map(day$)}
+            </>
+          )}
+        </>
+      )}
+      <div className="h-8" />
+    </div>
+  );
+}
+
+function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> }) {
   const { world, setGoing } = useAppData();
   const { openMatch, openPlan } = useUi();
   const { who, role, sport, day, days, today } = useFanzoneFilter();
@@ -247,11 +355,7 @@ export function FanzoneList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement
           )}
           {friendGroups.length === 0 && !hero ? (
             <p className="t-meta mt-6 px-4 text-ink-2">
-              {who === "geplant"
-                ? "Du hast noch kein Spiel geplant. Tippe bei einem Spiel auf «Ich komme», dann steht es hier."
-                : who === "meine"
-                ? "In den nächsten 14 Tagen hast du nichts vor. Unter «Freunde» und «In der Nähe» findest du Spiele."
-                : `In den nächsten 14 Tagen spielt niemand aus deiner Crew${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
+              {`In den nächsten 14 Tagen spielt niemand aus deiner Crew${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
             </p>
           ) : (
             friendGroups.map((list) => (
@@ -308,7 +412,7 @@ export function Fanzone({
   );
   const { world } = useAppData();
   const [who, setWho] = useState<Who>(() =>
-    world.myTeams.length > 0 ? "meine" : "freunde",
+    world.myTeams.length > 0 || world.matches.some((i) => calendarRole(i) !== null) ? "kalender" : "freunde",
   );
   // Von Home aus geöffnet: gleich die Spiele der Freunde
   useEffect(() => {
@@ -317,6 +421,8 @@ export function Fanzone({
     return () => window.removeEventListener(SHOW_WHO_EVENT, show);
   }, []);
   const [role, setRole] = useState<Role>("alle");
+  const [calRole, setCalRole] = useState<CalRole>("alle");
+  const [month, setMonth] = useState(() => shiftMonth(today, 0));
   const [sport, setSport] = useState<Sport | null>(null);
   const [day, setDay] = useState(dayKey(today));
   const listRef = useRef<HTMLDivElement>(null);
@@ -325,26 +431,33 @@ export function Fanzone({
     const keys = days.map(dayKey);
     const withGames = new Set(
       world.matches
-        .filter((i) => (who === "naehe" ? !i.ownMatch : shown(i, who, role)) && (!sport || i.sport === sport))
+        .filter((i) => (who === "naehe" ? !i.ownMatch : shown(i, who, role, calRole)) && (!sport || i.sport === sport))
         .map((i) => i.day),
     );
     return keys.find((k) => withGames.has(k)) ?? keys[0];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [who, role, sport, days]);
+  }, [who, role, calRole, sport, days]);
   useEffect(() => setDay(firstDay), [firstDay]);
   // In der Liste springt ein Tag zum ersten Spiel ab diesem Tag; Karte und Nähe zeigen nur den Tag
   const pickDay = (key: string) => {
     setDay(key);
     if (view !== "liste" || who === "naehe") return;
+    // Im Kalender: Tag eines anderen Monats wechselt den Monat
+    const picked = new Date(`${key}T12:00`);
+    if (who === "kalender" && (picked.getMonth() !== month.getMonth() || picked.getFullYear() !== month.getFullYear())) {
+      setMonth(shiftMonth(picked, 0));
+      return;
+    }
     const list = listRef.current;
-    const target = [...(list?.querySelectorAll<HTMLElement>("[data-day]") ?? [])].find(
-      (el) => (el.dataset.day ?? "") >= key,
-    );
+    const sections = [...(list?.querySelectorAll<HTMLElement>("[data-day]") ?? [])];
+    const target =
+      sections.find((el) => el.dataset.day === key) ??
+      (who === "kalender" ? undefined : sections.find((el) => (el.dataset.day ?? "") >= key));
     if (list && target) list.scrollTo({ top: target.offsetTop, behavior: "smooth" });
   };
   return (
     <FilterContext.Provider
-      value={{ who, setWho, role, setRole, sport, setSport, day, setDay, days, today }}
+      value={{ who, setWho, role, setRole, calRole, setCalRole, month, setMonth, sport, setSport, day, setDay, days, today }}
     >
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex shrink-0 items-center justify-between gap-4 px-4 pb-2 pt-[max(16px,env(safe-area-inset-top))]">
@@ -360,7 +473,7 @@ export function Fanzone({
             </div>
           </div>
         </header>
-        <FilterBar onDay={pickDay} />
+        <FilterBar onDay={pickDay} strip={!(who === "kalender" && view === "liste")} />
         {/* Die Karte bleibt eingehängt, damit sie beim Wechsel nicht neu lädt */}
         <div
           className={
@@ -369,7 +482,7 @@ export function Fanzone({
         >
           {map}
         </div>
-        {view === "liste" && <FanzoneList scrollRef={listRef} />}
+        {view === "liste" && <FanzoneList scrollRef={listRef} onDay={pickDay} />}
       </div>
     </FilterContext.Provider>
   );

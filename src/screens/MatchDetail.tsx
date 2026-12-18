@@ -4,6 +4,7 @@ import { regionLabel } from "../domain/regions";
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarBlank,
+  CalendarPlus,
   Camera,
   Check,
   Export,
@@ -35,6 +36,9 @@ import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
 import { useCountUp } from "../ui/useCountUp";
 import { phaseOf } from "../domain/matchday";
+import { calendarRole } from "../domain/calendar";
+import { RoleTag } from "../ui/Calendar";
+import { saveToCalendar } from "../ui/calendarExport";
 import {
   Gallery,
   joinableMeetup,
@@ -396,9 +400,11 @@ function Content({
   const over = isOver(info, now());
   const rows = people(info, over);
   const result = info.result;
+  const role = calendarRole(info);
 
   return (
     <div className="px-4 pb-8">
+      {role && <RoleTag role={role} past={over} className="mb-2" />}
       <p className="t-meta flex items-center gap-2 text-ink-2">
         <SportIcon sport={info.sport} size={20} aria-hidden />
         {leagueLabel(info)}
@@ -442,6 +448,21 @@ function Content({
             )}
           </dd>
         </div>
+        {role && !over && (
+          <div>
+            <dt className="sr-only">Kalender</dt>
+            <dd>
+              <button
+                type="button"
+                onClick={() => saveToCalendar([{ info, role, past: false }], "spiel")}
+                className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-surface"
+              >
+                <CalendarPlus size={24} className="shrink-0 text-ink-2" aria-hidden />
+                <span className="t-body-strong flex-1">Im Handy-Kalender speichern</span>
+              </button>
+            </dd>
+          </div>
+        )}
       </dl>
 
       {!over && info.ownMatch ? (

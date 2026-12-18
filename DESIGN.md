@@ -467,3 +467,25 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   («Lena, Jonas und 4 weitere sehen es im Feed»). Ohne Crew steht dort die
   Einladung, sie zu holen. Spiele ausserhalb der Hauptsportart zählen in der
   Rangliste nach Spielen.
+
+## Änderungen: Mein Kalender
+
+- **Zwei Rollen, zwei Farben, überall gleich:** Wo ich spiele, ist Tinte
+  (Symbol Trikot, «Du spielst», vorbei «Gespielt»). Wo ich zuschaue, ist die
+  Fan-Farbe #D4246F (Symbol Feldstecher, «Du schaust zu», vorbei
+  «Zugeschaut»). Spielen geht vor: Spielt mein Team, zählt das Spiel nie als
+  Zuschauen.
+- **Spiele, «Mein Kalender»** ersetzt «Geplant» und «Meine Spiele». Oben der
+  Monat mit Pfeilen, unter jedem Tag ein Punkt pro Rolle, darunter eine
+  Legende. Dann die Termine nach Tag, mit einem Farbbalken links. Was im
+  laufenden Monat schon vorbei ist, steht am Schluss unter «Schon vorbei im
+  Dezember», gedämpft und mit Resultat aus meiner Sicht. Der Filter «Rolle»
+  zeigt nur Spielen oder nur Zuschauen.
+- **Home, «Dein Kalender»:** die nächsten drei Termine; die Datumskachel hat
+  die Rollenfarbe. Rechts die Zählung «2 als Spieler, 1 als Fan», darunter
+  «Zum Kalender».
+- **Im Handy-Kalender speichern:** im Kalender für alle kommenden Termine
+  und im Spieldetail für ein Spiel. Es entsteht eine .ics-Datei
+  («Ich spiele: A gegen B», Halle als Ort, Link zum Spiel). Ein Abo, das
+  sich selbst nachführt, ist das noch nicht.
+- Das Spieldetail nennt die Rolle zuoberst («Du spielst», «Du schaust zu»).

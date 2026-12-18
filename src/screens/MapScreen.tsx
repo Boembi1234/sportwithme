@@ -1,6 +1,6 @@
 import { countryOf, regionLabel } from '../domain/regions'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { byRole, mine, useFanzoneFilter } from './Fanzone'
+import { byRole, inCalendar, useFanzoneFilter } from './Fanzone'
 import { CornersOut, X } from '@phosphor-icons/react'
 import { dayKey } from '../domain/dates'
 import { POINTS } from '../domain/scoring'
@@ -55,7 +55,7 @@ export function MapScreen() {
   const { world } = useAppData()
   const { openMatch } = useUi()
   // Tag, Sportart und «Freunde oder Nähe» kommen aus der Fanzone
-  const { who, setWho, role, sport, day: selectedDay, days } = useFanzoneFilter()
+  const { who, setWho, role, calRole, sport, day: selectedDay, days } = useFanzoneFilter()
   const [venueId, setVenueId] = useState<string | null>(null)
   const [listOpen, setListOpen] = useState(false)
 
@@ -77,8 +77,8 @@ export function MapScreen() {
     [upcoming, selectedDay, sport],
   )
   const visible = useMemo(
-    () => (who === 'freunde' ? dayMatches.filter((i) => i.iGo || byRole(i, role)) : who === 'meine' ? dayMatches.filter(mine) : who === 'geplant' ? dayMatches.filter((i) => i.iGo || i.iPlay) : dayMatches),
-    [dayMatches, who, role],
+    () => (who === 'freunde' ? dayMatches.filter((i) => i.iGo || byRole(i, role)) : who === 'kalender' ? dayMatches.filter((i) => inCalendar(i, calRole)) : dayMatches),
+    [dayMatches, who, role, calRole],
   )
   const pins = useMemo(() => toPins(visible), [visible])
 
@@ -86,7 +86,7 @@ export function MapScreen() {
   const venue = venueMatches[0]?.venue ?? null
 
   // Neue Auswahl: Halle schliessen
-  useEffect(() => setVenueId(null), [selectedDay, sport, who, role])
+  useEffect(() => setVenueId(null), [selectedDay, sport, who, role, calRole])
 
   function selectVenue(id: string | null) {
     setVenueId(id)
@@ -108,7 +108,7 @@ export function MapScreen() {
     dayMatches.length === 0
       ? 'An diesem Tag ist nichts angesetzt.'
       : visible.length === 0
-        ? who === 'geplant' ? 'An diesem Tag hast du nichts geplant.' : who === 'meine' ? 'An diesem Tag spielt dein Team nicht.' : 'An diesem Tag spielt niemand aus deiner Crew.'
+        ? who === 'kalender' ? 'An diesem Tag hast du nichts vor.' : 'An diesem Tag spielt niemand aus deiner Crew.'
         : [
             `in ${plural(pins.length, 'Halle', 'Hallen')}`,
             ...(withFriends > 0 ? [`${withFriends} mit Freunden`] : []),

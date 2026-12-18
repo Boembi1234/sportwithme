@@ -39,6 +39,7 @@ import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
 import { sharedMilestone } from "../domain/compare";
 import { PlannedRow } from "../ui/Planned";
+import { upcomingEntries } from "../domain/calendar";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
@@ -1004,10 +1005,10 @@ export function CrewScreen() {
 
   const requests = world.friendRequests.incoming.length;
   const weekend = active === null ? crewWeekend(world, at) : null;
-  // Was ich vorhabe: zugesagt als Fan oder angesagt als Spieler, noch nicht vorbei
-  const planned = world.matches
-    .filter((i) => (i.iGo || i.iPlay) && !isOver(i, at))
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  // Was ich vorhabe: als Spieler (Team oder angesagt) und als Fan, noch nicht vorbei
+  const planned = upcomingEntries(world, at);
+  const playCount = planned.filter((e) => e.role === "play").length;
+  const watchCount = planned.length - playCount;
   const myPlan = (info: MatchInfo) =>
     world.plans.find(
       (p) => p.info.match.id === info.match.id && (p.mine === "organizer" || p.mine === "going"),
@@ -1145,32 +1146,31 @@ export function CrewScreen() {
       {planned.length > 0 && (
         <section aria-labelledby="planned-title">
           <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-4">
-            Geplant
+            Dein Kalender
             <span className="t-meta text-ink-2">
-              {plural(planned.length, "Spiel", "Spiele")}
+              {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : ""].filter(Boolean).join(", ")}
             </span>
           </h2>
           <div className="mt-1">
-            {planned.slice(0, 3).map((info) => (
+            {planned.slice(0, 3).map((e) => (
               <PlannedRow
-                key={info.match.id}
-                info={info}
-                plan={myPlan(info)}
+                key={e.info.match.id}
+                info={e.info}
+                role={e.role}
+                plan={myPlan(e.info)}
                 today={today}
-                onOpen={() => openMatch(info.match.id)}
+                onOpen={() => openMatch(e.info.match.id)}
               />
             ))}
           </div>
-          {planned.length > 3 && (
-            <button
-              type="button"
-              onClick={() => showSpiele("geplant")}
-              className="t-body-strong flex h-12 w-full items-center gap-1 px-4 active:bg-surface"
-            >
-              Alle {planned.length} geplanten Spiele
-              <CaretRight size={16} aria-hidden />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => showSpiele("kalender")}
+            className="t-body-strong flex h-12 w-full items-center gap-1 px-4 active:bg-surface"
+          >
+            {planned.length > 3 ? `Alle ${planned.length} im Kalender` : "Zum Kalender"}
+            <CaretRight size={16} aria-hidden />
+          </button>
         </section>
       )}
 
