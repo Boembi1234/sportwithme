@@ -644,3 +644,26 @@ verlassen. Ein Plauschspiel macht die Liste nicht länger.
   Rückmeldung kommt als Toast.
 - **Sheets stapeln sich nach Öffnungszeit:** Das zuletzt geöffnete Sheet
   liegt oben, egal wo es im Baum steht (Ebenen 40 bis 44).
+
+## Änderungen: Kein Team doppelt
+
+Ziel: Wer einen Kalender holt, den schon jemand geholt hat, landet im
+bestehenden Team statt in einem zweiten mit leerem Spielplan.
+
+- **Woran die App das Team erkennt:** am selben Kalender-Link, sonst daran,
+  dass die meisten Termine schon im Spielplan eines Teams stehen (gleiche
+  Kennung im Kalender, sonst gleiche Zeit in derselben Halle). Ein Team zählt
+  erst ab drei gemeinsamen Terminen und sechs von zehn; ein Gegner teilt nur
+  ein oder zwei Spiele und wird so nie verwechselt.
+- **Hinweis:** Fläche `surface`, Radius 12, Titel in `meta-strong`, darunter
+  ein Satz in `meta`. Kein Akzent, kein Icon. Beim Anlegen: «Dieses Team
+  gibt es schon», mit «4 von 5 Spielen stehen im Spielplan von X. Du trittst
+  bei, statt es doppelt anzulegen.» Im eigenen Team: «Diese Spiele gehören
+  schon zu X».
+- **Der Primärknopf sagt, was passiert:** «Beitreten», mit neuen Spielen
+  «Beitreten und Spiele übernehmen», als Mitglied «Zum Team», im eigenen
+  Team «Bei X beitreten».
+- **Leeres Team räumt sich auf:** Hat das eigene Team noch kein Spiel,
+  verschwindet es beim Wechsel aus «Meine Teams». Der Hinweis sagt das
+  vorher.
+

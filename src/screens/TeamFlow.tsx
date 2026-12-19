@@ -5,9 +5,11 @@ import { now } from '../domain/clock'
 import { addDays, formatDateShort, formatTime } from '../domain/dates'
 import { calendarFetchPath, fetchCalendar, LINK_SPORTS, normalizeCalendarLink } from '../domain/calendarLink'
 import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
+import { calendarOwner } from '../domain/calendarOwner'
 import { readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
 import { located } from '../domain/place'
+import { teamMatches } from '../domain/team'
 import { leagueName, SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
 import type { World } from '../domain/world'
 // Die Kartenauswahl braucht MapLibre; das lädt erst bei Bedarf
@@ -194,6 +196,21 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
 
   type ImportRow = ReturnType<typeof importRows>[number]
 
+  /**
+   * Team, dem die Termine eines Kalenders schon gehören: derselbe Link oder
+   * dieselben Spiele. So legt niemand dasselbe Team ein zweites Mal an.
+   */
+  function ownerOf(rows: ImportRow[], calendarLink: string) {
+    const found = calendarOwner(
+      rows.map((e) => ({ uid: e.uid, start: e.start, venueId: e.venue?.id })),
+      world.matches.map((m) => ({ externalId: m.match.externalId, start: m.start, venueId: m.venue.id, homeTeamId: m.home.id, awayTeamId: m.away.id })),
+      world.teams,
+      calendarFetchPath(calendarLink) ? normalizeCalendarLink(calendarLink) : '',
+    )
+    const team = found ? world.teams.find((t) => t.id === found.teamId) : undefined
+    return team && found ? { team, shared: found.shared, by: found.by } : null
+  }
+
   /** Fehlende Hallen anlegen, je Ort nur einmal */
   async function createMissingVenues(rows: ImportRow[]) {
     const created = new Map<string, string>()
@@ -372,15 +389,22 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
     const info = calendar ? readCalendarTeam(calendar, parsed) : null
     const rows = info ? importRows(info.teamName) : []
     const ready = rows.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
+    // Schon erfasst? Zuerst am Kalender selbst erkennen, dann am Namen
+    const owner = info ? ownerOf(rows, link) : null
     const existing = info
-      ? world.teams.find(
+      ? (owner?.team ??
+        world.teams.find(
           (t) =>
             leagueById.get(t.leagueId)!.sport === sport &&
             normalize(t.name) === normalize(info.club) &&
             (t.label ?? '') === (info.label ?? '') &&
             normalize(leagueById.get(t.leagueId)!.name) === normalize(info.league),
-        )
+        ))
       : undefined
+    const already = existing ? world.me.teamIds.includes(existing.id) : false
+    // Was das bestehende Team zur selben Zeit schon im Spielplan hat, ist nicht neu
+    const taken = new Set(existing ? world.matches.filter((m) => m.home.id === existing.id || m.away.id === existing.id).map((m) => m.start.getTime()) : [])
+    const fresh = ready.filter((e) => !taken.has(e.start.getTime()))
     const clubKnown = info ? clubs.some((c) => c.sport === sport && normalize(c.name) === normalize(info.club)) : false
     const newVenues = new Set(ready.filter((e) => !e.venue).map((e) => e.location)).size
     // Heimhalle: Ort, an dem die meisten Heimspiele stattfinden
@@ -446,15 +470,30 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
           </p>
         )}
         {calendar && !info && <p className="t-meta mt-4 text-ink-2">In diesem Kalender ist kein Team zu erkennen. Leg das Team ohne Kalender an.</p>}
+        {info && existing && (
+          <p role="status" className="t-meta mt-4 rounded-md bg-surface p-3">
+            <span className="t-meta-strong block text-ink">Dieses Team gibt es schon</span>
+            {owner && owner.by === 'games'
+              ? `${owner.shared} von ${rows.length} Spielen stehen im Spielplan von ${teamTitle(existing)}. `
+              : `${teamTitle(existing)} ist mit diesem Kalender schon erfasst. `}
+            {already ? 'Du spielst dort bereits.' : 'Du trittst bei, statt es doppelt anzulegen.'}
+          </p>
+        )}
         {info && (
           <div className="mt-6">
-            <Row title={info.club} meta={clubKnown ? 'Verein ist schon erfasst' : 'Neuer Verein'} lead={<SportIcon sport={sport} size={24} aria-hidden />} />
-            <Row title={info.teamName} meta={`${info.league}, ${existing ? 'schon erfasst, du trittst bei' : 'neues Team'}`} />
+            {existing ? (
+              <Row title={teamTitle(existing)} meta={teamMeta(existing)} lead={<SportIcon sport={leagueById.get(existing.leagueId)?.sport ?? sport} size={24} aria-hidden />} />
+            ) : (
+              <>
+                <Row title={info.club} meta={clubKnown ? 'Verein ist schon erfasst' : 'Neuer Verein'} lead={<SportIcon sport={sport} size={24} aria-hidden />} />
+                <Row title={info.teamName} meta={`${info.league}, neues Team`} />
+              </>
+            )}
             <Row
               title={rows.length === 1 ? '1 Spiel im Kalender' : `${rows.length} Spiele im Kalender`}
               meta={
                 [
-                  ready.length === rows.length ? '' : `${ready.length} neu`,
+                  fresh.length === rows.length ? '' : `${fresh.length} neu`,
                   newVenues ? (newVenues === 1 ? '1 neue Halle' : `${newVenues} neue Hallen`) : '',
                   homeRow ? `Heimspiele: ${homeRow.venue?.name ?? homeRow.proposal?.name}` : '',
                 ]
@@ -496,14 +535,14 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
             if (team) await setMyTeam(team.id, true)
             else team = await createTeam({ name: info.club, label: info.label, sport, league: info.league, venueId })
             const message = await importFixtures(team.id, ready, created, link)
-            finish(team.id, `${existing ? 'Du bist im Team.' : 'Team angelegt.'} ${message}`)
+            finish(team.id, `${already ? '' : existing ? 'Du bist im Team. ' : 'Team angelegt. '}${message}`)
           } catch {
             setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
           }
           setLoading(false)
         }}
       >
-        {loading ? 'Wird angelegt …' : existing ? 'Beitreten und Spiele übernehmen' : 'Team anlegen'}
+        {loading ? (existing ? 'Einen Moment …' : 'Wird angelegt …') : already ? 'Zum Team' : existing ? (fresh.length ? 'Beitreten und Spiele übernehmen' : 'Beitreten') : 'Team anlegen'}
       </Button>
     )
   }
@@ -568,6 +607,11 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
     const ready = events.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
     const unchanged = events.filter((e) => e.state === 'known').length
     const newVenues = new Set(ready.filter((e) => !e.venue).map((e) => e.location)).size
+    // Der Kalender gehört schon einem anderen Team: dort beitreten statt doppelt führen
+    const owner = events.length ? ownerOf(events, link) : null
+    const other = owner && owner.team.id !== team.id && team.calendarUrl !== normalizeCalendarLink(link) ? owner.team : null
+    // Ein Team ohne ein einziges Spiel war nur ein Versuch und muss nicht in der Liste bleiben
+    const empty = teamMatches(world, team.id, now()).upcoming.length + teamMatches(world, team.id, now()).played.length === 0
     body = (
       <>
         <p className="t-meta mt-1 text-ink-2">
@@ -594,6 +638,13 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
         {notice && (
           <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
             {notice}
+          </p>
+        )}
+        {other && (
+          <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
+            <span className="t-meta-strong block text-ink">Diese Spiele gehören schon zu {teamTitle(other)}</span>
+            Tritt dort bei, dann hast du den Spielplan sofort und deine Mitspieler finden dich.
+            {empty ? ` ${teamTitle(team)} hat noch keine Spiele und verschwindet aus deiner Liste.` : ''}
           </p>
         )}
 
@@ -674,7 +725,26 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
         )}
       </>
     )
-    footer = (
+    footer = other ? (
+      <Button
+        variant="primary"
+        disabled={loading}
+        onClick={async () => {
+          setLoading(true)
+          setNotice('')
+          try {
+            await setMyTeam(other.id, true)
+            if (empty) await setMyTeam(team.id, false)
+            finish(other.id, `Du spielst jetzt bei ${teamTitle(other)}.`)
+          } catch {
+            setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+          }
+          setLoading(false)
+        }}
+      >
+        Bei {teamTitle(other)} beitreten
+      </Button>
+    ) : (
       <Button
         variant="primary"
         disabled={ready.length === 0 || loading}
