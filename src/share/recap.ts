@@ -1,10 +1,8 @@
 import { font, wrap, type CardFormat } from './card'
 import type { Recap } from '../domain/recap'
+import { color as tk } from '../design/palette'
 
 const SIZE: Record<CardFormat, [number, number]> = { story: [1080, 1920], square: [1080, 1080] }
-const INK = '#000000'
-const PAPER = '#FFFFFF'
-const ACCENT = '#E4002B'
 
 /** Saison-Rückblick als Bild: grosse Zahlen auf Schwarz, ein roter Stempel */
 export async function drawRecap(canvas: HTMLCanvasElement, r: Recap, name: string, format: CardFormat, link: string) {
@@ -17,18 +15,18 @@ export async function drawRecap(canvas: HTMLCanvasElement, r: Recap, name: strin
   const P = 72
   const inner = W - 2 * P
 
-  ctx.fillStyle = INK
+  ctx.fillStyle = tk('ink')
   ctx.fillRect(0, 0, W, H)
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
 
   let y = story ? 200 : 130
   font(ctx, 600, 36)
-  ctx.fillStyle = ACCENT
+  ctx.fillStyle = tk('accent')
   ctx.fillText(`Saison ${r.label}`, P, y)
   y += story ? 100 : 80
   font(ctx, 700, story ? 96 : 76, true)
-  ctx.fillStyle = PAPER
+  ctx.fillStyle = tk('paper')
   for (const line of wrap(ctx, name, inner, 2)) {
     ctx.fillText(line, P, y)
     y += story ? 100 : 80
@@ -54,7 +52,7 @@ export async function drawRecap(canvas: HTMLCanvasElement, r: Recap, name: strin
     ctx.lineTo(x + inner / 2 - 24, top)
     ctx.stroke()
     font(ctx, 700, numSize, true)
-    ctx.fillStyle = i === 1 ? ACCENT : PAPER
+    ctx.fillStyle = i === 1 ? tk('accent') : tk('paper')
     ctx.fillText(num, x, top + numSize * 0.95)
     font(ctx, 400, 34)
     ctx.fillStyle = 'rgba(255,255,255,0.75)'
@@ -69,7 +67,7 @@ export async function drawRecap(canvas: HTMLCanvasElement, r: Recap, name: strin
     ctx.fillText('Bestes Spiel', P, y)
     y += 64
     font(ctx, 700, 56, true)
-    ctx.fillStyle = PAPER
+    ctx.fillStyle = tk('paper')
     ctx.fillText(wrap(ctx, `gegen ${r.best.opponent.name}`, inner, 1)[0], P, y)
     if (r.bestLine) {
       y += 56
@@ -81,7 +79,7 @@ export async function drawRecap(canvas: HTMLCanvasElement, r: Recap, name: strin
 
   // Fuss: Marke und Link
   font(ctx, 700, 40)
-  ctx.fillStyle = PAPER
+  ctx.fillStyle = tk('paper')
   ctx.fillText('Sportwithme', P, H - P)
   font(ctx, 400, 30)
   ctx.textAlign = 'right'

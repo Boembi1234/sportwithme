@@ -12,6 +12,7 @@ import { ShareSheet } from './screens/ShareSheet'
 import { TeamFlow } from './screens/TeamFlow'
 import { TeamSheet } from './screens/TeamPage'
 import { TeamsSheet } from './screens/Teams'
+import { DesignPanel } from './design/DesignPanel'
 import { CollectionScreen } from './screens/CollectionScreen'
 import { SearchSheet } from './screens/Search'
 import { RecapSheet } from './screens/Recap'
@@ -125,6 +126,7 @@ export default function App() {
           <FriendsSheet />
           <FriendLinkSheet />
           <AccountSheet />
+          <DesignPanel />
           <FirstOpen welcome={welcome} onWelcomeDone={() => setWelcome(false)} />
         </div>
       </UiProvider>

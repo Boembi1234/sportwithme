@@ -1,8 +1,9 @@
 import { t } from '../i18n'
-import { CaretRight, ChatCircleText, GearSix, ShieldStar, UsersThree } from '@phosphor-icons/react'
+import { CaretRight, ChatCircleText, GearSix, Palette, ShieldStar, UsersThree } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { FeedbackSheet } from './FeedbackSheet'
 import { account } from '../data'
+import { designTool, useDesignTool } from '../design/tool'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
@@ -14,6 +15,7 @@ export function ProfileScreen() {
   const { openAccount, openTeams, openMatch, openTeam, openFriends, openRecap, openPost } = useUi()
   const requests = world.friendRequests.incoming.length
   const [feedback, setFeedback] = useState(false)
+  const design = useDesignTool()
 
   return (
     <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
@@ -47,6 +49,18 @@ export function ProfileScreen() {
         </span>
         <CaretRight size={18} aria-hidden className="text-ink-3" />
       </button>
+
+      {/* Nur auf Geräten, die das Farb-Werkzeug über ?farben geöffnet haben */}
+      {design.enabled && (
+        <button type="button" onClick={designTool.open} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
+          <Palette size={24} aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="t-body-strong block">Farben ausprobieren</span>
+            <span className="t-meta block text-ink-2">Nur auf diesem Gerät sichtbar</span>
+          </span>
+          <CaretRight size={18} aria-hidden className="text-ink-3" />
+        </button>
+      )}
 
       {account && (
         <button type="button" onClick={() => setFeedback(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">

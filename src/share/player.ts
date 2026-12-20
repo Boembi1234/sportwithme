@@ -1,4 +1,5 @@
 import { formatDateLong } from '../domain/dates'
+import { color as tk } from '../design/palette'
 import { outcome, REPORT_STATS } from '../domain/reports'
 import type { MatchInfo } from '../domain/world'
 import { inkOn, ownScore } from '../screens/Celebration'
@@ -57,7 +58,7 @@ export async function drawPlayerCard(canvas: HTMLCanvasElement, o: PlayerCardOpt
   const inner = W - 2 * P
   const team = info.home.id === teamId ? info.home : info.away
   const other = info.home.id === teamId ? info.away : info.home
-  const bg = team.color ?? '#000000'
+  const bg = team.color ?? tk('ink')
   const fg = inkOn(bg)
   const soft = fg === '#ffffff' ? 'rgba(255,255,255,0.78)' : 'rgba(0,0,0,0.72)'
 

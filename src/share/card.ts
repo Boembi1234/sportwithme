@@ -4,14 +4,11 @@ import { placeLabel } from '../domain/place'
 import { leagueName, SPORT_LABEL } from '../domain/types'
 import type { MatchInfo } from '../domain/world'
 import geo from '../data/geo/cantons.json'
+import { color as tk } from '../design/palette'
 
 export type CardFormat = 'story' | 'square'
 
 const SIZE: Record<CardFormat, [number, number]> = { story: [1080, 1920], square: [1080, 1080] }
-const INK = '#000000'
-const INK_3 = '#A3A7AD'
-const LINE = '#E6E7E9'
-const ACCENT = '#E4002B'
 const FAMILY = '"Archivo Variable", system-ui, sans-serif'
 
 type Ctx = CanvasRenderingContext2D
@@ -65,8 +62,8 @@ function stamp(ctx: Ctx, cx: number, cy: number, r: number, info: MatchInfo) {
   ctx.save()
   ctx.translate(cx, cy)
   ctx.rotate((-8 * Math.PI) / 180)
-  ctx.strokeStyle = ACCENT
-  ctx.fillStyle = ACCENT
+  ctx.strokeStyle = tk('accent')
+  ctx.fillStyle = tk('accent')
   ctx.lineWidth = r * 0.045
   ctx.beginPath()
   ctx.arc(0, 0, r, 0, Math.PI * 2)
@@ -98,8 +95,9 @@ export interface CardOptions {
   photo?: string
 }
 
-const TONE = { win: '#0E9F4F', loss: '#3A3D42', draw: '#62666D', fan: '#D4246F', ink: INK } as const
-type Tone = keyof typeof TONE
+/** Feed-Töne in den geltenden Farben */
+const toneColors = () => ({ win: tk('win'), loss: tk('loss'), draw: tk('draw'), fan: tk('fan'), ink: tk('ink') })
+type Tone = keyof ReturnType<typeof toneColors>
 
 function hexAlpha(hex: string, alpha: number) {
   const n = parseInt(hex.slice(1), 16)
@@ -133,7 +131,7 @@ function venueMap(ctx: Ctx, info: MatchInfo, W: number, H: number, pinY: number)
   // Ausschnitt um die Halle, an den Kartenrändern begrenzt
   const vx = Math.min(Math.max(px - W / s / 2, 0), geo.width - W / s)
   const vy = Math.min(Math.max(py - pinY / s, -40), geo.height - (H * 0.55) / s)
-  ctx.fillStyle = '#F3F4F5'
+  ctx.fillStyle = tk('surface')
   ctx.fillRect(0, 0, W, H)
   ctx.save()
   ctx.scale(s, s)
@@ -141,22 +139,22 @@ function venueMap(ctx: Ctx, info: MatchInfo, W: number, H: number, pinY: number)
   ctx.lineJoin = 'round'
   for (const canton of geo.cantons) {
     const path = new Path2D(canton.d)
-    ctx.fillStyle = canton.id === info.venue.canton ? '#FFFFFF' : LINE
+    ctx.fillStyle = canton.id === info.venue.canton ? '#FFFFFF' : tk('line')
     ctx.fill(path)
-    ctx.strokeStyle = INK_3
+    ctx.strokeStyle = tk('ink-3')
     ctx.lineWidth = 0.4
     ctx.stroke(path)
   }
-  ctx.fillStyle = hexAlpha(INK_3, 0.4)
+  ctx.fillStyle = hexAlpha(tk('ink-3'), 0.4)
   for (const d of geo.lakes) ctx.fill(new Path2D(d))
   ctx.restore()
   const x = (px - vx) * s
   const y = (py - vy) * s
-  ctx.fillStyle = hexAlpha(ACCENT, 0.2)
+  ctx.fillStyle = hexAlpha(tk('accent'), 0.2)
   ctx.beginPath()
   ctx.arc(x, y, 7 * s, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = ACCENT
+  ctx.fillStyle = tk('accent')
   ctx.strokeStyle = '#FFFFFF'
   ctx.lineWidth = 0.8 * s
   ctx.beginPath()
@@ -207,7 +205,7 @@ export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, 
   const result = over ? info.result : null
   const ended = result && ownTeamId ? outcome(info, ownTeamId) : null
   const tone: Tone = ended ?? (ownTeamId && !over ? 'ink' : result && !ownTeamId ? 'fan' : ownTeamId ? 'draw' : 'fan')
-  const color = TONE[tone]
+  const color = toneColors()[tone]
   const kicker = result
     ? ended
       ? { win: 'Sieg', loss: 'Niederlage', draw: 'Unentschieden' }[ended] + (result.note ? ` ${result.note}` : '')
@@ -230,9 +228,9 @@ export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, 
   ctx.fillRect(0, veilTop, W, H - veilTop)
 
   // Kopf: Marke links, Punkte rechts
-  pill(ctx, 'Sportwithme', P, P, 38, '#FFFFFF', INK)
+  pill(ctx, 'Sportwithme', P, P, 38, '#FFFFFF', tk('ink'))
   const points = info.myScore?.total ?? 0
-  if (points > 0) pill(ctx, `+${points}`, W - P, P, 52, ACCENT, '#FFFFFF', 'right')
+  if (points > 0) pill(ctx, `+${points}`, W - P, P, 52, tk('accent'), '#FFFFFF', 'right')
 
   // Wappen der beiden Teams unter der Marke, soweit vorhanden
   const crests = (await Promise.all(
@@ -335,7 +333,7 @@ export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, 
   }
 
   // Ausgang als weisses Etikett über den Teams
-  pill(ctx, kicker, P, y - 40, 36, '#FFFFFF', color === INK ? INK : color)
+  pill(ctx, kicker, P, y - 40, 36, '#FFFFFF', color === tk('ink') ? tk('ink') : color)
 }
 
 export function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {

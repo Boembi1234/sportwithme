@@ -667,3 +667,27 @@ bestehenden Team statt in einem zweiten mit leerem Spielplan.
   verschwindet es beim Wechsel aus «Meine Teams». Der Hinweis sagt das
   vorher.
 
+## Änderungen: Farben ausprobieren
+
+Ziel: Farben entscheiden, ohne die App umzubauen.
+
+- **Eine Quelle:** Alle Farben sind Tokens in `src/index.css` (@theme) und
+  gleichlautend in `src/design/palette.ts`. Ein Test hält beide gleich. Kein
+  Screen nennt eine Farbe direkt; auch die Teilen-Bilder lesen die Tokens.
+  Fest bleiben nur die Karte und die Vereinsfarben der Teams.
+- **Fünf Hauptfarben:** Akzent, Dunkel, Hintergrund, Fläche, Fan. Die
+  Feinheiten (gedrückter Akzent, blasse Schrift, Linien, Niederlage,
+  Unentschieden) folgen den Hauptfarben, bis jemand sie selbst setzt.
+- **Werkzeug:** Die Adresse mit `?farben` öffnen. Unten erscheint das Feld
+  «Farben» mit fertigen Zusammenstellungen, Farbwähler und Hex-Feld je
+  Farbe. Jede Änderung gilt sofort für die ganze App und bleibt auf dem
+  Gerät. «Einklappen» lässt einen kleinen Knopf stehen, damit die App frei
+  ist. Danach steht «Farben ausprobieren» auf diesem Gerät im Profil.
+- **Lesbarkeit:** Fällt der Kontrast von Schrift auf Akzent, Hintergrund
+  oder Fläche unter 4,5:1, steht eine Warnung im Werkzeug.
+- **Entscheid übernehmen:** «Werte kopieren» liefert die abweichenden Farben
+  als Text. Die Werte kommen dann in `index.css` und `palette.ts` und gelten
+  für alle.
+- **Das Werkzeug selbst** trägt feste Farben (weiss, fast schwarz), damit es
+  lesbar bleibt, egal was gerade ausprobiert wird.
+

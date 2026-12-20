@@ -7,8 +7,11 @@ import { loadPublicMatch, type PublicMatch } from './public/load'
 import { INVITE_KEY, InvitePage, inviteCodeFromPath, loadInvite, type InvitePreview } from './public/InvitePage'
 import { PublicMatchPage } from './public/PublicMatchPage'
 import './index.css'
+import { initDesign } from './design/tool'
 
 reserveSpaceForHostBadge()
+// Ausprobierte Farben gelten ab dem ersten Bild, auch auf geteilten Seiten
+initDesign()
 
 // Erst klären, ob jemand angemeldet ist: Davon hängt ab, woher die Daten kommen
 await initDataSource()

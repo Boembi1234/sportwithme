@@ -1,4 +1,5 @@
 import { Medal, Ranking, ShareNetwork, UsersThree } from '@phosphor-icons/react'
+import { color as tk } from '../design/palette'
 import { useEffect, useState } from 'react'
 import { audienceText, rankMove, rankText } from '../domain/benefit'
 import { now } from '../domain/clock'
@@ -109,7 +110,7 @@ export function Celebration({
   const ended = outcome(fresh, teamId)
   const win = ended === 'win'
   const loss = ended === 'loss'
-  const bg = team?.color ?? '#000000'
+  const bg = team?.color ?? tk('ink')
   const fg = inkOn(bg)
   const score = ownScore(fresh, teamId)
   const streak = playerStreak(world, world.me.id, now(), readSkipped())
