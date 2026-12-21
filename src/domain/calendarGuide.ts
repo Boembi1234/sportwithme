@@ -6,6 +6,8 @@ export type CalendarGuideInfo = {
   federation: string
   /** Startseite zum Öffnen in neuem Tab */
   url: string
+  /** Beschriftung des Knopfs, sonst «<Host> öffnen» */
+  openLabel?: string
   /** Was man am Schluss hat: einen Abo-Link oder eine Datei */
   result: 'link' | 'file'
   /** Beispiel für das Eingabefeld */
@@ -18,21 +20,26 @@ export type CalendarGuideInfo = {
 /**
  * Schritt-für-Schritt-Anleitung pro Verband. Die Bildschirmfotos in
  * `public/guide` sind auf dem Handy nachgeklickt (Dezember 2026); die
- * markierte Stelle ist bronze umrandet. Unihockey und Fussball liessen
- * sich von hier aus nicht aufnehmen und kommen vorerst ohne Bilder.
+ * markierte Stelle ist bronze umrandet. Unihockey läuft nur noch über die
+ * App; die Bilder stammen aus der offiziellen Anleitung des Verbands.
+ * Fussball liess sich von hier aus nicht aufnehmen und kommt ohne Bilder.
  */
 export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
   unihockey: {
     federation: 'swiss unihockey',
-    url: 'https://www.swissunihockey.ch/de/',
+    // Öffnet die App, ohne App den App Store oder Google Play
+    url: 'https://swissunihockey.app.link',
+    openLabel: 'App Swiss Unihockey öffnen',
     result: 'link',
     placeholder: 'webcal://swissunihockey-api…',
     steps: [
-      { text: 'Öffne den Unihockey Hub: auf swissunihockey.ch oben auf «Game-Center» tippen.' },
-      { text: 'Such deinen Verein und tipp auf dein Team.' },
-      { text: 'Tipp beim Team auf «Kalender abonnieren» und kopier den Link. Er beginnt mit webcal://.' },
+      { text: 'Lade die App «Swiss Unihockey» und öffne sie. Der Knopf oben führt dich hin.' },
+      { text: 'Tipp unten auf «Entdecken» und such dein Team.', shot: 'unihockey-1.webp' },
+      { text: 'Tipp beim Team auf «Spiele» und dann oben rechts auf das Kalender-Symbol.', shot: 'unihockey-2.webp' },
+      { text: 'Tipp auf «Andere(s) / manuell» und kopier den Link.', shot: 'unihockey-3.webp' },
       { text: 'Komm hierher zurück und füg den Link unten ein.' },
     ],
+    note: 'Bilder aus der offiziellen Anleitung von swiss unihockey.',
   },
   fussball: {
     federation: 'Fussballverband Region Zürich',

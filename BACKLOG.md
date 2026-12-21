@@ -45,7 +45,7 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 - Version für App Store und Play Store.
 
 ## Kalender-Anleitung
-- Unihockey und Fussball: Bildschirmfotos fehlen noch. Nötig wären die Hosts swissunihockey.app.link und qrcode.swissunihockey.ch (Hub, offizielle Anleitung) sowie ein Weg durch die Cloudflare-Prüfung des FVRZ.
+- Fussball: Bildschirmfotos fehlen noch; das Matchcenter des FVRZ blockt automatische Zugriffe (Cloudflare). Unihockey: Bilder aus der offiziellen PDF-Anleitung, bei einem App-Update prüfen.
 - Volleyball-Link (volleymanager.volleyball.ch) ist ungetestet; nach dem Deploy mit einem echten Team prüfen.
 - Handball liefert nur eine Datei ohne Abo: Ein Weg zum automatischen Nachführen wäre die Matchcenter-API des SHV.
 - Orte aus Kalendern ohne Koordinaten (Eishockey, Handball) stehen nicht auf der Karte; später Standort nachtragen lassen.

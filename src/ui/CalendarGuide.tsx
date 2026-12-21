@@ -24,7 +24,7 @@ export function CalendarGuide({ sport }: { sport: Sport }) {
         rel="noreferrer"
         className="t-body-strong mt-4 flex h-13 items-center justify-center gap-2 rounded-full bg-surface active:opacity-70"
       >
-        {host} öffnen
+        {guide.openLabel ?? `${host} öffnen`}
         <ArrowSquareOut size={20} aria-hidden />
       </a>
       <ol className="mt-5 space-y-5">
