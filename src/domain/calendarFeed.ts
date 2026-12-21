@@ -1,5 +1,5 @@
-import { toIcs, type IcsEvent } from './icsExport'
-import { SPORT_LABEL, type Sport } from './types'
+import { toIcs, type IcsEvent } from './icsExport.ts'
+import { SPORT_LABEL, type Sport } from './types.ts'
 
 /** Eine Zeile aus der Datenbank-Funktion calendar_feed */
 export interface FeedRow {
