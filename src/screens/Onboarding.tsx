@@ -1,4 +1,4 @@
-import { CalendarBlank, CaretRight, Check } from '@phosphor-icons/react'
+import { CalendarBlank, CaretRight, Check, QrCode } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { account } from '../data'
 import { now } from '../domain/clock'
@@ -13,7 +13,8 @@ import { Art, type ArtName } from '../ui/Art'
 import { PlayerCard } from '../ui/PlayerCard'
 import { SportIcon } from '../ui/SportIcon'
 import { SportTiles } from '../ui/SportTiles'
-import { shareCrewLink } from '../ui/StartSteps'
+import { myInviteUrl, shareCrewLink } from '../ui/StartSteps'
+import { FriendQr } from '../ui/FriendQr'
 import { Celebration } from './Celebration'
 import { PhotoStep } from './PhotoStep'
 import { QuickGame } from './QuickGame'
@@ -72,6 +73,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
 
   // Schritt 3: Crew
   const [shared, setShared] = useState(false)
+  const [qrUrl, setQrUrl] = useState<string | null>(null)
   const hasSchedule = Boolean(myTeam?.calendarUrl) || world.matches.some((m) => m.ownMatch && m.start > at)
 
   function finish() {
@@ -192,6 +194,16 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
         )}
         <h2 className="t-title mt-8">Wer soll es sehen?</h2>
         <p className="t-body mt-1 text-ink-2">Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.</p>
+        <button
+          type="button"
+          aria-expanded={Boolean(qrUrl)}
+          onClick={async () => setQrUrl(qrUrl ? null : await myInviteUrl())}
+          className="t-body-strong mt-3 flex h-11 items-center gap-2 active:opacity-60"
+        >
+          <QrCode size={20} aria-hidden />
+          {qrUrl ? 'QR-Code ausblenden' : 'Steht jemand neben dir? QR-Code zeigen'}
+        </button>
+        {qrUrl && <FriendQr url={qrUrl} />}
         {myTeam && !myTeam.guest && !hasSchedule && (
           <button
             type="button"

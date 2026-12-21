@@ -12,10 +12,14 @@ const hiddenKey = () => `sportwithme:start-steps-hidden:${account?.id ?? 'demo'}
 const invitedKey = () => `sportwithme:crew-invited:${account?.id ?? 'demo'}`
 
 /** Eigenen Einladungslink teilen; danach gilt der Schritt «Crew einladen» als erledigt */
-export async function shareCrewLink() {
+/** Eigener Einladungslink; ohne Konto (Demo) die Startseite */
+export async function myInviteUrl() {
   const code = await dataSource.getInviteCode?.().catch(() => null)
-  // Ohne Konto (Demo) führt der Link auf die Startseite
-  const url = code ? inviteUrl(code) : account ? friendUrl(account.id) : window.location.origin
+  return code ? inviteUrl(code) : account ? friendUrl(account.id) : window.location.origin
+}
+
+export async function shareCrewLink() {
+  const url = await myInviteUrl()
   await shareLink('Komm zu mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:', url)
   localStorage.setItem(invitedKey(), '1')
 }

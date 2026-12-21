@@ -1,9 +1,9 @@
 import { FeedPosts } from "./CrewScreen";
 import { confirmAction, showToast } from "../ui/Feedback";
 import { t } from "../i18n";
-import { DotsThree, Flag, Prohibit, UserMinus, UserPlus } from "@phosphor-icons/react";
+import { DotsThree, Flag, Prohibit, QrCode, UserMinus, UserPlus } from "@phosphor-icons/react";
 import { useState } from "react";
-import { account, dataSource } from "../data";
+import { account } from "../data";
 import { now } from "../domain/clock";
 import { isOver } from "../domain/reports";
 import type { User } from "../domain/types";
@@ -13,12 +13,13 @@ import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { MatchRow } from "../ui/MatchRow";
 import { Sheet } from "../ui/Sheet";
-import { friendUrl, inviteUrl } from "./Account";
 
 import { PlayerProfile } from "../ui/PlayerProfile";
 import { shareLink } from "../ui/share";
 import { leaderboard, mainLabel, ranks, type BoardKind } from "../domain/leaderboard";
 import { Chip } from "../ui/Chip";
+import { FriendQr } from "../ui/FriendQr";
+import { myInviteUrl } from "../ui/StartSteps";
 
 const UNIT: Record<BoardKind, [string, string]> = {
   played: ["Spiel", "Spiele"],
@@ -298,9 +299,14 @@ export function FriendsSheet() {
   );
   const requests = world.friendRequests.incoming.length;
 
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+
+  async function toggleQr() {
+    setQrUrl(qrUrl ? null : await myInviteUrl());
+  }
+
   async function share() {
-    const code = await dataSource.getInviteCode?.().catch(() => null);
-    const url = code ? inviteUrl(code) : friendUrl(account!.id);
+    const url = await myInviteUrl();
     const text =
       "Komm zu mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:";
     setNote(await shareLink(text, url));
@@ -345,14 +351,23 @@ export function FriendsSheet() {
       <div className="px-4 pb-8">
         <h2 className="t-display">Freunde</h2>
         {account ? (
-          <Button
-            variant="primary"
-            className="mt-4"
-            icon={<UserPlus size={20} aria-hidden />}
-            onClick={share}
-          >
-            Freunde einladen
-          </Button>
+          <>
+            <div className="mt-4 flex gap-2">
+              <Button variant="primary" icon={<UserPlus size={20} aria-hidden />} onClick={share}>
+                Freunde einladen
+              </Button>
+              <Button
+                variant={qrUrl ? "selected" : "secondary"}
+                icon={<QrCode size={20} aria-hidden />}
+                aria-expanded={Boolean(qrUrl)}
+                onClick={toggleQr}
+                className="w-auto! shrink-0"
+              >
+                QR-Code
+              </Button>
+            </div>
+            {qrUrl && <FriendQr url={qrUrl} />}
+          </>
         ) : (
           <>
             <p className="t-meta mt-1 text-ink-2">
