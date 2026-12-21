@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SEEN_TOUR, shouldTour } from './tour'
+import type { Sport } from '../domain/types'
 
 interface Ui {
   /** Geöffnetes Spiel-Detail */
@@ -75,7 +76,8 @@ interface Ui {
  * Team suchen oder anlegen (ohne `teamId`), oder direkt in den Spielplan
  * eines Teams: Kalender holen (`import`) oder ein Spiel hinzufügen (`fixture`).
  */
-export type TeamFlow = { teamId: null; create?: string } | { teamId: string; step: 'import' | 'fixture' }
+/** `sport`: gleich bei den Vereinen dieser Sportart beginnen; `onboarding`: am Schluss zurück in den Einstieg statt auf die Teamseite */
+export type TeamFlow = { teamId: null; create?: string; sport?: Sport; onboarding?: boolean } | { teamId: string; step: 'import' | 'fixture' }
 
 const Context = createContext<Ui | null>(null)
 const SIMULATE_KEY = 'sportwithme:simulate-location'

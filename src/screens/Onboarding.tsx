@@ -1,21 +1,18 @@
-import { CalendarBlank, CaretRight, Check, MagnifyingGlass } from '@phosphor-icons/react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { CalendarBlank, CaretRight, Check } from '@phosphor-icons/react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { account } from '../data'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
-import { normalize } from '../domain/ics'
 import { cardRecords, playerStreak } from '../domain/player'
 import { readSkipped } from '../domain/skipped'
-import { leagueName, OPEN_LEAGUE, SPORT_LABEL, type Sport, type Team } from '../domain/types'
 import type { World } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
 import { Art, type ArtName } from '../ui/Art'
-import { Chip } from '../ui/Chip'
-import { FIELD } from '../ui/Field'
 import { PlayerCard } from '../ui/PlayerCard'
 import { SportIcon } from '../ui/SportIcon'
+import { SportTiles } from '../ui/SportTiles'
 import { shareCrewLink } from '../ui/StartSteps'
 import { Celebration } from './Celebration'
 import { PhotoStep } from './PhotoStep'
@@ -25,15 +22,10 @@ import { QuickGame } from './QuickGame'
 const doneKey = () => `sportwithme:onboarded:${account?.id ?? 'demo'}`
 /** Zum Anschauen ohne Konto: `?einstieg` zeigt den Einstieg auch in der Demo */
 const PREVIEW = new URLSearchParams(window.location.search).has('einstieg')
-const SPORTS = Object.keys(SPORT_LABEL) as Sport[]
 const DAY = 24 * 3_600_000
 
 type Step = 'team' | 'game' | 'party' | 'crew'
 const ORDER: Step[] = ['team', 'game', 'crew']
-
-function teamTitle(team: Team) {
-  return [team.name, team.label].filter(Boolean).join(' ')
-}
 
 /** Wo der Einstieg beginnt; `null`, wenn er nicht (mehr) nötig ist */
 function firstStep(world: World): Step | null {
@@ -46,23 +38,20 @@ function firstStep(world: World): Step | null {
 }
 
 function Guide({ start, onDone }: { start: Step; onDone(): void }) {
-  const { world, createTeam, setMyTeam } = useAppData()
-  const { reportMatchId, shareMatchId, openReport, openShare, openTeamFlow } = useUi()
+  const { world } = useAppData()
+  const { reportMatchId, shareMatchId, openReport, openShare, openTeamFlow, teamFlow } = useUi()
   const [step, setStep] = useState<Step>(start)
-  const leagueOf = (team: Team) => world.leagues.find((l) => l.id === team.leagueId)
 
-  // Schritt 1: Team
-  const [name, setName] = useState('')
-  const [sport, setSport] = useState<Sport | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState('')
+  // Schritt 1: Team, über die Vereinsliste oder den Kalender des Verbands
   const myTeam = useMemo(() => {
     const mine = world.me.teamIds.flatMap((id) => world.teams.find((t) => t.id === id) ?? [])
     return mine.find((t) => !t.guest) ?? mine[0]
   }, [world])
-  const words = normalize(name).split(' ').filter(Boolean)
-  const candidates = world.teams.filter((t) => !t.guest && !(t.opponent && !t.calendarUrl) && (!sport || leagueOf(t)?.sport === sport))
-  const found = name.trim().length >= 2 ? candidates.filter((t) => words.every((w) => normalize(teamTitle(t)).includes(w))).slice(0, 4) : []
+  const teamsAtStart = useRef(world.me.teamIds.length)
+  // Team gewählt und Sheet zu: weiter zum Spiel
+  useEffect(() => {
+    if (step === 'team' && !teamFlow && world.me.teamIds.length > teamsAtStart.current) setStep('game')
+  }, [step, teamFlow, world.me.teamIds.length])
 
   // Schritt 2: Spiel
   const at = now()
@@ -90,36 +79,8 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
     onDone()
   }
 
-  async function join(team: Team) {
-    setBusy(true)
-    setProblem('')
-    try {
-      await setMyTeam(team.id, true)
-      setStep('game')
-    } catch {
-      setProblem('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
-    }
-    setBusy(false)
-  }
-
-  async function addTeam() {
-    if (!sport) return
-    // Genau ein Team heisst schon so: beitreten statt doppelt anlegen
-    const same = candidates.filter((t) => leagueOf(t)?.sport === sport && normalize(teamTitle(t)) === normalize(name))
-    if (same.length === 1) return join(same[0])
-    setBusy(true)
-    setProblem('')
-    try {
-      await createTeam({ name: name.trim(), sport, league: OPEN_LEAGUE, venueId: null })
-      setStep('game')
-    } catch {
-      setProblem('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
-    }
-    setBusy(false)
-  }
-
   // Formular und Teilen liegen als Sheets darunter: solange sie offen sind, tritt der Einstieg zurück
-  if (reportMatchId || shareMatchId) return null
+  if (reportMatchId || shareMatchId || teamFlow) return null
 
   if (step === 'party' && posted) {
     const info = world.matchById.get(posted.matchId)
@@ -144,7 +105,6 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   }
 
   const index = ORDER.indexOf(step === 'party' ? 'game' : step)
-  const missing = [name.trim().length < 2 ? 'der Name' : '', sport ? '' : 'die Sportart'].filter(Boolean)
   let title = ''
   let lead = ''
   let body: ReactNode = null
@@ -152,61 +112,20 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   let art: ArtName | null = null
 
   if (step === 'team') {
-    title = 'Wo spielst du?'
-    art = 'tour-start'
-    lead = 'Dein Team steht auf deinem Profil und bei jedem Resultat. Name und Sportart genügen.'
+    title = 'Verbinde dein Team'
+    lead = 'Das Wichtigste zuerst: Mit dem Kalender deines Teams stehen alle deine Spiele in der App, und du tippst nach dem Match nur noch das Resultat.'
     body = (
       <>
-        <label className="relative mt-6 block">
-          <span className="sr-only">Team oder Verein</span>
-          <MagnifyingGlass size={20} aria-hidden className="absolute left-4 top-4 text-ink-2" />
-          <input className={`${FIELD} pl-12`} placeholder="Team oder Verein" value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Sportart">
-          {SPORTS.map((s) => (
-            <Chip key={s} active={sport === s} onToggle={() => setSport(sport === s ? null : s)}>
-              <SportIcon sport={s} size={18} aria-hidden className="-ml-1 mr-2" />
-              {SPORT_LABEL[s]}
-            </Chip>
-          ))}
+        <h2 className="t-title mt-6">Welche Sportart spielst du?</h2>
+        <div className="mt-3">
+          <SportTiles onPick={(sport) => openTeamFlow({ teamId: null, sport, onboarding: true })} />
         </div>
-        {found.length > 0 && (
-          <>
-            <p className="t-meta mt-6 text-ink-2">Schon bei Sportwithme</p>
-            <ul className="mt-1 border-y border-line">
-              {found.map((t) => (
-                <li key={t.id} className="border-b border-line last:border-b-0">
-                  <button type="button" disabled={busy} onClick={() => join(t)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-surface">
-                    <SportIcon sport={leagueOf(t)?.sport ?? 'unihockey'} size={24} aria-hidden className="shrink-0" />
-                    <span className="min-w-0 flex-1">
-                      <span className="t-body-strong block truncate">{teamTitle(t)}</span>
-                      <span className="t-meta block truncate text-ink-2">{[SPORT_LABEL[leagueOf(t)?.sport ?? 'unihockey'], leagueName(leagueOf(t))].filter(Boolean).join(', ')}</span>
-                    </span>
-                    <span className="t-meta-strong shrink-0">Hier spiele ich</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="t-meta mt-3 text-ink-2">Nicht dabei? Mit «Weiter» legst du «{name.trim()}» neu an.</p>
-          </>
-        )}
       </>
     )
     footer = (
-      <>
-        <Button variant="primary" disabled={missing.length > 0 || busy} onClick={addTeam}>
-          {busy ? 'Wird gespeichert …' : 'Weiter'}
-        </Button>
-        {missing.length > 0 && name.trim().length > 0 && <p className="t-meta mt-2 text-ink-2">Es fehlt noch: {missing.join(', ')}.</p>}
-        {problem && (
-          <p role="alert" className="t-meta mt-2 text-fan-text">
-            {problem}
-          </p>
-        )}
-        <button type="button" onClick={() => setStep('crew')} className="t-meta mt-1 h-11 w-full text-ink-2 active:opacity-60">
-          Ich spiele in keinem Team und schaue nur zu
-        </button>
-      </>
+      <button type="button" onClick={() => setStep('crew')} className="t-meta h-11 w-full text-ink-2 active:opacity-60">
+        Ich spiele in keinem Team und schaue nur zu
+      </button>
     )
   }
 
