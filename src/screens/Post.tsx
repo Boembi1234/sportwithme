@@ -1,5 +1,6 @@
 import { myBadges } from '../domain/badges'
-import { ArrowLeft, Binoculars, Camera, CaretRight, Check, Megaphone, Plus, Trophy, Trash, type Icon } from '@phosphor-icons/react'
+import { ArrowLeft, Camera, CaretRight, Check, Plus, Trash } from '@phosphor-icons/react'
+import { ArtGlyph, type ArtIcon } from '../ui/Art'
 import { useRef, useState, type ReactNode } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort, formatTime } from '../domain/dates'
@@ -37,7 +38,7 @@ type Step =
 function Choice({ icon, title, meta, onClick }: { icon: ReactNode; title: string; meta: string; onClick(): void }) {
   return (
     <button type="button" onClick={onClick} className="flex min-h-20 w-full items-center gap-4 border-b border-line py-3 text-left active:bg-surface">
-      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface">{icon}</span>
+      <span className="grid size-12 shrink-0 place-items-center">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="t-title block">{title}</span>
         <span className="t-meta block text-ink-2">{meta}</span>
@@ -70,7 +71,7 @@ function Moment({ eyebrow, title, meta, action, active, onClick }: { eyebrow: st
 function SmallChoice({ icon, title, onClick }: { icon: ReactNode; title: string; onClick(): void }) {
   return (
     <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left active:bg-surface">
-      <span className="shrink-0 text-ink-2">{icon}</span>
+      <span className="grid size-8 shrink-0 place-items-center text-ink-2">{icon}</span>
       <span className="t-body-strong min-w-0 flex-1">{title}</span>
       <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
     </button>
@@ -185,20 +186,20 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
       )
     }
     // Immer dieselben drei Wege, mit oder ohne Team
-    const ways: { icon: Icon; title: string; meta: string; to: Step }[] = [
-      { icon: Trophy, title: 'Spiel posten', meta: 'Gespielt? Resultat, deine Tore, ein Foto', to: { k: 'played' } },
-      { icon: Megaphone, title: 'Spiel ankündigen', meta: 'Deine Freunde sehen, wann du spielst, und können vorbeikommen', to: { k: 'announce' } },
-      { icon: Binoculars, title: 'Ich schaue zu', meta: 'Einchecken, Foto vom Spiel, ein Satz dazu', to: { k: 'fan' } },
+    const ways: { icon: ArtIcon; title: string; meta: string; to: Step }[] = [
+      { icon: 'pokal', title: 'Spiel posten', meta: 'Gespielt? Resultat, deine Tore, ein Foto', to: { k: 'played' } },
+      { icon: 'megafon', title: 'Spiel ankündigen', meta: 'Deine Freunde sehen, wann du spielst, und können vorbeikommen', to: { k: 'announce' } },
+      { icon: 'fernglas', title: 'Ich schaue zu', meta: 'Einchecken, Foto vom Spiel, ein Satz dazu', to: { k: 'fan' } },
     ]
     body = (
       <>
         {moment}
         <div className="mt-4">
-          {ways.map(({ icon: WayIcon, title: name, meta, to }) =>
+          {ways.map(({ icon, title: name, meta, to }) =>
             moment ? (
-              <SmallChoice key={name} icon={<WayIcon size={24} aria-hidden />} title={name} onClick={() => go(to)} />
+              <SmallChoice key={name} icon={<ArtGlyph name={icon} size={32} />} title={name} onClick={() => go(to)} />
             ) : (
-              <Choice key={name} icon={<WayIcon size={28} aria-hidden />} title={name} meta={meta} onClick={() => go(to)} />
+              <Choice key={name} icon={<ArtGlyph name={icon} size={44} />} title={name} meta={meta} onClick={() => go(to)} />
             ),
           )}
         </div>

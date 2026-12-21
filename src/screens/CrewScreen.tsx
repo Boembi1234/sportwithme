@@ -4,7 +4,6 @@ import {
   Binoculars,
   ChatCircle,
   Check,
-  CalendarBlank,
   CaretRight,
   DotsThree,
   Flag,
@@ -47,7 +46,7 @@ import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
-import { IconTile } from "../ui/Card";
+import { Art, ArtGlyph } from "../ui/Art";
 import { leagueLabel } from "../ui/MatchCard";
 import {
   ApplauseButton,
@@ -656,9 +655,7 @@ function UpcomingLink({
       }}
       className="card mx-4 mt-4 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-3 text-left active:bg-surface"
     >
-      <IconTile>
-        <CalendarBlank size={20} />
-      </IconTile>
+      <ArtGlyph name="freunde" size={40} />
       <span className="min-w-0 flex-1">
         <span className="t-body-strong block">{title}</span>
         <span className="t-meta block truncate text-ink-2">{meta}</span>
@@ -1199,8 +1196,9 @@ export function CrewScreen() {
       )}
 
       {world.friends.length === 0 && !startSteps ? (
-        <div className="card mx-4 mt-4 p-4">
-          <p className="t-body">
+        <div className="card mx-4 mt-4 p-4 text-center">
+          <Art name="leer-freunde" className="h-40 w-auto" />
+          <p className="t-body mt-3">
             Lade dein Team und deine Freunde ein, dann siehst du hier, wann sie
             spielen und wie es lief.
           </p>

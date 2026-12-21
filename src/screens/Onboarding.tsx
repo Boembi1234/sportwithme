@@ -11,6 +11,7 @@ import type { World } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
+import { Art, type ArtName } from '../ui/Art'
 import { Chip } from '../ui/Chip'
 import { FIELD } from '../ui/Field'
 import { PlayerCard } from '../ui/PlayerCard'
@@ -148,9 +149,11 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   let lead = ''
   let body: ReactNode = null
   let footer: ReactNode = null
+  let art: ArtName | null = null
 
   if (step === 'team') {
     title = 'Wo spielst du?'
+    art = 'tour-start'
     lead = 'Dein Team steht auf deinem Profil und bei jedem Resultat. Name und Sportart genügen.'
     body = (
       <>
@@ -209,6 +212,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
 
   if (step === 'game') {
     title = 'Dein letztes Spiel?'
+    art = 'tour-posten'
     lead = 'Gegner, Resultat, deine Tore. Damit beginnt deine Saison: Bilanz, Serie und Rangliste unter Freunden.'
     body =
       open.length > 0 && !other ? (
@@ -256,6 +260,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   if (step === 'crew') {
     const card = cardRecords(world, world.me.id)
     title = hasReport ? 'Deine Saison läuft' : 'Hol deine Freunde'
+    art = hasReport ? 'feier' : 'tour-einladen'
     lead = hasReport
       ? 'Das ist deine Spielerkarte. Mit jedem Spiel wächst sie: Bilanz, Serie und Rangliste unter Freunden.'
       : 'Sportwithme lebt von den Leuten, mit denen du spielst und zuschaust.'
@@ -323,6 +328,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
         </button>
       </div>
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8">
+        {art && <Art name={art} className="mt-4 h-36 w-auto" />}
         <h1 id="einstieg-title" className="t-display mt-4">
           {title}
         </h1>

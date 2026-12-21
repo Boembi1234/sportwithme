@@ -1,7 +1,6 @@
 import { t } from "../i18n";
 import {
   CalendarDots,
-  CalendarPlus,
   CaretRight,
   ListBullets,
   MapTrifold,
@@ -20,7 +19,7 @@ import { DateStrip } from "../ui/DateStrip";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Chip } from "../ui/Chip";
-import { IconTile } from "../ui/Card";
+import { Art, ArtGlyph } from "../ui/Art";
 import { GameRow, HeroGame, SelectChip } from "../ui/GameRow";
 import { previewScore } from "../domain/world";
 import { DayHeading } from "../ui/Screen";
@@ -258,9 +257,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
           onClick={() => saveToCalendar(upcoming)}
           className="card mx-4 mt-3 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-2 text-left active:bg-surface"
         >
-          <IconTile>
-            <CalendarPlus size={20} />
-          </IconTile>
+          <ArtGlyph name="kalender" size={40} />
           <span className="min-w-0 flex-1">
             <span className="t-body-strong block">Im Handy-Kalender speichern</span>
             <span className="t-meta block text-ink-2">
@@ -271,9 +268,12 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
         </button>
       )}
       {inMonth.length === 0 ? (
-        <p className="t-meta mt-6 px-5 text-ink-2">
+        <div className="mt-6 px-5 text-center">
+          <Art name="leer-kalender" className="h-40 w-auto" />
+          <p className="t-meta mt-3 text-ink-2">
           Im {monthName} {what}. Tippe bei einem Spiel auf «Ich komme», oder hol den Spielplan deines Teams, dann steht es hier.
         </p>
+        </div>
       ) : (
         <>
           {byDay(coming).map(day$)}
@@ -374,10 +374,13 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
           )}
         </>
       ) : nearList.length === 0 ? (
-        <p className="t-meta mt-6 px-5 text-ink-2">
+        <div className="mt-6 px-5 text-center">
+          <ArtGlyph name="pin" size={72} className="mx-auto" />
+          <p className="t-meta mt-3 text-ink-2">
           An diesem Tag ist im Umkreis von {NEAR_KM} km nichts angesetzt. Wähl
           einen anderen Tag oder eine andere Sportart.
         </p>
+        </div>
       ) : (
         <div className="mt-1">
           {nearList

@@ -734,3 +734,22 @@ als Symbole, Etiketten in Grossbuchstaben, Mittelpunkte zwischen Angaben.
 **Prüfung.** `.claude/agents/slop-check.md` beschreibt einen Agenten, der
 nach jeder sichtbaren Änderung die Screens auf beliebig wirkende
 Gestaltung prüft und sie behebt.
+
+## Änderungen: 3D-Bilder
+
+Szenen und Icons im Knetstil, erzeugt mit Gemini, liegen als WebP in
+`public/art` und kommen über `src/ui/Art.tsx` (`Art`, `ArtGlyph`,
+`SportArt`). Drei wiederkehrende Figuren (Leo, Ben, Mia) tragen die vier
+Farben der App. Die Prompts stehen in `scripts/art-prompts.py`; neue Bilder
+immer mit demselben Stil-Text erzeugen.
+
+- **Wo:** Einführung (eine Szene pro Seite), Begrüssung, die drei Schritte
+  des Einstiegs, leere Zustände (keine Freunde, kein Stempel, leerer Monat,
+  nichts in der Nähe), Plus-Menü, Profilzeilen, Kalender-Export,
+  Sportarten in der Sammlung.
+- **Nicht:** in der Tab-Leiste, in Zeilen-Metadaten, in kleinen
+  Grössen unter 32 px und auf dunklen Flächen. Dort bleiben die
+  Strichsymbole.
+- Die Bilder haben einen rein weissen Grund und werden mit
+  `mix-blend-multiply` gezeigt, damit sie auf Weiss und auf dem Seitengrund
+  ohne Kasten sitzen.

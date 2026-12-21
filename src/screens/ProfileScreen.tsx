@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { CaretRight, ChatCircleText, GearSix, Palette, ShieldStar, UsersThree } from '@phosphor-icons/react'
+import { CaretRight, GearSix, Palette } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { FeedbackSheet } from './FeedbackSheet'
 import { account } from '../data'
@@ -7,6 +7,7 @@ import { designTool, useDesignTool } from '../design/tool'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
+import { ArtGlyph } from '../ui/Art'
 import { Card, IconTile } from '../ui/Card'
 import { PlayerProfile } from '../ui/PlayerProfile'
 
@@ -29,9 +30,7 @@ export function ProfileScreen() {
 
       <Card className="mt-3 divide-y divide-line">
       <button type="button" onClick={openFriends} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
-        <IconTile>
-          <UsersThree size={20} />
-        </IconTile>
+        <ArtGlyph name="freunde" size={40} />
         <span className="min-w-0 flex-1">
           <span className="t-body-strong block">{t('profile.crew')}</span>
           <span className="t-meta block text-ink-2">
@@ -44,9 +43,7 @@ export function ProfileScreen() {
       </button>
 
       <button type="button" onClick={openTeams} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
-        <IconTile>
-          <ShieldStar size={20} />
-        </IconTile>
+        <ArtGlyph name="team" size={40} />
         <span className="min-w-0 flex-1">
           <span className="t-body-strong block">{t('profile.teams')}</span>
           <span className="t-meta block truncate text-ink-2">
@@ -72,9 +69,7 @@ export function ProfileScreen() {
 
       {account && (
         <button type="button" onClick={() => setFeedback(true)} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
-          <IconTile>
-          <ChatCircleText size={20} />
-        </IconTile>
+          <ArtGlyph name="sprechblase" size={40} />
           <span className="min-w-0 flex-1">
             <span className="t-body-strong block">Feedback geben</span>
             <span className="t-meta block text-ink-2">Was fehlt, was nervt, was gefällt dir?</span>

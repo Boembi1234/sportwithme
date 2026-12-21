@@ -1,9 +1,6 @@
-import { ChatCircle, TShirt } from '@phosphor-icons/react'
 import { useState } from 'react'
-import type { Venue } from '../domain/types'
+import { Art } from '../ui/Art'
 import { Button } from '../ui/Button'
-import { avatarArt } from '../ui/avatarArt'
-import { VenueMap } from '../ui/VenueMap'
 import { EmailSignIn } from './SignIn'
 
 /** Gesetzt, sobald jemand die Begrüssung gesehen hat */
@@ -11,45 +8,6 @@ export const SKIP_WELCOME = 'sportwithme:welcome'
 
 export function shouldWelcome() {
   return !localStorage.getItem(SKIP_WELCOME) && window.location.pathname === '/'
-}
-
-const SAMPLE_VENUE: Venue = { id: 'sample', name: 'Sporthalle Farlifang', city: 'Zumikon', canton: 'ZH', kind: 'halle', lat: 47.331, lng: 8.623 }
-
-/** Beispiel einer Resultat-Karte, wie sie im Feed erscheint */
-export function SampleCard() {
-  return (
-    <figure aria-label="Beispiel: Lena hat mit UHC Pfannenstiel Egg 7:3 gewonnen und zwei Tore geschossen" className="overflow-hidden rounded-lg border border-line">
-      <VenueMap venue={SAMPLE_VENUE} flush>
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-win-text px-4 pb-3 pt-3 text-paper">
-          <span className="t-caption mb-1 inline-flex h-6 items-center rounded-sm bg-paper px-2 font-semibold text-ink">Sieg</span>
-          <span className="t-title flex justify-between">
-            <span>UHC Pfannenstiel Egg</span>
-            <span className="tabular">7</span>
-          </span>
-          <span className="t-title flex justify-between text-paper/85">
-            <span>Zürisee Unihockey</span>
-            <span className="tabular">3</span>
-          </span>
-        </span>
-      </VenueMap>
-      <figcaption className="px-4 py-3" aria-hidden>
-        <p className="flex items-center gap-2">
-          <span className="relative">
-            <img src={avatarArt('lena')} alt="" width={32} height={32} className="size-8 rounded-full bg-surface" />
-            <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-win text-paper ring-2 ring-paper">
-              <TShirt size={9} weight="fill" />
-            </span>
-          </span>
-          <span className="t-body-strong">Lena</span>
-          <span className="t-meta text-ink-2">2 Tore, 1 Assist</span>
-        </p>
-        <p className="t-meta mt-2 flex items-center gap-2 text-ink-2">
-          <ChatCircle size={16} />
-          Tim: Das dritte Drittel war unser bestes.
-        </p>
-      </figcaption>
-    </figure>
-  )
 }
 
 /**
@@ -76,7 +34,11 @@ export function Welcome({ onDone }: { onDone(): void }) {
           Mit Konto siehst du deine echten Freunde und ihre Spiele. Ohne Konto schaust du dich zuerst mit Beispielfreunden um.
         </p>
 
-        <div className="mt-auto pt-8">
+        <div className="flex min-h-48 flex-1 items-center justify-center py-6">
+          <Art name="welcome" className="max-h-72 w-auto" />
+        </div>
+
+        <div className="pt-2">
           {joining ? (
             <>
               <h2 className="t-title">{joining === 'password' ? 'Anmelden' : 'Mitmachen'}</h2>

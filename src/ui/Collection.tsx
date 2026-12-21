@@ -5,10 +5,10 @@ import { POINTS } from '../domain/scoring'
 import { SPORT_LABEL, type Sport, type User } from '../domain/types'
 import type { World } from '../domain/world'
 import { BadgeGrid, BADGE_ICON } from './BadgeGrid'
-import { SportIcon } from './SportIcon'
 import { Stamp } from './Stamp'
 import { CountryMaps } from './CountryMaps'
 import { Card, CardSection, IconTile } from './Card'
+import { Art, SportArt } from './Art'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
 
@@ -129,14 +129,7 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
             const have = standing?.collection.sports.has(sport) ?? false
             return (
               <li key={sport} className="flex w-16 flex-col items-center text-center">
-                <span
-                  className={[
-                    'grid size-12 place-items-center rounded-full',
-                    have ? 'bg-accent-tint text-ink' : 'border border-dashed border-ink-3 text-ink-3',
-                  ].join(' ')}
-                >
-                  <SportIcon sport={sport} size={22} aria-hidden />
-                </span>
+                <SportArt sport={sport} size={48} className={have ? '' : 'opacity-35 grayscale'} />
                 <span className={['t-caption mt-1 block', have ? 'text-ink' : 'text-ink-2'].join(' ')}>{SPORT_LABEL[sport]}</span>
               </li>
             )
@@ -146,9 +139,12 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
 
       <CardSection title="Stempel" meta={plural(venueStamps.length, 'Halle', 'Hallen')}>
         {venueStamps.length === 0 ? (
-          <p className="t-meta p-4 text-ink-2">
+          <div className="p-4 text-center">
+          <Art name="leer-stempel" className="h-28 w-auto" />
+          <p className="t-meta mt-3 text-ink-2">
             {isMe ? 'Check an einem Spiel ein, dann bekommst du den ersten Stempel.' : `${user.name.split(' ')[0]} hat noch keine Halle gesammelt.`}
           </p>
+          </div>
         ) : (
           <ul className="grid grid-cols-3 gap-y-5 px-2 py-4">
             {venueStamps.map((s) => (
