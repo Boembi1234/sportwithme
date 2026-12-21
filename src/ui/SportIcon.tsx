@@ -1,4 +1,4 @@
-import { PersonSimpleThrow, Snowflake, SoccerBall, Volleyball, type IconProps } from '@phosphor-icons/react'
+import { Basketball, PersonSimpleThrow, Snowflake, SoccerBall, Volleyball, type IconProps } from '@phosphor-icons/react'
 import type { SVGProps } from 'react'
 import { SPORT_LABEL, type Sport } from '../domain/types'
 
@@ -38,6 +38,7 @@ const ICON = {
   handball: PersonSimpleThrow,
   volleyball: Volleyball,
   eishockey: Snowflake,
+  basketball: Basketball,
 } as const
 
 export function SportIcon({ sport, ...props }: { sport: Sport } & IconProps) {

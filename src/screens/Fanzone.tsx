@@ -29,7 +29,7 @@ import { CalendarRow, MonthGrid, ROLE_TONE } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
 import { plural } from "../domain/player";
 
-const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey"];
+const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey", "basketball"];
 const DAYS_AHEAD = 14;
 
 export type Who = "kalender" | "freunde" | "naehe";

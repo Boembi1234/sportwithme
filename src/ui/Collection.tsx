@@ -10,7 +10,7 @@ import { CountryMaps } from './CountryMaps'
 import { Card, CardSection, IconTile } from './Card'
 import { Art, SportArt } from './Art'
 
-const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
+const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey', 'basketball']
 
 /** Eine Halle im Pass: erster Besuch für den Stempel, dazu wie oft */
 interface VenueStamp {

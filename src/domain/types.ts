@@ -1,4 +1,4 @@
-export type Sport = 'unihockey' | 'fussball' | 'handball' | 'volleyball' | 'eishockey'
+export type Sport = 'unihockey' | 'fussball' | 'handball' | 'volleyball' | 'eishockey' | 'basketball'
 
 export const SPORT_LABEL: Record<Sport, string> = {
   unihockey: 'Unihockey',
@@ -6,6 +6,7 @@ export const SPORT_LABEL: Record<Sport, string> = {
   handball: 'Handball',
   volleyball: 'Volleyball',
   eishockey: 'Eishockey',
+  basketball: 'Basketball',
 }
 
 export interface Venue {

@@ -102,4 +102,15 @@ export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
     ],
     note: 'Handball Schweiz bietet kein Abo. Neue oder verschobene Spiele holst du später auf der Teamseite mit einer neuen Datei.',
   },
+  basketball: {
+    federation: 'Swiss Basketball',
+    url: 'https://www.swiss.basketball/',
+    result: 'file',
+    steps: [
+      { text: 'Öffne die Seite deines Vereins oder deines Regionalverbands und such den Spielplan deiner Mannschaft.' },
+      { text: 'Such dort einen Kalender-Export. Er heisst oft «iCal», «Kalender» oder «.ics». Tipp darauf, die Datei wird geladen.' },
+      { text: 'Komm hierher zurück und wähl die Datei unten aus.' },
+    ],
+    note: 'Für Basketball haben wir die Anleitung noch nicht mit Bildern nachgeklickt. Findest du keinen Export, frag deinen Trainer oder erfasse die Spiele von Hand.',
+  },
 }

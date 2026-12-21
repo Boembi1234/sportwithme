@@ -73,6 +73,9 @@ function pointsFor(sport: Sport, gf: number, ga: number, note?: string): number 
       return gf > ga ? 2 : gf === ga ? 1 : 0
     case 'volleyball':
       return gf === 3 && ga <= 1 ? 3 : gf === 3 ? 2 : ga === 3 && gf === 2 ? 1 : 0
+    case 'basketball':
+      // Wie bei der FIBA: Sieg 2, Niederlage 1
+      return gf > ga ? 2 : 1
   }
 }
 

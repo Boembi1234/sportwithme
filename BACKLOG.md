@@ -49,4 +49,5 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 - Volleyball-Link (volleymanager.volleyball.ch) ist ungetestet; nach dem Deploy mit einem echten Team prüfen.
 - Handball liefert nur eine Datei ohne Abo: Ein Weg zum automatischen Nachführen wäre die Matchcenter-API des SHV.
 - Orte aus Kalendern ohne Koordinaten (Eishockey, Handball) stehen nicht auf der Karte; später Standort nachtragen lassen.
-- Weitere Sportarten über die fünf hinaus.
+- Basketball: Anleitung ist noch allgemein (Datei vom Verein). Prüfen, ob Swiss Basketball oder die Regionalverbände einen Kalender-Link anbieten, dann Anbieter und Bilder ergänzen.
+- Weitere Sportarten: Wünsche kommen über «Meine Sportart fehlt» in die Tabelle feedback (screen = 'sportart'). Kandidaten: Faustball, Korbball, Inlinehockey, Rollhockey.

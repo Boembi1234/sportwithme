@@ -44,6 +44,11 @@ export const REPORT_STATS: Record<Sport, StatDef[]> = {
     { key: 'plusminus', label: 'Plus-Minus', short: '+/−', one: 'Plus-Minus', step: 1, min: -20 },
     { key: 'saves', label: 'Paraden (Torhüter)', short: 'Paraden', one: 'Parade', step: 1, goalie: true },
   ],
+  basketball: [
+    { key: 'points', label: 'Punkte', short: 'Punkte', one: 'Punkt', step: 1 },
+    { key: 'rebounds', label: 'Rebounds', short: 'Rebounds', one: 'Rebound', step: 1 },
+    { key: 'assists', label: 'Assists', short: 'Assists', one: 'Assist', step: 1 },
+  ],
 }
 
 const MATCH_LENGTH_MS = 3 * 60 * 60 * 1000
