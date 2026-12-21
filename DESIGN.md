@@ -698,14 +698,14 @@ Auf Wunsch abgelöst: der Look aus Schwarz, Stempelrot und Textzeilen. Die
 Abschnitte 1, 2, 5, 6 und 11 gelten nur noch, wo sie dem Folgenden nicht
 widersprechen. Aufbau, Tabs, Texte und Schrift bleiben.
 
-**Farben.** Vier Farben, sonst nichts:
+**Farben.** Vier Farben, sonst nichts (das Gelb #FFBA00 ist auf Wunsch durch Bronze-Gold ersetzt):
 
 | Token | Hex | Einsatz |
 |---|---|---|
 | `ink`, `accent` | `#0C3B2E` | Schrift, Hauptknopf, Plus, gewählte Chips, dunkle Karten |
 | `win` | `#6D9773` | Sieg, Fortschritt, Ring, gesammelte Regionen |
 | `fan` | `#BB8A52` | Zuschauen: Datumskachel, Punkte im Kalender, Stempel |
-| `gold` | `#FFBA00` | Zähler, Serie, Hauptknopf auf dunkler Fläche; immer mit dunkler Schrift |
+| `gold` | `#C99A5E` | Bronze-Gold: Zähler, Serie, Hauptknopf auf dunkler Fläche; immer mit dunkler Schrift |
 
 Dazu Weiss (`paper`) für Karten, `ground` `#F3F5F1` als Seitengrund und die
 aus Dunkelgrün gemischten Töne (`surface`, `line`, `ink-2`, `ink-3`). Als

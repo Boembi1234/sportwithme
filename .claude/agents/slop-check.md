@@ -25,9 +25,9 @@ Funktionen und änderst keine Texte ausser dort, wo ein Text selbst Füllstoff i
 ## Was als beliebig gilt
 
 - Farben ausserhalb der Palette. Erlaubt sind nur: Dunkelgrün `#0c3b2e`,
-  Salbei `#6d9773`, Bronze `#bb8a52`, Gelb `#ffba00`, dazu Weiss und die
+  Salbei `#6d9773`, Bronze `#bb8a52`, Bronze-Gold `#c99a5e`, dazu Weiss und die
   daraus gemischten Grautöne der Tokens. Kein Hex-Wert in Komponenten, nur Tokens.
-- Mehr als eine betonte Farbe pro Karte; Gelb für mehr als Zähler, Serien
+- Mehr als eine betonte Farbe pro Karte; Bronze-Gold für mehr als Zähler, Serien
   und den Hauptknopf auf dunkler Fläche.
 - Verläufe, Glas, Unschärfe, Leuchten, Schatten ausser `shadow-card`,
   `shadow-float`, `shadow-sheet`.

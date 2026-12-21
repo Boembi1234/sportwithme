@@ -46,7 +46,7 @@ export const DEFAULTS: Palette = {
   draw: '#566d64',
   ground: '#f3f5f1',
   'fan-text': '#8a5f2b',
-  gold: '#ffba00',
+  gold: '#c99a5e',
 }
 
 /** Die fünf Farben, die das Aussehen bestimmen */

@@ -29,8 +29,8 @@
   --color-fan: #bb8a52;
   /* Bronze als Text: 5,6:1 auf Weiss */
   --color-fan-text: #8a5f2b;
-  /* Gelb für Zähler und Serien, immer mit dunkler Schrift */
-  --color-gold: #ffba00;
+  /* Bronze-Gold für Zähler, Serien und den Hauptknopf auf Dunkelgrün; immer mit dunkler Schrift (4,9:1) */
+  --color-gold: #c99a5e;
   /* Salbei als Text: 6,2:1 auf Weiss */
   --color-win-text: #3d6b47;
 

@@ -7,8 +7,9 @@ import { now } from '../domain/clock'
 import type { World } from '../domain/world'
 import { useUi } from '../state/Ui'
 
-const HIDDEN = 'sportwithme:start-steps-hidden'
-const INVITED = 'sportwithme:crew-invited'
+// Pro Konto, damit ein neues Konto auf demselben Gerät wieder alle Schritte sieht
+const hiddenKey = () => `sportwithme:start-steps-hidden:${account?.id ?? 'demo'}`
+const invitedKey = () => `sportwithme:crew-invited:${account?.id ?? 'demo'}`
 
 /** Eigenen Einladungslink teilen; danach gilt der Schritt «Crew einladen» als erledigt */
 export async function shareCrewLink() {
@@ -16,7 +17,7 @@ export async function shareCrewLink() {
   // Ohne Konto (Demo) führt der Link auf die Startseite
   const url = code ? inviteUrl(code) : account ? friendUrl(account.id) : window.location.origin
   await shareLink('Komm zu mir auf Sportwithme, dann sehen wir, wo wir spielen und zuschauen:', url)
-  localStorage.setItem(INVITED, '1')
+  localStorage.setItem(invitedKey(), '1')
 }
 
 interface Step {
@@ -30,20 +31,14 @@ interface Step {
 /** Die ersten Schritte nach der Anmeldung; `null`, wenn alles erledigt oder ausgeblendet ist */
 export function useStartSteps(world: World): Step[] | null {
   const { openTeamFlow, openPost } = useUi()
-  const [hidden] = useState(() => localStorage.getItem(HIDDEN) === '1')
-  const [invited, setInvited] = useState(() => localStorage.getItem(INVITED) === '1')
+  const [hidden] = useState(() => localStorage.getItem(hiddenKey()) === '1')
+  const [invited, setInvited] = useState(() => localStorage.getItem(invitedKey()) === '1')
   if (!account || hidden) return null
   const team = world.myTeams[0]
   const at = now()
   const hasSchedule = Boolean(team?.calendarUrl) || world.matches.some((i) => i.ownMatch && i.start > at)
+  // Reihenfolge: Team, dann posten, dann Freunde. Ohne Team ergibt Posten wenig Sinn.
   const steps: Step[] = [
-    {
-      title: 'Erstes Spiel posten',
-      hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste unter Freunden.',
-      action: 'Spiel posten',
-      done: world.matches.some((i) => i.myReport),
-      go: () => openPost(undefined, 'played'),
-    },
     team
       ? {
           title: 'Spielplan holen',
@@ -59,6 +54,13 @@ export function useStartSteps(world: World): Step[] | null {
           done: false,
           go: () => openTeamFlow({ teamId: null }),
         },
+    {
+      title: 'Erstes Spiel posten',
+      hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste unter Freunden.',
+      action: 'Spiel posten',
+      done: world.matches.some((i) => i.myReport),
+      go: () => openPost(undefined, 'played'),
+    },
     {
       title: 'Freunde einladen',
       hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.',
@@ -92,7 +94,7 @@ export function StartSteps({ steps }: { steps: Step[] }) {
           type="button"
           aria-label="Startschritte ausblenden"
           onClick={() => {
-            localStorage.setItem(HIDDEN, '1')
+            localStorage.setItem(hiddenKey(), '1')
             setGone(true)
           }}
           className="-mr-2 -mt-2 grid size-11 place-items-center rounded-full active:bg-paper/10"

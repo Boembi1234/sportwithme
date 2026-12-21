@@ -21,8 +21,8 @@ import { Celebration } from './Celebration'
 import { PhotoStep } from './PhotoStep'
 import { QuickGame } from './QuickGame'
 
-/** Gesetzt, sobald der Einstieg durchlaufen oder übersprungen ist */
-const DONE = 'sportwithme:onboarded'
+/** Gesetzt, sobald der Einstieg durchlaufen oder übersprungen ist; pro Konto, damit ein neues Konto auf demselben Gerät ihn auch sieht */
+const doneKey = () => `sportwithme:onboarded:${account?.id ?? 'demo'}`
 /** Zum Anschauen ohne Konto: `?einstieg` zeigt den Einstieg auch in der Demo */
 const PREVIEW = new URLSearchParams(window.location.search).has('einstieg')
 const SPORTS = Object.keys(SPORT_LABEL) as Sport[]
@@ -39,7 +39,7 @@ function teamTitle(team: Team) {
 function firstStep(world: World): Step | null {
   if (PREVIEW) return 'team'
   // Links auf ein Team, ein Spiel oder eine Person gehen vor
-  if (!account || window.location.pathname !== '/' || localStorage.getItem(DONE) === '1') return null
+  if (!account || window.location.pathname !== '/' || localStorage.getItem(doneKey()) === '1') return null
   // Wer schon gepostet oder eingecheckt hat, ist nicht neu (etwa auf einem zweiten Gerät)
   if (world.matches.some((i) => i.myReport || i.iCheckedIn)) return null
   return world.me.teamIds.length > 0 ? 'game' : 'team'
@@ -86,7 +86,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   const hasSchedule = Boolean(myTeam?.calendarUrl) || world.matches.some((m) => m.ownMatch && m.start > at)
 
   function finish() {
-    localStorage.setItem(DONE, '1')
+    localStorage.setItem(doneKey(), '1')
     onDone()
   }
 
