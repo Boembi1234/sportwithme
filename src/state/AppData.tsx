@@ -55,15 +55,22 @@ interface AppData {
 const Context = createContext<AppData | null>(null)
 
 const EMPTY_REQUESTS = { incoming: [], outgoing: [] } as unknown as RawData['friendRequests']
-const CACHE_KEY = `sportwithme:cache:${account?.id ?? 'demo'}`
-const QUEUE_KEY = `sportwithme:queue:${account?.id ?? 'demo'}`
+// Erst beim Gebrauch lesen: Beim Laden dieser Datei steht das Konto noch nicht fest
+const cacheKey = () => `sportwithme:cache:${account?.id ?? 'demo'}`
+const queueKey = () => `sportwithme:queue:${account?.id ?? 'demo'}`
+
+/** Zwischenstand gehört zu genau diesem Konto */
+const isMine = (raw: RawData | null | undefined) => Boolean(raw?.users?.some((u) => u.isMe && u.id === account?.id))
 
 /** Letzter vollständiger Stand, damit die App auch in der Halle ohne Netz startet */
 function readCache(): { raw: RawData; at: number } | null {
   if (!account) return null
   try {
-    const text = localStorage.getItem(CACHE_KEY)
-    return text ? JSON.parse(text) : null
+    // Alter gemeinsamer Schlüssel aus früheren Versionen
+    localStorage.removeItem('sportwithme:cache:demo')
+    const text = localStorage.getItem(cacheKey())
+    const cached = text ? (JSON.parse(text) as { raw: RawData; at: number }) : null
+    return cached && isMine(cached.raw) ? cached : null
   } catch {
     return null
   }
@@ -71,7 +78,7 @@ function readCache(): { raw: RawData; at: number } | null {
 function writeCache(raw: RawData) {
   if (!account) return
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ raw, at: Date.now() }))
+    localStorage.setItem(cacheKey(), JSON.stringify({ raw, at: Date.now() }))
   } catch {
     // Speicher voll: dann eben ohne Zwischenstand
   }
@@ -112,6 +119,11 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
   ])
   // Ohne mich (Profil) und ohne frühere Daten lässt sich nichts zeigen
   if (users.length === 0 && !previous) throw new Error('offline')
+  // Mein Profil fehlt (noch): mit dem Konto weitermachen statt abzustürzen
+  if (account && !users.some((u) => u.isMe)) {
+    const me = account
+    users.splice(0, users.length, { id: me.id, name: me.email.split('@')[0] || 'Ich', initials: (me.email[0] ?? 'I').toUpperCase(), teamIds: [], isMe: true }, ...users.map((u) => ({ ...u, isMe: undefined })))
+  }
   const raw: RawData = { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows: [], potmVotes: [] as PotmVote[], friendRequests }
   if (failed === 0) writeCache(raw)
   return { raw, failed }
@@ -138,15 +150,15 @@ interface QueuedReport {
 }
 function readQueue(): QueuedReport[] {
   try {
-    return JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+    return JSON.parse(localStorage.getItem(queueKey()) ?? '[]')
   } catch {
     return []
   }
 }
 function writeQueue(list: QueuedReport[]) {
   try {
-    if (list.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(list))
-    else localStorage.removeItem(QUEUE_KEY)
+    if (list.length) localStorage.setItem(queueKey(), JSON.stringify(list))
+    else localStorage.removeItem(queueKey())
   } catch {
     // ignorieren
   }
