@@ -60,7 +60,8 @@ export function parseCalendar(text: string): CalendarEvent[] {
       if (name === 'SUMMARY') {
         let text = unescape(value)
         // Basketball (basketplan): «Basketplan:26-10768 ProBasket: MixU14M  'Heim' <-> 'Gast'»
-        const bp = /^Basketplan:(\S+)\s+(?:[^:']+:\s+)?(\S+)\s+'(.+?)'\s*<->\s*'(.+?)'\s*$/.exec(text)
+        // Die Liga kann aus mehreren Wörtern bestehen: «SWB: U18M Championnat national 'A' <-> 'B'»
+        const bp = /^Basketplan:(\S+)\s+(?:[^:']+:\s+)?([^']+?)\s+'(.+?)'\s*<->\s*'(.+?)'\s*$/.exec(text)
         if (bp) {
           fixedUid = `basketplan-${bp[1]}`
           current.summary = `${bp[3].trim()} - ${bp[4].trim()}`

@@ -159,3 +159,22 @@ describe('Basketball (basketplan)', () => {
     expect(readCalendarTeam(ics, events)).toMatchObject({ teamName: 'Frauenfeld MU14Tu', league: 'MixU14M' })
   })
 })
+
+describe('Basketball mit Liga aus mehreren Wörtern', () => {
+  const event = (n: string, start: string, summary: string) =>
+    ['BEGIN:VEVENT', `DTSTART:${start}`, `SUMMARY:Basketplan:${n} SWB: ${summary}`, "LOCATION:'Site sportif St-Léonard 2' (-) Allée du Cimetière / 1700 Fribourg", 'END:VEVENT']
+  const ics = [
+    'BEGIN:VCALENDAR',
+    ...event('26-02430', '20260913T140000', "CSJC U18 Men National 'Académie Fribourg' <-> 'GC Zürich'"),
+    ...event('26-06481', '20261004T140000', "U18M Championnat national 'Académie Fribourg' <-> 'Bernex Basket CPE'"),
+    ...event('26-06488', '20261011T140000', "U18M Championnat national 'GC Zürich' <-> 'Académie Fribourg'"),
+    'END:VCALENDAR',
+  ].join('\r\n')
+
+  it('trennt Liga und Teams und nimmt die häufigste Liga', () => {
+    const events = parseCalendar(ics)
+    expect(events[0].summary).toBe('Académie Fribourg - GC Zürich')
+    expect(events[0].tag).toBe('CSJC U18 Men National')
+    expect(readCalendarTeam(ics, events)).toMatchObject({ teamName: 'Académie Fribourg', league: 'U18M Championnat national' })
+  })
+})

@@ -33,6 +33,13 @@ export function calendarName(text: string): string {
  * Liest Team und Liga aus einem Kalender-Abo. Das eigene Team ist die Seite,
  * die in allen Spielen vorkommt; die Liga steht im Kalendernamen nach dem Team.
  */
+/** Häufigster Eintrag: Ein Kalender kann Meisterschaft, Cup und Testspiele mischen */
+function mostCommon(values: (string | undefined)[]): string | undefined {
+  const count = new Map<string, number>()
+  for (const v of values) if (v) count.set(v, (count.get(v) ?? 0) + 1)
+  return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+}
+
 export function readCalendarTeam(text: string, events: { summary: string; league?: string; tag?: string }[]): CalendarTeam | null {
   const summaries = events.map((e) => e.summary)
   const count = new Map<string, { name: string; n: number }>()
@@ -62,7 +69,7 @@ export function readCalendarTeam(text: string, events: { summary: string; league
     teamName: team.name,
     club: m ? m[1] : team.name,
     label: m ? m[2] : undefined,
-    league: events[0]?.league || league || events[0]?.tag || 'Unbekannte Liga',
+    league: events[0]?.league || league || mostCommon(events.map((e) => e.tag)) || 'Unbekannte Liga',
   }
 }
 
