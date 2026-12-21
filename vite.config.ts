@@ -27,6 +27,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/kalender\/sihf/, '/umbraco/GameCenter/Team'),
       },
+      '/kalender/basketplan': {
+        target: 'https://www.basketplan.ch',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kalender\/basketplan/, '/exportTeamGamesICAL.do'),
+      },
       '/kalender/volleyball': {
         target: 'https://volleymanager.volleyball.ch',
         changeOrigin: true,

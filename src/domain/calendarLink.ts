@@ -34,10 +34,17 @@ const PROVIDERS = [
     match: /^https:\/\/volleymanager\.volleyball\.ch\/iCal\/schedule\/([0-9a-z]+)$/i,
     proxy: '/kalender/volleyball/',
   },
+  {
+    // Swiss Basketball (basketplan.ch), Teamseite, Symbol «ICAL». Ohne Saison
+    // liefert basketplan immer die laufende, so bleibt das Abo über den Sommer gültig.
+    name: 'Swiss Basketball',
+    match: /^https:\/\/(?:www\.)?basketplan\.ch\/exportTeamGamesICAL\.do\?teamId=(\d+)(?:&(?:amp;)?seasonId=\d+)?$/i,
+    proxy: '/kalender/basketplan?teamId=',
+  },
 ]
 
 /** Sportarten, bei denen man den Kalender als Link einfügen kann */
-export const LINK_SPORTS = ['unihockey', 'fussball', 'eishockey', 'volleyball'] as const
+export const LINK_SPORTS = ['unihockey', 'fussball', 'eishockey', 'volleyball', 'basketball'] as const
 
 /** Normalisiert einen eingefügten Link: webcal wird https, Leerzeichen fallen weg */
 export function normalizeCalendarLink(link: string): string {

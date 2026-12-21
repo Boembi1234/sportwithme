@@ -23,6 +23,7 @@ export type CalendarGuideInfo = {
  * markierte Stelle ist bronze umrandet. Unihockey läuft nur noch über die
  * App; die Bilder stammen aus der offiziellen Anleitung des Verbands.
  * Fussball liess sich von hier aus nicht aufnehmen und kommt ohne Bilder.
+ * Basketball (basketplan.ch) ist am Computer aufgenommen, die Seite hat keine Handy-Ansicht.
  */
 export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
   unihockey: {
@@ -104,13 +105,21 @@ export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
   },
   basketball: {
     federation: 'Swiss Basketball',
-    url: 'https://www.swiss.basketball/',
-    result: 'file',
+    url: 'https://www.basketplan.ch/findAllLeagueHoldings.do?perspective=de_default',
+    openLabel: 'basketplan.ch öffnen',
+    result: 'link',
+    placeholder: 'https://www.basketplan.ch/exportTeamGamesICAL.do?teamId=…',
     steps: [
-      { text: 'Öffne die Seite deines Vereins oder deines Regionalverbands und such den Spielplan deiner Mannschaft.' },
-      { text: 'Such dort einen Kalender-Export. Er heisst oft «iCal», «Kalender» oder «.ics». Tipp darauf, die Datei wird geladen.' },
-      { text: 'Komm hierher zurück und wähl die Datei unten aus.' },
+      { text: 'Wähl bei «Verband» deinen Regionalverband, für die Nationalliga «SWB».', shot: 'basketball-1.webp' },
+      { text: 'Such deine Meisterschaft und tipp rechts aufs Kalender-Symbol «Spielplan».', shot: 'basketball-2.webp' },
+      { text: 'Tipp im Spielplan auf den Namen deines Teams.', shot: 'basketball-3.webp' },
+      {
+        text: 'Halt oben rechts das Kalender-Symbol mit dem grünen Pfeil gedrückt und wähl «Link kopieren».',
+        shot: 'basketball-4.webp',
+      },
+      { text: 'Komm hierher zurück und füg den Link unten ein.' },
     ],
-    note: 'Für Basketball haben wir die Anleitung noch nicht mit Bildern nachgeklickt. Findest du keinen Export, frag deinen Trainer oder erfasse die Spiele von Hand.',
+    note: 'Lädt dein Handy beim Tippen eine Datei, geht auch das: Wähl die Datei unten aus. Mit dem Link kommen neue Spiele aber von selbst dazu.',
   },
+
 }

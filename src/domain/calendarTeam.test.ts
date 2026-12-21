@@ -122,3 +122,40 @@ describe('Team aus dem Kalender-Abo', () => {
     })
   })
 })
+
+describe('Basketball (basketplan)', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'BEGIN:VEVENT',
+    'DTSTART:20261213T160000',
+    "SUMMARY:Basketplan:26-10768 ProBasket: MixU14M  'Goldcoast Wallabies MU14",
+    " ' <-> 'Frauenfeld MU14Tu'",
+    "LOCATION:'Kantonsschule Frauenfeld 1' (B) Sternwartestrasse 5 / 8500 Frau",
+    ' enfeld',
+    'UID:20261221T142134Z-1@basketplan-prd',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'DTSTART:20261213T171500',
+    "SUMMARY:Basketplan:26-10771 ProBasket: MixU14M  'BIQ MU14' <-> 'Frauenfel",
+    " d MU14Tu'",
+    "LOCATION:'Kantonsschule Frauenfeld 1' (B) Sternwartestrasse 5 / 8500 Frau",
+    ' enfeld',
+    'UID:20261221T142135Z-1@basketplan-prd',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+
+  it('liest Spiel, Halle, Liga und eine feste Kennung', () => {
+    const [first] = parseCalendar(ics)
+    expect(first.summary).toBe('Goldcoast Wallabies MU14 - Frauenfeld MU14Tu')
+    expect(first.location).toBe('Kantonsschule Frauenfeld, Sternwartestrasse 5, 8500 Frauenfeld')
+    // basketplan vergibt die UID bei jedem Abruf neu; die Spielnummer nicht
+    expect(first.uid).toBe('basketplan-26-10768')
+    expect(first.tag).toBe('MixU14M')
+  })
+
+  it('erkennt das eigene Team', () => {
+    const events = parseCalendar(ics)
+    expect(readCalendarTeam(ics, events)).toMatchObject({ teamName: 'Frauenfeld MU14Tu', league: 'MixU14M' })
+  })
+})

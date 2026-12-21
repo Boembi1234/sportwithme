@@ -40,4 +40,14 @@ describe('Kalender-Link', () => {
     expect(calendarFetchPath(volley)).toEqual({ provider: 'Swiss Volley', path: '/kalender/volleyball/306b7ac83ee63ecc3c30931d6b81a21005da28eb' })
     expect(calendarFetchPath('https://volleymanager.volleyball.ch/other/x')).toBeNull()
   })
+
+  it('kennt den iCal-Link von basketplan und lässt die Saison weg', () => {
+    expect(calendarFetchPath('https://www.basketplan.ch/exportTeamGamesICAL.do?teamId=5685&seasonId=31')).toEqual({
+      provider: 'Swiss Basketball',
+      path: '/kalender/basketplan?teamId=5685',
+    })
+    expect(calendarFetchPath('http://basketplan.ch/exportTeamGamesICAL.do?teamId=5685')?.path).toBe('/kalender/basketplan?teamId=5685')
+    // Andere Seiten von basketplan gehen nicht durch
+    expect(calendarFetchPath('https://www.basketplan.ch/findTeamById.do?teamId=5685')).toBeNull()
+  })
 })

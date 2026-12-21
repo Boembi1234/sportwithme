@@ -34,6 +34,8 @@ export function parseCalendar(text: string): CalendarEvent[] {
   const events: CalendarEvent[] = []
   let current: Partial<CalendarEvent> | null = null
   let hallName = ''
+  // basketplan vergibt die UID bei jedem Abruf neu; die Spielnummer bleibt
+  let fixedUid = ''
   for (const line of lines) {
     if (line === 'BEGIN:VEVENT') current = {}
     else if (line === 'END:VEVENT') {
@@ -43,10 +45,11 @@ export function parseCalendar(text: string): CalendarEvent[] {
           const city = (location.split(',').pop() ?? '').trim().replace(/^\d{4}\s+/, '')
           location = city ? `${hallName}, ${city}` : hallName
         }
-        events.push({ ...current, start: current.start, summary: current.summary, location })
+        events.push({ ...current, start: current.start, summary: current.summary, location, ...(fixedUid ? { uid: fixedUid } : {}) })
       }
       current = null
       hallName = ''
+      fixedUid = ''
     } else if (current) {
       const colon = line.indexOf(':')
       if (colon < 0) continue
@@ -56,6 +59,14 @@ export function parseCalendar(text: string): CalendarEvent[] {
       // Liga in Klammern am Ende gehört nicht zum Teamnamen: «A - B (NLA)»
       if (name === 'SUMMARY') {
         let text = unescape(value)
+        // Basketball (basketplan): «Basketplan:26-10768 ProBasket: MixU14M  'Heim' <-> 'Gast'»
+        const bp = /^Basketplan:(\S+)\s+(?:[^:']+:\s+)?(\S+)\s+'(.+?)'\s*<->\s*'(.+?)'\s*$/.exec(text)
+        if (bp) {
+          fixedUid = `basketplan-${bp[1]}`
+          current.summary = `${bp[3].trim()} - ${bp[4].trim()}`
+          current.tag = bp[2]
+          continue
+        }
         // Handball: Liga-Code vorne, «QHL-01 - Pfadi Winterthur - HSC Suhr Aarau»
         const code = /^([A-Z0-9ÄÖÜ]{1,8})-\d{1,3}\s+-\s+(.+\s-\s.+)$/.exec(text)
         if (code) text = code[2]
@@ -64,7 +75,12 @@ export function parseCalendar(text: string): CalendarEvent[] {
         // Eishockey (SIHF): «EHC Kloten - ZSC Lions (U18-Elit)»
         if (tag || code) current.tag = tag ? tag[1] : code![1]
       }
-      if (name === 'LOCATION') current.location = unescape(value)
+      if (name === 'LOCATION') {
+        const text = unescape(value)
+        // basketplan: «'Kantonsschule Frauenfeld 1' (B) Sternwartestrasse 5 / 8500 Frauenfeld»
+        const bp = /^'(.+?)'(?:\s*\([^)]*\))?\s*(.*?)\s*\/\s*(\d{4}\s+.+)$/.exec(text)
+        current.location = bp ? [bp[1].replace(/\s+\d$/, ''), bp[2], bp[3]].filter(Boolean).join(', ') : text
+      }
       if (name === 'DESCRIPTION') {
         // Volleyball (VolleyManager): Halle und Liga stehen in der Beschreibung, LOCATION ist nur die Adresse
         const hall = /Halle:\s*(.+?)\s*(?:\\n|$)/.exec(value)

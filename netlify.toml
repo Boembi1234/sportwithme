@@ -34,6 +34,13 @@
   status = 200
   force = true
 
+# Swiss Basketball (basketplan.ch), nur der iCal-Export eines Teams; ?teamId=… geht mit
+[[redirects]]
+  from = "/kalender/basketplan"
+  to = "https://www.basketplan.ch/exportTeamGamesICAL.do"
+  status = 200
+  force = true
+
 # Swiss Volley (VolleyManager)
 [[redirects]]
   from = "/kalender/volleyball/*"
