@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sportwithme: Sieh, wann und wo deine Freunde spielen</title>
+<meta name="description" content="Sportwithme bringt die Spiele deiner Freunde an einen Ort. Teamkalender verbinden, Resultate posten, zusammen hingehen. Für Unihockey, Fussball, Eishockey und mehr." />
+<meta name="theme-color" content="#f3f5f1" />
+<meta property="og:title" content="Sportwithme" />
+<meta property="og:description" content="Sieh, wann und wo deine Freunde spielen. Und wie es ausgegangen ist." />
+<meta property="og:image" content="https://sportwithme.netlify.app/og.png" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face { font-family: 'Archivo'; src: url(archivo.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --ground: #F3F5F1; --ink: #0C3B2E; --sage: #6D9773; --bronze: #BB8A52; --gold: #C99A5E; --ink-2: #4a6a5f; --line: #dfe5dc; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--ground); color: var(--ink); font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.05; font-weight: 800; }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); letter-spacing: -0.035em; }
+h2 { font-size: clamp(1.9rem, 5vw, 3rem); }
+h3 { font-size: 1.35rem; line-height: 1.15; }
+p { max-width: 34em; }
+.lead { font-size: 1.2rem; color: var(--ink-2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border-radius: 999px; font: inherit; font-weight: 700; text-decoration: none; background: var(--ink); color: #fff; }
+.btn.light { background: #fff; color: var(--ink); }
+.btn.gold { background: var(--gold); color: var(--ink); }
+.btn.small { min-height: 44px; padding: 0 20px; font-size: 1rem; }
+.btn:focus-visible, a:focus-visible, video:focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
+@media (hover: hover) { .btn { transition: transform .15s; } .btn:hover { transform: translateY(-2px); } }
+
+header { padding: 18px 0; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; }
+.mark { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.03em; text-decoration: none; }
+
+.hero { padding: 28px 0 56px; }
+.hero .wrap { display: grid; gap: 28px; align-items: center; }
+.hero p { margin-top: 18px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.note { margin-top: 14px; font-size: .95rem; color: var(--ink-2); }
+.hero img { border-radius: 32px; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+.why { padding: 56px 0; }
+.why .wrap { display: grid; gap: 20px; }
+.why p { font-size: 1.2rem; color: var(--ink-2); }
+
+.film { background: var(--ink); color: #fff; padding: 64px 0; }
+.film .wrap { display: grid; gap: 36px; align-items: center; }
+.film p { color: #cfdcd4; margin-top: 16px; font-size: 1.15rem; }
+.film .btn { margin-top: 26px; }
+.film video { width: min(300px, 78vw); aspect-ratio: 9 / 16; border-radius: 36px; border: 8px solid #05140f; background: #05140f; margin: 0 auto; }
+
+.steps { padding: 72px 0 40px; }
+.steps ol { list-style: none; padding: 0; margin-top: 36px; display: grid; gap: 20px; }
+.step { background: #fff; border-radius: 28px; padding: 26px 26px 0; overflow: hidden; display: flex; flex-direction: column; }
+.num { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; display: grid; place-items: center; margin-bottom: 14px; }
+.step p { color: var(--ink-2); margin-top: 8px; font-size: 1.05rem; }
+.shot { margin: 24px auto 0; width: 220px; height: 300px; border-radius: 28px 28px 0 0; border: 6px solid #05140f; border-bottom: 0; overflow: hidden; background: var(--ground); }
+.shot img { width: 100%; }
+
+.more { padding: 40px 0 72px; }
+.more .grid { display: grid; gap: 20px; margin-top: 36px; }
+.card { background: #fff; border-radius: 28px; overflow: hidden; }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card.plain img { object-fit: contain; padding: 18px 18px 0; }
+.card div { padding: 22px 26px 28px; }
+.card p { color: var(--ink-2); margin-top: 8px; font-size: 1.05rem; }
+
+.sports { padding: 0 0 72px; }
+.sports ul { list-style: none; padding: 0; margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sports li { background: #fff; border-radius: 22px; padding: 16px 8px 14px; text-align: center; font-weight: 700; font-size: .95rem; }
+.sports li img { width: 64px; height: 64px; margin: 0 auto 6px; }
+.sports p { margin-top: 18px; color: var(--ink-2); }
+
+.end { background: var(--ink); color: #fff; padding: 72px 0; }
+.end .wrap { display: grid; gap: 28px; align-items: center; }
+.end p { color: #cfdcd4; margin-top: 16px; font-size: 1.15rem; }
+.end .cta { margin-top: 26px; }
+.end small { display: block; margin-top: 18px; color: #cfdcd4; font-size: .95rem; max-width: 30em; }
+.end img { width: min(260px, 70vw); border-radius: 32px; border: 8px solid #05140f; margin: 0 auto; }
+
+footer { padding: 28px 0 40px; font-size: .95rem; color: var(--ink-2); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (min-width: 820px) {
+  body { font-size: 19px; }
+  .hero { padding: 40px 0 88px; }
+  .hero .wrap { grid-template-columns: 1.05fr 1fr; gap: 48px; }
+  .why .wrap { grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .film .wrap { grid-template-columns: 1fr 340px; gap: 64px; }
+  .steps ol { grid-template-columns: repeat(3, 1fr); }
+  .more .grid { grid-template-columns: repeat(3, 1fr); }
+  .sports ul { grid-template-columns: repeat(6, 1fr); }
+  .end .wrap { grid-template-columns: 1fr 300px; gap: 64px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="/willkommen">Sportwithme</a>
+    <a class="btn small" href="/">App starten</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Sieh, wann und wo deine Freunde spielen.</h1>
+      <p class="lead">Sportwithme bringt die Spiele deiner Freunde an einen Ort. Egal, ob sie Unihockey, Fussball oder Eishockey spielen. Und nach dem Match weisst du, wie es ausgegangen ist.</p>
+      <div class="cta">
+        <a class="btn" href="/">App starten</a>
+        <a class="btn light" href="#video">Video ansehen</a>
+      </div>
+      <p class="note">Gratis und ohne App Store. Läuft direkt im Browser deines Handys.</p>
+    </div>
+    <img src="hero.webp" width="1200" height="896" alt="Vier Freunde aus Knete mit Eishockeystock, Unihockeystock und Fussball schauen lachend auf ein Handy" />
+  </div>
+</section>
+
+<section class="why">
+  <div class="wrap">
+    <h2>Jeder Verband hat seine eigene Seite. Deine Freunde spielen überall.</h2>
+    <div>
+      <p>Wer wissen will, wann die Kollegin am Wochenende spielt, klickt sich durch Spielpläne, Ligen und Gruppen. Meistens findet man es nicht und lässt es bleiben.</p>
+      <p style="margin-top:16px">Sportwithme dreht das um: Jedes Team verbindet einmal seinen Kalender. Ab dann sehen alle Freunde von selbst, wann und wo gespielt wird.</p>
+    </div>
+  </div>
+</section>
+
+<section class="film" id="video">
+  <div class="wrap">
+    <div>
+      <h2>Das ist Jonas. In 30 Sekunden erklärt.</h2>
+      <p>Jonas hat viele Freunde, die Sport machen, und nie eine Ahnung, wann sie spielen. Schau dir an, wie sich das ändert.</p>
+      <a class="btn gold" href="/">App starten</a>
+    </div>
+    <video controls playsinline preload="none" poster="poster.jpg" width="720" height="1280" aria-label="Erklärvideo zu Sportwithme, 30 Sekunden">
+      <source src="video.mp4" type="video/mp4" />
+    </video>
+  </div>
+</section>
+
+<section class="steps">
+  <div class="wrap">
+    <h2>In drei Schritten dabei</h2>
+    <ol>
+      <li class="step">
+        <span class="num">1</span>
+        <h3>Vernetz dich mit deinen Freunden</h3>
+        <p>Per Einladungslink oder direkt vor Ort mit dem QR-Code.</p>
+        <div class="shot"><img src="schritt-1.webp" loading="lazy" alt="App-Ansicht mit persönlichem QR-Code zum Verbinden" /></div>
+      </li>
+      <li class="step">
+        <span class="num">2</span>
+        <h3>Verbinde den Kalender deines Teams</h3>
+        <p>Link vom Verband einfügen, fertig. Alle Spiele und Hallen sind drin und bleiben aktuell.</p>
+        <div class="shot"><img src="schritt-2.webp" loading="lazy" alt="App-Ansicht «Kalender verbinden» mit eingefügtem Kalender-Link" /></div>
+      </li>
+      <li class="step">
+        <span class="num">3</span>
+        <h3>Poste dein Resultat</h3>
+        <p>Nach dem Match in Sekunden erledigt. Deine Freunde sehen es sofort und applaudieren.</p>
+        <div class="shot"><img src="schritt-3.webp" loading="lazy" alt="App-Ansicht «Resultat posten» mit Spielstand und eigenen Toren" /></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="more">
+  <div class="wrap">
+    <h2>Mehr als ein Spielplan</h2>
+    <div class="grid">
+      <article class="card">
+        <img src="kalender.webp" loading="lazy" width="800" height="800" alt="Jonas aus Knete sitzt neben einem grossen Kalender mit markierten Spieltagen" />
+        <div>
+          <h3>Ein Kalender für alles</h3>
+          <p>Deine Spiele und die, bei denen du zuschaust. Auf Wunsch auch direkt im Kalender deines Handys.</p>
+        </div>
+      </article>
+      <article class="card">
+        <img src="jubel.webp" loading="lazy" width="800" height="800" alt="Freunde aus Knete jubeln neben einem goldenen Pokal" />
+        <div>
+          <h3>Zusammen hingehen</h3>
+          <p>Lade Freunde an ein Spiel ein, macht einen Treffpunkt ab und findet die Halle mit einem Tipp auf die Karte.</p>
+        </div>
+      </article>
+      <article class="card plain">
+        <img src="/art/tour-sammeln.webp" loading="lazy" alt="Knetfigur zeigt stolz ein Heft voller Stempel" />
+        <div>
+          <h3>Hallen sammeln</h3>
+          <p>Check am Spiel ein und sammle Stempel für Hallen, Ligen und Kantone. Groundhopping für alle Sportarten.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sports">
+  <div class="wrap">
+    <h2>Für deinen Sport</h2>
+    <ul>
+      <li><img src="/art/sport-unihockey.webp" alt="" loading="lazy" />Unihockey</li>
+      <li><img src="/art/sport-fussball.webp" alt="" loading="lazy" />Fussball</li>
+      <li><img src="/art/sport-eishockey.webp" alt="" loading="lazy" />Eishockey</li>
+      <li><img src="/art/sport-handball.webp" alt="" loading="lazy" />Handball</li>
+      <li><img src="/art/sport-volleyball.webp" alt="" loading="lazy" />Volleyball</li>
+      <li><img src="/art/sport-basketball.webp" alt="" loading="lazy" />Basketball</li>
+    </ul>
+    <p>Deine Sportart fehlt? Melde sie in der App, die meistgewünschten kommen als Nächstes.</p>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <div>
+      <h2>Am Wochenende wieder nichts mitbekommen? Das war das letzte Mal.</h2>
+      <p>Schau dich zuerst mit Beispielfreunden um. Ein Konto brauchst du erst, wenn du selbst loslegst.</p>
+      <div class="cta"><a class="btn gold" href="/">App starten</a></div>
+      <small>Tipp: Im Menü deines Browsers «Zum Home-Bildschirm» wählen. Dann startet Sportwithme wie jede andere App.</small>
+    </div>
+    <img src="home.webp" loading="lazy" alt="Startseite der App mit Einladungen, offenem Resultat und Kalender" />
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Sportwithme, Sport mit deinen Freunden</span>
+    <a href="/">Zur App</a>
+  </div>
+</footer>
+
+</body>
+</html>

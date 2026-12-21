@@ -64,7 +64,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/kalender\//],
+        navigateFallbackDenylist: [/^\/kalender\//, /^\/willkommen/],
+        globIgnores: ['willkommen/**'],
         runtimeCaching: [
           {
             // Kartenkacheln, Schriftzeichen und Stil von OpenFreeMap
