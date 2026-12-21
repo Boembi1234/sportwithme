@@ -26,12 +26,12 @@ export function TabBar({ active, onChange, onPost, badges = {} }: { active: TabI
           aria-current={current ? 'page' : undefined}
           onClick={() => onChange(id)}
           aria-label={badge && badge.count > 0 ? `${label}, ${badge.label}` : undefined}
-          className={['t-caption flex h-full w-full flex-col items-center justify-center gap-1', current ? 'text-ink' : 'text-ink-2'].join(' ')}
+          className={['t-caption flex h-full w-full flex-col items-center justify-center gap-1', current ? 'text-ink' : 'text-ink-3'].join(' ')}
         >
           <span className="relative">
             <IconComponent size={24} weight={current ? 'fill' : 'regular'} aria-hidden />
             {badge && badge.count > 0 && (
-              <span aria-hidden className="t-caption tabular absolute -right-2.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 font-semibold text-paper ring-2 ring-paper">
+              <span aria-hidden className="t-caption tabular absolute -right-2.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 font-semibold text-ink ring-2 ring-paper">
                 {badge.count}
               </span>
             )}
@@ -42,9 +42,9 @@ export function TabBar({ active, onChange, onPost, badges = {} }: { active: TabI
     )
   }
   return (
-    <nav aria-label={t('nav.main')} className="shrink-0 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label={t('nav.main')} className="shrink-0 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-1">
       {/* Plus in der Mitte: links und rechts je eine gleich breite Hälfte */}
-      <ul className="flex h-14">
+      <ul className="flex h-16 rounded-lg bg-paper shadow-float">
         <li className="flex flex-1">
           <ul className="flex flex-1">{LEFT.map(tab)}</ul>
         </li>

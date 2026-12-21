@@ -98,7 +98,7 @@ export default function App() {
   return (
     <AppDataProvider>
       <UiProvider>
-        <div className="relative mx-auto flex h-full max-w-[430px] flex-col overflow-hidden bg-paper">
+        <div className="relative mx-auto flex h-full max-w-[430px] flex-col overflow-hidden bg-ground">
           {!account && <DemoBanner />}
           <OfflineBar />
           <FeedbackHost />

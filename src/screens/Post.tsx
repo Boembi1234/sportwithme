@@ -59,7 +59,7 @@ function Moment({ eyebrow, title, meta, action, active, onClick }: { eyebrow: st
       <p className="t-meta-strong text-paper/80">{eyebrow}</p>
       <p className="t-display mt-1">{title}</p>
       <p className="t-meta mt-1 truncate text-paper/80">{meta}</p>
-      <Button variant={active ? 'secondary' : 'primary'} className="mt-4" icon={active ? <Check size={20} weight="bold" aria-hidden /> : undefined} onClick={onClick}>
+      <Button variant={active ? 'secondary' : 'gold'} className="mt-4" icon={active ? <Check size={20} weight="bold" aria-hidden /> : undefined} onClick={onClick}>
         {action}
       </Button>
     </section>
@@ -398,7 +398,7 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
           </div>
         )}
         {problem && (
-          <p role="alert" className="t-meta mt-3 text-accent-pressed">
+          <p role="alert" className="t-meta mt-3 text-fan-text">
             {problem}
           </p>
         )}

@@ -73,7 +73,7 @@ export function InvitePage({ invite }: { invite: InvitePreview }) {
         <p className="t-body mt-4">Sieh, wann {first} spielt, wie es lief, und komm vorbei.</p>
 
         {invite.next && (
-          <section className="mt-6 rounded-md bg-ink p-4 text-paper" aria-label={`Nächstes Spiel von ${first}`}>
+          <section className="mt-6 rounded-lg bg-ink p-4 text-paper" aria-label={`Nächstes Spiel von ${first}`}>
             <p className="t-meta-strong flex items-center gap-2">
               <CalendarBlank size={20} aria-hidden />
               {formatDateLong(invite.next.start)}, {formatTime(invite.next.start)}

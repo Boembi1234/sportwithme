@@ -103,7 +103,7 @@ function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose
             <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} className="t-body mt-2 h-12 w-full rounded-md bg-surface px-3 outline-none focus-visible:ring-2 focus-visible:ring-ink" />
           </label>
           {problem && (
-            <p role="alert" className="t-meta mt-3 text-accent-pressed">
+            <p role="alert" className="t-meta mt-3 text-fan-text">
               {problem}
             </p>
           )}
@@ -193,7 +193,7 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
           {upcoming.length > 3 && <p className="t-meta mt-2 px-4 text-ink-2">Alle {upcoming.length} findest du im Tab Spiele.</p>}
           {member && (
             <div className="mt-4 flex flex-col gap-1 px-4">
-              <Button variant="selected" onClick={() => openTeamFlow({ teamId: team.id, step: 'import' })}>
+              <Button variant="primary" onClick={() => openTeamFlow({ teamId: team.id, step: 'import' })}>
                 {team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan holen'}
               </Button>
               <Button variant="quiet" icon={<Plus size={20} aria-hidden />} onClick={() => openTeamFlow({ teamId: team.id, step: 'fixture' })}>
@@ -219,7 +219,7 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
                     <button type="button" onClick={() => openMatch(info.match.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface">
                       <span
                         aria-label={o === 'win' ? 'Sieg' : o === 'loss' ? 'Niederlage' : 'Unentschieden'}
-                        className={['t-meta-strong grid size-7 shrink-0 place-items-center rounded-sm text-paper', o === 'win' ? 'bg-win' : o === 'loss' ? 'bg-loss' : 'bg-draw'].join(' ')}
+                        className={['t-meta-strong grid size-7 shrink-0 place-items-center rounded-sm', o === 'win' ? 'bg-win-text text-paper' : 'bg-surface text-ink-2'].join(' ')}
                       >
                         {o === 'win' ? 'S' : o === 'loss' ? 'N' : 'U'}
                       </span>

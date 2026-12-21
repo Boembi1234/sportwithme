@@ -49,7 +49,7 @@ export function PlayerCard({
           <p className="t-meta text-paper/70">{seasonLabel(now())}</p>
           {streak >= 2 && (
             <p className="t-meta-strong mt-1 flex items-center gap-1">
-              <Fire size={16} weight="fill" className="text-accent" aria-hidden />
+              <Fire size={16} weight="fill" className="text-gold" aria-hidden />
               {streak} Spiele am Stück gepostet
             </p>
           )}
@@ -128,7 +128,7 @@ function Example({ sport, onPost }: { sport: Sport; onPost?(): void }) {
         <p className="t-meta mt-3 border-t border-paper/20 pt-3 text-paper/70">Dazu dein Platz in der Rangliste unter Freunden, Abzeichen und am Saisonende dein Rückblick als Bild.</p>
       </div>
       {onPost && (
-        <Button variant="primary" className="mt-4" onClick={onPost}>
+        <Button variant="gold" className="mt-4" onClick={onPost}>
           Erstes Spiel posten
         </Button>
       )}

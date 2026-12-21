@@ -8,6 +8,7 @@ import { BadgeGrid, BADGE_ICON } from './BadgeGrid'
 import { SportIcon } from './SportIcon'
 import { Stamp } from './Stamp'
 import { CountryMaps } from './CountryMaps'
+import { Card, CardSection, IconTile } from './Card'
 
 const SPORTS: Sport[] = ['unihockey', 'fussball', 'handball', 'volleyball', 'eishockey']
 
@@ -51,17 +52,16 @@ function Goals({ badges }: { badges: Badge[] }) {
   const goals = nextGoals(badges)
   if (goals.length === 0) return null
   return (
-    <section className="mt-8 px-4">
-      <h3 className="t-title">Nächste Ziele</h3>
-      <ul className="mt-2 divide-y divide-line border-y border-line">
+    <CardSection title="Nächste Ziele">
+      <ul className="divide-y divide-line px-4">
         {goals.map((goal) => {
           const Glyph = BADGE_ICON[goal.icon]
           const left = goal.target - goal.progress
           return (
             <li key={goal.id} className="flex min-h-16 items-center gap-3 py-3">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-ink-2">
+              <IconTile>
                 <Glyph size={20} />
-              </span>
+              </IconTile>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="t-body-strong truncate">{goal.title}</span>
@@ -73,14 +73,14 @@ function Goals({ badges }: { badges: Badge[] }) {
                   {goal.description}, {left === 1 ? 'noch 1' : `noch ${left}`}
                 </span>
                 <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
-                  <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round((goal.progress / goal.target) * 100)}%` }} />
+                  <span className="block h-full rounded-full bg-win" style={{ width: `${Math.round((goal.progress / goal.target) * 100)}%` }} />
                 </span>
               </span>
             </li>
           )
         })}
       </ul>
-    </section>
+    </CardSection>
   )
 }
 
@@ -98,7 +98,8 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
   return (
     <div>
       {heading && <h3 className="t-title mt-8 px-4">Sammlung</h3>}
-      <dl className="mt-4 grid grid-cols-4 gap-2 px-4">
+      <Card className="mt-4">
+      <dl className="grid grid-cols-4 gap-2 p-4">
         {(
           [
             ['Spiele', standing?.checkIns.length ?? 0],
@@ -113,20 +114,17 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
           </div>
         ))}
       </dl>
+      </Card>
 
       {goals && <Goals badges={fanBadges} />}
 
       {/* Länder: Europa, darunter die Detailkarten mit Kantonen und Regionen */}
-      <section className="mt-8">
-        <h3 className="t-title px-4">Länder</h3>
-        <div className="mt-3">
-          <CountryMaps keys={cantons} />
-        </div>
-      </section>
+      <CardSection title="Länder" className="py-3">
+        <CountryMaps keys={cantons} />
+      </CardSection>
 
-      <section className="mt-8">
-        <h3 className="t-title px-4">Sportarten</h3>
-        <ul className="mt-3 flex justify-between px-4" aria-label="Sportarten">
+      <CardSection title="Sportarten">
+        <ul className="flex justify-between p-4" aria-label="Sportarten">
           {SPORTS.map((sport) => {
             const have = standing?.collection.sports.has(sport) ?? false
             return (
@@ -134,7 +132,7 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
                 <span
                   className={[
                     'grid size-12 place-items-center rounded-full',
-                    have ? 'border-2 border-accent text-accent-pressed' : 'border border-dashed border-ink-3 text-ink-3',
+                    have ? 'bg-accent-tint text-ink' : 'border border-dashed border-ink-3 text-ink-3',
                   ].join(' ')}
                 >
                   <SportIcon sport={sport} size={22} aria-hidden />
@@ -144,19 +142,15 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
             )
           })}
         </ul>
-      </section>
+      </CardSection>
 
-      <section className="mt-8">
-        <div className="flex items-baseline justify-between px-4">
-          <h3 className="t-title">Stempel</h3>
-          <p className="t-meta tabular text-ink-2">{plural(venueStamps.length, 'Halle', 'Hallen')}</p>
-        </div>
+      <CardSection title="Stempel" meta={plural(venueStamps.length, 'Halle', 'Hallen')}>
         {venueStamps.length === 0 ? (
-          <p className="t-meta mt-2 px-4 text-ink-2">
+          <p className="t-meta p-4 text-ink-2">
             {isMe ? 'Check an einem Spiel ein, dann bekommst du den ersten Stempel.' : `${user.name.split(' ')[0]} hat noch keine Halle gesammelt.`}
           </p>
         ) : (
-          <ul className="mt-3 grid grid-cols-3 gap-y-5 px-2">
+          <ul className="grid grid-cols-3 gap-y-5 px-2 py-4">
             {venueStamps.map((s) => (
               <li key={s.venueId}>
                 <button type="button" onClick={() => onOpenMatch(s.lastMatchId)} className="flex w-full flex-col items-center text-center active:opacity-70">
@@ -170,22 +164,14 @@ export function Collection({ world, user, onOpenMatch, heading = true, goals = f
             ))}
           </ul>
         )}
-      </section>
+      </CardSection>
 
-      <section className="mt-8">
-        <div className="flex items-baseline justify-between px-4">
-          <h3 className="t-title">Abzeichen</h3>
-          <p className="t-meta tabular text-ink-2">
-            {fanBadges.filter((b) => b.earned).length} von {fanBadges.length}
-          </p>
-        </div>
-        <div className="mt-3">
-          <BadgeGrid badges={fanBadges} />
-        </div>
-      </section>
+      <CardSection title="Abzeichen" meta={`${fanBadges.filter((b) => b.earned).length} von ${fanBadges.length}`} className="py-4">
+        <BadgeGrid badges={fanBadges} />
+      </CardSection>
 
       {isMe && (
-        <p className="t-meta mt-8 px-4 text-ink-2">
+        <p className="t-meta mt-6 px-5 text-ink-2">
           Jedes besuchte Spiel bringt {POINTS.visit} Punkte, Neues mehr: Halle +{POINTS.newVenue}, Liga +{POINTS.newLeague}, Kanton +{POINTS.newCanton}, Sportart +{POINTS.newSport}.
         </p>
       )}

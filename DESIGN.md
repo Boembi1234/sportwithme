@@ -691,3 +691,46 @@ Ziel: Farben entscheiden, ohne die App umzubauen.
 - **Das Werkzeug selbst** trägt feste Farben (weiss, fast schwarz), damit es
   lesbar bleibt, egal was gerade ausprobiert wird.
 
+
+## Änderungen: Karten und Waldfarben
+
+Auf Wunsch abgelöst: der Look aus Schwarz, Stempelrot und Textzeilen. Die
+Abschnitte 1, 2, 5, 6 und 11 gelten nur noch, wo sie dem Folgenden nicht
+widersprechen. Aufbau, Tabs, Texte und Schrift bleiben.
+
+**Farben.** Vier Farben, sonst nichts:
+
+| Token | Hex | Einsatz |
+|---|---|---|
+| `ink`, `accent` | `#0C3B2E` | Schrift, Hauptknopf, Plus, gewählte Chips, dunkle Karten |
+| `win` | `#6D9773` | Sieg, Fortschritt, Ring, gesammelte Regionen |
+| `fan` | `#BB8A52` | Zuschauen: Datumskachel, Punkte im Kalender, Stempel |
+| `gold` | `#FFBA00` | Zähler, Serie, Hauptknopf auf dunkler Fläche; immer mit dunkler Schrift |
+
+Dazu Weiss (`paper`) für Karten, `ground` `#F3F5F1` als Seitengrund und die
+aus Dunkelgrün gemischten Töne (`surface`, `line`, `ink-2`, `ink-3`). Als
+Schrift auf Weiss gelten die dunkleren `win-text` und `fan-text`. Fehler
+stehen in `fan-text`. Akzent und Schrift sind dieselbe Farbe: Auf einer
+dunklen Fläche ist der Hauptknopf deshalb gelb (`Button variant="gold"`).
+
+**Karten.** Seiten liegen auf `ground`, Inhalte auf weissen Karten
+(`card`: Radius 20, `shadow-card`), 16 px vom Rand, 12 px Abstand
+untereinander. Zeilen, die zusammengehören, teilen sich eine Karte mit
+Haarlinien; ein Beitrag oder ein Spiel ist je eine Karte. Keine Karte in
+einer Karte. Sheets bleiben weiss.
+
+**Formen.** Knöpfe und Chips sind Pillen. Felder haben Radius 14. Die
+Tab-Leiste schwebt als Karte über dem Grund, das Plus sitzt in der Mitte.
+Chips haben statt eines Rahmens den Kartenschatten.
+
+**Bilder statt Zahlenreihen.** Der Sieg-Ring (`WinRing`) zeigt Siege von
+Spielen einer Saison. Ein Symbol steht in einer getönten Kachel
+(`IconTile`), wo die Zeile eine Aktion oder ein Ziel ist, nicht vor jeder
+Zeile.
+
+**Nicht erlaubt bleibt:** Verläufe, Glas, Leuchten, weitere Farben, Emojis
+als Symbole, Etiketten in Grossbuchstaben, Mittelpunkte zwischen Angaben.
+
+**Prüfung.** `.claude/agents/slop-check.md` beschreibt einen Agenten, der
+nach jeder sichtbaren Änderung die Screens auf beliebig wirkende
+Gestaltung prüft und sie behebt.

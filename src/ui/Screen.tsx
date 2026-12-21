@@ -15,5 +15,5 @@ export function Screen({ title, action, children }: { title: string; action?: Re
 
 /** Tagesüberschrift, die beim Scrollen oben stehen bleibt */
 export function DayHeading({ children }: { children: ReactNode }) {
-  return <h2 className="t-title sticky top-0 z-10 mt-4 bg-paper px-4 py-2">{children}</h2>
+  return <h2 className="t-title sticky top-0 z-10 mt-3 bg-ground px-5 py-2">{children}</h2>
 }

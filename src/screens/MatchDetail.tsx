@@ -305,7 +305,7 @@ function Comments({ info }: { info: MatchInfo }) {
         </p>
       )}
       {problem && (
-        <p role="alert" className="t-meta mt-2 text-accent-pressed">
+        <p role="alert" className="t-meta mt-2 text-fan-text">
           {problem}
         </p>
       )}
@@ -360,7 +360,7 @@ function FanOverview({ info }: { info: MatchInfo }) {
     <section className="mt-8">
       <h3 className="t-title">Deine Fans</h3>
       <div className="mt-3 flex items-baseline gap-3">
-        <span className="t-numeral tabular text-fan">{coming.length}</span>
+        <span className="t-numeral tabular text-fan-text">{coming.length}</span>
         <span className="t-body-strong">
           {coming.length === 1 ? "kommt schauen" : "kommen schauen"}
           {open.length > 0 && (

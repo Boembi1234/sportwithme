@@ -21,7 +21,7 @@ export function PlannedRow({ info, role, plan, today, onOpen }: { info: MatchInf
   const company = [...info.friendsGoing, ...info.friendsPlaying].filter((u, i, all) => all.findIndex((x) => x.id === u.id) === i)
   const isToday = info.start.toDateString() === today.toDateString()
   return (
-    <button type="button" onClick={onOpen} className="flex w-full items-start gap-4 border-b border-line px-4 py-3 text-left active:bg-surface">
+    <button type="button" onClick={onOpen} className="flex w-full items-start gap-4 px-4 py-3 text-left active:bg-surface">
       {/* Datum in der Rollenfarbe: schwarz, wo ich spiele, pink, wo ich zuschaue */}
       <span className={`flex w-14 shrink-0 flex-col items-center rounded-md py-2 text-paper ${ROLE_TONE[role].bg}`}>
         <span className="t-caption font-semibold">{isToday ? 'Heute' : info.start.toLocaleDateString('de-CH', { weekday: 'short' }).replace('.', '')}</span>

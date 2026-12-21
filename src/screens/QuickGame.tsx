@@ -493,7 +493,7 @@ export function QuickGame({
       {missing.length > 0 && <p className="t-meta mt-2 text-ink-2">Es fehlt noch: {missing.join(', ')}.</p>}
       {past && <p className="t-meta mt-2 text-ink-2">Diese Zeit ist schon vorbei. Ein gespieltes Spiel postest du über «Spiel posten».</p>}
       {problem && (
-        <p role="alert" className="t-meta mt-2 text-accent-pressed">
+        <p role="alert" className="t-meta mt-2 text-fan-text">
           {problem}
         </p>
       )}

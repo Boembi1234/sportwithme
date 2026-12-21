@@ -197,7 +197,7 @@ function Settings() {
             await signOut()
           }, 'Konto gelöscht.')
         }}
-        className="t-body-strong mt-2 h-11 w-full text-accent-pressed active:opacity-60"
+        className="t-body-strong mt-2 h-11 w-full text-fan-text active:opacity-60"
       >
         Konto löschen
       </button>

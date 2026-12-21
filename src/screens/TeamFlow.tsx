@@ -571,7 +571,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
         </datalist>
         {venueButton('Heimhalle (optional)', teamForm.venueId, (venue) => setTeamForm((f) => ({ ...f, venueId: venue.id })))}
         {notice && (
-          <p role="alert" className="t-meta mt-4 text-accent-pressed">
+          <p role="alert" className="t-meta mt-4 text-fan-text">
             {notice}
           </p>
         )}
@@ -704,7 +704,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
                   {event.state !== 'known' && !assigned[event.location] && !(event.venue && event.geo) && (
                     <button
                       type="button"
-                      className={['t-meta-strong -mb-2 flex h-11 items-center gap-1', event.venue || event.proposal ? 'text-ink' : 'text-accent-pressed'].join(' ')}
+                      className={['t-meta-strong -mb-2 flex h-11 items-center gap-1', event.venue || event.proposal ? 'text-ink' : 'text-fan-text'].join(' ')}
                       onClick={() => chooseVenue((venue) => setAssigned((prev) => ({ ...prev, [event.location]: venue.id })))}
                     >
                       {event.venue || event.proposal ? 'Andere Halle wählen' : `Halle zuordnen${event.location ? `: ${event.location}` : ''}`}
@@ -795,7 +795,7 @@ function Flow({ start, initialName, onClose }: { start: Step; initialName?: stri
         </div>
         {venueButton('Halle', fixture.venueId, (venue) => setFixture((f) => ({ ...f, venueId: venue.id })))}
         {notice && (
-          <p role="alert" className="t-meta mt-4 text-accent-pressed">
+          <p role="alert" className="t-meta mt-4 text-fan-text">
             {notice}
           </p>
         )}

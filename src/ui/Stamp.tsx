@@ -22,7 +22,7 @@ export function Stamp({ venue, city, date, size = 96, animate = false, tone = 'm
       height={size}
       role="img"
       aria-label={`Stempel ${venue}, ${formatDayMonthNumeric(date)}`}
-      className={['shrink-0 -rotate-8', tone === 'mine' ? 'text-accent' : 'text-ink', animate ? 'stamp-in' : ''].join(' ')}
+      className={['shrink-0 -rotate-8', tone === 'mine' ? 'text-fan-text' : 'text-ink', animate ? 'stamp-in' : ''].join(' ')}
       fill="currentColor"
     >
       <defs>

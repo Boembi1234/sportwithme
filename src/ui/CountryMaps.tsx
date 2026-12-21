@@ -43,7 +43,7 @@ function GermanyMap({
         <path
           key={s.id}
           d={s.d}
-          className={have.has(s.id) ? "fill-accent" : "fill-surface"}
+          className={have.has(s.id) ? "fill-win" : "fill-surface"}
           stroke="var(--color-paper)"
           strokeWidth="1"
           strokeLinejoin="round"
@@ -88,9 +88,9 @@ export function CountryMaps({ keys }: { keys: Set<string> }) {
             {geo.europe.countries.map((c) => {
               const p = byId.get(c.id);
               const fill = p?.complete
-                ? "fill-accent"
+                ? "fill-win"
                 : p?.visited
-                  ? "fill-accent/40"
+                  ? "fill-win/40"
                   : "fill-paper";
               return (
                 <path
@@ -122,14 +122,14 @@ export function CountryMaps({ keys }: { keys: Set<string> }) {
                   <CheckCircle
                     size={16}
                     weight="fill"
-                    className="shrink-0 text-accent"
+                    className="shrink-0 text-win-text"
                     aria-label="komplett"
                   />
                 )}
               </span>
               <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
                 <span
-                  className="block h-full rounded-full bg-accent"
+                  className="block h-full rounded-full bg-win"
                   style={{ width: `${(c.have.length / c.of) * 100}%` }}
                 />
               </span>

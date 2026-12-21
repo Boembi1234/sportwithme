@@ -62,7 +62,7 @@ export function TeamLook({ team, canReplaceCrest }: { team: Team; canReplaceCres
         </div>
       )}
       {problem && (
-        <p role="alert" className="t-meta mt-2 text-accent-pressed">
+        <p role="alert" className="t-meta mt-2 text-fan-text">
           {problem}
         </p>
       )}

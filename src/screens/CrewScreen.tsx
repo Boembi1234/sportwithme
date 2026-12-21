@@ -47,6 +47,7 @@ import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
+import { IconTile } from "../ui/Card";
 import { leagueLabel } from "../ui/MatchCard";
 import {
   ApplauseButton,
@@ -74,7 +75,7 @@ const TEXT: Record<Tone, string> = {
   win: "text-win-text",
   loss: "text-loss",
   draw: "text-draw",
-  fan: "text-fan",
+  fan: "text-fan-text",
   neutral: "text-ink-2",
 };
 const BG: Record<Tone, string> = {
@@ -361,7 +362,7 @@ function Post({
   );
 
   return (
-    <li className="relative border-b-8 border-surface">
+    <li className="card relative mx-4 mb-3 overflow-hidden pb-1">
       <button
         type="button"
         onClick={onOpen}
@@ -459,7 +460,7 @@ function ReportPost({
   const author = info.reports.find((r) => r.user.id !== me.id)?.user;
 
   return (
-    <li className="relative border-b-8 border-surface">
+    <li className="card relative mx-4 mb-3 overflow-hidden pb-1">
       <button
         type="button"
         onClick={onOpen}
@@ -481,7 +482,7 @@ function ReportPost({
         {item.tournament && (
           <span className="block px-4 pt-3">
             <span className="t-body-strong block">
-              Turnier · {item.tournament.length} Spiele
+              Turnier, {item.tournament.length} Spiele
             </span>
             <span className="mt-1 block divide-y divide-line border-y border-line">
               {item.tournament.map((g) => {
@@ -653,11 +654,13 @@ function UpcomingLink({
       onClick={() => {
         showSpiele("freunde");
       }}
-      className="mt-6 flex min-h-16 w-full items-center gap-3 border-y border-line px-4 py-3 text-left active:bg-surface"
+      className="card mx-4 mt-4 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-3 text-left active:bg-surface"
     >
-      <CalendarBlank size={24} aria-hidden className="shrink-0" />
+      <IconTile>
+        <CalendarBlank size={20} />
+      </IconTile>
       <span className="min-w-0 flex-1">
-        <span className="t-body-strong block truncate">{title}</span>
+        <span className="t-body-strong block">{title}</span>
         <span className="t-meta block truncate text-ink-2">{meta}</span>
       </span>
       <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
@@ -669,7 +672,7 @@ const PAGE = 20;
 
 /** Überschrift eines Abschnitts in Home */
 function Heading({ children }: { children: string }) {
-  return <h2 className="t-title mt-8 px-4">{children}</h2>;
+  return <h2 className="t-title mt-6 px-5">{children}</h2>;
 }
 
 /** Ein Hinweis oben in Home: höchstens zwei gleichzeitig */
@@ -687,8 +690,8 @@ function Banner({
   return (
     <div
       className={[
-        "border-b border-line px-4 py-4",
-        dark ? "on-dark bg-ink text-paper" : "bg-paper",
+        "mx-4 mt-3 rounded-lg p-4",
+        dark ? "on-dark bg-ink text-paper" : "card",
       ].join(" ")}
     >
       <p className="t-body-strong">{title}</p>
@@ -733,14 +736,14 @@ function LiveCard({
     .filter(Boolean)
     .join(", ");
   return (
-    <li className="w-72 shrink-0 rounded-md border border-line">
+    <li className="card w-72 shrink-0 overflow-hidden">
       <button
         type="button"
         onClick={() => openMatch(info.match.id)}
         className="block w-full p-3 text-left active:bg-surface"
       >
-        <span className="t-caption flex items-center gap-2 font-semibold text-accent">
-          <span aria-hidden className="size-2 rounded-full bg-accent" />
+        <span className="t-caption flex items-center gap-2 font-semibold text-ink">
+          <span aria-hidden className="size-2 rounded-full bg-gold" />
           Live seit {formatTime(info.start)}
         </span>
         <span className="mt-2 flex items-center gap-3">
@@ -766,7 +769,7 @@ function LiveCard({
           <button
             type="button"
             onClick={() => openReport(info.match.id)}
-            className="t-meta-strong flex h-11 flex-1 items-center justify-center rounded-md bg-accent text-paper active:bg-accent-pressed"
+            className="t-meta-strong flex h-11 flex-1 items-center justify-center rounded-full bg-accent text-paper active:bg-accent-pressed"
           >
             Resultat posten
           </button>
@@ -778,8 +781,8 @@ function LiveCard({
           disabled={info.iCheckedIn}
           onClick={() => setGoing(info.match.id, !info.iGo)}
           className={[
-            "t-meta-strong flex h-11 flex-1 items-center justify-center gap-1 rounded-md",
-            going ? "bg-ink text-paper" : "bg-surface active:bg-line",
+            "t-meta-strong flex h-11 flex-1 items-center justify-center gap-1 rounded-full",
+            going ? "inset-ring-2 inset-ring-ink" : "bg-surface active:bg-line",
           ].join(" ")}
         >
           {going && <Check size={16} weight="bold" aria-hidden />}
@@ -793,8 +796,8 @@ function LiveCard({
             aria-label={`Hopp ${firstName(star)}${cheers ? `, ${cheers} bisher` : ""}`}
             onClick={() => setCheer(info.match.id, star.id, !cheered)}
             className={[
-              "t-meta-strong flex h-11 items-center justify-center gap-1 rounded-md px-3",
-              cheered ? "bg-accent text-paper" : "bg-surface active:bg-line",
+              "t-meta-strong flex h-11 items-center justify-center gap-1 rounded-full px-4",
+              cheered ? "inset-ring-2 inset-ring-ink" : "bg-surface active:bg-line",
             ].join(" ")}
           >
             <HandFist size={16} weight="fill" aria-hidden />
@@ -836,7 +839,7 @@ export function FeedPosts({
   }
   return (
     <>
-    <ul className="mt-2">
+    <ul className="mt-3">
       {entries.map((item) =>
         !Array.isArray(item) ? (
           <ReportPost
@@ -1028,7 +1031,7 @@ export function CrewScreen() {
               onClick={() =>
                 setPlaying(gameDay.match.id, myTeam(gameDay)?.id ?? null, true)
               }
-              className="t-body-strong flex h-13 items-center gap-2 rounded-md bg-accent px-4 text-paper active:bg-accent-pressed"
+              className="t-body-strong flex h-13 items-center gap-2 rounded-full bg-gold px-5 text-ink active:opacity-80"
             >
               <TShirt size={20} weight="fill" aria-hidden />
               Spiel ankündigen
@@ -1064,7 +1067,7 @@ export function CrewScreen() {
         title={`${firstName(from)} holt dich ins Team`}
         meta={[[team.name, team.label].filter(Boolean).join(" "), leagueName(league)].filter(Boolean).join(", ")}
       >
-        <Button variant="selected" onClick={() => answerTeamInvite(team.id, true)}>
+        <Button variant="primary" onClick={() => answerTeamInvite(team.id, true)}>
           Ich spiele hier
         </Button>
         <Button variant="secondary" onClick={() => answerTeamInvite(team.id, false)}>
@@ -1091,7 +1094,7 @@ export function CrewScreen() {
           >
             <UserPlus size={24} aria-hidden />
             {requests > 0 && (
-              <span aria-hidden className="t-caption tabular absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 font-semibold text-paper">
+              <span aria-hidden className="t-caption tabular absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 font-semibold text-ink">
                 {requests}
               </span>
             )}
@@ -1143,19 +1146,19 @@ export function CrewScreen() {
 
       {news && <SinceLine news={news} at={at} />}
       {/* Einladungen zuerst: sie brauchen eine Antwort, und das vor dem Spiel */}
-      <Invitations className="mt-6" />
+      <Invitations className="mt-4" />
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
 
       {planned.length > 0 && (
         <section aria-labelledby="planned-title">
-          <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-4">
+          <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-5">
             Dein Kalender
             <span className="t-meta text-ink-2">
               {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : ""].filter(Boolean).join(", ")}
             </span>
           </h2>
-          <div className="mt-1">
+          <div className="card mx-4 mt-2 divide-y divide-line overflow-hidden">
             {planned.slice(0, 3).map((e) => (
               <PlannedRow
                 key={e.info.match.id}
@@ -1166,15 +1169,15 @@ export function CrewScreen() {
                 onOpen={() => openMatch(e.info.match.id)}
               />
             ))}
+            <button
+              type="button"
+              onClick={() => showSpiele("kalender")}
+              className="t-body-strong flex h-12 w-full items-center justify-between px-4 active:bg-surface"
+            >
+              {planned.length > 3 ? `Alle ${planned.length} im Kalender` : "Zum Kalender"}
+              <CaretRight size={16} aria-hidden className="text-ink-3" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => showSpiele("kalender")}
-            className="t-body-strong flex h-12 w-full items-center gap-1 px-4 active:bg-surface"
-          >
-            {planned.length > 3 ? `Alle ${planned.length} im Kalender` : "Zum Kalender"}
-            <CaretRight size={16} aria-hidden />
-          </button>
         </section>
       )}
 
@@ -1196,7 +1199,7 @@ export function CrewScreen() {
       )}
 
       {world.friends.length === 0 && !startSteps ? (
-        <div className="mt-6 px-4">
+        <div className="card mx-4 mt-4 p-4">
           <p className="t-body">
             Lade dein Team und deine Freunde ein, dann siehst du hier, wann sie
             spielen und wie es lief.
@@ -1221,9 +1224,9 @@ export function CrewScreen() {
 
           <Heading>Resultate</Heading>
           {weekend && (
-            <p className="mx-4 mt-1 border-l-4 border-ink pl-3">
+            <p className="card mx-4 mt-2 p-4">
               <span className="t-body-strong block">Euer Wochenende</span>
-              <span className="t-body block">
+              <span className="t-meta block text-ink-2">
                 {join(
                   [
                     weekend.games > 0 ? plural(weekend.games, "Spiel", "Spiele") : "",
@@ -1236,7 +1239,7 @@ export function CrewScreen() {
             </p>
           )}
           {feed.length === 0 && (
-            <p className="t-meta mt-1 px-4 text-ink-2">
+            <p className="t-meta mt-1 px-5 text-ink-2">
               Noch keine Resultate und Check-ins.
             </p>
           )}

@@ -12,7 +12,7 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 /** Spielen in Tinte, Zuschauen in der Fan-Farbe: überall dieselbe Zuordnung */
 export const ROLE_TONE: Record<CalendarRole, { text: string; bg: string; Icon: typeof TShirt }> = {
   play: { text: 'text-ink', bg: 'bg-ink', Icon: TShirt },
-  watch: { text: 'text-fan', bg: 'bg-fan', Icon: Binoculars },
+  watch: { text: 'text-fan-text', bg: 'bg-fan', Icon: Binoculars },
 }
 
 /** «Du spielst» oder «Du schaust zu» mit Symbol in der Rollenfarbe */
@@ -43,7 +43,7 @@ export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }
   for (const e of entries) roles.set(e.info.day, (roles.get(e.info.day) ?? new Set()).add(e.role))
   const todayKey = dayKey(today)
   return (
-    <section aria-label={`Kalender ${monthTitle(month)}`} className="px-2 pt-2">
+    <section aria-label={`Kalender ${monthTitle(month)}`} className="card mx-4 mt-1 px-2 pt-2">
       <div className="flex items-center justify-between px-2">
         <h2 className="t-title">{monthTitle(month)}</h2>
         <div className="-mr-2 flex">
@@ -126,7 +126,7 @@ export function CalendarRow({ entry, sent, onOpen }: { entry: CalendarEntry; sen
     <button
       type="button"
       onClick={onOpen}
-      className={['flex w-full items-stretch gap-3 py-2 pl-4 pr-4 text-left active:bg-surface', past ? 'opacity-60' : ''].join(' ')}
+      className={['card mx-4 mb-2 flex w-[calc(100%-2rem)] items-stretch gap-3 px-4 py-3 text-left active:bg-surface', past ? 'opacity-70' : ''].join(' ')}
     >
       <span aria-hidden className={['w-1 shrink-0 rounded-full', ROLE_TONE[role].bg].join(' ')} />
       <span className="flex w-11 shrink-0 flex-col gap-1 py-1">
@@ -144,7 +144,7 @@ export function CalendarRow({ entry, sent, onOpen }: { entry: CalendarEntry; sen
       </span>
       <span className="flex shrink-0 items-center gap-1">
         {score && <span className="t-body-strong tabular">{score}</span>}
-        <CaretRight size={16} aria-hidden className="text-ink-2" />
+        <CaretRight size={16} aria-hidden className="text-ink-3" />
       </span>
     </button>
   )

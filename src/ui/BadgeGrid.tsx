@@ -58,7 +58,7 @@ export function BadgeGrid({ badges }: { badges: Badge[] }) {
             <span
               aria-hidden
               className={[
-                "t-caption mt-1 block w-full truncate px-1",
+                "t-caption mt-1 line-clamp-2 w-full px-1",
                 badge.earned ? "font-semibold text-ink" : "text-ink-2",
               ].join(" ")}
             >

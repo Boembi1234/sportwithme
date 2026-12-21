@@ -39,7 +39,7 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
 
       <main className="min-h-0 flex-1 overflow-y-auto pb-6">
         <VenueMap venue={match.venue} flush>
-          <span className={['absolute inset-x-0 bottom-0 bg-gradient-to-t to-transparent px-4 pb-4 pt-10 text-paper', over ? 'from-ink/85 via-ink/55' : 'from-fan via-fan/80'].join(' ')}>
+          <span className={['absolute inset-x-0 bottom-0 px-4 pb-4 pt-4 text-paper', over ? 'bg-ink' : 'bg-fan-text'].join(' ')}>
             <span className="t-meta-strong block">{over ? (r ? `Schlussresultat${r.note ? ` ${r.note}` : ''}` : 'Gespielt') : `${formatDateLong(match.start)}, ${formatTime(match.start)}`}</span>
             {[
               [match.home, r?.home, r?.away],
@@ -72,7 +72,7 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
             <span className="t-body">{match.league}</span>
           </li>
         </ul>
-        {crowd && <p className="t-body-strong mx-4 mt-2 rounded-md bg-fan/10 px-3 py-2 text-fan">{crowd}</p>}
+        {crowd && <p className="t-body-strong mx-4 mt-2 rounded-md bg-fan/10 px-3 py-2 text-fan-text">{crowd}</p>}
 
         <p className="t-meta mx-4 mt-8 text-ink-2">
           Auf Sportwithme siehst du, wann deine Freunde spielen und wie es lief. Und du sammelst die Hallen, in denen du schon warst.

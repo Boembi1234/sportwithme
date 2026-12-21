@@ -61,7 +61,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
     : info.friendsPlaying.some((u) => u.id === organizer.id);
   const members = plan.members.filter((m) => m.status !== "declined");
   return (
-    <div className="border-b border-line px-4 py-4">
+    <div className="card mx-4 mt-2 p-4">
       <button
         type="button"
         onClick={() =>
@@ -130,7 +130,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
                     <Avatar user={m.user} />
                   </span>
                   {coming && (
-                    <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-ink text-paper ring-2 ring-paper">
+                    <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-fan text-paper ring-2 ring-paper">
                       <Check size={10} weight="bold" />
                     </span>
                   )}
@@ -151,7 +151,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
       {plan.mine === "open" && (
         <div className="mt-3 flex gap-2">
           <Button
-            variant="selected"
+            variant="primary"
             onClick={() => answerInvitation(info.match.id, organizer.id, "going")}
           >
             Zusagen

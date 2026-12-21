@@ -61,7 +61,7 @@ export function GameRow({ info, onOpen, aside }: GameRowProps) {
     <button
       type="button"
       onClick={onOpen}
-      className="relative flex w-full items-start gap-3 px-4 py-3 text-left after:absolute after:bottom-0 after:left-18 after:right-0 after:h-px after:bg-line last:after:hidden active:bg-surface"
+      className="card mx-4 mb-2 flex w-[calc(100%-2rem)] items-start gap-3 px-4 py-3 text-left active:bg-surface"
     >
       <span className="flex w-11 shrink-0 flex-col gap-1">
         <time dateTime={info.match.start} className="t-body-strong tabular">
@@ -83,7 +83,7 @@ export function GameRow({ info, onOpen, aside }: GameRowProps) {
         ) : (
           <AvatarStack people={crewPeople(info)} size={24} />
         )}
-        <CaretRight size={16} aria-hidden className="text-ink-2" />
+        <CaretRight size={16} aria-hidden className="text-ink-3" />
       </span>
     </button>
   );
@@ -103,7 +103,7 @@ export function HeroGame({ info, today, onOpen, onPlan, onGo }: HeroGameProps) {
   const diff = diffDays(info.start, today);
   const when = diff === 0 ? "Heute" : diff === 1 ? "Morgen" : formatWeekdayLong(info.start);
   return (
-    <section className="border-b-8 border-surface px-4 pb-4 pt-4">
+    <section className="card mx-4 mb-3 mt-1 p-4">
       <h2 className="t-title">Für dich</h2>
       <button type="button" onClick={onOpen} className="mt-3 block w-full text-left active:opacity-80">
         <span className="t-meta-strong tabular block text-ink-2">
@@ -128,8 +128,8 @@ export function HeroGame({ info, today, onOpen, onPlan, onGo }: HeroGameProps) {
           onClick={onGo}
           aria-pressed={info.iGo}
           className={[
-            "t-body-strong flex h-13 items-center justify-center gap-2 rounded-md px-4",
-            info.iGo ? "bg-ink text-paper" : "bg-surface active:bg-line",
+            "t-body-strong flex h-13 items-center justify-center gap-2 rounded-full px-5",
+            info.iGo ? "inset-ring-2 inset-ring-ink" : "bg-surface active:bg-line",
           ].join(" ")}
         >
           {info.iGo && <Check size={16} weight="bold" aria-hidden />}
@@ -138,7 +138,7 @@ export function HeroGame({ info, today, onOpen, onPlan, onGo }: HeroGameProps) {
         <button
           type="button"
           onClick={onPlan}
-          className="t-body-strong flex h-13 flex-1 items-center justify-center rounded-md bg-accent text-paper active:bg-accent-pressed"
+          className="t-body-strong flex h-13 flex-1 items-center justify-center rounded-full bg-accent text-paper active:bg-accent-pressed"
         >
           Einladen
         </button>
@@ -187,7 +187,7 @@ export function SelectChip<T extends string>({ label, value, options, onChange, 
         <span
           className={[
             "t-meta-strong flex h-9 items-center gap-1 whitespace-nowrap rounded-full pl-3 pr-2 transition-colors duration-100 ease-out",
-            active ? "bg-ink text-paper" : "bg-paper text-ink inset-ring inset-ring-line-strong group-active:bg-surface",
+            active ? "bg-ink text-paper" : "bg-paper text-ink shadow-card group-active:bg-surface",
           ].join(" ")}
         >
           {current.icon}

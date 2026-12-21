@@ -8,25 +8,31 @@
  */
 @theme {
   --color-*: initial;
+  /* Seitengrund: Karten aus `paper` liegen darauf */
+  --color-ground: #f3f5f1;
   --color-paper: #ffffff;
-  --color-surface: #f3f4f5;
-  --color-line: #e6e7e9;
+  --color-surface: #edf1ec;
+  --color-line: #e1e7e1;
   /* Rahmen von Bedienelementen: mindestens 3:1 auf Weiss */
-  --color-line-strong: #8c9096;
-  --color-ink: #000000;
-  --color-ink-2: #62666d;
-  --color-ink-3: #a3a7ad;
-  --color-accent: #e4002b;
-  --color-accent-pressed: #bc0023;
-  --color-accent-tint: #fdebee;
-  --color-scrim: rgb(0 0 0 / 0.32);
+  --color-line-strong: #869890;
+  --color-ink: #0c3b2e;
+  --color-ink-2: #566d64;
+  --color-ink-3: #9aaaa3;
+  --color-accent: #0c3b2e;
+  --color-accent-pressed: #082a21;
+  --color-accent-tint: #e6eee6;
+  --color-scrim: rgb(12 59 46 / 0.36);
   /* Feed-Töne: Wer spielte und gewann, verlor, oder zuschaute */
-  --color-win: #0e9f4f;
-  --color-loss: #3a3d42;
-  --color-draw: #62666d;
-  --color-fan: #d4246f;
-  /* Grün als Text: 5,1:1 auf Weiss */
-  --color-win-text: #0a7f3f;
+  --color-win: #6d9773;
+  --color-loss: #33524a;
+  --color-draw: #566d64;
+  --color-fan: #bb8a52;
+  /* Bronze als Text: 5,6:1 auf Weiss */
+  --color-fan-text: #8a5f2b;
+  /* Gelb für Zähler und Serien, immer mit dunkler Schrift */
+  --color-gold: #ffba00;
+  /* Salbei als Text: 6,2:1 auf Weiss */
+  --color-win-text: #3d6b47;
 
   --font-*: initial;
   --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -40,14 +46,16 @@
   --leading-*: initial;
 
   --radius-*: initial;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 24px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-full: 999px;
 
   --shadow-*: initial;
-  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.16);
-  --shadow-sheet: 0 -2px 16px rgb(0 0 0 / 0.1);
+  /* Karten heben sich nur leicht vom Grund ab */
+  --shadow-card: 0 1px 2px rgb(12 59 46 / 0.06), 0 6px 20px rgb(12 59 46 / 0.05);
+  --shadow-float: 0 2px 10px rgb(12 59 46 / 0.14);
+  --shadow-sheet: 0 -2px 16px rgb(12 59 46 / 0.1);
 
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Feiermomente: kurz überschwingen */
@@ -113,6 +121,12 @@
   font-weight: 500;
   font-stretch: 100%;
 }
+/* Karte: weisse Fläche auf dem Seitengrund */
+@utility card {
+  background: var(--color-paper);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -134,7 +148,7 @@
     padding-bottom: var(--host-badge-inset, 0px);
   }
   body {
-    background: var(--color-surface);
+    background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;

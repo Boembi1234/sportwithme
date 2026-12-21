@@ -39,7 +39,7 @@ group('Farben', () => {
   })
 
   it('beschreibt nur, was abweicht', () => {
-    expect(describe({})).toBe('Farben: Original, nichts geändert.')
+    expect(describe({})).toBe('Farben: Vorgabe, nichts geändert.')
     expect(describe({ ink: '#0f1b3d' })).toContain('Dunkel (ink) #0f1b3d')
   })
 })

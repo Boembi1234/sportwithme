@@ -1,4 +1,4 @@
-import { CaretRight, TShirt } from '@phosphor-icons/react'
+import { CaretRight } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
@@ -15,6 +15,8 @@ import { BadgeGrid } from './BadgeGrid'
 import { Collection } from './Collection'
 import { SportIcon } from './SportIcon'
 import { Stat } from './Stat'
+import { Card, CardSection } from './Card'
+import { WinRing } from './WinRing'
 
 const HISTORY = 6
 
@@ -26,9 +28,9 @@ const TABS: [ProfileTab, string][] = [
 ]
 
 const OUTCOME = {
-  win: { label: 'S', title: 'Sieg', cls: 'bg-win text-paper' },
-  draw: { label: 'U', title: 'Unentschieden', cls: 'bg-draw text-paper' },
-  loss: { label: 'N', title: 'Niederlage', cls: 'bg-loss text-paper' },
+  win: { label: 'S', title: 'Sieg', cls: 'bg-win-text text-paper' },
+  draw: { label: 'U', title: 'Unentschieden', cls: 'bg-surface text-ink-2' },
+  loss: { label: 'N', title: 'Niederlage', cls: 'bg-surface text-ink-2' },
 } as const
 
 interface PlayerProfileProps {
@@ -85,7 +87,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
       {!isMe && <Compare world={world} user={user} />}
 
       {posts && (
-        <div role="tablist" aria-label="Profil" className="sticky top-0 z-10 mt-6 flex gap-2 border-b border-line bg-paper px-4 pb-2 pt-1">
+        <div role="tablist" aria-label="Profil" className="sticky top-0 z-10 mt-6 flex gap-2 bg-paper px-4 pb-2 pt-1">
           {TABS.map(([key, label]) => (
             <Chip key={key} active={tab === key} onToggle={() => setTab(key)}>
               {label}
@@ -116,8 +118,8 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
       {/* Saisonwerte je Team und Wettbewerb */}
       {activeSport && show('stats') && (
-        <section className="mt-8">
-          <h3 className="t-title px-4">Saison {seasonName(season)}</h3>
+        <section className="mt-6">
+          <h3 className="t-title px-5">Saison {seasonName(season)}</h3>
           {(sports.length > 1 || sportTeams.length > 1) && (
             <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4">
               {sports.length > 1 &&
@@ -148,24 +150,26 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
             </div>
           )}
           {lines.length === 0 ? (
-            <p className="t-meta mt-2 px-4 text-ink-2">In dieser Saison noch keine Spiele.</p>
+            <p className="t-meta mt-2 px-5 text-ink-2">In dieser Saison noch keine Spiele.</p>
           ) : (
             lines.map((l) => (
-              <div key={`${l.team.id}:${l.competition}`} className="mt-4 px-4">
+              <Card key={`${l.team.id}:${l.competition}`} className="mt-3 p-4">
                 <p className="t-meta flex items-center gap-2 text-ink-2">
                   <SportIcon sport={l.sport} size={16} aria-hidden />
                   {l.name}, {l.competition}
                 </p>
-                <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3">
-                  <Stat label="Spiele" value={l.totals.games} />
-                  <Stat label={l.totals.won === 1 ? 'Sieg' : 'Siege'} value={l.totals.won} />
-                  <Stat label={l.totals.lost === 1 ? 'Niederlage' : 'Niederlagen'} value={l.totals.lost} />
-                  {l.totals.drawn > 0 && <Stat label="Unentschieden" value={l.totals.drawn} />}
-                  {REPORT_STATS[l.sport].map((def) => (
-                    <Stat key={def.key} label={def.short} value={l.totals.totals[def.key] ?? 0} />
-                  ))}
-                </dl>
-              </div>
+                <div className="mt-3 flex items-center gap-5">
+                  <WinRing won={l.totals.won} games={l.totals.games} />
+                  <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-3">
+                    <Stat label={l.totals.won === 1 ? 'Sieg' : 'Siege'} value={l.totals.won} />
+                    <Stat label={l.totals.lost === 1 ? 'Niederlage' : 'Niederlagen'} value={l.totals.lost} />
+                    {l.totals.drawn > 0 && <Stat label="Unentschieden" value={l.totals.drawn} />}
+                    {REPORT_STATS[l.sport].map((def) => (
+                      <Stat key={def.key} label={def.short} value={l.totals.totals[def.key] ?? 0} />
+                    ))}
+                  </dl>
+                </div>
+              </Card>
             ))
           )}
         </section>
@@ -173,12 +177,12 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
       {/* Spielverlauf aus den eigenen Berichten */}
       {games.length > 0 && show('stats') && (
-        <section className="mt-8">
-          <h3 className="t-title px-4">Spielverlauf</h3>
+        <section className="mt-6">
+          <h3 className="t-title px-5">Spielverlauf</h3>
           {bySeason(shownGames).map((group) => (
           <div key={group.season}>
-          <p className="t-meta-strong mt-4 px-4 text-ink-2">Saison {seasonName(group.season)}</p>
-          <ul className="mt-1">
+          <p className="t-meta-strong mt-3 px-5 text-ink-2">Saison {seasonName(group.season)}</p>
+          <ul className="card mx-4 mt-2 divide-y divide-line overflow-hidden">
             {group.games.map((g) => {
               const o = g.outcome ? OUTCOME[g.outcome] : null
               const r = g.info.result
@@ -187,7 +191,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
               return (
                 <li key={g.info.match.id}>
                   <button type="button" onClick={() => onOpenMatch(g.info.match.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface">
-                    <span title={o?.title} className={['t-meta-strong grid size-8 shrink-0 place-items-center rounded-sm', o?.cls ?? 'bg-surface text-ink-2'].join(' ')}>
+                    <span title={o?.title} className={['t-meta-strong grid size-9 shrink-0 place-items-center rounded-md', o?.cls ?? 'bg-surface text-ink-2'].join(' ')}>
                       <span aria-hidden>{o?.label ?? '?'}</span>
                       <span className="sr-only">{o?.title ?? 'Ohne Resultat'}</span>
                     </span>
@@ -209,27 +213,27 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
           </div>
           ))}
           {games.length > HISTORY && (
-            <button type="button" onClick={() => setAll(!all)} className="t-meta-strong mx-4 h-11 text-ink-2 underline underline-offset-4">
+            <button type="button" onClick={() => setAll(!all)} className="t-meta-strong mx-5 h-11 text-ink-2 underline underline-offset-4">
               {all ? 'Weniger zeigen' : `Alle ${games.length} Spiele`}
             </button>
           )}
-          <h4 className="t-body-strong mt-6 px-4">Karriere</h4>
+          <h4 className="t-title mt-6 px-5">Karriere</h4>
           {sports.map((sp) => {
             const t = totalsOf(games, sp)
             return (
-              <div key={sp} className="mt-2 px-4">
+              <Card key={sp} className="mt-2 p-4">
                 <p className="t-meta flex items-center gap-2 text-ink-2">
                   <SportIcon sport={sp} size={16} aria-hidden />
                   {SPORT_LABEL[sp]}, {plural(seasons.filter((x) => x.games.some((g) => g.info.sport === sp)).length, 'Saison', 'Saisons')}
                 </p>
-                <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3">
+                <dl className="mt-2 grid grid-cols-4 gap-x-4 gap-y-3">
                   <Stat label="Spiele" value={t.games} />
                   <Stat label="Siege" value={t.won} />
                   {REPORT_STATS[sp].slice(0, 2).map((def) => (
                     <Stat key={def.key} label={def.short} value={t.totals[def.key] ?? 0} />
                   ))}
                 </dl>
-              </div>
+              </Card>
             )
           })}
         </section>
@@ -237,12 +241,12 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
       {/* Gemeinsam: Spiele, an denen wir beide waren */}
       {!isMe && show('stats') && (
-        <section className="mt-8">
-          <h3 className="t-title px-4">Gemeinsam</h3>
+        <section className="mt-6">
+          <h3 className="t-title px-5">Gemeinsam</h3>
           {shared.length === 0 ? (
-            <p className="t-meta mt-1 px-4 text-ink-2">Ihr wart noch an keinem Spiel zusammen.</p>
+            <p className="t-meta mt-1 px-5 text-ink-2">Ihr wart noch an keinem Spiel zusammen.</p>
           ) : (
-            <ul className="mt-2">
+            <ul className="card mx-4 mt-2 divide-y divide-line overflow-hidden">
               {shared.slice(0, 5).map((info) => (
                 <li key={info.match.id}>
                   <button type="button" onClick={() => onOpenMatch(info.match.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-surface">
@@ -273,15 +277,9 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
       {/* Abzeichen als Spieler; die Fan-Abzeichen stehen in der Sammlung */}
       {ownBadges.length > 0 && show('badges') && (
-        <section className="mt-8">
-          <h3 className="t-title flex items-center gap-2 px-4">
-            <TShirt size={20} aria-hidden />
-            Abzeichen als Spieler
-          </h3>
-          <div className="mt-3">
-            <BadgeGrid badges={ownBadges} />
-          </div>
-        </section>
+        <CardSection title="Abzeichen als Spieler" className="py-4">
+          <BadgeGrid badges={ownBadges} />
+        </CardSection>
       )}
     </div>
   )

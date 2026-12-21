@@ -7,6 +7,7 @@ import { designTool, useDesignTool } from '../design/tool'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Button } from '../ui/Button'
+import { Card, IconTile } from '../ui/Card'
 import { PlayerProfile } from '../ui/PlayerProfile'
 
 /** Mein Profil: Spielerkarte zuerst, Einstellungen über das Zahnrad */
@@ -26,8 +27,11 @@ export function ProfileScreen() {
         </button>
       </div>
 
-      <button type="button" onClick={openFriends} className="mt-2 flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
-        <UsersThree size={24} aria-hidden />
+      <Card className="mt-3 divide-y divide-line">
+      <button type="button" onClick={openFriends} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
+        <IconTile>
+          <UsersThree size={20} />
+        </IconTile>
         <span className="min-w-0 flex-1">
           <span className="t-body-strong block">{t('profile.crew')}</span>
           <span className="t-meta block text-ink-2">
@@ -35,12 +39,14 @@ export function ProfileScreen() {
             {requests > 0 && `, ${requests === 1 ? '1 Anfrage' : `${requests} Anfragen`}`}
           </span>
         </span>
-        {requests > 0 && <span aria-hidden className="size-2 rounded-full bg-accent" />}
+        {requests > 0 && <span aria-hidden className="size-2.5 rounded-full bg-gold" />}
         <CaretRight size={18} aria-hidden className="text-ink-3" />
       </button>
 
-      <button type="button" onClick={openTeams} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
-        <ShieldStar size={24} aria-hidden />
+      <button type="button" onClick={openTeams} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
+        <IconTile>
+          <ShieldStar size={20} />
+        </IconTile>
         <span className="min-w-0 flex-1">
           <span className="t-body-strong block">{t('profile.teams')}</span>
           <span className="t-meta block truncate text-ink-2">
@@ -52,8 +58,10 @@ export function ProfileScreen() {
 
       {/* Nur auf Geräten, die das Farb-Werkzeug über ?farben geöffnet haben */}
       {design.enabled && (
-        <button type="button" onClick={designTool.open} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
-          <Palette size={24} aria-hidden />
+        <button type="button" onClick={designTool.open} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
+          <IconTile>
+          <Palette size={20} />
+        </IconTile>
           <span className="min-w-0 flex-1">
             <span className="t-body-strong block">Farben ausprobieren</span>
             <span className="t-meta block text-ink-2">Nur auf diesem Gerät sichtbar</span>
@@ -63,8 +71,10 @@ export function ProfileScreen() {
       )}
 
       {account && (
-        <button type="button" onClick={() => setFeedback(true)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-surface">
-          <ChatCircleText size={24} aria-hidden />
+        <button type="button" onClick={() => setFeedback(true)} className="flex min-h-16 w-full items-center gap-3 px-4 text-left active:bg-surface">
+          <IconTile>
+          <ChatCircleText size={20} />
+        </IconTile>
           <span className="min-w-0 flex-1">
             <span className="t-body-strong block">Feedback geben</span>
             <span className="t-meta block text-ink-2">Was fehlt, was nervt, was gefällt dir?</span>
@@ -72,14 +82,15 @@ export function ProfileScreen() {
           <CaretRight size={18} aria-hidden className="text-ink-3" />
         </button>
       )}
+      </Card>
       {account && <FeedbackSheet open={feedback} onClose={() => setFeedback(false)} />}
 
-      <div className="pt-2">
+      <div className="pt-3">
         <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} onPost={() => openPost(undefined, 'played')} />
       </div>
 
       {!account && (
-        <div className="mt-8 border-t border-line px-4 pb-8 pt-6">
+        <div className="mt-8 px-5 pb-8">
           <p className="t-meta text-ink-2">Du siehst die Demo mit Beispielfreunden. Was du hier tust, bleibt auf diesem Gerät.</p>
           <Button variant="quiet" className="mt-2" onClick={() => reset()}>
             Demo zurücksetzen

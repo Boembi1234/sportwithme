@@ -15,7 +15,7 @@ export function SwissMap({ unlocked }: { unlocked: Set<string> }) {
         <path
           key={canton.id}
           d={canton.d}
-          className={unlocked.has(canton.id) ? 'fill-accent' : 'fill-surface'}
+          className={unlocked.has(canton.id) ? 'fill-win' : 'fill-surface'}
           stroke="var(--color-paper)"
           strokeWidth="1"
           strokeLinejoin="round"

@@ -20,13 +20,13 @@ export function SampleCard() {
   return (
     <figure aria-label="Beispiel: Lena hat mit UHC Pfannenstiel Egg 7:3 gewonnen und zwei Tore geschossen" className="overflow-hidden rounded-lg border border-line">
       <VenueMap venue={SAMPLE_VENUE} flush>
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-win from-45% via-win/80 via-75% to-transparent px-4 pb-3 pt-10 text-paper">
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-win-text px-4 pb-3 pt-3 text-paper">
           <span className="t-caption mb-1 inline-flex h-6 items-center rounded-sm bg-paper px-2 font-semibold text-ink">Sieg</span>
           <span className="t-title flex justify-between">
             <span>UHC Pfannenstiel Egg</span>
             <span className="tabular">7</span>
           </span>
-          <span className="t-title flex justify-between opacity-75">
+          <span className="t-title flex justify-between text-paper/85">
             <span>Zürisee Unihockey</span>
             <span className="tabular">3</span>
           </span>

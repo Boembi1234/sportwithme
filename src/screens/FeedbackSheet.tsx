@@ -58,7 +58,7 @@ export function FeedbackSheet({ open, onClose }: { open: boolean; onClose(): voi
           />
         </label>
         {problem && (
-          <p role="alert" className="t-meta mt-2 text-accent-pressed">
+          <p role="alert" className="t-meta mt-2 text-fan-text">
             {problem}
           </p>
         )}

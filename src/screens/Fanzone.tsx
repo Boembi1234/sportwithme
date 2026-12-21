@@ -20,6 +20,7 @@ import { DateStrip } from "../ui/DateStrip";
 import { useAppData } from "../state/AppData";
 import { useUi } from "../state/Ui";
 import { Chip } from "../ui/Chip";
+import { IconTile } from "../ui/Card";
 import { GameRow, HeroGame, SelectChip } from "../ui/GameRow";
 import { previewScore } from "../domain/world";
 import { DayHeading } from "../ui/Screen";
@@ -114,7 +115,7 @@ function FilterBar({ onDay, strip }: { onDay(day: string): void; strip: boolean 
     upcoming.filter((i) => !sport || i.sport === sport).map((i) => i.day),
   );
   return (
-    <div className="shrink-0 border-b border-line bg-paper pb-1">
+    <div className="shrink-0 pb-2">
       <div className="flex gap-2 px-4 pt-1">
         <SelectChip<Who>
           label="Welche Spiele"
@@ -255,20 +256,22 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
         <button
           type="button"
           onClick={() => saveToCalendar(upcoming)}
-          className="flex min-h-14 w-full items-center gap-3 border-y border-line px-4 py-2 text-left active:bg-surface"
+          className="card mx-4 mt-3 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-2 text-left active:bg-surface"
         >
-          <CalendarPlus size={24} aria-hidden className="shrink-0" />
+          <IconTile>
+            <CalendarPlus size={20} />
+          </IconTile>
           <span className="min-w-0 flex-1">
             <span className="t-body-strong block">Im Handy-Kalender speichern</span>
             <span className="t-meta block text-ink-2">
               {plural(upcoming.length, "kommendes Spiel", "kommende Spiele")}, als Datei für deinen Kalender
             </span>
           </span>
-          <CaretRight size={16} aria-hidden className="shrink-0 text-ink-2" />
+          <CaretRight size={16} aria-hidden className="shrink-0 text-ink-3" />
         </button>
       )}
       {inMonth.length === 0 ? (
-        <p className="t-meta mt-6 px-4 text-ink-2">
+        <p className="t-meta mt-6 px-5 text-ink-2">
           Im {monthName} {what}. Tippe bei einem Spiel auf «Ich komme», oder hol den Spielplan deines Teams, dann steht es hier.
         </p>
       ) : (
@@ -276,7 +279,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
           {byDay(coming).map(day$)}
           {done.length > 0 && (
             <>
-              <h2 className="t-meta-strong mt-6 border-t border-line px-4 pt-4 text-ink-2">
+              <h2 className="t-meta-strong mt-6 px-5 text-ink-2">
                 {coming.length > 0 ? `Schon vorbei im ${monthName}` : `Im ${monthName}`}
               </h2>
               {byDay(done).map(day$)}
@@ -346,7 +349,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
         <>
           {who === "freunde" && plans.length > 0 && (
             <>
-              <h2 className="t-title mt-4 px-4">Mit Freunden</h2>
+              <h2 className="t-title mt-4 px-5">Mit Freunden</h2>
               {plans.map((plan) => (
                 <PlanCard
                   key={`${plan.organizer.id}-${plan.info.match.id}`}
@@ -356,7 +359,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
             </>
           )}
           {friendGroups.length === 0 && !hero ? (
-            <p className="t-meta mt-6 px-4 text-ink-2">
+            <p className="t-meta mt-6 px-5 text-ink-2">
               {`In den nächsten 14 Tagen spielt keiner deiner Freunde${sport ? ` ${SPORT_LABEL[sport]}` : ""}. Schau unter «In der Nähe».`}
             </p>
           ) : (
@@ -371,7 +374,7 @@ function GamesList({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> 
           )}
         </>
       ) : nearList.length === 0 ? (
-        <p className="t-meta mt-6 px-4 text-ink-2">
+        <p className="t-meta mt-6 px-5 text-ink-2">
           An diesem Tag ist im Umkreis von {NEAR_KM} km nichts angesetzt. Wähl
           einen anderen Tag oder eine andere Sportart.
         </p>

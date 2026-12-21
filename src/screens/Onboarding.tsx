@@ -196,7 +196,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
         </Button>
         {missing.length > 0 && name.trim().length > 0 && <p className="t-meta mt-2 text-ink-2">Es fehlt noch: {missing.join(', ')}.</p>}
         {problem && (
-          <p role="alert" className="t-meta mt-2 text-accent-pressed">
+          <p role="alert" className="t-meta mt-2 text-fan-text">
             {problem}
           </p>
         )}

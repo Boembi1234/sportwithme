@@ -21,33 +21,39 @@ export type Token =
   | 'win-text'
   | 'loss'
   | 'draw'
+  | 'ground'
+  | 'fan-text'
+  | 'gold'
 
 export type Palette = Record<Token, string>
 export type Overrides = Partial<Palette>
 
 export const DEFAULTS: Palette = {
-  accent: '#e4002b',
-  ink: '#000000',
+  accent: '#0c3b2e',
+  ink: '#0c3b2e',
   paper: '#ffffff',
-  surface: '#f3f4f5',
-  fan: '#d4246f',
-  'accent-pressed': '#bc0023',
-  'accent-tint': '#fdebee',
-  'ink-2': '#62666d',
-  'ink-3': '#a3a7ad',
-  line: '#e6e7e9',
-  'line-strong': '#8c9096',
-  win: '#0e9f4f',
-  'win-text': '#0a7f3f',
-  loss: '#3a3d42',
-  draw: '#62666d',
+  surface: '#edf1ec',
+  fan: '#bb8a52',
+  'accent-pressed': '#082a21',
+  'accent-tint': '#e6eee6',
+  'ink-2': '#566d64',
+  'ink-3': '#9aaaa3',
+  line: '#e1e7e1',
+  'line-strong': '#869890',
+  win: '#6d9773',
+  'win-text': '#3d6b47',
+  loss: '#33524a',
+  draw: '#566d64',
+  ground: '#f3f5f1',
+  'fan-text': '#8a5f2b',
+  gold: '#ffba00',
 }
 
 /** Die fünf Farben, die das Aussehen bestimmen */
 export const MAIN: { token: Token; label: string; hint: string }[] = [
   { token: 'accent', label: 'Akzent', hint: 'Hauptknopf, Plus, Markierungen' },
   { token: 'ink', label: 'Dunkel', hint: 'Schrift, Spielerkarte, schwarze Knöpfe' },
-  { token: 'paper', label: 'Hintergrund', hint: 'Seiten und Sheets' },
+  { token: 'paper', label: 'Karten', hint: 'Karten und Sheets' },
   { token: 'surface', label: 'Fläche', hint: 'Felder, graue Knöpfe, Hinweise' },
   { token: 'fan', label: 'Fan', hint: 'Zuschauen, Stempel, Zusagen' },
 ]
@@ -64,6 +70,9 @@ export const FINE: { token: Token; label: string }[] = [
   { token: 'win-text', label: 'Sieg als Schrift' },
   { token: 'loss', label: 'Niederlage' },
   { token: 'draw', label: 'Unentschieden' },
+  { token: 'ground', label: 'Seitengrund' },
+  { token: 'fan-text', label: 'Fan als Schrift' },
+  { token: 'gold', label: 'Zähler und Serien' },
 ]
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -113,6 +122,8 @@ const DERIVED: Partial<Record<Token, { from: Token[]; make(p: Palette): string }
   'ink-2': { from: ['ink', 'paper'], make: (p) => mix(p.ink, p.paper, 0.62) },
   draw: { from: ['ink', 'paper'], make: (p) => mix(p.ink, p.paper, 0.62) },
   loss: { from: ['ink', 'paper'], make: (p) => mix(p.ink, p.paper, 0.78) },
+  ground: { from: ['ink', 'paper'], make: (p) => mix(p.ink, p.paper, 0.04) },
+  'fan-text': { from: ['fan'], make: (p) => mix(p.fan, '#000000', 0.74) },
 }
 
 /**
@@ -131,15 +142,13 @@ export function resolve(overrides: Overrides): Palette {
 
 /** Fertige Zusammenstellungen zum Vergleichen */
 export const PRESETS: { name: string; values: Overrides }[] = [
-  { name: 'Original', values: {} },
-  { name: 'Marine', values: { ink: '#0f1b3d' } },
-  { name: 'Kohle', values: { ink: '#1f2328', accent: '#f0441e' } },
-  { name: 'Blau', values: { ink: '#0b0b0f', accent: '#1f5bff', fan: '#e4002b' } },
-  { name: 'Tanne', values: { ink: '#10231a', accent: '#e4002b', paper: '#fbfaf6' } },
-  // Palette aus einer Vorlage: Waldgrün, Salbei, Messing, Gold
-  { name: 'Wald', values: { ink: '#0c3b2e', accent: '#6d9773', fan: '#bb8a52' } },
-  { name: 'Wald Gold', values: { ink: '#0c3b2e', accent: '#bb8a52', fan: '#6d9773', 'accent-tint': '#fff4d6' } },
-  { name: 'Nacht', values: { paper: '#0e0f11', ink: '#ffffff', surface: '#1b1d21', accent: '#ff3355', fan: '#ff5c9a', 'win-text': '#3ecf7c' } },
+  // Vorgabe: Waldgrün, Salbei, Bronze, Gelb
+  { name: 'Wald', values: {} },
+  { name: 'Wald hell', values: { accent: '#6d9773' } },
+  { name: 'Bronze', values: { accent: '#8a5f2b', fan: '#6d9773', 'fan-text': '#3d6b47' } },
+  { name: 'Stempelrot', values: { ink: '#000000', accent: '#e4002b', fan: '#d4246f', win: '#0e9f4f', 'win-text': '#0a7f3f', 'accent-tint': '#fdebee' } },
+  { name: 'Marine', values: { ink: '#0f1b3d', accent: '#0f1b3d' } },
+  { name: 'Nacht', values: { paper: '#1b1d21', ground: '#0e0f11', ink: '#ffffff', surface: '#26292e', accent: '#6d9773', 'win-text': '#9cc7a2', 'fan-text': '#d9ad7a' } },
 ]
 
 const KEY = 'sportwithme:farben'
@@ -175,7 +184,7 @@ export function applyPalette(overrides: Overrides) {
     else root.style.setProperty(`--color-${token}`, current[token])
   }
   // Die Leiste des Browsers trägt die Farbe des Hintergrunds
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', current.paper)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', current.ground)
 }
 
 export function saveOverrides(overrides: Overrides) {
@@ -188,6 +197,6 @@ export function saveOverrides(overrides: Overrides) {
 export function describe(overrides: Overrides): string {
   const p = resolve(overrides)
   const changed = [...MAIN, ...FINE].filter(({ token }) => p[token] !== DEFAULTS[token])
-  if (changed.length === 0) return 'Farben: Original, nichts geändert.'
+  if (changed.length === 0) return 'Farben: Vorgabe, nichts geändert.'
   return `Farben: ${changed.map(({ token, label }) => `${label} (${token}) ${p[token]}`).join(', ')}`
 }

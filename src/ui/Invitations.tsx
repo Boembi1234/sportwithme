@@ -95,7 +95,7 @@ function ReceivedTile({ plan, onLeave }: { plan: Plan; onLeave(): void }) {
   const plays = info.friendsPlaying.some((u) => u.id === organizer.id)
   const lead = plays ? `${firstName(organizer)} spielt und lädt dich ein` : `${firstName(organizer)} lädt dich ein`
   return (
-    <li className="rounded-lg border border-line p-4">
+    <li className="card p-4">
       <button
         type="button"
         onClick={() => {
@@ -127,7 +127,7 @@ function SentTile({ plan, onLeave }: { plan: Plan; onLeave(): void }) {
   const { openMatch } = useUi()
   const { info } = plan
   return (
-    <li className="rounded-lg border border-line">
+    <li className="card overflow-hidden">
       <button
         type="button"
         onClick={() => {
@@ -196,7 +196,7 @@ export function Invitations({ className = '' }: { className?: string }) {
           setTab(received.length ? 'erhalten' : 'gesendet')
           setOpen(true)
         }}
-        className={['flex min-h-16 w-full items-center gap-3 border-y border-line px-4 py-3 text-left active:bg-surface', className].join(' ')}
+        className={['card mx-4 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-3 text-left active:bg-surface', className].join(' ')}
       >
         {received.length ? (
           <Avatar user={received[0].organizer} link={false} />
@@ -210,7 +210,7 @@ export function Invitations({ className = '' }: { className?: string }) {
           <span className="t-meta block text-ink-2">{meta}</span>
         </span>
         {received.length > 0 && (
-          <span className="t-caption grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 font-semibold text-paper tabular">
+          <span className="t-caption grid h-6 min-w-6 place-items-center rounded-full bg-gold px-1.5 font-semibold text-ink tabular">
             {received.length}
           </span>
         )}

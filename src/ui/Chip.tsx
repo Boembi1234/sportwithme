@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 interface ChipProps {
   active: boolean
   onToggle(): void
-  /** Über der Karte schwebt der Chip mit Schatten, sonst hat er einen Rahmen */
+  /** Über der Karte schwebt der Chip mit kräftigerem Schatten */
   floating?: boolean
   /** Name für Screenreader, wenn der Chip nur ein Icon zeigt */
   label?: string
@@ -24,7 +24,7 @@ export function Chip({ active, onToggle, floating = false, label, children }: Ch
         className={[
           't-meta-strong flex h-9 items-center whitespace-nowrap rounded-full px-4 transition-colors duration-100 ease-out',
           active ? 'bg-ink text-paper' : 'bg-paper text-ink group-active:bg-surface',
-          floating ? 'shadow-float' : active ? '' : 'inset-ring inset-ring-line-strong',
+          floating ? 'shadow-float' : active ? '' : 'shadow-card',
         ].join(' ')}
       >
         {children}

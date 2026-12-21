@@ -14,7 +14,7 @@ export function LoadingShell({ failed, onRetry }: { failed: boolean; onRetry(): 
           <button
             type="button"
             onClick={onRetry}
-            className="t-body-strong mt-4 h-13 w-full rounded-md bg-ink text-paper active:opacity-80"
+            className="t-body-strong mt-4 h-13 w-full rounded-full bg-ink text-paper active:opacity-80"
           >
             Nochmals versuchen
           </button>

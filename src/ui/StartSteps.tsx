@@ -102,7 +102,7 @@ export function StartSteps({ steps }: { steps: Step[] }) {
       </div>
       <div className="mt-3 flex gap-1" aria-hidden>
         {steps.map((s, i) => (
-          <span key={i} className={['h-1 flex-1 rounded-full', s.done ? 'bg-accent' : 'bg-paper/20'].join(' ')} />
+          <span key={i} className={['h-1 flex-1 rounded-full', s.done ? 'bg-gold' : 'bg-paper/20'].join(' ')} />
         ))}
       </div>
       <ol className="mt-3">
@@ -111,7 +111,7 @@ export function StartSteps({ steps }: { steps: Step[] }) {
             <span
               className={[
                 't-meta-strong grid size-7 shrink-0 place-items-center rounded-full',
-                step.done ? 'bg-accent text-paper' : i === next ? 'bg-paper text-ink' : 'bg-paper/15 text-paper/70',
+                step.done ? 'bg-paper/15 text-paper' : i === next ? 'bg-paper text-ink' : 'bg-paper/15 text-paper/70',
               ].join(' ')}
             >
               {step.done ? <Check size={14} weight="bold" aria-label="Erledigt" /> : i + 1}
@@ -121,7 +121,7 @@ export function StartSteps({ steps }: { steps: Step[] }) {
               {i === next && (
                 <>
                   <p className="t-meta mt-0.5 text-paper/70">{step.hint}</p>
-                  <button type="button" onClick={step.go} className="t-body-strong mt-2 h-13 rounded-md bg-accent px-4 text-paper active:opacity-80">
+                  <button type="button" onClick={step.go} className="t-body-strong mt-2 h-13 rounded-full bg-gold px-5 text-ink active:opacity-80">
                     {step.action}
                   </button>
                 </>

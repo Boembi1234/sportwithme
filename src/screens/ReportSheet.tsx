@@ -209,7 +209,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
       </div>
       <div className="shrink-0 border-t border-line bg-paper px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
         {problem && (
-          <p role="alert" className="t-meta mb-3 text-accent-pressed">
+          <p role="alert" className="t-meta mb-3 text-fan-text">
             {problem}
           </p>
         )}
