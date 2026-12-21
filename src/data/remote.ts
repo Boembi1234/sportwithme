@@ -510,6 +510,12 @@ export class RemoteDataSource implements DataSource {
     return rows(await this.db.from('profiles').select('invite_code').eq('id', this.me))[0]?.invite_code as string
   }
 
+  async calendarFeedToken(renew = false) {
+    const { data, error } = await this.db.rpc('my_calendar_token', { renew })
+    if (error) throw new Error(error.message)
+    return data as string
+  }
+
   async acceptInvite(code: string) {
     const { data, error } = await this.db.rpc('accept_invite', { code })
     if (error) throw new Error(error.message)

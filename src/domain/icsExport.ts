@@ -36,8 +36,10 @@ export function foldLine(line: string): string {
 }
 
 /** Kalenderdatei mit allen Terminen; Zeilen mit CRLF, wie es der Standard will */
-export function toIcs(events: IcsEvent[], stamp: Date): string {
+export function toIcs(events: IcsEvent[], stamp: Date, feed = false): string {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sportwithme//Spiele//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Sportwithme']
+  // Abo: Kalender-Apps fragen höchstens so oft nach, wie hier steht
+  if (feed) lines.push('REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H')
   for (const e of events) {
     lines.push(
       'BEGIN:VEVENT',

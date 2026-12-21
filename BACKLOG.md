@@ -5,12 +5,6 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 
 ## Als Nächstes möglich
 
-- **Kalender-Abo für das Handy.** Heute gibt es «Im Handy-Kalender speichern»
-  als .ics-Datei; sie hält nur den Stand beim Speichern fest. Ein Abo
-  (webcal-Link) würde sich selbst nachführen, wenn ein Spiel verschoben wird
-  oder neue Zusagen dazukommen. Braucht eine Netlify-Funktion, die die Termine
-  einer Person aus Supabase liest, und einen persönlichen, geheimen Link pro
-  Person (in den Einstellungen erneuerbar). Sollte im Gratis-Plan liegen.
 - **Spielplan ohne Link (swiss unihockey).** Team suchen, Spielplan direkt
   übernehmen. Braucht einen API-Schlüssel von swiss unihockey; ohne Schlüssel
   antwortet api-v2.swissunihockey.ch mit 401.

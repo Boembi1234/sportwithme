@@ -168,6 +168,8 @@ export interface DataSource {
   updateProfile(input: { name?: string; avatar?: string | null }): Promise<void>
   /** Nur mit Konto: Code für den eigenen Einladungs-Link /i/:code */
   getInviteCode?(): Promise<string>
+  /** Geheimer Schlüssel fürs Kalender-Abo; `renew` macht den alten ungültig */
+  calendarFeedToken?(renew?: boolean): Promise<string>
   /** Nur mit Konto: Einladung annehmen; gibt die einladende Person zurück */
   acceptInvite?(code: string): Promise<string>
   /** Nur mit Konto: Rückmeldung aus der Testphase senden */

@@ -27,6 +27,8 @@ import { SportIcon } from "../ui/SportIcon";
 import { PlanCard } from "./Plan";
 import { CalendarRow, MonthGrid, ROLE_TONE } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
+import { CalendarFeedSheet } from "../ui/CalendarFeedSheet";
+import { account } from "../data";
 import { plural } from "../domain/player";
 
 const SPORTS: Sport[] = ["unihockey", "fussball", "handball", "volleyball", "eishockey", "basketball"];
@@ -231,6 +233,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
     for (const e of list) groups.set(e.info.day, [...(groups.get(e.info.day) ?? []), e]);
     return [...groups.values()];
   };
+  const [feedOpen, setFeedOpen] = useState(false);
   const monthName = monthLong.format(month);
   const what = calRole === "play" ? "spielst du nicht" : calRole === "watch" ? "schaust du nirgends zu" : "hast du nichts vor";
   const day$ = (list: CalendarEntry[]) => (
@@ -251,21 +254,43 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
         onMonth={(delta) => setMonth(shiftMonth(month, delta))}
         onSelect={onDay}
       />
-      {upcoming.length > 0 && (
-        <button
-          type="button"
-          onClick={() => saveToCalendar(upcoming)}
-          className="card mx-4 mt-3 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-2 text-left active:bg-surface"
-        >
-          <ArtGlyph name="kalender" size={40} />
-          <span className="min-w-0 flex-1">
-            <span className="t-body-strong block">Im Handy-Kalender speichern</span>
-            <span className="t-meta block text-ink-2">
-              {plural(upcoming.length, "kommendes Spiel", "kommende Spiele")}, als Datei für deinen Kalender
+      {account ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setFeedOpen(true)}
+            className="card mx-4 mt-3 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-2 text-left active:bg-surface"
+          >
+            <ArtGlyph name="kalender" size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="t-body-strong block">Live-Kalender abonnieren</span>
+              <span className="t-meta block text-ink-2">Deine Spiele und Zusagen im Handy-Kalender, immer aktuell</span>
             </span>
-          </span>
-          <CaretRight size={16} aria-hidden className="shrink-0 text-ink-3" />
-        </button>
+            <CaretRight size={16} aria-hidden className="shrink-0 text-ink-3" />
+          </button>
+          <CalendarFeedSheet
+            open={feedOpen}
+            onClose={() => setFeedOpen(false)}
+            onFile={upcoming.length > 0 ? () => saveToCalendar(upcoming) : undefined}
+          />
+        </>
+      ) : (
+        upcoming.length > 0 && (
+          <button
+            type="button"
+            onClick={() => saveToCalendar(upcoming)}
+            className="card mx-4 mt-3 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-2 text-left active:bg-surface"
+          >
+            <ArtGlyph name="kalender" size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="t-body-strong block">Im Handy-Kalender speichern</span>
+              <span className="t-meta block text-ink-2">
+                {plural(upcoming.length, "kommendes Spiel", "kommende Spiele")}, als Datei für deinen Kalender
+              </span>
+            </span>
+            <CaretRight size={16} aria-hidden className="shrink-0 text-ink-3" />
+          </button>
+        )
       )}
       {inMonth.length === 0 ? (
         <div className="mt-6 px-5 text-center">
