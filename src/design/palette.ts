@@ -136,6 +136,9 @@ export const PRESETS: { name: string; values: Overrides }[] = [
   { name: 'Kohle', values: { ink: '#1f2328', accent: '#f0441e' } },
   { name: 'Blau', values: { ink: '#0b0b0f', accent: '#1f5bff', fan: '#e4002b' } },
   { name: 'Tanne', values: { ink: '#10231a', accent: '#e4002b', paper: '#fbfaf6' } },
+  // Palette aus einer Vorlage: Waldgrün, Salbei, Messing, Gold
+  { name: 'Wald', values: { ink: '#0c3b2e', accent: '#6d9773', fan: '#bb8a52' } },
+  { name: 'Wald Gold', values: { ink: '#0c3b2e', accent: '#bb8a52', fan: '#6d9773', 'accent-tint': '#fff4d6' } },
   { name: 'Nacht', values: { paper: '#0e0f11', ink: '#ffffff', surface: '#1b1d21', accent: '#ff3355', fan: '#ff5c9a', 'win-text': '#3ecf7c' } },
 ]
 
