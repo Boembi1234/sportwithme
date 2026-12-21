@@ -201,7 +201,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
           className="t-body-strong mt-3 flex h-11 items-center gap-2 active:opacity-60"
         >
           <QrCode size={20} aria-hidden />
-          {qrUrl ? 'QR-Code ausblenden' : 'Steht jemand neben dir? QR-Code zeigen'}
+          {qrUrl ? 'QR-Code ausblenden' : 'Steht jemand neben dir? QR-Code zeigen oder scannen'}
         </button>
         {qrUrl && <FriendQr url={qrUrl} />}
         {myTeam && !myTeam.guest && !hasSchedule && (

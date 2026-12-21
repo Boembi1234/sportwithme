@@ -4,6 +4,7 @@ import { LoadingShell } from '../ui/LoadingShell'
 import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
 import type { FlagTarget, InvitationStatus, PotmVote, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
+import { inviteCodeFromPath } from '../public/InvitePage'
 import { buildWorld, type RawData, type World } from '../domain/world'
 
 interface AppData {
@@ -44,6 +45,8 @@ interface AppData {
   updateTeam(teamId: string, patch: TeamPatch): Promise<void>
   votePotm(matchId: string, nomineeId: string | null): Promise<void>
   requestFriend(userId: string): Promise<'pending' | 'accepted'>
+  /** Gescannten Einladungslink einlösen; gibt die Person zurück, mit der ich jetzt verbunden bin */
+  connectByLink(link: string): Promise<string>
   answerFriend(userId: string, accept: boolean): Promise<void>
   removeFriend(userId: string): Promise<void>
   /** «Anderes Spiel» erfassen; gibt die Spiel-ID zurück */
@@ -404,6 +407,27 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((await loadAll(readCache()?.raw)).raw)
     return result
   }, [])
+  const connectByLink = useCallback(async (link: string) => {
+    let path = ''
+    try {
+      path = new URL(link).pathname
+    } catch {
+      throw new Error('kein Link')
+    }
+    const code = inviteCodeFromPath(path)
+    if (!code) throw new Error('kein Einladungslink')
+    let friendId: string
+    if (path.startsWith('/freund/')) {
+      // Alte Links tragen die Person direkt
+      await dataSource.requestFriend(code)
+      friendId = code
+    } else {
+      if (!dataSource.acceptInvite) throw new Error('nur mit Konto')
+      friendId = await dataSource.acceptInvite(code)
+    }
+    setRaw((await loadAll(readCache()?.raw)).raw)
+    return friendId
+  }, [])
   const answerFriend = useCallback(async (userId: string, accept: boolean) => {
     await dataSource.answerFriend(userId, accept)
     setRaw((await loadAll(readCache()?.raw)).raw)
@@ -431,10 +455,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures,
             setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
-            requestFriend, answerFriend, removeFriend, createMatch, reset,
+            requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, answerFriend, removeFriend, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(
