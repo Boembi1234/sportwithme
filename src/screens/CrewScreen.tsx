@@ -673,6 +673,23 @@ function Heading({ children }: { children: string }) {
 }
 
 /** Ein Hinweis oben in Home: höchstens zwei gleichzeitig */
+const STORY_KEY = "sportwithme:story";
+
+/** Spiele, zu denen die Story-Karte schon beantwortet ist */
+function readStoryDone(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(STORY_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoryDone(id: string): string[] {
+  const ids = [...readStoryDone().filter((x) => x !== id), id].slice(-50);
+  localStorage.setItem(STORY_KEY, JSON.stringify(ids));
+  return ids;
+}
+
 function Banner({
   dark = false,
   title,
@@ -902,8 +919,9 @@ function SinceLine({ news, at }: { news: SinceLast; at: Date }) {
 
 export function CrewScreen() {
   const { world, answerTeamInvite, setPlaying } = useAppData();
-  const { openMatch, openReport, openFriends, openSearch, openTour } = useUi();
+  const { openMatch, openReport, openFriends, openSearch, openTour, openShare } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
+  const [storyDone, setStoryDone] = useState(readStoryDone);
   const [shown, setShown] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
   const at = now();
@@ -1014,6 +1032,13 @@ export function CrewScreen() {
     world.plans.find(
       (p) => p.info.match.id === info.match.id && (p.mine === "organizer" || p.mine === "going"),
     );
+  // Nächstes eigenes Spiel als Story zeigen: so erfahren Freunde ausserhalb der App davon
+  const nextOwn = gameDay
+    ? undefined
+    : world.matches
+        .filter((info) => info.ownMatch && info.start > at && info.start < addDays(today, 15) && !storyDone.includes(info.match.id))
+        .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
+  const doneStory = (id: string) => setStoryDone(writeStoryDone(id));
   const banners = [
     ...(gameDay
       ? [
@@ -1072,6 +1097,28 @@ export function CrewScreen() {
         </Button>
       </Banner>
     )),
+    ...(nextOwn
+      ? [
+          <Banner
+            key="story"
+            title="Zeig deinen Freunden, wann du spielst"
+            meta={`${nextOwn.home.name} gegen ${nextOwn.away.name}, ${formatDateShort(nextOwn.start)}`}
+          >
+            <Button
+              variant="primary"
+              onClick={() => {
+                doneStory(nextOwn.match.id);
+                openShare(nextOwn.match.id);
+              }}
+            >
+              Als Story teilen
+            </Button>
+            <Button variant="secondary" onClick={() => doneStory(nextOwn.match.id)}>
+              Später
+            </Button>
+          </Banner>,
+        ]
+      : []),
   ].slice(0, 2);
 
   return (

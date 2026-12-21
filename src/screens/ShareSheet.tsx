@@ -37,13 +37,19 @@ function Body({ info }: { info: MatchInfo }) {
     const link = `${window.location.host}${path}`
     if (ownTeamId)
       void drawPlayerCard(canvas.current, { info, format, teamId: ownTeamId, name: me.name, avatar: me.avatarUrl || avatarArt(me.id || me.name), streak, link, photo })
-    else void drawCard(canvas.current, { info, format, over, photo, link })
+    // Auf dem Bild nur die Adresse: kurz, lesbar, zum Abtippen
+    else void drawCard(canvas.current, { info, format, over, photo, link: window.location.host })
   }, [info, format, over, path, photo, ownTeamId, me, streak])
 
   async function shareImage() {
     const blob = await toBlob(canvas.current!)
     const file = new File([blob], `sportwithme-${info.match.id}.png`, { type: 'image/png' })
     const text = `${info.home.name} gegen ${info.away.name}`
+    // Instagram übernimmt keinen Text: Link vorab kopieren, für den Link-Sticker
+    void navigator.clipboard?.writeText(url).then(
+      () => setMessage('Link zum Spiel kopiert. In der Instagram-Story als Link-Sticker einfügen.'),
+      () => undefined,
+    )
     try {
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: `${text}\n${url}` })
@@ -96,7 +102,7 @@ function Body({ info }: { info: MatchInfo }) {
         Bild teilen
       </Button>
       <p className="t-meta mt-2 text-ink-2" role="status">
-        {message || 'Öffnet das Teilen-Menü mit WhatsApp, Instagram und weiteren Apps. Der Link zum Spiel geht mit.'}
+        {message || 'Öffnet das Teilen-Menü mit WhatsApp, Instagram und weiteren Apps. Der Link zum Spiel wird dabei kopiert, für Instagram als Link-Sticker.'}
       </p>
 
       {!over && (
