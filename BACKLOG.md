@@ -33,6 +33,8 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
   3 Std.». Braucht in `invitations` eine Spalte `reminded_at` (und
   `created_at` für «seit 2 Tagen»), RLS: nur wer eingeladen hat, darf sie
   setzen. Gehört zusammen mit Push gebaut.
+- **Passwort vergessen.** Anmelden geht nur noch mit Passwort, ohne Link per
+  E-Mail. Zurücksetzen braucht eine Mail; bis dahin hilft nur der Admin.
 - Push-Benachrichtigungen (Einladungen, Resultate der Crew).
 - E-Mails: Bestätigung bei der Anmeldung, deutsche Vorlagen in Supabase,
   Versand über einen eigenen SMTP-Dienst.

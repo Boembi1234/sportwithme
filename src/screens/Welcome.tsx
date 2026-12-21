@@ -11,7 +11,7 @@ export function shouldWelcome() {
 }
 
 /**
- * Erster Start ohne Konto, nach der Einführung: Mitmachen per E-Mail-Link,
+ * Erster Start ohne Konto, nach der Einführung: Mitmachen mit neuem Konto,
  * Anmelden mit bestehendem Konto oder erst die Demo anschauen. Die
  * Beispielkarte steht schon in der Einführung.
  */

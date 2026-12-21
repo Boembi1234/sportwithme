@@ -4,77 +4,20 @@ import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { Field } from '../ui/Field'
 
-const MESSAGES: Record<string, string> = {
-  'email rate limit exceeded': 'Gerade wurden zu viele E-Mails verschickt. Versuch es in einer Stunde wieder.',
-}
-
-function explain(message: string) {
-  return MESSAGES[message] ?? "Das hat nicht geklappt. Versuch es nochmals."
-}
-
 /** Zurück an dieselbe Stelle, ohne Tab und Uhr-Parameter */
 export function here() {
   return `${window.location.origin}${window.location.pathname}`
 }
 
 /**
- * Anmelden ohne Passwort: Supabase schickt einen Link per E-Mail. Neue
- * Konten entstehen dabei von selbst. Ein Code zum Eintippen bräuchte eine
- * eigene E-Mail-Vorlage und damit einen eigenen Mailversand.
+ * Anmelden mit E-Mail und Passwort. Das Projekt bestätigt Adressen ohne
+ * Mail, darum ist man nach «Konto erstellen» sofort drin. Der frühere Weg
+ * über einen Link per E-Mail ist bewusst weg, weil er verwirrt hat.
+ * redirect bleibt für die Aufrufer: Nach dem Anmelden lädt die Seite neu
+ * und bleibt dort, wo man war.
  */
-export function EmailSignIn({ redirect = here(), start = 'link' }: { redirect?: string; start?: 'link' | 'password' }) {
-  const [password, setPassword] = useState(start === 'password')
-  const [step, setStep] = useState<'email' | 'sent'>('email')
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-
-  async function send() {
-    setBusy(true)
-    setMessage('')
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: redirect, data: name.trim() ? { name: name.trim() } : undefined },
-    })
-    setBusy(false)
-    if (error) return setMessage(explain(error.message))
-    setStep('sent')
-  }
-
-  if (password) return <PasswordForm onBack={() => setPassword(false)} initial={start === 'password' ? 'signIn' : 'signUp'} />
-
-  if (step === 'sent')
-    return (
-      <div>
-        <p className="t-body mt-4">
-          Wir haben dir eine E-Mail an <span className="font-semibold">{email.trim()}</span> geschickt. Tipp auf den Link darin, dann bist du angemeldet.
-        </p>
-        <p className="t-meta mt-2 text-ink-2">Sie heisst «Your sign-in link». Schau auch im Spam-Ordner nach.</p>
-        <Button className="mt-6" onClick={() => setStep('email')}>
-          Andere E-Mail-Adresse
-        </Button>
-      </div>
-    )
-
-  return (
-    <div>
-      <Field label="Dein Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-      <Field label="E-Mail" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <p className="t-caption mt-2 text-ink-2">Kein Passwort nötig. Du bekommst einen Link zum Anmelden.</p>
-      <Button variant="primary" className="mt-6" disabled={!email.includes('@') || busy} onClick={send}>
-        {busy ? 'Einen Moment …' : 'Link schicken'}
-      </Button>
-      <button type="button" onClick={() => setPassword(true)} className="t-meta mt-3 h-11 w-full text-ink-2 underline underline-offset-4">
-        Lieber mit Passwort
-      </button>
-      {message && (
-        <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
-          {message}
-        </p>
-      )}
-    </div>
-  )
+export function EmailSignIn({ start = 'link' }: { redirect?: string; start?: 'link' | 'password' }) {
+  return <PasswordForm initial={start === 'password' ? 'signIn' : 'signUp'} />
 }
 
 /** An- und Abmelden laden die App neu, weil davon die Datenquelle abhängt */
@@ -86,10 +29,11 @@ const PASSWORD_MESSAGES: Record<string, string> = {
   'Invalid login credentials': 'E-Mail oder Passwort stimmt nicht.',
   'User already registered': 'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',
   'Email not confirmed': 'Die E-Mail-Adresse ist noch nicht bestätigt. Schau in dein Postfach.',
+  'Unable to validate email address: invalid format': 'Diese E-Mail-Adresse sieht nicht richtig aus.',
+  'email rate limit exceeded': 'Gerade gab es zu viele Versuche. Versuch es in einer Stunde wieder.',
 }
 
-/** Anmelden mit Passwort: für bestehende Konten und als Ausweg, wenn der Mailversand stockt */
-function PasswordForm({ onBack, initial }: { onBack(): void; initial: 'signIn' | 'signUp' }) {
+function PasswordForm({ initial }: { initial: 'signIn' | 'signUp' }) {
   const [mode, setMode] = useState<'signIn' | 'signUp'>(initial)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -134,9 +78,6 @@ function PasswordForm({ onBack, initial }: { onBack(): void; initial: 'signIn' |
       <Button variant="primary" className="mt-6" disabled={!ready || busy} onClick={submit}>
         {busy ? 'Einen Moment …' : mode === 'signUp' ? 'Konto erstellen' : 'Anmelden'}
       </Button>
-      <button type="button" onClick={onBack} className="t-meta mt-3 h-11 w-full text-ink-2 underline underline-offset-4">
-        Ohne Passwort, mit Link per E-Mail
-      </button>
       {message && (
         <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
           {message}

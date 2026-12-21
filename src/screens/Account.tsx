@@ -28,7 +28,7 @@ function restart() {
   window.location.reload()
 }
 
-/** Standard ist der Link per E-Mail; Konten mit Passwort gehen weiterhin */
+/** Neues Konto oder Anmelden, beides mit E-Mail und Passwort */
 function AccountChoice() {
   return (
     <div className="px-4 pb-8">
