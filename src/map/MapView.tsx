@@ -55,6 +55,20 @@ interface MapViewProps {
   padding: Inset
 }
 
+/** Hinweis statt Karte, wenn der Browser kein WebGL kann */
+export function MapUnavailable() {
+  return (
+    <div role="status" className="absolute inset-0 grid place-items-center bg-surface px-8 text-center">
+      <div>
+        <p className="t-body-strong">Die Karte lässt sich hier nicht anzeigen</p>
+        <p className="t-meta mt-1 text-ink-2">
+          Dein Browser kann kein WebGL. Schalte in den Einstellungen die Hardwarebeschleunigung ein oder öffne Sportwithme in einem anderen Browser.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
@@ -70,19 +84,27 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
   const framed = useRef(false)
   // Bis die Karte steht, liegt eine ruhige Fläche darüber
   const [ready, setReady] = useState(false)
+  // Ohne WebGL (z. B. Hardwarebeschleunigung aus) gibt es keine Karte, aber die App läuft weiter
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const instance = new MapLibreMap({
-      container: container.current!,
-      style: mapStyle,
-      bounds: HOME_BOUNDS,
-      fitBoundsOptions: { padding: { top: padding.top + 8, bottom: padding.bottom + 20, left: 24, right: 24 } },
-      minZoom: 7,
-      maxZoom: 17,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-    })
+    let instance: MapLibreMap
+    try {
+      instance = new MapLibreMap({
+        container: container.current!,
+        style: mapStyle,
+        bounds: HOME_BOUNDS,
+        fitBoundsOptions: { padding: { top: padding.top + 8, bottom: padding.bottom + 20, left: 24, right: 24 } },
+        minZoom: 7,
+        maxZoom: 17,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      })
+    } catch {
+      setFailed(true)
+      return
+    }
     instance.touchZoomRotate.disableRotation()
     // Quellen kommen aus den Kacheldaten; der Hinweis startet eingeklappt.
     instance.addControl(new AttributionControl({ compact: true }), 'bottom-left')
@@ -122,10 +144,7 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
     instance.fitBounds(HOME_BOUNDS, { padding: { top: top + 8, bottom: bottom + 20, left: 24, right: 24 }, animate: false })
   }, [visible])
 
-  const groups = useMemo(
-    () => (zoom === null ? [] : groupPins(pins, zoom, selectedVenueId)),
-    [pins, zoom, selectedVenueId],
-  )
+  const groups = useMemo(() => (zoom === null ? [] : groupPins(pins, zoom, selectedVenueId)), [pins, zoom, selectedVenueId])
 
   // Marker mit den Gruppen abgleichen. Der Inhalt wird per Portal gerendert.
   useEffect(() => {
@@ -140,9 +159,7 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
     }
     for (const { anchor } of groups) {
       if (!markers.current.has(anchor.venueId)) {
-        const marker = new Marker({ element: document.createElement('div'), anchor: 'center' })
-          .setLngLat([anchor.lng, anchor.lat])
-          .addTo(instance)
+        const marker = new Marker({ element: document.createElement('div'), anchor: 'center' }).setLngLat([anchor.lng, anchor.lat]).addTo(instance)
         markers.current.set(anchor.venueId, marker)
       }
     }
@@ -194,10 +211,14 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
       {/* MapLibre setzt `position: relative` auf seinen Container, darum die Hülle */}
       <div className="absolute inset-0">
         <div ref={container} className="h-full w-full" />
-        {!ready && (
-          <div role="status" className="t-meta absolute inset-0 grid place-items-center bg-surface text-ink-2">
-            Karte lädt
-          </div>
+        {failed ? (
+          <MapUnavailable />
+        ) : (
+          !ready && (
+            <div role="status" className="t-meta absolute inset-0 grid place-items-center bg-surface text-ink-2">
+              Karte lädt
+            </div>
+          )
         )}
       </div>
       {groups.map(({ anchor, members }) => {
