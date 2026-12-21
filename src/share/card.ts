@@ -179,7 +179,7 @@ export async function drawCard(canvas: HTMLCanvasElement, { info, format, over, 
     : info.iCheckedIn
       ? 'Ich bin hier'
       : info.mePlayer
-        ? 'Komm an mein Spiel'
+        ? 'Nächstes Spiel'
         : 'Wer kommt mit?'
 
   // Kopf: Marke links, Punkte rechts
