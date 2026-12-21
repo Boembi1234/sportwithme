@@ -12,6 +12,13 @@ describe('Kalender-Link', () => {
     expect(calendarFetchPath(LINK)).toEqual({ provider: 'swiss unihockey', path: '/kalender/swissunihockey/GetTeamCalendar/2187/abc.ics' })
   })
 
+  it('kennt den Link aus der neuen Unihockey-App', () => {
+    expect(calendarFetchPath('webcal://api-hub.swissunihockey.ch/api/ExternalCalendarAPI/GetTeamCalendar/2076/abc.ics')).toEqual({
+      provider: 'swiss unihockey',
+      path: '/kalender/swissunihockey-hub/GetTeamCalendar/2076/abc.ics',
+    })
+  })
+
   it('lehnt andere Adressen ab, auch auf demselben Server', () => {
     expect(calendarFetchPath('https://example.com/kalender.ics')).toBeNull()
     expect(calendarFetchPath('https://swissunihockey-api.azurewebsites.net/api/Other/x')).toBeNull()

@@ -31,7 +31,7 @@ export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
     url: 'https://swissunihockey.app.link',
     openLabel: 'App Swiss Unihockey öffnen',
     result: 'link',
-    placeholder: 'webcal://swissunihockey-api…',
+    placeholder: 'webcal://api-hub.swissunihockey.ch/…',
     steps: [
       { text: 'Lade die App «Swiss Unihockey» und öffne sie. Der Knopf oben führt dich hin.' },
       { text: 'Tipp unten auf «Entdecken» und such dein Team.', shot: 'unihockey-1.webp' },

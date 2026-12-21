@@ -6,6 +6,12 @@
  */
 const PROVIDERS = [
   {
+    // Neue App «Swiss Unihockey»: «Spiele», Kalender-Symbol, «Andere(s) / manuell»
+    name: 'swiss unihockey',
+    match: /^https:\/\/api-hub\.swissunihockey\.ch\/api\/ExternalCalendarAPI\/(.+)$/i,
+    proxy: '/kalender/swissunihockey-hub/',
+  },
+  {
     name: 'swiss unihockey',
     match: /^https:\/\/swissunihockey-api\.azurewebsites\.net\/api\/ExternalCalendarAPI\/(.+)$/i,
     proxy: '/kalender/swissunihockey/',

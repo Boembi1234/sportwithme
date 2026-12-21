@@ -7,6 +7,11 @@ export default defineConfig({
   server: {
     // Wie die Weiterleitung in netlify.toml
     proxy: {
+      '/kalender/swissunihockey-hub': {
+        target: 'https://api-hub.swissunihockey.ch',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kalender\/swissunihockey-hub/, '/api/ExternalCalendarAPI'),
+      },
       '/kalender/swissunihockey': {
         target: 'https://swissunihockey-api.azurewebsites.net',
         changeOrigin: true,

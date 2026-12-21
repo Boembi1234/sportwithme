@@ -13,6 +13,13 @@
   status = 200
   force = true
 
+# swiss unihockey, Links aus der neuen App
+[[redirects]]
+  from = "/kalender/swissunihockey-hub/*"
+  to = "https://api-hub.swissunihockey.ch/api/ExternalCalendarAPI/:splat"
+  status = 200
+  force = true
+
 # Fussball Region Zürich; die Abfrage (?v=…&t=…) reicht Netlify mit durch
 [[redirects]]
   from = "/kalender/fvrz/*"
