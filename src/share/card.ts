@@ -59,7 +59,7 @@ function hexAlpha(hex: string, alpha: number) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
@@ -70,7 +70,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Bild füllt die Fläche, wie `object-fit: cover` */
-function cover(ctx: Ctx, img: HTMLImageElement, W: number, H: number) {
+export function cover(ctx: Ctx, img: HTMLImageElement, W: number, H: number) {
   const scale = Math.max(W / img.width, H / img.height)
   const w = img.width * scale
   const h = img.height * scale
@@ -118,7 +118,7 @@ function venueMap(ctx: Ctx, info: MatchInfo, W: number, H: number, pinY: number)
   ctx.stroke()
 }
 
-function pill(ctx: Ctx, text: string, x: number, y: number, size: number, bg: string, fg: string, align: 'left' | 'right' = 'left') {
+export function pill(ctx: Ctx, text: string, x: number, y: number, size: number, bg: string, fg: string, align: 'left' | 'right' = 'left') {
   font(ctx, 700, size)
   const padX = size * 0.6
   const w = ctx.measureText(text).width + 2 * padX
@@ -139,7 +139,7 @@ function pill(ctx: Ctx, text: string, x: number, y: number, size: number, bg: st
 export const sceneUrl = (sport: string) => `/share/${sport}.webp`
 
 /** Bild füllt die Fläche und bleibt oben bündig, damit die Aktion sichtbar bleibt */
-function coverTop(ctx: Ctx, img: HTMLImageElement, W: number, H: number) {
+export function coverTop(ctx: Ctx, img: HTMLImageElement, W: number, H: number) {
   const scale = Math.max(W / img.width, H / img.height)
   const w = img.width * scale
   ctx.drawImage(img, (W - w) / 2, 0, w, img.height * scale)
