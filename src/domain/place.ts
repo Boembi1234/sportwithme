@@ -9,6 +9,15 @@ export function placeLabel(venue: Pick<Venue, 'name' | 'city'>): string {
   return [venue.name, venue.city].filter(Boolean).join(', ')
 }
 
+/**
+ * Link auf die Halle in Google Maps. Mit Standort über die Koordinaten, damit
+ * genau die Halle gezeigt wird; ohne Standort sucht Google nach Name und Ort.
+ */
+export function mapsUrl(venue: Pick<Venue, 'name' | 'city' | 'lat' | 'lng' | 'approx'>): string {
+  const query = venue.approx ? placeLabel(venue) : `${venue.lat},${venue.lng}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+}
+
 /** Hallen mit Standort: für Suche, Karte und Zuordnung aus dem Kalender */
 export function located(venues: Venue[]): Venue[] {
   return venues.filter((v) => !v.approx)

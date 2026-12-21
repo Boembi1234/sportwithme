@@ -1,7 +1,8 @@
 import { countryOf, regionLabel } from '../domain/regions'
+import { mapsUrl } from '../domain/place'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { byRole, inCalendar, useFanzoneFilter } from './Fanzone'
-import { CornersOut, X } from '@phosphor-icons/react'
+import { ArrowSquareOut, CornersOut, X } from '@phosphor-icons/react'
 import { dayKey } from '../domain/dates'
 import { POINTS } from '../domain/scoring'
 import type { MatchInfo } from '../domain/world'
@@ -159,6 +160,15 @@ export function MapScreen() {
                     <p className="t-meta text-ink-2">
                       {venue.city}, {regionLabel(venue)}
                     </p>
+                    <a
+                      href={mapsUrl(venue)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="t-meta-strong mt-1 inline-flex min-h-8 items-center gap-1 text-ink active:opacity-60"
+                    >
+                      In Google Maps öffnen
+                      <ArrowSquareOut size={16} aria-hidden />
+                    </a>
                     {(venueMatches[0].fresh.venue || venueMatches[0].fresh.canton) && (
                       <p className="mt-2 flex flex-wrap gap-2">
                         {venueMatches[0].fresh.venue && (

@@ -1,8 +1,10 @@
 import { t } from "../i18n";
 import { confirmAction } from "../ui/Feedback";
 import { regionLabel } from "../domain/regions";
+import { mapsUrl } from "../domain/place";
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowSquareOut,
   CalendarBlank,
   CalendarPlus,
   Camera,
@@ -443,16 +445,27 @@ function Content({
           <dd className="t-body flex-1">{formatDateLong(info.start)}</dd>
           <dd className="t-body-strong tabular">{formatTime(info.start)}</dd>
         </div>
-        <div className="flex min-h-14 items-center gap-3 py-2">
-          <MapPin size={24} className="shrink-0 text-ink-2" aria-hidden />
+        <div>
           <dt className="sr-only">Ort</dt>
-          <dd className="flex-1">
-            <span className="t-body block">{info.venue.name}</span>
-            {!info.venue.approx && (
-              <span className="t-meta block text-ink-2">
-                {info.venue.city}, {regionLabel(info.venue)}
+          <dd>
+            <a
+              href={mapsUrl(info.venue)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-14 items-center gap-3 py-2 active:bg-surface"
+            >
+              <MapPin size={24} className="shrink-0 text-ink-2" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="t-body block">{info.venue.name}</span>
+                <span className="t-meta block text-ink-2">
+                  {info.venue.approx ? "In Google Maps suchen" : `${info.venue.city}, ${regionLabel(info.venue)}`}
+                </span>
               </span>
-            )}
+              <span className="t-meta-strong flex shrink-0 items-center gap-1 text-ink">
+                Google Maps
+                <ArrowSquareOut size={16} aria-hidden />
+              </span>
+            </a>
           </dd>
         </div>
         {role && !over && (
