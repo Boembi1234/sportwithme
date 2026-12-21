@@ -147,6 +147,12 @@
   #root {
     padding-bottom: var(--host-badge-inset, 0px);
   }
+  /* Eingeklappte Netlify-Marke kleiner und tiefer, siehe src/hostBadge.ts */
+  html.host-badge-small #nl-badge-frame {
+    transform: scale(0.62) !important;
+    transform-origin: bottom right !important;
+    bottom: -8px !important;
+  }
   body {
     background: var(--color-ground);
     color: var(--color-ink);
