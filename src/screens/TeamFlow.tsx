@@ -6,7 +6,7 @@ import { addDays, formatDateShort, formatTime } from '../domain/dates'
 import { calendarFetchPath, fetchCalendar, LINK_SPORTS, normalizeCalendarLink } from '../domain/calendarLink'
 import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
 import { calendarOwner } from '../domain/calendarOwner'
-import { readCalendarTeam } from '../domain/calendarTeam'
+import { homeLocation, readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
 import { findOpenPlace, located, placeLabel } from '../domain/place'
 import { teamMatches } from '../domain/team'
@@ -460,11 +460,9 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     const fresh = ready.filter((e) => !taken.has(e.start.getTime()))
     const clubKnown = info ? clubs.some((c) => c.sport === sport && normalize(c.name) === normalize(info.club)) : false
     const newVenues = new Set(ready.filter((e) => !e.venue).map((e) => e.location)).size
-    // Heimhalle: Ort, an dem die meisten Heimspiele stattfinden
-    const homeCount = new Map<string, number>()
-    for (const e of rows) if (e.home && (e.venue || e.proposal)) homeCount.set(e.location, (homeCount.get(e.location) ?? 0) + 1)
-    const homeLocation = [...homeCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
-    const homeRow = rows.find((e) => e.location === homeLocation)
+    // Heimhalle: Ort aus dem Vereinsnamen, sonst die meisten Heimspiele ausserhalb von Runden
+    const home = info ? homeLocation(rows.filter((e) => e.venue || e.proposal), info.club) : null
+    const homeRow = rows.find((e) => e.location === home)
     const linkable = (LINK_SPORTS as readonly Sport[]).includes(sport)
     body = (
       <>

@@ -65,3 +65,34 @@ export function readCalendarTeam(text: string, events: { summary: string; league
     league: events[0]?.league || league || events[0]?.tag || 'Unbekannte Liga',
   }
 }
+
+const SHORT = new Set(['uhc', 'uh', 'hc', 'fc', 'sc', 'vbc', 'ehc', 'tv', 'sg', 'team', 'club', 'floorball', 'unihockey', 'united'])
+
+/**
+ * Heimhalle aus den Spielen eines Kalenders. Spieltage mit mehreren Spielen
+ * in derselben Halle sind Runden bei einem Gastgeber und zählen kaum; eine
+ * Halle in einem Ort aus dem Vereinsnamen gewinnt. Ist es nicht eindeutig,
+ * gibt es keine Heimhalle statt einer falschen.
+ */
+export function homeLocation(games: { location: string; home: boolean; start: Date }[], club: string): string | null {
+  const day = (g: { start: Date }) => g.start.toDateString()
+  const perDay = new Map<string, number>()
+  for (const g of games) if (g.location) perDay.set(`${day(g)}|${g.location}`, (perDay.get(`${day(g)}|${g.location}`) ?? 0) + 1)
+  const words = normalize(club)
+    .split(/[\s-]+/)
+    .filter((w) => w.length >= 4 && !SHORT.has(w))
+  const score = new Map<string, number>()
+  for (const g of games) {
+    if (!g.location) continue
+    const round = (perDay.get(`${day(g)}|${g.location}`) ?? 0) > 1
+    const named = words.some((w) => normalize(g.location).split(/[\s,-]+/).includes(w))
+    const points = (named ? 10 : 0) + (g.home ? (round ? 0.25 : 1) : 0)
+    score.set(g.location, (score.get(g.location) ?? 0) + points)
+  }
+  const ranked = [...score.entries()].sort((a, b) => b[1] - a[1])
+  const [best, second] = ranked
+  if (!best || best[1] < 1) return null
+  // Gleichstand: lieber offen lassen
+  if (second && second[1] === best[1]) return null
+  return best[0]
+}

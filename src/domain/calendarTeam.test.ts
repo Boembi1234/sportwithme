@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseCalendar } from './ics'
-import { calendarName, readCalendarTeam } from './calendarTeam'
+import { calendarName, homeLocation, readCalendarTeam } from './calendarTeam'
 
 const ev = (list: string[]) => list.map((summary) => ({ summary }))
 const cal = (name: string) => `BEGIN:VCALENDAR\r\nX-WR-CALNAME:${name}\r\nEND:VCALENDAR`
@@ -88,5 +88,37 @@ describe('Team aus dem Kalender-Abo', () => {
     const events = parseCalendar(text)
     expect(events[0].summary).toBe('Pfadi Winterthur - HSC Suhr Aarau')
     expect(readCalendarTeam(text, events)).toEqual({ teamName: 'Pfadi Winterthur', club: 'Pfadi Winterthur', label: undefined, league: 'QHL' })
+  })
+
+  describe('Heimhalle', () => {
+    const at = (day: string, h: number) => new Date(`${day}T${String(h).padStart(2, '0')}:00:00`)
+    // Runden: zwei Spiele pro Tag in derselben Halle, wechselnde Gastgeber
+    const rounds = [
+      { location: 'Kantihalle, Frauenfeld', home: false, start: at('2026-12-20', 9) },
+      { location: 'Kantihalle, Frauenfeld', home: true, start: at('2026-12-20', 11) },
+      { location: 'MZH Schwarz, Rüti ZH', home: true, start: at('2027-01-10', 13) },
+      { location: 'MZH Schwarz, Rüti ZH', home: false, start: at('2027-01-10', 15) },
+      { location: 'Sporthalle Heuel, Rümlang', home: false, start: at('2027-02-14', 12) },
+      { location: 'Sporthalle Heuel, Rümlang', home: true, start: at('2027-02-14', 14) },
+      { location: 'Kantihalle, Frauenfeld', home: true, start: at('2027-03-07', 9) },
+      { location: 'Kantihalle, Frauenfeld', home: false, start: at('2027-03-07', 11) },
+    ]
+
+    it('nimmt bei Runden die Halle im Ort des Vereins', () => {
+      expect(homeLocation(rounds, 'Chilis Rümlang-Regensdorf')).toBe('Sporthalle Heuel, Rümlang')
+    })
+
+    it('lässt die Heimhalle offen, wenn nur Runden zählen', () => {
+      expect(homeLocation(rounds, 'Chilis Glattal')).toBeNull()
+    })
+
+    it('nimmt sonst die Halle mit den meisten Heimspielen', () => {
+      const league = [
+        { location: 'Halle A, Uster', home: true, start: at('2026-10-01', 19) },
+        { location: 'Halle A, Uster', home: true, start: at('2026-10-15', 19) },
+        { location: 'Halle B, Wetzikon', home: false, start: at('2026-10-08', 19) },
+      ]
+      expect(homeLocation(league, 'Tigers Glattal')).toBe('Halle A, Uster')
+    })
   })
 })
