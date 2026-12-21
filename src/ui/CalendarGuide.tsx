@@ -18,7 +18,16 @@ export function CalendarGuide({ sport }: { sport: Sport }) {
           </p>
         </div>
       </div>
-      <ol className="mt-4 space-y-5">
+      <a
+        href={guide.url}
+        target="_blank"
+        rel="noreferrer"
+        className="t-body-strong mt-4 flex h-13 items-center justify-center gap-2 rounded-full bg-surface active:opacity-70"
+      >
+        {host} öffnen
+        <ArrowSquareOut size={20} aria-hidden />
+      </a>
+      <ol className="mt-5 space-y-5">
         {guide.steps.map((step, index) => (
           <li key={index}>
             <div className="flex gap-3">
@@ -38,15 +47,7 @@ export function CalendarGuide({ sport }: { sport: Sport }) {
           </li>
         ))}
       </ol>
-      <a
-        href={guide.url}
-        target="_blank"
-        rel="noreferrer"
-        className="t-body-strong mt-5 flex h-13 items-center justify-center gap-2 rounded-full bg-surface active:opacity-70"
-      >
-        {host} öffnen
-        <ArrowSquareOut size={20} aria-hidden />
-      </a>
+      {guide.note && <p className="t-meta mt-4 rounded-md bg-surface p-3 text-ink-2">{guide.note}</p>}
     </section>
   )
 }

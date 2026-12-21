@@ -6,40 +6,73 @@ export type CalendarGuideInfo = {
   federation: string
   /** Startseite zum Öffnen in neuem Tab */
   url: string
-  /** Was am Schluss in der Zwischenablage ist */
+  /** Was man am Schluss hat: einen Abo-Link oder eine Datei */
   result: 'link' | 'file'
+  /** Beispiel für das Eingabefeld */
+  placeholder?: string
   steps: GuideStep[]
+  /** Hinweis unter den Schritten */
+  note?: string
 }
 
 /**
- * Schritt-für-Schritt-Anleitung pro Verband, mit Bildschirmfotos aus
- * `public/guide`. Die Wege sind auf dem Handy nachgeklickt.
+ * Schritt-für-Schritt-Anleitung pro Verband. Die Bildschirmfotos in
+ * `public/guide` sind auf dem Handy nachgeklickt (Dezember 2026); die
+ * markierte Stelle ist bronze umrandet. Unihockey und Fussball liessen
+ * sich von hier aus nicht aufnehmen und kommen vorerst ohne Bilder.
  */
 export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
   unihockey: {
     federation: 'swiss unihockey',
     url: 'https://www.swissunihockey.ch/de/',
     result: 'link',
+    placeholder: 'webcal://swissunihockey-api…',
     steps: [
-      { text: 'Öffne swissunihockey.ch und such oben deinen Verein.' },
-      { text: 'Wähl dein Team aus der Liste des Vereins.' },
-      {
-        text: 'Tipp beim Spielplan auf «Kalender abonnieren» und kopier den Link.',
-      },
-      { text: 'Komm zurück und füg den Link unten ein.' },
+      { text: 'Öffne den Unihockey Hub: auf swissunihockey.ch oben auf «Game-Center» tippen.' },
+      { text: 'Such deinen Verein und tipp auf dein Team.' },
+      { text: 'Tipp beim Team auf «Kalender abonnieren» und kopier den Link. Er beginnt mit webcal://.' },
+      { text: 'Komm hierher zurück und füg den Link unten ein.' },
     ],
   },
   fussball: {
-    federation: 'FVRZ Matchcenter',
+    federation: 'Fussballverband Region Zürich',
     url: 'https://matchcenter.fvrz.ch/',
     result: 'link',
+    placeholder: 'https://matchcenter.fvrz.ch/…format=ics',
     steps: [
       { text: 'Öffne das Matchcenter des FVRZ und such deinen Verein.' },
-      { text: 'Wähl dein Team.' },
-      {
-        text: 'Tipp beim Spielplan auf das Kalender-Symbol und kopier den Link.',
-      },
-      { text: 'Komm zurück und füg den Link unten ein.' },
+      { text: 'Tipp auf dein Team und öffne den Spielplan.' },
+      { text: 'Halte den Kalender-Link gedrückt und wähl «Link kopieren». Er endet mit format=ics.' },
+      { text: 'Komm hierher zurück und füg den Link unten ein.' },
+    ],
+    note: 'Andere Regionalverbände: Lade den Spielplan als Kalenderdatei herunter und wähl sie unten aus.',
+  },
+  eishockey: {
+    federation: 'Swiss Ice Hockey',
+    url: 'https://www.sihf.ch/de/game-center',
+    result: 'link',
+    placeholder: 'https://www.sihf.ch/umbraco/…',
+    steps: [
+      { text: 'Öffne sihf.ch/de/game-center und tipp unten auf «Ligen & Teams».', shot: 'eishockey-1.webp' },
+      { text: 'Such deinen Verein und tipp auf dein Team in der richtigen Liga.', shot: 'eishockey-2.webp' },
+      { text: 'Tipp auf «Spielplan».', shot: 'eishockey-3.webp' },
+      { text: 'Tipp unten rechts auf das Download-Symbol.', shot: 'eishockey-4.webp' },
+      { text: 'Tipp auf «Abo-Link kopieren».', shot: 'eishockey-5.webp' },
+      { text: 'Sobald «Link kopiert!» steht: zurück hierher und den Link unten einfügen.', shot: 'eishockey-6.webp' },
+    ],
+  },
+  volleyball: {
+    federation: 'Swiss Volley',
+    url: 'https://www.volleyball.ch/',
+    result: 'link',
+    placeholder: 'https://volleymanager.volleyball.ch/iCal/…',
+    steps: [
+      { text: 'Öffne volleyball.ch und tipp oben rechts auf das Menü.', shot: 'volleyball-1.webp' },
+      { text: 'Tipp auf «Game Center».', shot: 'volleyball-2.webp' },
+      { text: 'Scroll nach unten und tipp auf «Vereine».', shot: 'volleyball-3.webp' },
+      { text: 'Such deinen Verein und tipp darauf.', shot: 'volleyball-4.webp' },
+      { text: 'Tipp auf «Team:» und wähl deine Mannschaft.', shot: 'volleyball-5.webp' },
+      { text: 'Halte «Alle angesetzten Spiele … (ICS)» gedrückt und wähl «Link kopieren». Dann zurück hierher und unten einfügen.', shot: 'volleyball-6.webp' },
     ],
   },
   handball: {
@@ -47,29 +80,19 @@ export const CALENDAR_GUIDE: Record<Sport, CalendarGuideInfo> = {
     url: 'https://www.handball.ch/',
     result: 'file',
     steps: [
-      { text: 'Öffne handball.ch und such dein Team.' },
-      { text: 'Lade beim Spielplan die Kalenderdatei (.ics) herunter.' },
-      { text: 'Komm zurück und wähl die Datei unten aus.' },
+      { text: 'Öffne handball.ch und tipp oben auf «Menü».', shot: 'handball-1.webp' },
+      { text: 'Wechsle auf «Matchcenter» und tipp auf «Suchen».', shot: 'handball-2.webp' },
+      { text: 'Gib bei «Vereinsname» deinen Verein ein und tipp auf «Suchen».', shot: 'handball-3.webp' },
+      { text: 'Tipp auf deinen Verein.', shot: 'handball-4.webp' },
+      { text: 'Tipp auf «Zum Verein».', shot: 'handball-5.webp' },
+      { text: 'Tipp auf deine Mannschaft.', shot: 'handball-6.webp' },
+      { text: 'Tipp auf «Spiele».', shot: 'handball-7.webp' },
+      {
+        text: 'Wichtig: Stell «Datum von» auf den Saisonstart und «Datum bis» aufs Saisonende. Dann tipp aufs Kalendersymbol rechts, die Datei wird geladen.',
+        shot: 'handball-8.webp',
+      },
+      { text: 'Komm hierher zurück und wähl die Datei unten aus.' },
     ],
-  },
-  volleyball: {
-    federation: 'Swiss Volley',
-    url: 'https://www.volleyball.ch/',
-    result: 'file',
-    steps: [
-      { text: 'Öffne volleyball.ch und such dein Team.' },
-      { text: 'Lade beim Spielplan die Kalenderdatei (.ics) herunter.' },
-      { text: 'Komm zurück und wähl die Datei unten aus.' },
-    ],
-  },
-  eishockey: {
-    federation: 'Swiss Ice Hockey',
-    url: 'https://www.sihf.ch/',
-    result: 'file',
-    steps: [
-      { text: 'Öffne sihf.ch und such dein Team.' },
-      { text: 'Lade beim Spielplan die Kalenderdatei (.ics) herunter.' },
-      { text: 'Komm zurück und wähl die Datei unten aus.' },
-    ],
+    note: 'Handball Schweiz bietet kein Abo. Neue oder verschobene Spiele holst du später auf der Teamseite mit einer neuen Datei.',
   },
 }

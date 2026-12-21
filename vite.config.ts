@@ -17,6 +17,16 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/kalender\/fvrz/, '/portaldata/1/nisrd/WebService/verein/calendar.asmx'),
       },
+      '/kalender/sihf': {
+        target: 'https://www.sihf.ch',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kalender\/sihf/, '/umbraco/GameCenter/Team'),
+      },
+      '/kalender/volleyball': {
+        target: 'https://volleymanager.volleyball.ch',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kalender\/volleyball/, '/iCal/schedule'),
+      },
     },
   },
   plugins: [

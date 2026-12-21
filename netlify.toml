@@ -20,6 +20,20 @@
   status = 200
   force = true
 
+# Swiss Ice Hockey; die Abfrage (?teamId=…) reicht Netlify mit durch
+[[redirects]]
+  from = "/kalender/sihf/*"
+  to = "https://www.sihf.ch/umbraco/GameCenter/Team/:splat"
+  status = 200
+  force = true
+
+# Swiss Volley (VolleyManager)
+[[redirects]]
+  from = "/kalender/volleyball/*"
+  to = "https://volleymanager.volleyball.ch/iCal/schedule/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

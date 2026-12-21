@@ -22,4 +22,15 @@ describe('Kalender-Link', () => {
     expect(calendarFetchPath(link)).toEqual({ provider: 'FVRZ', path: '/kalender/fvrz/Team?v=1473&t=58968&sp=de&format=ics' })
     expect(calendarFetchPath('https://matchcenter.fvrz.ch/portaldata/1/nisrd/WebService/verein/other.asmx/Team?v=1')).toBeNull()
   })
+
+  it('leitet Eishockey und Volleyball weiter', () => {
+    const sihf = 'webcal://www.sihf.ch/umbraco/GameCenter/Team/ExportSchedule?teamId=103412&leagueId=116&regionId=1&format=Ics&languageCode=de-CH'
+    expect(calendarFetchPath(sihf)).toEqual({
+      provider: 'Swiss Ice Hockey',
+      path: '/kalender/sihf/ExportSchedule?teamId=103412&leagueId=116&regionId=1&format=Ics&languageCode=de-CH',
+    })
+    const volley = 'https://volleymanager.volleyball.ch/iCal/schedule/306b7ac83ee63ecc3c30931d6b81a21005da28eb'
+    expect(calendarFetchPath(volley)).toEqual({ provider: 'Swiss Volley', path: '/kalender/volleyball/306b7ac83ee63ecc3c30931d6b81a21005da28eb' })
+    expect(calendarFetchPath('https://volleymanager.volleyball.ch/other/x')).toBeNull()
+  })
 })

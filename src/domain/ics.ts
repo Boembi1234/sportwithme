@@ -11,6 +11,8 @@ export interface CalendarEvent {
   uid?: string
   /** Liga, falls der Kalender sie je Spiel nennt, z. B. «NLA Frauen» */
   league?: string
+  /** Kurzer Zusatz in Klammern am Ende des Titels, meist die Liga */
+  tag?: string
 }
 
 function unescape(value: string) {
@@ -52,7 +54,16 @@ export function parseCalendar(text: string): CalendarEvent[] {
       const value = line.slice(colon + 1)
       if (name === 'DTSTART') current.start = parseDate(value) ?? undefined
       // Liga in Klammern am Ende gehört nicht zum Teamnamen: «A - B (NLA)»
-      if (name === 'SUMMARY') current.summary = unescape(value).replace(/\s+\([^()]{1,12}\)$/, '')
+      if (name === 'SUMMARY') {
+        let text = unescape(value)
+        // Handball: Liga-Code vorne, «QHL-01 - Pfadi Winterthur - HSC Suhr Aarau»
+        const code = /^([A-Z0-9ÄÖÜ]{1,8})-\d{1,3}\s+-\s+(.+\s-\s.+)$/.exec(text)
+        if (code) text = code[2]
+        const tag = /\s+\(([^()]{1,12})\)$/.exec(text)
+        current.summary = tag ? text.slice(0, tag.index) : text
+        // Eishockey (SIHF): «EHC Kloten - ZSC Lions (U18-Elit)»
+        if (tag || code) current.tag = tag ? tag[1] : code![1]
+      }
       if (name === 'LOCATION') current.location = unescape(value)
       if (name === 'DESCRIPTION') {
         // Volleyball (VolleyManager): Halle und Liga stehen in der Beschreibung, LOCATION ist nur die Adresse

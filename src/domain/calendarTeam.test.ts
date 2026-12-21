@@ -54,4 +54,39 @@ describe('Team aus dem Kalender-Abo', () => {
     expect(events[0].location).toBe('Maurice Lacroix Arena, Saignelégier')
     expect(readCalendarTeam(text, events)).toEqual({ teamName: 'VBC Cheseaux', club: 'VBC Cheseaux', label: undefined, league: 'NLA Frauen' })
   })
+
+  it('nimmt bei Eishockey die Liga aus der Klammer im Titel', () => {
+    const text = [
+      'BEGIN:VCALENDAR',
+      ...['ZSC Lions', 'SC Bern Future'].flatMap((other, i) => [
+        'BEGIN:VEVENT',
+        `UID:sihf-game-${i}`,
+        `DTSTART;TZID="W. Europe Standard Time":2026080${i + 1}T080000`,
+        `SUMMARY:EHC Kloten - ${other} (U18-Elit)`,
+        'LOCATION:SWISS Arena\\, Trainingshalle\\, 8302 Kloten',
+        'END:VEVENT',
+      ]),
+      'END:VCALENDAR',
+    ].join('\n')
+    const events = parseCalendar(text)
+    expect(events[0].summary).toBe('EHC Kloten - ZSC Lions')
+    expect(readCalendarTeam(text, events)).toEqual({ teamName: 'EHC Kloten', club: 'EHC Kloten', label: undefined, league: 'U18-Elit' })
+  })
+
+  it('liest Handball-Titel mit Liga-Code vorne', () => {
+    const text = [
+      'BEGIN:VCALENDAR',
+      ...['HSC Suhr Aarau', 'Kadetten Schaffhausen'].flatMap((other, i) => [
+        'BEGIN:VEVENT',
+        `DTSTART:2026083${i}T170000`,
+        `SUMMARY:QHL-01 - Pfadi Winterthur - ${other}`,
+        'LOCATION:Winterthur AXA Arena',
+        'END:VEVENT',
+      ]),
+      'END:VCALENDAR',
+    ].join('\n')
+    const events = parseCalendar(text)
+    expect(events[0].summary).toBe('Pfadi Winterthur - HSC Suhr Aarau')
+    expect(readCalendarTeam(text, events)).toEqual({ teamName: 'Pfadi Winterthur', club: 'Pfadi Winterthur', label: undefined, league: 'QHL' })
+  })
 })

@@ -8,7 +8,7 @@ import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
 import { calendarOwner } from '../domain/calendarOwner'
 import { readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
-import { located } from '../domain/place'
+import { findOpenPlace, located, placeLabel } from '../domain/place'
 import { teamMatches } from '../domain/team'
 import { leagueName, SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
 import type { World } from '../domain/world'
@@ -25,6 +25,7 @@ import { SportIcon } from '../ui/SportIcon'
 import { Art, SportArt } from '../ui/Art'
 import { ALL_SPORTS, SportTiles } from '../ui/SportTiles'
 import { CalendarGuide } from '../ui/CalendarGuide'
+import { CALENDAR_GUIDE } from '../domain/calendarGuide'
 
 type Step =
   | { k: 'sport' }
@@ -195,13 +196,23 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
 
   /** Termine aus dem Kalender mit Halle, Vorschlag für neue Halle und Status */
   function importRows(teamName: string) {
+    // Für Orte ohne Standort: Kanton und Nähe vom eigenen Team übernehmen
+    const homeBase = world.venues.find((v) => v.id === world.myTeams[0]?.venueId)
     const known = new Map(world.matches.flatMap((m) => (m.match.externalId ? [[m.match.externalId, m] as const] : [])))
     const events = parseCalendar(calendar).map((event) => {
       const chosen = assigned[event.location] ? venueById.get(assigned[event.location]) : null
-      const venue = chosen ?? findVenue(event.location, halls, event.geo)
+      const found = chosen ?? findVenue(event.location, halls, event.geo)
+      // Ohne Koordinaten (Eishockey, Handball): denselben Ort ohne Standort wiederverwenden
+      const venue = found ?? (!event.geo && event.location ? findOpenPlace(world.venues, venueFromLocation(event.location).name) : undefined)
       // Unbekannte Halle mit Koordinaten: wird beim Import angelegt
       const canton = !venue && event.geo && shapes ? cantonAt(event.geo.lat, event.geo.lng, shapes) : null
-      const proposal = !venue && event.geo && canton ? { ...venueFromLocation(event.location), canton, ...event.geo } : null
+      const proposal =
+        !venue && event.geo && canton
+          ? { ...venueFromLocation(event.location), canton, ...event.geo, approx: false }
+          : // Ohne Koordinaten: Ort nur als Text, nicht auf der Karte, aber das Spiel kommt mit
+            !venue && !event.geo && event.location
+            ? { ...venueFromLocation(event.location), canton: homeBase?.canton ?? 'ZH', lat: homeBase?.lat ?? 47.37, lng: homeBase?.lng ?? 8.54, approx: true }
+            : null
       const existing = event.uid ? known.get(event.uid) : undefined
       const state = !existing
         ? 'new'
@@ -236,7 +247,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     for (const event of rows) {
       if (event.venue || !event.proposal || created.has(event.location)) continue
       const p = event.proposal
-      const venue = await createVenue({ name: p.name, city: p.city, canton: p.canton, kind: 'halle', lat: p.lat, lng: p.lng })
+      const venue = await createVenue({ name: p.name, city: p.city, canton: p.canton, kind: 'halle', lat: p.lat, lng: p.lng, approx: p.approx || undefined })
       created.set(event.location, venue.id)
     }
     return created
@@ -482,7 +493,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
         )}
         {linkable && (
           <>
-        <Field label="Kalender-Link" type="url" inputMode="url" placeholder={sport === 'unihockey' ? 'webcal://…' : 'https://matchcenter.fvrz.ch/…'} value={link} onChange={(e) => setLink(e.target.value)} />
+        <Field label="Kalender-Link" type="url" inputMode="url" placeholder={CALENDAR_GUIDE[sport].placeholder} value={link} onChange={(e) => setLink(e.target.value)} />
         <Button
           className="mt-3"
           disabled={!link.trim() || loading}
@@ -740,7 +751,9 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
                       </p>
                     ) : event.proposal ? (
                       <p className="t-meta text-ink-2">
-                        Neue Halle: {event.proposal.name}, {event.proposal.city} ({event.proposal.canton})
+                        {event.proposal.approx
+                          ? `Neuer Ort: ${placeLabel(event.proposal)}, ohne Karte`
+                          : `Neue Halle: ${event.proposal.name}, ${event.proposal.city} (${event.proposal.canton})`}
                       </p>
                     ) : null)}
                   {event.state !== 'known' && !assigned[event.location] && !(event.venue && event.geo) && (

@@ -16,10 +16,22 @@ const PROVIDERS = [
     match: /^https:\/\/matchcenter\.fvrz\.ch\/portaldata\/1\/nisrd\/WebService\/verein\/calendar\.asmx\/(Team\?.+)$/i,
     proxy: '/kalender/fvrz/',
   },
+  {
+    // Swiss Ice Hockey, «Abo-Link kopieren» im Spielplan eines Teams
+    name: 'Swiss Ice Hockey',
+    match: /^https:\/\/(?:www\.)?sihf\.ch\/umbraco\/GameCenter\/Team\/(ExportSchedule\?.+)$/i,
+    proxy: '/kalender/sihf/',
+  },
+  {
+    // Swiss Volley (VolleyManager), Link «… im Kalender speichern (ICS)»
+    name: 'Swiss Volley',
+    match: /^https:\/\/volleymanager\.volleyball\.ch\/iCal\/schedule\/([0-9a-z]+)$/i,
+    proxy: '/kalender/volleyball/',
+  },
 ]
 
 /** Sportarten, bei denen man den Kalender als Link einfügen kann */
-export const LINK_SPORTS = ['unihockey', 'fussball'] as const
+export const LINK_SPORTS = ['unihockey', 'fussball', 'eishockey', 'volleyball'] as const
 
 /** Normalisiert einen eingefügten Link: webcal wird https, Leerzeichen fallen weg */
 export function normalizeCalendarLink(link: string): string {
