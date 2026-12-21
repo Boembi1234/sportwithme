@@ -6,6 +6,7 @@ import { reserveSpaceForHostBadge } from './hostBadge'
 import { loadPublicMatch, type PublicMatch } from './public/load'
 import { INVITE_KEY, InvitePage, inviteCodeFromPath, loadInvite, type InvitePreview } from './public/InvitePage'
 import { PublicMatchPage } from './public/PublicMatchPage'
+import { Welcome } from './screens/Welcome'
 import './index.css'
 import { initDesign } from './design/tool'
 
@@ -42,8 +43,11 @@ createRoot(document.getElementById('root')!).render(
       <PublicMatchPage match={shared} />
     ) : invite ? (
       <InvitePage invite={invite} />
-    ) : (
+    ) : account ? (
       <App />
+    ) : (
+      // Ohne Konto gibt es keine Demo mehr, nur Anmelden oder Konto erstellen
+      <Welcome />
     )}
   </StrictMode>,
 )

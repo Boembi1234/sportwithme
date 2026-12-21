@@ -19,14 +19,12 @@ import { RecapSheet } from './screens/Recap'
 import { FirstSteps } from './screens/Onboarding'
 import { Tour } from './screens/Tour'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
-import { Welcome, shouldWelcome } from './screens/Welcome'
 import { account, dataSource } from './data'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
 import { useAppData } from './state/AppData'
 import { pendingInvites } from './ui/Invitations'
-import { DemoBanner } from './ui/DemoBanner'
 import { OfflineBar } from './ui/OfflineBar'
 import { FeedbackHost } from './ui/Feedback'
 
@@ -56,16 +54,14 @@ function PostButtonBar({ tab, onChange }: { tab: TabId; onChange(tab: TabId): vo
   return <TabBar active={tab} onChange={onChange} onPost={() => openPost()} badges={badges} />
 }
 
-/** Zuerst die Einführung, danach (ohne Konto) Mitmachen oder Umschauen */
-function FirstOpen({ welcome, onWelcomeDone }: { welcome: boolean; onWelcomeDone(): void }) {
+/** Einführung beim ersten Öffnen mit Konto und über das Fragezeichen auf Home */
+function FirstOpen() {
   const { tourOpen } = useUi()
-  if (tourOpen) return <Tour />
-  return welcome ? <Welcome onDone={onWelcomeDone} /> : null
+  return tourOpen ? <Tour /> : null
 }
 
 export default function App() {
   const [tab, setTab] = useState<TabId>(readTab)
-  const [welcome, setWelcome] = useState(() => !account && shouldWelcome())
   const [fanView, setFanView] = useState<'liste' | 'karte'>(() => OLD[window.location.hash.replace('#/', '')]?.[1] ?? 'liste')
   // Einmal geladen, bleibt die Karte eingehängt
   const [mapSeen, setMapSeen] = useState(false)
@@ -99,7 +95,6 @@ export default function App() {
     <AppDataProvider>
       <UiProvider>
         <div className="relative mx-auto flex h-full max-w-[430px] flex-col overflow-hidden bg-ground">
-          {!account && <DemoBanner />}
           <OfflineBar />
           <FeedbackHost />
           {/* Die Fanzone bleibt eingehängt, damit die Karte beim Tab-Wechsel nicht neu lädt */}
@@ -127,7 +122,7 @@ export default function App() {
           <FriendLinkSheet />
           <AccountSheet />
           <DesignPanel />
-          <FirstOpen welcome={welcome} onWelcomeDone={() => setWelcome(false)} />
+          <FirstOpen />
         </div>
       </UiProvider>
     </AppDataProvider>

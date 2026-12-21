@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { supabase } from '../data/supabase'
 import { formatDateLong, formatTime } from '../domain/dates'
 import { EmailSignIn } from '../screens/SignIn'
-import { SKIP_WELCOME } from '../screens/Welcome'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 
@@ -54,11 +53,6 @@ export function InvitePage({ invite }: { invite: InvitePreview }) {
     setJoining(true)
   }
 
-  function browse() {
-    localStorage.setItem(INVITE_KEY, invite.code)
-    localStorage.setItem(SKIP_WELCOME, '1')
-    window.location.replace('/')
-  }
 
   return (
     <div className="mx-auto flex h-full max-w-[430px] flex-col bg-paper">
@@ -103,9 +97,6 @@ export function InvitePage({ invite }: { invite: InvitePreview }) {
           <Button variant="primary" onClick={join}>
             Mitmachen
           </Button>
-          <button type="button" onClick={browse} className="t-meta mt-1 h-11 w-full text-ink-2 active:opacity-60">
-            Erst mal umschauen
-          </button>
         </footer>
       )}
     </div>

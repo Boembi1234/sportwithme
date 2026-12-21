@@ -7,7 +7,6 @@ import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { VenueMap } from '../ui/VenueMap'
-import { SKIP_WELCOME } from '../screens/Welcome'
 import type { PublicMatch } from './load'
 
 /**
@@ -23,10 +22,6 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
     ? match.checkedIn > 0 && `${match.checkedIn} ${match.checkedIn === 1 ? 'Person war' : 'Leute waren'} dort`
     : match.going > 0 && `${match.going} ${match.going === 1 ? 'Person geht' : 'Leute gehen'} hin`
 
-  function browse() {
-    localStorage.setItem(SKIP_WELCOME, '1')
-    window.location.replace('/')
-  }
 
   return (
     <div className="mx-auto flex h-full max-w-[430px] flex-col bg-paper">
@@ -83,9 +78,6 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
         <Button variant="primary" onClick={() => setJoining(true)}>
           Mitmachen
         </Button>
-        <button type="button" onClick={browse} className="t-meta mt-1 h-11 w-full text-ink-2 active:opacity-60">
-          Erst mal umschauen
-        </button>
       </footer>
 
       <Sheet open={joining} onClose={() => setJoining(false)} label="Mitmachen">
