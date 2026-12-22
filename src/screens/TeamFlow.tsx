@@ -28,7 +28,7 @@ import { CalendarGuide } from '../ui/CalendarGuide'
 import { CALENDAR_GUIDE } from '../domain/calendarGuide'
 
 type Step =
-  | { k: 'sport' }
+  | { k: 'sport'; name?: string }
   | { k: 'clubs'; sport: Sport }
   | { k: 'club'; name: string; sport: Sport }
   | { k: 'link'; sport: Sport }
@@ -73,13 +73,14 @@ const EMPTY_TEAM = { name: '', label: '', sport: 'unihockey' as Sport, league: '
 const EMPTY_FIXTURE = { opponent: '', home: true, date: '', time: '', venueId: null as string | null }
 const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['kind'], lat: 0, lng: 0 }
 
-function Flow({ start, initialName, onboarding, onClose }: { start: Step; initialName?: string; onboarding?: boolean; onClose(): void }) {
+function Flow({ start, onboarding, onClose }: { start: Step; onboarding?: boolean; onClose(): void }) {
   const { world, createTeam, createVenue, setMyTeam, addFixtures, importCalendar } = useAppData()
   const { openTeam } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
-  const back = () => setSteps((prev) => prev.slice(0, -1))
+  // Der erste Schritt bleibt immer stehen, auch bei doppeltem Tippen
+  const back = () => setSteps((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev))
   /** Fertig: das Sheet schliesst, die Teamseite zeigt das Ergebnis; im Einstieg geht es dort weiter */
   const finish = (teamId: string, message: string) => {
     onClose()
@@ -106,7 +107,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
   }
 
   const [query, setQuery] = useState('')
-  const [teamForm, setTeamForm] = useState({ ...EMPTY_TEAM, name: initialName ?? '' })
+  const [teamForm, setTeamForm] = useState(EMPTY_TEAM)
   const [fixture, setFixture] = useState(EMPTY_FIXTURE)
   const [venueForm, setVenueForm] = useState(EMPTY_VENUE)
   const [venueQuery, setVenueQuery] = useState('')
@@ -224,17 +225,23 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
 
   if (step.k === 'sport') {
     title = 'Welche Sportart?'
-    const q = query.trim()
+    // Aus der Suche: Der Name steht schon fest, es fehlt nur die Sportart
+    const missing = step.name
+    const q = missing ? '' : query.trim()
     const found = q ? clubs.filter((club) => matches(q, club.name)).slice(0, 20) : []
     const count = (sport: Sport) => clubs.filter((c) => c.sport === sport).length
     body = (
       <>
-        <p className="t-body mt-1 text-ink-2">Tipp auf deine Sportart. Danach wählst du Verein und Team.</p>
-        <label className="relative mt-4 block">
-          <span className="sr-only">Verein suchen</span>
-          <MagnifyingGlass size={20} aria-hidden className="absolute left-4 top-4 text-ink-2" />
-          <input className={`${FIELD} pl-12`} placeholder="Oder Verein suchen" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
+        <p className="t-body mt-1 text-ink-2">
+          {missing ? `«${missing}» ist noch nicht dabei. Wähl die Sportart, dann zeigen wir dir, wie du den Spielplan verbindest.` : 'Tipp auf deine Sportart. Danach wählst du Verein und Team.'}
+        </p>
+        {!missing && (
+          <label className="relative mt-4 block">
+            <span className="sr-only">Verein suchen</span>
+            <MagnifyingGlass size={20} aria-hidden className="absolute left-4 top-4 text-ink-2" />
+            <input className={`${FIELD} pl-12`} placeholder="Oder Verein suchen" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+        )}
         {q && (
           <div className="mt-2">
             {found.map((club) => (
@@ -246,13 +253,15 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
                 onClick={() => go({ k: 'club', name: club.name, sport: club.sport })}
               />
             ))}
-            {found.length === 0 && <p className="t-meta mt-4 text-ink-2">Kein Verein mit diesem Namen. Wähl deine Sportart, dann kannst du ihn verbinden.</p>}
+            {found.length === 0 && <p className="t-body mt-4 text-ink-2">«{q}» ist noch nicht dabei. Wähl die Sportart, dann zeigen wir dir, wie du den Spielplan verbindest.</p>}
           </div>
         )}
         <div className="mt-5">
           <SportTiles
             meta={(sport) => ((n) => (n === 0 ? 'Noch kein Verein' : n === 1 ? '1 Verein' : `${n} Vereine`))(count(sport))}
             onPick={(sport) => {
+              // Verein nicht gefunden: gleich zur Kalender-Anleitung
+              if (missing || (q && found.length === 0)) return addTeam(sport, missing ?? q)
               setQuery('')
               go({ k: 'clubs', sport })
             }}
@@ -298,14 +307,22 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
                 />
               ))}
             </div>
-            {found.length === 0 && <p className="t-meta mt-4 text-ink-2">Kein Verein mit diesem Namen.</p>}
+            {/* Der Knopf steht direkt unter dem Feld: Unten läge er hinter der Tastatur */}
+            {found.length === 0 && (
+              <>
+                <p className="t-body mt-4 text-ink-2">«{query.trim()}» ist noch nicht dabei. Als Nächstes zeigen wir dir, wie du den Spielplan verbindest.</p>
+                <Button variant="primary" className="mt-4" icon={<Plus size={20} aria-hidden />} onClick={() => addTeam(sport, query.trim())}>
+                  Verein hinzufügen
+                </Button>
+              </>
+            )}
           </>
         )}
       </>
     )
-    footer = (
+    footer = (all.length === 0 || found.length > 0) && (
       <Button
-        variant={all.length === 0 || found.length === 0 ? 'primary' : 'secondary'}
+        variant={all.length === 0 ? 'primary' : 'secondary'}
         icon={<Plus size={20} aria-hidden />}
         onClick={() => addTeam(sport, query.trim())}
       >
@@ -865,20 +882,32 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
         <Suspense fallback={<div className="t-meta mt-3 grid h-64 place-items-center rounded-md bg-surface text-ink-2">Karte lädt</div>}>
           <MapPicker onChange={({ lat, lng }) => setVenueForm((f) => ({ ...f, lat, lng }))} />
         </Suspense>
+        {notice && (
+          <p role="alert" className="t-meta mt-3 text-fan-text">
+            {notice}
+          </p>
+        )}
       </>
     )
     footer = (
       <Button
         variant="primary"
-        disabled={!ready}
+        disabled={!ready || loading}
         onClick={async () => {
-          const venue = await createVenue({ ...venueForm, name: venueForm.name.trim(), city: venueForm.city.trim() })
-          pick.current(venue)
-          // Zurück über die Hallensuche hinaus zum Formular, das die Halle braucht
-          setSteps((prev) => prev.slice(0, -2))
+          setLoading(true)
+          setNotice('')
+          try {
+            const venue = await createVenue({ ...venueForm, name: venueForm.name.trim(), city: venueForm.city.trim() })
+            pick.current(venue)
+            // Zurück über die Hallensuche hinaus zum Formular, das die Halle braucht
+            setSteps((prev) => (prev[prev.length - 1].k === 'newVenue' ? prev.slice(0, -2) : prev))
+          } catch {
+            setNotice('Die Halle liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+          }
+          setLoading(false)
         }}
       >
-        Halle speichern
+        {loading ? 'Wird gespeichert …' : 'Halle speichern'}
       </Button>
     )
   }
@@ -915,7 +944,7 @@ export function TeamFlow() {
     teamFlow.teamId !== null
       ? { k: teamFlow.step, teamId: teamFlow.teamId }
       : fresh?.create !== undefined
-        ? { k: 'newTeam' }
+        ? { k: 'sport', name: fresh.create }
         : fresh?.sport
           ? { k: 'clubs', sport: fresh.sport }
           : { k: 'sport' }
@@ -923,7 +952,6 @@ export function TeamFlow() {
     <Flow
       key={teamFlow.teamId ? `${teamFlow.teamId}:${teamFlow.step}` : 'suche'}
       start={start}
-      initialName={fresh?.create}
       onboarding={fresh?.onboarding}
       onClose={closeTeamFlow}
     />

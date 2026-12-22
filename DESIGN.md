@@ -381,6 +381,8 @@ Feed belebt:
 - **Termin-Zeile**: Gegner in `body-strong`, darunter Datum, Zeit, Heim oder Auswärts, dann die Halle. Eine Halle, die angelegt wird, heisst «Neue Halle: Name, Ort (Kanton)» in Tinte-2, mit Textknopf «Andere Halle wählen» in Tinte. Schon erfasste, unveränderte Termine stehen ganz in Tinte-3; verschobene tragen «verschoben» in der Meta-Zeile.
 - **Primärknopf** nennt, was passiert: «12 Spiele übernehmen». Die Rückmeldung danach sagt dasselbe: «12 Spiele importiert, 6 Hallen angelegt.»
 - **Team-Seite**: Mit verbundenem Kalender steht unter dem Spielplan, wann er zuletzt abgeglichen wurde, dazu der Sekundärknopf «Jetzt abgleichen» und leise «Kalender-Link ersetzen». Kein schwarzer Knopf, weil der Abgleich von selbst läuft. «Einzelnes Spiel hinzufügen» gibt es nur ohne Kalender. Klappt der Abgleich nicht, steht der Hinweis in `fan-text` an derselben Stelle.
+- **Verein fehlt**: Wer in der Suche oder im Verein-Schritt nichts findet, kommt nach der Sportart direkt zur Kalender-Anleitung, der Name ist schon ausgefüllt. Der Knopf «Verein hinzufügen» steht unter dem Suchfeld statt in der Fusszeile, damit ihn die Tastatur nicht verdeckt.
+- **Absturz**: statt einer weissen Seite ein Satz und der Primärknopf «Neu laden» (`Crash`).
 - **Kalender ersetzen**: nur das Link-Feld, ohne Datei und Text. Gehört der Kalender zu einem anderen Team, steht der Grund unter dem Feld und der Primärknopf bleibt gesperrt.
 
 ## Änderungen: Design-Audit

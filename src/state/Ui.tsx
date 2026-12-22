@@ -75,7 +75,7 @@ interface Ui {
   setSimulateLocation(on: boolean): void
 }
 
-/** create: direkt «Team anlegen» mit diesem Namen öffnen */
+/** create: Team mit diesem Namen fehlt; nach der Sportart geht es zum Kalender */
 /**
  * Team suchen oder anlegen (ohne `teamId`), oder direkt in den Spielplan
  * eines Teams: Kalender holen (`import`) oder ein Spiel hinzufügen (`fixture`).

@@ -14,6 +14,8 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 
 ## Kleinigkeiten
 
+- «Halle erfassen» startet die Karte immer bei Zürich und mit Kanton ZH.
+  Besser: zum eingegebenen Ort springen und den Kanton daraus ableiten.
 - Spiele, die aus dem Kalender verschwinden (abgesagt, zurückgezogen),
   bleiben im Spielplan stehen. Der Abgleich könnte sie erkennen und als
   abgesagt zeigen.
