@@ -1,3 +1,4 @@
+import { keyWords } from './hallSearch'
 import { normalize } from './ics'
 import type { Venue } from './types'
 
@@ -23,10 +24,24 @@ export function located(venues: Venue[]): Venue[] {
   return venues.filter((v) => !v.approx)
 }
 
-/** Bestehender Ort ohne Standort mit demselben Namen, damit er nicht mehrfach entsteht */
-export function findOpenPlace(venues: Venue[], name: string): Venue | undefined {
-  const key = normalize(name)
-  return venues.find((v) => v.approx && normalize(v.name) === key)
+/**
+ * Bestehender Ort ohne Standort mit demselben Namen in derselben Ortschaft,
+ * damit er nicht mehrfach entsteht. «Salle sportive» gibt es überall, darum
+ * zählt der Ort mit.
+ */
+export function findOpenPlace(venues: Venue[], name: string, city = ''): Venue | undefined {
+  const key = placeKey(name, city)
+  return venues.find((v) => v.approx && placeKey(v.name, v.city) === key)
+}
+
+/** Gleich für «St-Léonard, Fribourg» und «St. Léonard, Fribourg» */
+export function placeKey(name: string, city: string): string {
+  return `${normalize(name)}|${normalize(city)}`
+}
+
+/** Lässt sich der Ort auf die Karte setzen? «Turnhalle» ohne Ortschaft meint für jede Person etwas anderes */
+export function canPlace(venue: Venue): boolean {
+  return Boolean(venue.approx) && venue.name !== OPEN_PLACE && (venue.city !== '' || keyWords(venue.name, '').length > 0)
 }
 
 /**

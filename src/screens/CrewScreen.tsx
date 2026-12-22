@@ -38,9 +38,7 @@ import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
 import { sharedMilestone } from "../domain/compare";
-import { PlannedRow } from "../ui/Planned";
 import { Invitations } from "../ui/Invitations";
-import { upcomingEntries } from "../domain/calendar";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
@@ -1024,14 +1022,6 @@ export function CrewScreen() {
 
   const requests = world.friendRequests.incoming.length;
   const weekend = active === null ? crewWeekend(world, at) : null;
-  // Was ich vorhabe: als Spieler (Team oder angesagt) und als Fan, noch nicht vorbei
-  const planned = upcomingEntries(world, at);
-  const playCount = planned.filter((e) => e.role === "play").length;
-  const watchCount = planned.length - playCount;
-  const myPlan = (info: MatchInfo) =>
-    world.plans.find(
-      (p) => p.info.match.id === info.match.id && (p.mine === "organizer" || p.mine === "going"),
-    );
   // Nächstes eigenes Spiel als Story zeigen: so erfahren Freunde ausserhalb der App davon
   const nextOwn = gameDay
     ? undefined
@@ -1193,37 +1183,6 @@ export function CrewScreen() {
       <Invitations className="mt-4" />
       {startSteps && <StartSteps steps={startSteps} />}
       {banners}
-
-      {planned.length > 0 && (
-        <section aria-labelledby="planned-title">
-          <h2 id="planned-title" className="t-title mt-6 flex items-baseline justify-between px-5">
-            Dein Kalender
-            <span className="t-meta text-ink-2">
-              {[playCount ? `${playCount} als Spieler` : "", watchCount ? `${watchCount} als Fan` : ""].filter(Boolean).join(", ")}
-            </span>
-          </h2>
-          <div className="card mx-4 mt-2 divide-y divide-line overflow-hidden">
-            {planned.slice(0, 3).map((e) => (
-              <PlannedRow
-                key={e.info.match.id}
-                info={e.info}
-                role={e.role}
-                plan={myPlan(e.info)}
-                today={today}
-                onOpen={() => openMatch(e.info.match.id)}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={() => showSpiele("kalender")}
-              className="t-body-strong flex h-12 w-full items-center justify-between px-4 active:bg-surface"
-            >
-              {planned.length > 3 ? `Alle ${planned.length} im Kalender` : "Zum Kalender"}
-              <CaretRight size={16} aria-hidden className="text-ink-3" />
-            </button>
-          </div>
-        </section>
-      )}
 
       {live.length > 0 && (
         <>

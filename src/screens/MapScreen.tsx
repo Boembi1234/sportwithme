@@ -1,5 +1,5 @@
 import { countryOf, regionLabel } from '../domain/regions'
-import { mapsUrl } from '../domain/place'
+import { canPlace, mapsUrl } from '../domain/place'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { byRole, inCalendar, useFanzoneFilter } from './Fanzone'
 import { ArrowSquareOut, CornersOut, X } from '@phosphor-icons/react'
@@ -54,7 +54,7 @@ function toPins(infos: MatchInfo[]): PinData[] {
 
 export function MapScreen() {
   const { world } = useAppData()
-  const { openMatch } = useUi()
+  const { openMatch, openPlaceVenue } = useUi()
   // Tag, Sportart und «Freunde oder Nähe» kommen aus der Fanzone
   const { who, setWho, role, calRole, sport, day: selectedDay, days } = useFanzoneFilter()
   const [venueId, setVenueId] = useState<string | null>(null)
@@ -82,6 +82,8 @@ export function MapScreen() {
     [dayMatches, who, role, calRole],
   )
   const pins = useMemo(() => toPins(visible), [visible])
+
+  const open = new Set(visible.filter((i) => i.venue.approx).map((i) => i.venue.id)).size
 
   const venueMatches = venueId ? visible.filter((i) => i.venue.id === venueId) : []
   const venue = venueMatches[0]?.venue ?? null
@@ -111,7 +113,9 @@ export function MapScreen() {
       : visible.length === 0
         ? who === 'kalender' ? 'An diesem Tag hast du nichts vor.' : 'An diesem Tag spielt keiner deiner Freunde.'
         : [
-            `in ${plural(pins.length, 'Halle', 'Hallen')}`,
+            ...(pins.length > 0 ? [`in ${plural(pins.length, 'Halle', 'Hallen')}`] : []),
+            // Sonst wirkt die Karte leer, obwohl gespielt wird
+            ...(open > 0 ? [`${plural(open, 'Halle', 'Hallen')} noch ohne Standort`] : []),
             ...(withFriends > 0 ? [`${withFriends} mit Freunden`] : []),
           ].join(', ')
 
@@ -158,7 +162,7 @@ export function MapScreen() {
                   <div className="min-w-0 flex-1">
                     <h2 className="t-title truncate">{venue.name}</h2>
                     <p className="t-meta text-ink-2">
-                      {venue.city}, {regionLabel(venue)}
+                      {venue.approx ? [venue.city, 'noch nicht auf der Karte'].filter(Boolean).join(', ') : `${venue.city}, ${regionLabel(venue)}`}
                     </p>
                     <a
                       href={mapsUrl(venue)}
@@ -169,6 +173,11 @@ export function MapScreen() {
                       In Google Maps öffnen
                       <ArrowSquareOut size={16} aria-hidden />
                     </a>
+                    {(canPlace(venue) || (venue.custom && !venue.approx)) && (
+                      <button type="button" data-no-drag onClick={() => openPlaceVenue(venue.id)} className="t-meta-strong flex min-h-11 items-center text-ink active:opacity-60">
+                        {venue.approx ? 'Halle auf die Karte setzen' : 'Standort korrigieren'}
+                      </button>
+                    )}
                     {(venueMatches[0].fresh.venue || venueMatches[0].fresh.canton) && (
                       <p className="mt-2 flex flex-wrap gap-2">
                         {venueMatches[0].fresh.venue && (

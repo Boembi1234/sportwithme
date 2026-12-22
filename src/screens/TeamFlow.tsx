@@ -7,8 +7,9 @@ import { calendarFetchPath, fetchCalendar, LINK_SPORTS, normalizeCalendarLink } 
 import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
 import { calendarOwner } from '../domain/calendarOwner'
 import { homeLocation, readCalendarTeam } from '../domain/calendarTeam'
-import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
-import { findOpenPlace, located, placeLabel } from '../domain/place'
+import { findVenue, normalize, parseCalendar, readFixture, streetFromLocation, venueFromLocation } from '../domain/ics'
+import { lookupHall } from '../data/hallLookup'
+import { findOpenPlace, located, placeKey, placeLabel } from '../domain/place'
 import { teamMatches } from '../domain/team'
 import { findTeam } from '../domain/teamMatch'
 import { leagueName, SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
@@ -103,8 +104,25 @@ const EMPTY_TEAM = { name: '', label: '', sport: 'unihockey' as Sport, league: '
 const EMPTY_FIXTURE = { opponent: '', home: true, date: '', time: '', venueId: null as string | null }
 const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['kind'], lat: 0, lng: 0 }
 
+interface Spot {
+  lat: number
+  lng: number
+  canton: string
+}
+
+/** Standort zu einem Ortstext, nur wenn er eindeutig ist; ohne Netz oder Treffer `null` */
+async function findSpot(location: string): Promise<Spot | null> {
+  try {
+    const { sure } = await lookupHall({ ...venueFromLocation(location), street: streetFromLocation(location) })
+    const canton = sure && (sure.canton ?? cantonAt(sure.lat, sure.lng, await loadCantonShapes()))
+    return sure && canton ? { lat: sure.lat, lng: sure.lng, canton } : null
+  } catch {
+    return null
+  }
+}
+
 function Flow({ start, initialName, onboarding, onClose }: { start: Step; initialName?: string; onboarding?: boolean; onClose(): void }) {
-  const { world, createTeam, createVenue, setMyTeam, addFixtures, setTeamCalendar } = useAppData()
+  const { world, createTeam, createVenue, placeVenue, setMyTeam, addFixtures, setTeamCalendar } = useAppData()
   const { openTeam } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
@@ -181,6 +199,18 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     return [team.label, SPORT_LABEL[league.sport], leagueName(league)].filter(Boolean).join(', ')
   }
 
+  // Kalender ohne Koordinaten: die Hallen bei swisstopo suchen, sobald er da ist
+  const [spots, setSpots] = useState<Record<string, Spot | null>>({})
+  useEffect(() => {
+    if (!calendar) return
+    let live = true
+    const places = new Set(parseCalendar(calendar).filter((e) => !e.geo && e.location && !findVenue(e.location, halls)).map((e) => e.location))
+    for (const location of places) void findSpot(location).then((spot) => live && spot && setSpots((prev) => ({ ...prev, [location]: spot })))
+    return () => {
+      live = false
+    }
+  }, [calendar, halls])
+
   const clubs = useMemo(() => {
     const byName = new Map<string, { name: string; sport: Sport; teams: Team[] }>()
     for (const team of world.teams) {
@@ -204,15 +234,19 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
       const chosen = assigned[event.location] ? venueById.get(assigned[event.location]) : null
       const found = chosen ?? findVenue(event.location, halls, event.geo)
       // Ohne Koordinaten (Eishockey, Handball): denselben Ort ohne Standort wiederverwenden
-      const venue = found ?? (!event.geo && event.location ? findOpenPlace(world.venues, venueFromLocation(event.location).name) : undefined)
+      const text = venueFromLocation(event.location)
+      const venue = found ?? (!event.geo && event.location ? findOpenPlace(world.venues, text.name, text.city) : undefined)
+      const spot = event.geo ? null : spots[event.location]
       // Unbekannte Halle mit Koordinaten: wird beim Import angelegt
       const canton = !venue && event.geo && shapes ? cantonAt(event.geo.lat, event.geo.lng, shapes) : null
       const proposal =
         !venue && event.geo && canton
-          ? { ...venueFromLocation(event.location), canton, ...event.geo, approx: false }
+          ? { ...text, canton, ...event.geo, approx: false }
+          : !venue && spot && event.location
+            ? { ...text, ...spot, approx: false }
           : // Ohne Koordinaten: Ort nur als Text, nicht auf der Karte, aber das Spiel kommt mit
             !venue && !event.geo && event.location
-            ? { ...venueFromLocation(event.location), canton: homeBase?.canton ?? 'ZH', lat: homeBase?.lat ?? 47.37, lng: homeBase?.lng ?? 8.54, approx: true }
+            ? { ...text, canton: homeBase?.canton ?? 'ZH', lat: homeBase?.lat ?? 47.37, lng: homeBase?.lng ?? 8.54, approx: true }
             : null
       const existing = event.uid ? known.get(event.uid) : undefined
       const state = !existing
@@ -245,11 +279,30 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
   /** Fehlende Hallen anlegen, je Ort nur einmal */
   async function createMissingVenues(rows: ImportRow[]) {
     const created = new Map<string, string>()
+    // «St-Léonard» und «St. Léonard» sind derselbe Ort
+    const byName = new Map<string, string>()
+    const placed = new Set<string>()
     for (const event of rows) {
-      if (event.venue || !event.proposal || created.has(event.location)) continue
-      const p = event.proposal
+      if (event.venue) {
+        // Schon als Text bekannt: Mit klarem Treffer kommt die Halle jetzt auf die Karte
+        if (!event.venue.approx || placed.has(event.venue.id)) continue
+        placed.add(event.venue.id)
+        const spot = await findSpot(event.location)
+        // Ohne Standort geht der Import trotzdem weiter
+        if (spot) await placeVenue(event.venue.id, spot).catch(() => undefined)
+        continue
+      }
+      if (!event.proposal || created.has(event.location)) continue
+      const same = byName.get(placeKey(event.proposal.name, event.proposal.city))
+      if (same) {
+        created.set(event.location, same)
+        continue
+      }
+      const spot = event.proposal.approx ? await findSpot(event.location) : null
+      const p = spot ? { ...event.proposal, ...spot, approx: false } : event.proposal
       const venue = await createVenue({ name: p.name, city: p.city, canton: p.canton, kind: 'halle', lat: p.lat, lng: p.lng, approx: p.approx || undefined })
       created.set(event.location, venue.id)
+      byName.set(placeKey(p.name, p.city), venue.id)
     }
     return created
   }
@@ -267,10 +320,11 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
       })),
     )
     if (calendarLink.trim() && calendarFetchPath(calendarLink)) await setTeamCalendar(teamId, normalizeCalendarLink(calendarLink))
+    const newHalls = new Set(created.values()).size
     const parts = [
       result.added === 1 ? '1 Spiel importiert' : result.added ? `${result.added} Spiele importiert` : '',
       result.moved ? (result.moved === 1 ? '1 verschobenes nachgeführt' : `${result.moved} verschobene nachgeführt`) : '',
-      created.size ? (created.size === 1 ? '1 Halle angelegt' : `${created.size} Hallen angelegt`) : '',
+      newHalls ? (newHalls === 1 ? '1 Halle angelegt' : `${newHalls} Hallen angelegt`) : '',
     ].filter(Boolean)
     return parts.length ? `${parts.join(', ')}.` : 'Nichts Neues im Kalender.'
   }
@@ -460,7 +514,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     const taken = new Set(existing ? world.matches.filter((m) => m.home.id === existing.id || m.away.id === existing.id).map((m) => m.start.getTime()) : [])
     const fresh = ready.filter((e) => !taken.has(e.start.getTime()))
     const clubKnown = info ? clubs.some((c) => c.sport === sport && normalize(c.name) === normalize(info.club)) : false
-    const newVenues = new Set(ready.filter((e) => !e.venue).map((e) => e.location)).size
+    const newVenues = new Set(ready.filter((e) => !e.venue && e.proposal).map((e) => placeKey(e.proposal!.name, e.proposal!.city))).size
     // Heimhalle: Ort aus dem Vereinsnamen, sonst die meisten Heimspiele ausserhalb von Runden
     const home = info ? homeLocation(rows.filter((e) => e.venue || e.proposal), info.club) : null
     const homeRow = rows.find((e) => e.location === home)
@@ -518,7 +572,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
           </p>
         )}
         {calendar && !info && <p className="t-meta mt-4 text-ink-2">In diesem Kalender ist kein Team zu erkennen. Leg das Team ohne Kalender an.</p>}
-        {info && existing && (
+        {info && existing && !loading && (
           <p role="status" className="t-meta mt-4 rounded-md bg-surface p-3">
             <span className="t-meta-strong block text-ink">Dieses Team gibt es schon</span>
             {owner && owner.by === 'games'
@@ -654,7 +708,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     const events = importRows(team.name)
     const ready = events.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
     const unchanged = events.filter((e) => e.state === 'known').length
-    const newVenues = new Set(ready.filter((e) => !e.venue).map((e) => e.location)).size
+    const newVenues = new Set(ready.filter((e) => !e.venue && e.proposal).map((e) => placeKey(e.proposal!.name, e.proposal!.city))).size
     // Der Kalender gehört schon einem anderen Team: dort beitreten statt doppelt führen
     const owner = events.length ? ownerOf(events, link) : null
     const other = owner && owner.team.id !== team.id && team.calendarUrl !== normalizeCalendarLink(link) ? owner.team : null
@@ -751,7 +805,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
                     ) : event.proposal ? (
                       <p className="t-meta text-ink-2">
                         {event.proposal.approx
-                          ? `Neuer Ort: ${placeLabel(event.proposal)}, ohne Karte`
+                          ? `Neuer Ort: ${placeLabel(event.proposal)}, noch nicht auf der Karte`
                           : `Neue Halle: ${event.proposal.name}, ${event.proposal.city} (${event.proposal.canton})`}
                       </p>
                     ) : null)}
@@ -772,7 +826,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
             )}
             {newVenues > 0 && (
               <p className="t-meta mt-3 text-ink-2">
-                {newVenues === 1 ? 'Eine Halle fehlt noch und wird' : `${newVenues} Hallen fehlen noch und werden`} mit dem Standort aus dem Kalender angelegt.
+                {newVenues === 1 ? 'Eine Halle fehlt noch und wird' : `${newVenues} Hallen fehlen noch und werden`} angelegt. Standorte: Kalender und © swisstopo.
               </p>
             )}
           </>

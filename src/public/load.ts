@@ -25,7 +25,7 @@ export async function loadPublicMatch(id: string): Promise<PublicMatch | null> {
   if (!m) return null
   const [teams, venue, league, crowd] = await Promise.all([
     supabase.from('teams').select('id, name, label').in('id', [m.home_team_id, m.away_team_id]),
-    supabase.from('venues').select('id, name, city, canton, country, kind, lat, lng').eq('id', m.venue_id).maybeSingle(),
+    supabase.from('venues').select('id, name, city, canton, country, kind, lat, lng, approx').eq('id', m.venue_id).maybeSingle(),
     supabase.from('leagues').select('name, sport').eq('id', m.league_id).maybeSingle(),
     supabase.rpc('match_crowd', { match: id }),
   ])

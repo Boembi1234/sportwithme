@@ -5,6 +5,7 @@ import { MatchDetail } from './screens/MatchDetail'
 import { Fanzone } from './screens/Fanzone'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
+import { PlaceVenueSheet } from './screens/PlaceVenue'
 import { PlanSheet } from './screens/Plan'
 import { PostSheet } from './screens/Post'
 import { Reward } from './screens/Reward'
@@ -115,6 +116,7 @@ export default function App() {
           <ReportSheet />
           <ShareSheet />
           <PlanSheet />
+          <PlaceVenueSheet />
           <PostSheet />
           <Reward />
           <FriendSheet />

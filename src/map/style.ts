@@ -208,3 +208,33 @@ export const mapStyle = {
     },
   ],
 } as StyleSpecification
+
+/**
+ * Zum Setzen einer Halle: dieselbe Karte mit deutlicheren Gebäuden,
+ * Strassennamen, Schulen und Sportanlagen, damit man sich zurechtfindet.
+ */
+export const pickerStyle = {
+  ...mapStyle,
+  layers: [
+    ...mapStyle.layers.map((layer) => (layer.id === 'building' ? { ...layer, paint: { 'fill-color': C.roadCasing } } : layer)),
+    {
+      id: 'label-road',
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'transportation_name',
+      minzoom: 13,
+      layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 12 },
+      paint: { 'text-color': C.labelStrong, 'text-halo-color': C.road, 'text-halo-width': 1.5 },
+    },
+    {
+      id: 'label-hall',
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'poi',
+      filter: ['match', ['get', 'class'], ['school', 'college', 'stadium', 'sports_centre', 'pitch', 'ice_rink', 'swimming_pool', 'swimming'], ['has', 'name'], false],
+      minzoom: 14,
+      layout: { 'text-field': name, 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 8 },
+      paint: { 'text-color': C.labelStrong, 'text-halo-color': C.land, 'text-halo-width': 1.5 },
+    },
+  ],
+} as StyleSpecification

@@ -20,6 +20,15 @@ export interface VenueInput {
   approx?: boolean
 }
 
+/** Standort für eine Halle, die bisher nur als Text bekannt war */
+export interface PlaceInput {
+  lat: number
+  lng: number
+  canton: string
+  /** Ort, falls er bei der Halle noch fehlt */
+  city?: string
+}
+
 export interface TeamInput {
   /** Name des Vereins */
   name: string
@@ -126,6 +135,8 @@ export interface DataSource {
   getTeamInvites(): Promise<TeamInvite[]>
   /** Eine fehlende Halle erfassen */
   createVenue(input: VenueInput): Promise<Venue>
+  /** Halle auf die Karte setzen oder ihren Standort korrigieren; gilt für alle */
+  placeVenue(venueId: string, place: PlaceInput): Promise<void>
   /** Ein Team erfassen; der Verein entsteht mit seinem ersten Team */
   createTeam(input: TeamInput): Promise<Team>
   /** Festhalten, ob die angemeldete Person in einem Team spielt */

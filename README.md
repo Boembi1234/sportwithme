@@ -321,8 +321,8 @@ Konto und Backend (Supabase)
 - Reihenfolge der SQL-Dateien in `supabase/` auf einer leeren Datenbank:
   `setup`, `build-spec`, `phase2`, `approx-venue`, `calendar-feed`,
   `feedback`, `guest-teams`, `invite-maybe`, `member-crest`, `report-team`,
-  `basketball`, `open-teams`. Wer eine frühere nochmals ausführt, führt
-  danach `open-teams` wieder aus.
+  `basketball`, `open-teams`, `place-venue`. Wer eine frühere nochmals
+  ausführt, führt danach `open-teams` und `place-venue` wieder aus.
 - Punkte rechnet weiterhin die App. Ein Check-in wird vom Server nicht
   geprüft (Zeit, Ort, Tageslimit); das muss vor einem echten Start auf den
   Server.
@@ -354,6 +354,14 @@ Vereine, Teams und Spielplan
   legt die App mit Standort und Kanton aus dem Kalender an. Über die
   Spielnummer erkennt sie schon erfasste und verschobene Spiele; abgesagte
   Spiele, die aus dem Kalender verschwinden, bleiben stehen.
+- Hallen ohne Koordinaten sucht die App in der Ortssuche des Bundes
+  (`api3.geo.admin.ch`, Daten: swisstopo, frei mit Quellenangabe, ohne
+  Schlüssel, direkt aus dem Browser). Hinaus gehen nur Hallenname, Ort und
+  Strasse. Bewertet wird in `src/domain/hallSearch.ts`: Unklare Treffer setzt
+  die App nie selbst, sondern fragt im Spieldetail nach. Fällt der Dienst aus,
+  läuft der Import ohne Standort weiter.
+- Den Standort setzt `place_venue` (`supabase/place-venue.sql`) für alle; wer
+  angemeldet ist, kann ihn korrigieren.
 - Ohne Link geht es mit Datei oder eingefügtem Text. Zeiten ohne Zeitzone
   gelten als Schweizer Zeit, wiederkehrende Termine werden nicht
   aufgelöst. Einzelne Termine lassen sich vor dem Import nicht abwählen;

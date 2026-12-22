@@ -1,7 +1,7 @@
 import { t } from "../i18n";
 import { confirmAction } from "../ui/Feedback";
 import { regionLabel } from "../domain/regions";
-import { mapsUrl } from "../domain/place";
+import { canPlace, mapsUrl } from "../domain/place";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowSquareOut,
@@ -13,6 +13,7 @@ import {
   PaperPlaneRight,
   Trash,
   MapPin,
+  MapPinPlus,
   UsersThree,
   UserPlus,
 } from "@phosphor-icons/react";
@@ -400,6 +401,7 @@ function Content({
   info: MatchInfo;
   justCheckedIn: boolean;
 }) {
+  const { openPlaceVenue } = useUi();
   const { world, setApplause } = useAppData();
   const over = isOver(info, now());
   const everyone = people(info, over);
@@ -468,6 +470,24 @@ function Content({
             </a>
           </dd>
         </div>
+        {canPlace(info.venue) && (
+          <div>
+            <dt className="sr-only">Standort</dt>
+            <dd>
+              <button
+                type="button"
+                onClick={() => openPlaceVenue(info.venue.id)}
+                className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:bg-surface"
+              >
+                <MapPinPlus size={24} className="shrink-0 text-ink-2" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="t-body-strong block">Halle auf die Karte setzen</span>
+                  <span className="t-meta block text-ink-2">Einmal gesetzt, gilt der Standort für alle</span>
+                </span>
+              </button>
+            </dd>
+          </div>
+        )}
         {role && !over && (
           <div>
             <dt className="sr-only">Kalender</dt>

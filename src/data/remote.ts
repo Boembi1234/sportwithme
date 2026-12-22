@@ -29,16 +29,16 @@ import type {
   SearchHit,
   InvitationStatus,
 } from '../domain/types'
-import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type VenueInput } from './source'
+import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type PlaceInput, type VenueInput } from './source'
 import { invitationStatus } from '../domain/types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** Wirft bei einem Fehler der Datenbank, damit er nicht still verschluckt wird */
 /** `approx: false` aus der Datenbank fällt weg, wie in den Beispieldaten */
-function tidyVenue(v: Venue): Venue {
-  const { approx, ...rest } = v
-  return approx ? { ...rest, approx: true } : rest
+function tidyVenue(v: Venue & { created_by?: string | null }): Venue {
+  const { approx, created_by, ...rest } = v
+  return { ...rest, ...(approx ? { approx: true } : {}), ...(created_by ? { custom: true } : {}) }
 }
 
 function rows<T = Row>({ data, error }: { data: unknown; error: { message: string } | null }): T[] {
@@ -58,7 +58,7 @@ export class RemoteDataSource implements DataSource {
   ) {}
 
   async getVenues() {
-    return rows<Venue>(await this.db.from('venues').select('id, name, city, canton, country, kind, lat, lng, approx').limit(10000)).map(tidyVenue)
+    return rows<Venue>(await this.db.from('venues').select('id, name, city, canton, country, kind, lat, lng, approx, created_by').limit(10000)).map(tidyVenue)
   }
 
   async getLeagues() {
@@ -309,8 +309,12 @@ export class RemoteDataSource implements DataSource {
 
   async createVenue(input: VenueInput) {
     return tidyVenue(
-      rows<Venue>(await this.db.from('venues').insert({ ...input, approx: input.approx ?? false, created_by: this.me }).select('id, name, city, canton, country, kind, lat, lng, approx'))[0],
+      rows<Venue>(await this.db.from('venues').insert({ ...input, approx: input.approx ?? false, created_by: this.me }).select('id, name, city, canton, country, kind, lat, lng, approx, created_by'))[0],
     )
+  }
+
+  async placeVenue(venueId: string, { lat, lng, canton, city }: PlaceInput) {
+    rows(await this.db.rpc('place_venue', { venue: venueId, at_lat: lat, at_lng: lng, in_canton: canton, in_city: city ?? null }))
   }
 
   async createTeam(input: TeamInput) {

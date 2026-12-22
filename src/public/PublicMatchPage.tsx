@@ -22,6 +22,21 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
     ? match.checkedIn > 0 && `${match.checkedIn} ${match.checkedIn === 1 ? 'Person war' : 'Leute waren'} dort`
     : match.going > 0 && `${match.going} ${match.going === 1 ? 'Person geht' : 'Leute gehen'} hin`
 
+  const open = match.venue.approx
+  const banner = (
+    <span className={[open ? '' : 'absolute inset-x-0 bottom-0', 'block px-4 pb-4 pt-4 text-paper', over ? 'bg-ink' : 'bg-fan-text'].join(' ')}>
+      <span className="t-meta-strong block">{over ? (r ? `Schlussresultat${r.note ? ` ${r.note}` : ''}` : 'Gespielt') : `${formatDateLong(match.start)}, ${formatTime(match.start)}`}</span>
+      {[
+        [match.home, r?.home, r?.away],
+        [match.away, r?.away, r?.home],
+      ].map(([team, score, other]) => (
+        <span key={String(team)} className={['mt-1 flex items-baseline justify-between gap-3', score !== undefined && other !== undefined && Number(score) < Number(other) ? 'opacity-75' : ''].join(' ')}>
+          <span className="t-display min-w-0 truncate">{team}</span>
+          {score !== undefined && <span className="t-display tabular">{score}</span>}
+        </span>
+      ))}
+    </span>
+  )
 
   return (
     <div className="mx-auto flex h-full max-w-[430px] flex-col bg-paper">
@@ -33,20 +48,8 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto pb-6">
-        <VenueMap venue={match.venue} flush>
-          <span className={['absolute inset-x-0 bottom-0 px-4 pb-4 pt-4 text-paper', over ? 'bg-ink' : 'bg-fan-text'].join(' ')}>
-            <span className="t-meta-strong block">{over ? (r ? `Schlussresultat${r.note ? ` ${r.note}` : ''}` : 'Gespielt') : `${formatDateLong(match.start)}, ${formatTime(match.start)}`}</span>
-            {[
-              [match.home, r?.home, r?.away],
-              [match.away, r?.away, r?.home],
-            ].map(([team, score, other]) => (
-              <span key={String(team)} className={['mt-1 flex items-baseline justify-between gap-3', score !== undefined && other !== undefined && Number(score) < Number(other) ? 'opacity-75' : ''].join(' ')}>
-                <span className="t-display min-w-0 truncate">{team}</span>
-                {score !== undefined && <span className="t-display tabular">{score}</span>}
-              </span>
-            ))}
-          </span>
-        </VenueMap>
+        {/* Ohne Standort keine Karte: Der Punkt läge am falschen Ort */}
+        {open ? banner : <VenueMap venue={match.venue} flush>{banner}</VenueMap>}
 
         <ul className="mt-4 px-4">
           <li className="flex items-center gap-3 py-2">
@@ -59,7 +62,7 @@ export function PublicMatchPage({ match }: { match: PublicMatch }) {
             <MapPin size={24} aria-hidden className="shrink-0" />
             <span className="t-body min-w-0">
               {[match.venue.name, match.venue.city].filter(Boolean).join(', ')}
-              <span className="t-meta block text-ink-2">{regionLabel(match.venue)}</span>
+              {!open && <span className="t-meta block text-ink-2">{regionLabel(match.venue)}</span>}
             </span>
           </li>
           <li className="flex items-center gap-3 py-2">

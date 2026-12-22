@@ -4,7 +4,7 @@ import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { findTeam } from '../domain/teamMatch'
 import { normalize } from '../domain/ics'
-import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type VenueInput } from './source'
+import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type PlaceInput, type VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -262,6 +262,17 @@ export class LocalDataSource implements DataSource {
     const venue: Venue = { id: newId('v'), ...input, custom: true }
     this.save({ ...state, custom: { ...custom, venues: [...custom.venues, venue] } })
     return venue
+  }
+
+  async placeVenue(venueId: string, { lat, lng, canton, city }: PlaceInput) {
+    const state = this.load()
+    const custom = this.custom(state)
+    const venues = custom.venues.map((v) => {
+      if (v.id !== venueId) return v
+      const { approx: _, ...rest } = v
+      return { ...rest, lat, lng, canton, city: v.city || city?.trim() || '' }
+    })
+    this.save({ ...state, custom: { ...custom, venues } })
   }
 
   async createTeam(input: TeamInput) {

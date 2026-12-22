@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { account, dataSource } from '../data'
 import { LoadingShell } from '../ui/LoadingShell'
-import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
+import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, PlaceInput, VenueInput } from '../data/source'
 import type { FlagTarget, InvitationStatus, PotmVote, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { inviteCodeFromPath } from '../public/InvitePage'
@@ -19,6 +19,7 @@ interface AppData {
   answerInvitation(matchId: string, fromUserId: string, status: InvitationStatus): Promise<void>
   joinMeetup(matchId: string, organizerId: string): Promise<void>
   createVenue(input: VenueInput): Promise<Venue>
+  placeVenue(venueId: string, place: PlaceInput): Promise<void>
   /** Team erfassen und ihm gleich beitreten */
   createTeam(input: TeamInput): Promise<Team>
   setMyTeam(teamId: string, member: boolean): Promise<void>
@@ -291,6 +292,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return venue
   }, [])
 
+  const placeVenue = useCallback(async (venueId: string, place: PlaceInput) => {
+    await dataSource.placeVenue(venueId, place)
+    setRaw((await loadAll(readCache()?.raw)).raw)
+  }, [])
+
   const createTeam = useCallback(async (input: TeamInput) => {
     const team = await dataSource.createTeam(input)
     await dataSource.setMyTeam(team.id, true)
@@ -452,13 +458,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       raw
         ? {
             world: buildWorld(raw),
-            setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures,
+            setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures,
             setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
             requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(

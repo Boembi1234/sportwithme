@@ -163,9 +163,18 @@ export function findVenue(location: string, venues: Venue[], geo?: { lat: number
   return bestScore >= 1 ? best : null
 }
 
+/** Strasse mit Hausnummer aus einem Ortstext wie «Turnhalle, Sportweg 5, 8610 Uster» */
+export function streetFromLocation(location: string): string | undefined {
+  return location
+    .split(',')
+    .slice(1)
+    .map((p) => p.trim())
+    .find((p) => /^\p{L}[\p{L}\s.'’-]+\s\d+\s?[a-z]?$/u.test(p))
+}
+
 /** Halle aus einem Ortstext wie «Unihoc Arena, Biglen» */
 export function venueFromLocation(location: string): { name: string; city: string } {
-  const parts = location.split(',').map((p) => p.trim()).filter(Boolean)
+  const parts = location.split(',').map((p) => p.trim()).filter((p) => p && !/^(schweiz|suisse|svizzera|switzerland|ch)$/i.test(p))
   if (parts.length >= 2) {
     // Strasse oder Postleitzahl vor dem Ort weglassen
     const city = parts[parts.length - 1].replace(/^\d{4}\s+/, '')

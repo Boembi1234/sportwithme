@@ -94,7 +94,7 @@ function venueMap(ctx: Ctx, info: MatchInfo, W: number, H: number, pinY: number)
   ctx.lineJoin = 'round'
   for (const canton of geo.cantons) {
     const path = new Path2D(canton.d)
-    ctx.fillStyle = canton.id === info.venue.canton ? '#FFFFFF' : tk('line')
+    ctx.fillStyle = canton.id === info.venue.canton && !info.venue.approx ? '#FFFFFF' : tk('line')
     ctx.fill(path)
     ctx.strokeStyle = tk('ink-3')
     ctx.lineWidth = 0.4
@@ -103,6 +103,8 @@ function venueMap(ctx: Ctx, info: MatchInfo, W: number, H: number, pinY: number)
   ctx.fillStyle = hexAlpha(tk('ink-3'), 0.4)
   for (const d of geo.lakes) ctx.fill(new Path2D(d))
   ctx.restore()
+  // Ohne Standort kein Punkt am falschen Ort
+  if (info.venue.approx) return
   const x = (px - vx) * s
   const y = (py - vy) * s
   ctx.fillStyle = hexAlpha(tk('accent'), 0.2)

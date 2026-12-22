@@ -107,7 +107,7 @@ export function MapView({ ref, pins, selectedVenueId, onSelect, padding }: MapVi
     }
     instance.touchZoomRotate.disableRotation()
     // Quellen kommen aus den Kacheldaten; der Hinweis startet eingeklappt.
-    instance.addControl(new AttributionControl({ compact: true }), 'bottom-left')
+    instance.addControl(new AttributionControl({ compact: true, customAttribution: 'Hallen: © swisstopo' }), 'bottom-left')
     instance.once('load', () => {
       setReady(true)
       const element = container.current?.querySelector('.maplibregl-ctrl-attrib')

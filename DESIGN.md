@@ -481,9 +481,8 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   laufenden Monat schon vorbei ist, steht am Schluss unter «Schon vorbei im
   Dezember», gedämpft und mit Resultat aus meiner Sicht. Der Filter «Rolle»
   zeigt nur Spielen oder nur Zuschauen.
-- **Home, «Dein Kalender»:** die nächsten drei Termine; die Datumskachel hat
-  die Rollenfarbe. Rechts die Zählung «2 als Spieler, 1 als Fan», darunter
-  «Zum Kalender».
+- **Home zeigt den Kalender nicht:** Die eigenen Termine stehen nur unter
+  Spiele, «Mein Kalender». Heute und offene Resultate bleiben als Hinweis oben.
 - **Im Handy-Kalender speichern:** im Kalender für alle kommenden Termine
   und im Spieldetail für ein Spiel. Es entsteht eine .ics-Datei
   («Ich spiele: A gegen B», Halle als Ort, Link zum Spiel). Ein Abo, das
@@ -755,3 +754,19 @@ immer mit demselben Stil-Text erzeugen.
 - Die Bilder haben einen rein weissen Grund und werden mit
   `mix-blend-multiply` gezeigt, damit sie auf Weiss und auf dem Seitengrund
   ohne Kasten sitzen.
+
+## Änderungen: Hallen auf der Karte
+
+- **Import:** Hallen ohne Koordinaten sucht die App bei swisstopo. Nur ein
+  eindeutiger Treffer (gleicher Name, gleiche Gemeinde, gleiche Art) kommt von
+  selbst auf die Karte, sonst bleibt der Ort Text.
+- **Spieldetail:** Fehlt der Standort, steht unter dem Ort die Zeile «Halle auf
+  die Karte setzen». Das Sheet fragt «Ist das die Halle?» (klarer Vorschlag)
+  oder «Wo ist die Halle?» (Vorschläge zum Antippen). Die Nadel steht fest, die
+  Karte schiebt man. Speichern geht erst, wenn die Nadel bewusst sitzt.
+- **Karte zum Setzen:** wie die grosse Karte, dazu Strassennamen, Schulen,
+  Sportanlagen und dunklere Gebäude.
+- **Grosse Karte:** «2 Hallen noch ohne Standort» erklärt fehlende Nadeln. Bei
+  erfassten Hallen gibt es «Standort korrigieren».
+- **Öffentliche Spielseite:** ohne Standort keine Karte und kein Kanton.
+- **Quelle:** «© swisstopo» steht beim Setzen und im Hinweis der Karten.
