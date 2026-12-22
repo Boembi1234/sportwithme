@@ -5,6 +5,7 @@ import { account, dataSource, initDataSource } from './data'
 import { reserveSpaceForHostBadge } from './hostBadge'
 import { loadPublicMatch, type PublicMatch } from './public/load'
 import { INVITE_KEY, InvitePage, inviteCodeFromPath, loadInvite, type InvitePreview } from './public/InvitePage'
+import { LegalPage, legalDocFromPath } from './public/LegalPage'
 import { PublicMatchPage } from './public/PublicMatchPage'
 import { Welcome } from './screens/Welcome'
 import { Crash } from './ui/Crash'
@@ -17,6 +18,9 @@ reserveSpaceForHostBadge()
 watchForUpdates()
 // Ausprobierte Farben gelten ab dem ersten Bild, auch auf geteilten Seiten
 initDesign()
+
+// Datenschutz, Regeln und Kontakt sind für alle gleich
+const legal = legalDocFromPath()
 
 // Erst klären, ob jemand angemeldet ist: Davon hängt ab, woher die Daten kommen
 await initDataSource()
@@ -68,7 +72,9 @@ if (account && dataSource.acceptInvite) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Crash>
-      {shared ? (
+      {legal ? (
+        <LegalPage doc={legal} />
+      ) : shared ? (
         <PublicMatchPage match={shared} />
       ) : invite ? (
         <InvitePage invite={invite} />

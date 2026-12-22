@@ -11,6 +11,7 @@ import {
   Check,
   Export,
   PaperPlaneRight,
+  DotsThree,
   Trash,
   MapPin,
   MapPinPlus,
@@ -19,6 +20,7 @@ import {
 } from "@phosphor-icons/react";
 import { now } from "../domain/clock";
 import { isOver } from "../domain/reports";
+import { problemOf } from "../domain/rules";
 import { formatDateLong, formatTime } from "../domain/dates";
 import type { ScoreResult } from "../domain/scoring";
 import type { User } from "../domain/types";
@@ -34,6 +36,7 @@ import {
   ReportStats,
 } from "../ui/ReportBody";
 import { ScoreBreakdown } from "../ui/ScoreBreakdown";
+import { ReportMenu, type MenuTarget } from "../ui/ReportMenu";
 import { Sheet } from "../ui/Sheet";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
@@ -225,12 +228,13 @@ function ResultSource({ info }: { info: MatchInfo }) {
   );
 }
 
-/** Kommentare zum Spiel; eigene lassen sich löschen */
+/** Kommentare zum Spiel; eigene lassen sich löschen, fremde melden */
 function Comments({ info }: { info: MatchInfo }) {
   const { world, addComment, deleteComment } = useAppData();
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [menu, setMenu] = useState<MenuTarget | null>(null);
   const text = body.trim();
   return (
     <section>
@@ -251,6 +255,16 @@ function Comments({ info }: { info: MatchInfo }) {
                 </span>{" "}
                 {c.body}
               </p>
+              {!mine && (
+                <button
+                  type="button"
+                  aria-label={`Kommentar von ${c.user.name} melden oder blockieren`}
+                  onClick={() => setMenu({ user: c.user, type: "comment", id: c.id })}
+                  className="-my-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-2 active:bg-surface"
+                >
+                  <DotsThree size={24} aria-hidden />
+                </button>
+              )}
               {mine && (
                 <button
                   type="button"
@@ -278,8 +292,8 @@ function Comments({ info }: { info: MatchInfo }) {
           try {
             await addComment(info.match.id, text);
             setBody("");
-          } catch {
-            setProblem("Der Kommentar liess sich nicht senden. Versuch es nochmals.");
+          } catch (error) {
+            setProblem(problemOf(error, "Der Kommentar liess sich nicht senden. Versuch es nochmals."));
           }
           setBusy(false);
         }}
@@ -312,6 +326,7 @@ function Comments({ info }: { info: MatchInfo }) {
           {problem}
         </p>
       )}
+      <ReportMenu target={menu} onClose={() => setMenu(null)} />
     </section>
   );
 }

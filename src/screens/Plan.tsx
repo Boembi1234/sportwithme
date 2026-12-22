@@ -2,6 +2,8 @@ import { joinableMeetup, possessive } from "./Matchday";
 import { Check, MapPin } from "@phosphor-icons/react";
 import { useState } from "react";
 import { now } from "../domain/clock";
+import { problemOf } from "../domain/rules";
+import { showToast } from "../ui/Feedback";
 import { formatDateShort, formatTime } from "../domain/dates";
 import { isOver } from "../domain/reports";
 import type { User } from "../domain/types";
@@ -202,13 +204,17 @@ function Body({ info }: { info: MatchInfo }) {
 
   async function save() {
     setSaving(true);
-    await invite(
-      info.match.id,
-      [...picked],
-      noteChanged || !mine ? note : undefined,
-    );
+    try {
+      await invite(
+        info.match.id,
+        [...picked],
+        noteChanged || !mine ? note : undefined,
+      );
+      closePlan();
+    } catch (error) {
+      showToast(problemOf(error, "Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals."));
+    }
     setSaving(false);
-    closePlan();
   }
 
   return {

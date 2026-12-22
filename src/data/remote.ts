@@ -464,6 +464,7 @@ export class RemoteDataSource implements DataSource {
 
   async deleteReport(matchId: string) {
     rows(await this.db.from('reports').update({ deleted_at: new Date().toISOString() }).eq('user_id', this.me).eq('match_id', matchId))
+    await this.db.storage.from(PHOTOS).remove([`${this.me}/${matchId}.jpg`])
     return this.getReports()
   }
 
@@ -534,6 +535,16 @@ export class RemoteDataSource implements DataSource {
   }
 
   async deleteAccount() {
+    // Fotos liegen ausserhalb der Tabellen und gehen nicht von selbst mit
+    for (;;) {
+      const { data, error } = await this.db.storage.from(PHOTOS).list(this.me, { limit: 100 })
+      if (error) throw error
+      if (!data.length) break
+      const gone = await this.db.storage.from(PHOTOS).remove(data.map((f) => `${this.me}/${f.name}`))
+      if (gone.error || !gone.data?.length) throw new Error('Fotos nicht gelöscht')
+    }
+    const avatar = await this.db.storage.from('avatars').remove([`${this.me}/avatar.jpg`])
+    if (avatar.error) throw avatar.error
     const { error } = await this.db.rpc('delete_my_account')
     if (error) throw new Error(error.message)
   }

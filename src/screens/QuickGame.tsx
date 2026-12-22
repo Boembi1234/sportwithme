@@ -1,3 +1,4 @@
+import { problemOf } from '../domain/rules'
 import { Camera, CaretDown, CaretUp, Trash } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { account } from '../data'
@@ -210,7 +211,7 @@ export function QuickGame({
         onAnnounced?.(id)
       }
     } catch (error) {
-      setProblem(error instanceof CalendarError ? error.message : 'Das Spiel liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+      setProblem(error instanceof CalendarError ? error.message : problemOf(error, 'Das Spiel liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.'))
       setSaving(false)
     }
   }

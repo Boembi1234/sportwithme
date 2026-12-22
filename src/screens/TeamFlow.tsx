@@ -1,3 +1,4 @@
+import { problemOf } from '../domain/rules'
 import { ArrowLeft, CaretRight, MagnifyingGlass, Plus } from '@phosphor-icons/react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CANTON_NAME } from '../domain/cantons'
@@ -189,7 +190,7 @@ function Flow({ start, onboarding, onClose }: { start: Step; onboarding?: boolea
   const linked = calendarFetchPath(link) ? normalizeCalendarLink(link) : ''
 
   /** Grund vom Server, sonst der allgemeine Satz */
-  const reason = (error: unknown) => (error instanceof CalendarError ? error.message : 'Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+  const reason = (error: unknown) => (error instanceof CalendarError ? error.message : problemOf(error, 'Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.'))
 
   function chooseVenue(onPick: (venue: Venue) => void) {
     pick.current = onPick
@@ -554,8 +555,8 @@ function Flow({ start, onboarding, onClose }: { start: Step; onboarding?: boolea
             const team = await createTeam(teamForm)
             setTeamForm(EMPTY_TEAM)
             finish(team.id, 'Team angelegt. Hol jetzt den Spielplan.')
-          } catch {
-            setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+          } catch (error) {
+            setNotice(reason(error))
           }
           setLoading(false)
         }}
@@ -722,8 +723,8 @@ function Flow({ start, onboarding, onClose }: { start: Step; onboarding?: boolea
             await setMyTeam(other.id, true)
             if (empty) await setMyTeam(team.id, false)
             finish(other.id, `Du spielst jetzt bei ${teamTitle(other)}.`)
-          } catch {
-            setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+          } catch (error) {
+            setNotice(reason(error))
           }
           setLoading(false)
         }}
@@ -901,8 +902,8 @@ function Flow({ start, onboarding, onClose }: { start: Step; onboarding?: boolea
             pick.current(venue)
             // Zurück über die Hallensuche hinaus zum Formular, das die Halle braucht
             setSteps((prev) => (prev[prev.length - 1].k === 'newVenue' ? prev.slice(0, -2) : prev))
-          } catch {
-            setNotice('Die Halle liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+          } catch (error) {
+            setNotice(problemOf(error, 'Die Halle liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.'))
           }
           setLoading(false)
         }}

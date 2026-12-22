@@ -488,6 +488,8 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   weg, mit «8 weitere zeigen» bis auf zehn aufklappbar. Pro Zeile zuerst wer
   spielt oder zuschaut, dann wann, dann die Paarung. Ohne kommende Spiele
   steht dort eine Zeile, die «Spiele» öffnet.
+- **Melden** gibt es bei Beiträgen, Kommentaren und Profilen über die drei
+  Punkte, immer mit demselben Sheet (`src/ui/ReportMenu.tsx`).
 - **Neue Version:** Die App sieht beim Zurückkehren nach und lädt sich selbst
   neu (`src/update.ts`), ohne Hinweis. Ist gerade ein Dialog offen oder etwas
   eingetippt, wartet sie.

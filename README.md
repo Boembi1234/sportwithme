@@ -215,6 +215,25 @@ Datenbankänderungen; idempotent, nach `build-spec.sql` ausführen):
   `profiles.lang`. Bisher sind Navigation, Titel und die neuen Bereiche
   umgestellt, der Rest folgt schrittweise.
 
+## Regeln, Datenschutz, Passwort
+
+- **Seiten:** `/datenschutz`, `/regeln` und `/kontakt` gehen ohne Konto auf, in
+  der App stehen sie unter Einstellungen (`src/public/LegalPage.tsx`). Name,
+  Ort, Mailadresse und Mail-Dienst kommen aus `src/domain/operator.ts`; solange
+  sie leer sind, fehlen diese Angaben auf den Seiten.
+- **Wortfilter:** `supabase/moderation.sql` lehnt Beleidigungen in Namen,
+  Notizen, Kommentaren und Teams ab. Weitere Wörter:
+  `insert into private.blocked_words (word) values ('…');`
+- **Meldungen bearbeiten**, im SQL-Editor von Supabase:
+  `select * from private.meldungen;`, danach
+  `select private.meldung_erledigen('<id>', true);` (`true` entfernt den
+  Inhalt, `false` lässt ihn stehen). Die Bilddatei selbst löscht man unter
+  Storage.
+- **Passwort vergessen:** Die Mail enthält einen Code, keinen Link, weil ein
+  Link im Browser statt in der App aufginge. Dafür in Supabase einen
+  SMTP-Dienst eintragen und bei «Reset password» die Vorlage
+  `supabase/mails/passwort-vergessen.html` einsetzen.
+
 ## Punkte
 
 | Anlass | Punkte |

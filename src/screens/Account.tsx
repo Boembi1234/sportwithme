@@ -1,4 +1,5 @@
-import { Camera } from '@phosphor-icons/react'
+import { problemOf } from '../domain/rules'
+import { Camera, CaretRight } from '@phosphor-icons/react'
 import { confirmAction, showToast } from '../ui/Feedback'
 import { useEffect, useRef, useState } from 'react'
 import { account, dataSource } from '../data'
@@ -11,6 +12,7 @@ import { useUi } from '../state/Ui'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
+import { LEGAL_TITLE, LegalSheet, type LegalDoc } from '../public/LegalPage'
 import { EmailSignIn } from './SignIn'
 
 /** Alte Adresse mit der Konto-ID; damit lässt sich nur eine Anfrage schicken */
@@ -49,6 +51,7 @@ function Settings() {
   const [isPublic, setPublic] = useState<boolean | null>(null)
   const [blocked, setBlocked] = useState<User[]>([])
   const file = useRef<HTMLInputElement>(null)
+  const [legal, setLegal] = useState<LegalDoc | null>(null)
 
   useEffect(() => {
     if (!account) return
@@ -74,7 +77,7 @@ function Settings() {
       await task()
       setMessage(done)
     } catch (error) {
-      setMessage("Das hat nicht geklappt. Versuch es nochmals.")
+      setMessage(problemOf(error, 'Das hat nicht geklappt. Versuch es nochmals.'))
     }
     setSaving(false)
   }
@@ -181,6 +184,16 @@ function Settings() {
         </p>
       )}
 
+      <div className="mt-8 border-t border-line">
+        {(['datenschutz', 'regeln', 'kontakt'] as const).map((d) => (
+          <button key={d} type="button" onClick={() => setLegal(d)} className="t-body-strong flex h-14 w-full items-center border-b border-line text-left active:bg-surface">
+            <span className="flex-1">{LEGAL_TITLE[d]}</span>
+            <CaretRight size={18} aria-hidden className="text-ink-3" />
+          </button>
+        ))}
+      </div>
+      <LegalSheet doc={legal} onClose={() => setLegal(null)} />
+
       <Button className="mt-8" onClick={signOut}>
         Abmelden
       </Button>
@@ -190,7 +203,7 @@ function Settings() {
         onClick={async () => {
           const ok = await confirmAction({
             title: 'Konto endgültig löschen?',
-            text: 'Dein Profil, deine Check-ins, Resultate und Kommentare werden gelöscht. Das lässt sich nicht rückgängig machen.',
+            text: 'Dein Profil, deine Check-ins, Resultate, Fotos und Kommentare werden gelöscht. Das lässt sich nicht rückgängig machen.',
             action: 'Konto löschen',
           })
           if (!ok) return

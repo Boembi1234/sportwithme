@@ -1,3 +1,4 @@
+import { problemOf } from '../domain/rules'
 import { tournamentOf } from '../domain/matchday'
 import { confirmAction } from '../ui/Feedback'
 import { Camera, Check, Trash } from '@phosphor-icons/react'
@@ -75,8 +76,8 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
       // Ohne Netz liegt der Bericht in der Warteschlange
       setQueuedNow(Boolean(account) && !navigator.onLine)
       setPosted(true)
-    } catch {
-      setProblem('Das Resultat liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+    } catch (error) {
+      setProblem(problemOf(error, 'Das Resultat liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.'))
     }
     setSaving(false)
   }

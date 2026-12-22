@@ -1,3 +1,4 @@
+import { problemOf } from '../domain/rules'
 import { myBadges } from '../domain/badges'
 import { ArrowLeft, Camera, CaretRight, Check, Plus, Trash } from '@phosphor-icons/react'
 import { ArtGlyph, type ArtIcon } from '../ui/Art'
@@ -420,8 +421,8 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
             if (fresh) showReward(info.match.id, before)
             // Der Post erscheint in der Crew
             window.location.hash = '#/crew'
-          } catch {
-            setProblem('Das liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+          } catch (error) {
+            setProblem(problemOf(error, 'Das liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.'))
           }
           setSaving(false)
         }}

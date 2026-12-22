@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { account, dataSource } from '../data'
+import { breaksRules } from '../domain/rules'
 import { LoadingShell } from '../ui/LoadingShell'
 import type { CalendarImport, CalendarResult, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, PlaceInput, VenueInput } from '../data/source'
 import type { FlagTarget, InvitationStatus, PotmVote, Team, Venue, CheckInPost } from '../domain/types'
@@ -207,8 +208,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       for (const q of queue) {
         try {
           await dataSource.saveReport(q.matchId, q.input, new Date(q.at))
-        } catch {
-          rest.push(q)
+        } catch (error) {
+          // Die Notiz verstösst gegen die Regeln: ohne sie senden, sonst käme der Bericht nie an
+          if (breaksRules(error) && q.input.note) rest.push({ ...q, input: { ...q.input, note: undefined } })
+          else rest.push(q)
         }
       }
       writeQueue(rest)

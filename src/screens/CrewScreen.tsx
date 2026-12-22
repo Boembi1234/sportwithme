@@ -1,17 +1,14 @@
 import { showSpiele } from "./Fanzone";
-import { confirmAction } from "../ui/Feedback";
 import {
   Binoculars,
   ChatCircle,
   Check,
   CaretRight,
   DotsThree,
-  Flag,
   HandFist,
   MagnifyingGlass,
   Question,
   Medal,
-  Prohibit,
   TShirt,
   UserPlus,
 } from "@phosphor-icons/react";
@@ -23,7 +20,7 @@ import {
   formatTime,
   startOfDay,
 } from "../domain/dates";
-import { leagueName, type FlagTarget, type User } from "../domain/types";
+import { leagueName, type User } from "../domain/types";
 import {
   isOver,
   outcome,
@@ -40,6 +37,7 @@ import { friendGames } from "../domain/friendGames";
 import { sharedMilestone } from "../domain/compare";
 import { FriendGames } from "../ui/FriendGames";
 import { Invitations } from "../ui/Invitations";
+import { ReportMenu, type MenuTarget } from "../ui/ReportMenu";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
 import { Avatar, AvatarStack } from "../ui/Avatar";
@@ -55,7 +53,6 @@ import {
 } from "../ui/ReportBody";
 import { TeamBadge } from "../ui/TeamBadge";
 import { Screen } from "../ui/Screen";
-import { Sheet } from "../ui/Sheet";
 import { plural } from "../domain/player";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
@@ -243,13 +240,6 @@ function PostStamp({ info, mine }: { info: MatchInfo; mine: boolean }) {
   );
 }
 
-
-/** Ziel für Melden und Blockieren im ⋯-Menü einer Karte */
-interface MenuTarget {
-  user: User;
-  type: FlagTarget;
-  id: string;
-}
 
 /** ⋯ oben rechts auf einer Karte; liegt neben, nicht im Karten-Knopf */
 function MenuButton({
@@ -549,67 +539,6 @@ function ReportPost({
   );
 }
 
-/** Melden oder Blockieren, als kleines Sheet */
-function CardMenu({
-  target,
-  onClose,
-}: {
-  target: MenuTarget | null;
-  onClose(): void;
-}) {
-  const { reportContent, block } = useAppData();
-  const [done, setDone] = useState(false);
-  const first = target ? firstName(target.user) : "";
-  const close = () => {
-    setDone(false);
-    onClose();
-  };
-  return (
-    <Sheet open={target !== null} onClose={close} label="Beitrag">
-      <div className="px-4 pb-8">
-        {done ? (
-          <p role="status" className="t-body">
-            Danke. Wir schauen uns den Beitrag an.
-          </p>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={async () => {
-                if (!target) return;
-                await reportContent(target.type, target.id);
-                setDone(true);
-              }}
-              className="t-body flex h-12 w-full items-center gap-3 border-b border-line text-left active:bg-surface"
-            >
-              <Flag size={20} aria-hidden /> Beitrag melden
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                if (!target) return;
-                if (
-                  !(await confirmAction({
-                    title: `${first} blockieren?`,
-                    text: "Ihr seht einander danach nicht mehr, und die Freundschaft endet.",
-                    action: "Blockieren",
-                  }))
-                )
-                  return;
-                await block(target.user.id, true);
-                close();
-              }}
-              className="t-body flex h-12 w-full items-center gap-3 text-left active:bg-surface"
-            >
-              <Prohibit size={20} aria-hidden /> {first} blockieren
-            </button>
-          </>
-        )}
-      </div>
-    </Sheet>
-  );
-}
-
 /** Keine Spiele von Freunden geplant: der Weg zu Spielen in der Nähe und Einladungen */
 function NoFriendGames() {
   return (
@@ -856,7 +785,7 @@ export function FeedPosts({
         ),
       )}
     </ul>
-      <CardMenu target={menu} onClose={() => setMenu(null)} />
+      <ReportMenu target={menu} onClose={() => setMenu(null)} />
     </>
   );
 }

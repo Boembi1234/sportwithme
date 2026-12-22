@@ -1,3 +1,4 @@
+import { problemOf } from '../domain/rules'
 import { Camera, Gear, Plus } from '@phosphor-icons/react'
 import { showToast } from '../ui/Feedback'
 import { useRef, useState } from 'react'
@@ -39,7 +40,7 @@ function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose
     try {
       await task()
     } catch (error) {
-      setProblem("Das hat nicht geklappt. Versuch es nochmals.")
+      setProblem(problemOf(error, 'Das hat nicht geklappt. Versuch es nochmals.'))
     }
     setBusy(false)
   }
