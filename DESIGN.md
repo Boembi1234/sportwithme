@@ -484,6 +484,10 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   laufenden Monat schon vorbei ist, steht am Schluss unter «Schon vorbei im
   Dezember», gedämpft und mit Resultat aus meiner Sicht. Der Filter «Rolle»
   zeigt nur Spielen oder nur Zuschauen.
+- **Nächste Spiele deiner Freunde** auf Home: die nächsten zwei, egal wie weit
+  weg, mit «8 weitere zeigen» bis auf zehn aufklappbar. Pro Zeile zuerst wer
+  spielt oder zuschaut, dann wann, dann die Paarung. Ohne kommende Spiele
+  steht dort eine Zeile, die «Spiele» öffnet.
 - **Home zeigt den Kalender nicht:** Die eigenen Termine stehen nur unter
   Spiele, «Mein Kalender». Heute und offene Resultate bleiben als Hinweis oben.
 - **Im Handy-Kalender speichern:** im Kalender für alle kommenden Termine

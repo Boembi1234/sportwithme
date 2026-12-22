@@ -20,7 +20,6 @@ import { now } from "../domain/clock";
 import {
   addDays,
   formatDateShort,
-  formatDayHeading,
   formatTime,
   startOfDay,
 } from "../domain/dates";
@@ -37,7 +36,9 @@ import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
+import { friendGames } from "../domain/friendGames";
 import { sharedMilestone } from "../domain/compare";
+import { FriendGames } from "../ui/FriendGames";
 import { Invitations } from "../ui/Invitations";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
@@ -609,42 +610,8 @@ function CardMenu({
   );
 }
 
-/** «Tim», «Tim und Nina», «Tim, Nina und 2 weitere» */
-function nameList(users: User[]): string {
-  const names = [...new Set(users.map(firstName))];
-  if (names.length <= 2) return names.join(" und ");
-  return `${names.slice(0, 2).join(", ")} und ${names.length - 2} weitere`;
-}
-
-/** Statt Terminlisten: eine Zeile, die «Spiele» mit «Freunde» öffnet */
-function UpcomingLink({
-  today,
-  week,
-  next,
-  names,
-  todayDate,
-}: {
-  today: MatchInfo[];
-  week: MatchInfo[];
-  next: MatchInfo | undefined;
-  names(info: MatchInfo): User[];
-  todayDate: Date;
-}) {
-  const todayPeople = today.flatMap(names);
-  const title =
-    today.length > 0
-      ? todayPeople.length > 0
-        ? `Heute: ${nameList(todayPeople)}`
-        : `Heute ${plural(today.length, "Spiel", "Spiele")} von Freunden`
-      : week.length > 0
-        ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
-        : "Diese Woche spielt keiner deiner Freunde";
-  const meta =
-    today.length > 0
-      ? `Diese Woche ${plural(week.length, "Spiel", "Spiele")} von Freunden`
-      : next && week.length === 0
-        ? `Als Nächstes: ${formatDayHeading(next.start, todayDate)}, ${formatTime(next.start)}`
-        : "Spiele finden und Freunde einladen";
+/** Keine Spiele von Freunden geplant: der Weg zu Spielen in der Nähe und Einladungen */
+function NoFriendGames() {
   return (
     <button
       type="button"
@@ -655,13 +622,14 @@ function UpcomingLink({
     >
       <ArtGlyph name="freunde" size={40} />
       <span className="min-w-0 flex-1">
-        <span className="t-body-strong block">{title}</span>
-        <span className="t-meta block truncate text-ink-2">{meta}</span>
+        <span className="t-body-strong block">Deine Freunde haben noch keine Spiele geplant</span>
+        <span className="t-meta block truncate text-ink-2">Spiele finden und Freunde einladen</span>
       </span>
       <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
     </button>
   );
 }
+
 /** Beiträge, die pro Schritt nachgeladen werden */
 const PAGE = 20;
 
@@ -970,20 +938,7 @@ export function CrewScreen() {
       ? [{ info, playing, watching }]
       : [];
   });
-  const ahead = world.matches
-    .filter(
-      (info) =>
-        info.start > at &&
-        (info.iPlay ||
-          players(info).length > 0 ||
-          info.friendsGoing.some(inCircle)),
-    )
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
-  const todayList = ahead.filter((info) => info.start < tomorrow);
-  const weekEnd = addDays(today, 8);
-  const week = ahead.filter(
-    (info) => info.start >= tomorrow && info.start < weekEnd,
-  );
+  const upcoming = friendGames(world, at, inCircle);
   const feed = world.feed.filter((item) =>
     item.kind === "report"
       ? item.info.reports.some(
@@ -1214,17 +1169,14 @@ export function CrewScreen() {
         </div>
       ) : (
         <>
-          <UpcomingLink
-            today={todayList}
-            week={[...todayList, ...week]}
-            next={ahead[0]}
-            names={(info) =>
-              [...players(info), ...info.friendsGoing.filter(inCircle)].filter(
-                (u) => u.id !== world.me.id,
-              )
-            }
-            todayDate={today}
-          />
+          {upcoming.length > 0 ? (
+            <>
+              <Heading>Nächste Spiele deiner Freunde</Heading>
+              <FriendGames key={active ?? "alle"} games={upcoming} today={today} />
+            </>
+          ) : (
+            <NoFriendGames />
+          )}
 
           <Heading>Resultate</Heading>
           {weekend && (
