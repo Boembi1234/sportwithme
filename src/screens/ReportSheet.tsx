@@ -124,7 +124,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
           <SportIcon sport={info.sport} size={20} aria-hidden />
           {formatDateShort(info.start)}, {info.venue.name}
         </p>
-        <h2 className="t-display mt-2">Resultat posten</h2>
+        <h2 className="t-display mt-2">{official && !info.myReport ? 'Dein Spiel' : 'Resultat posten'}</h2>
 
         <h3 className="t-title mt-8">Resultat</h3>
         <ul className="mt-1 divide-y divide-line">
@@ -139,6 +139,9 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
             </li>
           ))}
         </ul>
+        {official && info.resultStatus === 'reported' && info.resultBy && !info.resultBy.isMe && (
+          <p className="t-meta mt-2 text-ink-2">Von {info.resultBy.name} eingetragen. Stimmt es nicht, melde es beim Spiel.</p>
+        )}
 
         <h3 className="t-title mt-8">Deine Werte</h3>
         <ul className="mt-1 divide-y divide-line">
@@ -215,7 +218,7 @@ function Form({ info, onDone }: { info: MatchInfo; onDone(): void }) {
           </p>
         )}
         <Button variant="primary" disabled={saving} onClick={share}>
-          {saving ? 'Wird gespeichert …' : info.myReport ? 'Änderungen speichern' : 'Resultat posten'}
+          {saving ? 'Wird gespeichert …' : info.myReport ? 'Änderungen speichern' : official ? 'Posten' : 'Resultat posten'}
         </Button>
         {info.myReport && (
           <button type="button" disabled={saving} onClick={remove} className="t-meta-strong mt-2 flex h-11 w-full items-center justify-center gap-2 text-ink-2 active:bg-surface">

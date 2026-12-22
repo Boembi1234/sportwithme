@@ -10,6 +10,7 @@ import { Button } from '../ui/Button'
 import { ArtGlyph } from '../ui/Art'
 import { Card, IconTile } from '../ui/Card'
 import { PlayerProfile } from '../ui/PlayerProfile'
+import { ProfileTeamResults } from '../ui/TeamResults'
 
 /** Mein Profil: Spielerkarte zuerst, Einstellungen über das Zahnrad */
 export function ProfileScreen() {
@@ -82,7 +83,7 @@ export function ProfileScreen() {
       {account && <FeedbackSheet open={feedback} onClose={() => setFeedback(false)} />}
 
       <div className="pt-3">
-        <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} onPost={() => openPost(undefined, 'played')} />
+        <PlayerProfile world={world} user={world.me} onOpenMatch={openMatch} onOpenTeam={openTeam} onOpenRecap={openRecap} onPost={() => openPost(undefined, 'played')} after={<ProfileTeamResults world={world} user={world.me} onOpen={openMatch} />} />
       </div>
 
       {!account && (

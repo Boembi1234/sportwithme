@@ -15,6 +15,7 @@ import { Button } from "../ui/Button";
 import { MatchRow } from "../ui/MatchRow";
 import { PersonRow, Suggestions } from "../ui/People";
 import { PersonCard, useFollow } from "../ui/PersonCard";
+import { ProfileTeamResults } from "../ui/TeamResults";
 import { Sheet } from "../ui/Sheet";
 
 import { PlayerProfile } from "../ui/PlayerProfile";
@@ -314,6 +315,8 @@ export function FriendSheet() {
         </section>
           }
           after={
+            <>
+            <ProfileTeamResults world={world} user={user} onOpen={close} />
             <section className="mt-8">
               <h3 className="t-title px-4">Als Nächstes</h3>
               {next.length === 0 ? (
@@ -331,6 +334,7 @@ export function FriendSheet() {
                 ))
               )}
             </section>
+            </>
           }
         />
         )}

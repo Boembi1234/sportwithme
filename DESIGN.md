@@ -491,6 +491,10 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
 - **Personen ohne Verbindung** öffnen dasselbe Profil-Sheet, zeigen aber nur
   Name, Teams, gemeinsame Freunde und die Knöpfe (`src/ui/PersonCard.tsx`).
   «Freundschaft anfragen» ist der Hauptknopf, «Folgen» der zweite.
+- **Resultate vom Team:** Trägt jemand ein Resultat ein, gilt es fürs ganze
+  Team. Freunde der anderen sehen es über den Posts («Nicos Team hat
+  gewonnen»), bis jemand davon selbst postet (`src/domain/teamResults.ts`). Der
+  Satz nennt das Team, nicht die Person: Wer gespielt hat, wissen wir nicht.
 - **Melden** gibt es bei Beiträgen, Kommentaren und Profilen über die drei
   Punkte, immer mit demselben Sheet (`src/ui/ReportMenu.tsx`).
 - **Neue Version:** Die App sieht beim Zurückkehren nach und lädt sich selbst

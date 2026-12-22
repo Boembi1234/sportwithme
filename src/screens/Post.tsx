@@ -165,8 +165,8 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         <Moment
           eyebrow={`Gespielt, ${formatDateShort(pending.start)}`}
           title={`Gegen ${opponent(world, pending).name}`}
-          meta="Wie ist es ausgegangen? Resultat, Tore, ein Foto."
-          action="Resultat posten"
+          meta={pending.result ? `Endstand ${pending.result.home}:${pending.result.away}. Deine Tore, ein Foto.` : 'Wie ist es ausgegangen? Resultat, Tore, ein Foto.'}
+          action={pending.result ? 'Selbst posten' : 'Resultat posten'}
           onClick={() => {
             onClose()
             openReport(pending.match.id)

@@ -14,3 +14,8 @@ export function mutualLine(friends: User[], person: Person): string {
   const friend = friends.find((u) => u.id === person.mutualIds[0])
   return friend ? `Befreundet mit ${friend.name.split(' ')[0]}` : '1 gemeinsamer Freund'
 }
+
+/** «Lucas» → «Lucas'», «Mia» → «Mias» */
+export function possessive(name: string): string {
+  return /[sxzß]$/i.test(name) ? `${name}'` : `${name}s`
+}

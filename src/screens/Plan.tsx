@@ -1,4 +1,5 @@
-import { joinableMeetup, possessive } from "./Matchday";
+import { possessive } from "../domain/people";
+import { joinableMeetup } from "./Matchday";
 import { Check, MapPin } from "@phosphor-icons/react";
 import { useState } from "react";
 import { now } from "../domain/clock";

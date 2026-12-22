@@ -1,5 +1,5 @@
 import { t } from "../i18n";
-import { confirmAction } from "../ui/Feedback";
+import { confirmAction, showToast } from "../ui/Feedback";
 import { regionLabel } from "../domain/regions";
 import { canPlace, mapsUrl } from "../domain/place";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +20,7 @@ import {
 } from "@phosphor-icons/react";
 import { now } from "../domain/clock";
 import { isOver } from "../domain/reports";
+import { possessive } from "../domain/people";
 import { problemOf } from "../domain/rules";
 import { formatDateLong, formatTime } from "../domain/dates";
 import type { ScoreResult } from "../domain/scoring";
@@ -52,7 +53,6 @@ import {
   joinableMeetup,
   Meetups,
   PhaseLine,
-  possessive,
   TeamLink,
 } from "./Matchday";
 
@@ -158,10 +158,11 @@ function ResultSource({ info }: { info: MatchInfo }) {
   const [home, setHome] = useState("");
   const [away, setAway] = useState("");
   const [sent, setSent] = useState(false);
-  if (!info.result || info.match.result) return null;
+  // Resultate vom Verband lassen sich nicht bestreiten, eingetragene schon
+  if (!info.result || (info.resultStatus === "confirmed" && !info.match.resultBy)) return null;
   const by = info.resultBy;
   const mine = by?.id === world.me.id;
-  const who = by ? (mine ? "von dir" : `von ${by.name}`) : "von Freunden";
+  const who = by ? (mine ? "von dir" : `von ${by.name}`) : "von jemand anderem";
   const field = (label: string, value: string, set: (v: string) => void) => (
     <input
       type="text"
@@ -190,9 +191,14 @@ function ResultSource({ info }: { info: MatchInfo }) {
           onSubmit={async (e) => {
             e.preventDefault();
             if (home === "" || away === "") return;
-            await flagResult(info.match.id, Number(home), Number(away));
-            setSent(true);
-            setOpen(false);
+            try {
+              await flagResult(info.match.id, Number(home), Number(away));
+              if (mine) showToast("Resultat korrigiert.");
+              else setSent(true);
+              setOpen(false);
+            } catch {
+              showToast("Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.");
+            }
           }}
         >
           <p className="t-body-strong">Wie ging es aus?</p>
@@ -206,11 +212,13 @@ function ResultSource({ info }: { info: MatchInfo }) {
               className="ml-auto w-auto!"
               disabled={home === "" || away === ""}
             >
-              Melden
+              {mine ? "Korrigieren" : "Melden"}
             </Button>
           </div>
           <p className="t-meta mt-2 text-ink-2">
-            Melden zwei Personen dasselbe Resultat, wird es korrigiert.
+            {mine
+              ? "Du hast es eingetragen, deine Korrektur gilt sofort."
+              : "Melden zwei Personen dasselbe Resultat, wird es korrigiert."}
           </p>
         </form>
       ) : (
@@ -639,7 +647,7 @@ export function MatchDetail() {
       </Button>
     ) : (
       <Button variant="primary" onClick={() => openReport(info.match.id)}>
-        Resultat posten
+        {info.result ? "Selbst posten" : "Resultat posten"}
       </Button>
     );
   } else if (!over && info.ownMatch) {

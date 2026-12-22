@@ -1,3 +1,4 @@
+import { possessive } from "../domain/people";
 import { t } from "../i18n";
 import { useState } from "react";
 import { Check } from "@phosphor-icons/react";
@@ -12,10 +13,6 @@ function firstName(user: User): string {
   return user.name.split(" ")[0];
 }
 
-/** «Lucas» → «Lucas'», «Mia» → «Mias» */
-export function possessive(name: string): string {
-  return /[sxzß]$/i.test(name) ? `${name}'` : `${name}s`;
-}
 
 export function PhaseLine({ phase }: { phase: Phase }) {
   if (phase !== "live") return null;

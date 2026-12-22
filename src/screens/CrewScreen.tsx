@@ -34,6 +34,8 @@ import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
 import { friendGames } from "../domain/friendGames";
+import { teamResultLine, teamResults } from "../domain/teamResults";
+import { TeamResults } from "../ui/TeamResults";
 import { sharedMilestone } from "../domain/compare";
 import { FriendGames } from "../ui/FriendGames";
 import { Invitations } from "../ui/Invitations";
@@ -868,6 +870,8 @@ export function CrewScreen() {
       : [];
   });
   const upcoming = friendGames(world, at, inCircle);
+  // Mein offenes Spiel steht schon oben als Hinweis
+  const results = teamResults(world, at, (u) => u.id === world.me.id || inCircle(u)).filter((r) => r.info.match.id !== pending?.match.id);
   const feed = world.feed.filter((item) =>
     item.kind === "report"
       ? item.info.reports.some(
@@ -939,11 +943,15 @@ export function CrewScreen() {
       ? [
           <Banner
             key="report"
-            title="Wie ist es ausgegangen?"
-            meta={`${pending.home.name} gegen ${pending.away.name}, ${formatDateShort(pending.start)}`}
+            title={
+              pending.result
+                ? teamResultLine({ people: [world.me], outcome: outcome(pending, myTeam(pending)?.id ?? pending.home.id)! })
+                : "Wie ist es ausgegangen?"
+            }
+            meta={`${pending.home.name} gegen ${pending.away.name}${pending.result ? ` ${pending.result.home}:${pending.result.away}` : ""}, ${formatDateShort(pending.start)}`}
           >
             <Button variant="primary" onClick={() => openReport(pending.match.id)}>
-              Resultat posten
+              {pending.result ? "Selbst posten" : "Resultat posten"}
             </Button>
             <Button
               variant="secondary"
@@ -1115,7 +1123,7 @@ export function CrewScreen() {
                 {join(
                   [
                     weekend.games > 0 ? plural(weekend.games, "Spiel", "Spiele") : "",
-                    weekend.games > 0 ? plural(weekend.wins, "Sieg", "Siege") : "",
+                    weekend.wins > 0 ? plural(weekend.wins, "Sieg", "Siege") : "",
                     weekend.watched > 0 ? `${weekend.watched} Mal zugeschaut` : "",
                     weekend.star ? weekend.star : "",
                   ].filter(Boolean),
@@ -1123,7 +1131,8 @@ export function CrewScreen() {
               </span>
             </p>
           )}
-          {feed.length === 0 && (
+          <TeamResults key={`resultate-${active ?? "alle"}`} results={results} onOpen={openMatch} className="mt-2" />
+          {feed.length === 0 && results.length === 0 && (
             <p className="t-meta mt-1 px-5 text-ink-2">
               Noch keine Resultate und Check-ins.
             </p>
