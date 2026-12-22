@@ -5,40 +5,25 @@ import { Button } from '../ui/Button'
 
 const PAGES: { title: string; lead: string; art: ArtName }[] = [
   {
-    title: 'Deine Freunde spielen überall',
-    lead: 'Unihockey, Fussball, Volleyball. Und du weisst nie, wann sie spielen und wie es lief. Genau dafür gibt es Sportwithme.',
+    title: 'Sieh, wann deine Freunde spielen',
+    lead: 'Unihockey, Fussball, Volleyball und mehr: Im Kalender und auf der Karte siehst du, wann und wo deine Freunde spielen.',
     art: 'tour-freunde',
   },
   {
-    title: 'Spielen und posten',
-    lead: 'Nach dem Spiel postest du dein Resultat. Deine Freunde sehen es sofort, applaudieren und kommentieren.',
+    title: 'Posten, anfeuern, sammeln',
+    lead: 'Nach dem Spiel postest du dein Resultat, deine Freunde applaudieren. Jede Halle und jedes Spiel zählt für deine Sammlung.',
     art: 'tour-posten',
   },
   {
-    title: 'Spiele in deiner Nähe',
-    lead: 'Auch Amateurligen. Auf der Karte und im Kalender siehst du, wo heute und am Wochenende gespielt wird.',
-    art: 'tour-naehe',
-  },
-  {
-    title: 'Vernetzen und einladen',
-    lead: 'Folge Freunden und Teamkollegen. Lade sie mit einem Tipp an ein Spiel ein und sieh, wer kommt.',
-    art: 'tour-einladen',
-  },
-  {
-    title: 'Sammeln',
-    lead: 'Jedes Spiel zählt: Hallen, Ligen, Sportarten und Kantone. Dafür gibt es Badges.',
-    art: 'tour-sammeln',
-  },
-  {
     title: 'In drei Schritten startklar',
-    lead: 'Team wählen, nach dem Spiel posten, Freunde einladen. Den Rest zeigt dir die App.',
+    lead: 'Team verbinden, Freunde einladen, nach dem Spiel posten. Den Rest zeigt dir die App.',
     art: 'tour-start',
   },
 ]
 
 /**
  * Kurze Einführung beim ersten Öffnen und über das Fragezeichen auf Home:
- * wofür die App ist, was sie kann, wie man startet. Drei Seiten zum Wischen.
+ * wofür die App ist und wie man startet. Drei Seiten zum Wischen.
  */
 export function Tour() {
   const { closeTour } = useUi()
