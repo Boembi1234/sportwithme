@@ -230,7 +230,8 @@ Datenbankänderungen; idempotent, nach `build-spec.sql` ausführen):
   Inhalt, `false` lässt ihn stehen). Die Bilddatei selbst löscht man unter
   Storage.
 - **Passwort vergessen:** Die Mail enthält einen Code, keinen Link, weil ein
-  Link im Browser statt in der App aufginge. Dafür in Supabase einen
+  Link im Browser statt in der App aufginge. Der Knopf erscheint erst, wenn
+  `mailService` in `src/domain/operator.ts` steht. Vorher in Supabase einen
   SMTP-Dienst eintragen und bei «Reset password» die Vorlage
   `supabase/mails/passwort-vergessen.html` einsetzen.
 

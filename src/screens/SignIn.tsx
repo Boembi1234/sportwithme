@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../data/supabase'
+import { OPERATOR } from '../domain/operator'
 import { LegalSheet, type LegalDoc } from '../public/LegalPage'
 import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
@@ -104,11 +105,13 @@ function PasswordForm({ initial }: { initial: 'signIn' | 'signUp' }) {
         {busy ? 'Einen Moment …' : mode === 'signUp' ? 'Konto erstellen' : 'Anmelden'}
       </Button>
       <Message>{message}</Message>
-      {mode === 'signIn' ? (
+      {/* Ohne Mail-Dienst käme der Code nie an */}
+      {mode === 'signIn' && OPERATOR.mailService && (
         <button type="button" onClick={() => change('reset')} className="t-meta-strong mx-auto mt-2 flex h-11 items-center px-4">
           Passwort vergessen?
         </button>
-      ) : (
+      )}
+      {mode === 'signUp' && (
         <p className="t-meta mt-3 text-center text-ink-2">
           Ab 13 Jahren. Es gelten die <LegalLink onClick={() => setLegal('regeln')}>Regeln</LegalLink> und der{' '}
           <LegalLink onClick={() => setLegal('datenschutz')}>Datenschutz</LegalLink>.

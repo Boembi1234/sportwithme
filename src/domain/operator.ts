@@ -8,6 +8,6 @@ export const OPERATOR = {
   /** Ort oder Postadresse */
   address: '',
   mail: '',
-  /** Dienst, der die Mails für ein neues Passwort verschickt */
+  /** Dienst, der die Mails für ein neues Passwort verschickt; solange leer, fehlt «Passwort vergessen?» */
   mailService: '',
 }
