@@ -11,7 +11,6 @@ export const INVITE_KEY = 'sportwithme:invite'
 
 export interface InvitePreview {
   code: string
-  userId: string
   name: string
   initials: string
   avatarUrl: string | null
@@ -19,14 +18,14 @@ export interface InvitePreview {
   next: { start: Date; home: string; away: string; venue: string } | null
 }
 
-/** Liest, wer einlädt. `null`, wenn der Code zu niemandem gehört */
+/** Liest, wer einlädt. `null`, wenn der Code nicht (mehr) gilt; ohne Verbindung ein Fehler */
 export async function loadInvite(code: string): Promise<InvitePreview | null> {
-  const { data } = await supabase.rpc('invite_preview', { code })
+  const { data, error } = await supabase.rpc('invite_preview', { code })
+  if (error) throw new Error(error.message)
   const row = (data as Record<string, string | number | null>[] | null)?.[0]
   if (!row) return null
   return {
     code,
-    userId: String(row.user_id),
     name: String(row.name ?? ''),
     initials: String(row.initials ?? ''),
     avatarUrl: (row.avatar_url as string | null) ?? null,
@@ -61,7 +60,7 @@ export function InvitePage({ invite }: { invite: InvitePreview }) {
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         <div className="mt-6 flex items-center gap-4">
-          <Avatar user={{ id: invite.userId, name: invite.name, initials: invite.initials, avatarUrl: invite.avatarUrl ?? undefined, teamIds: [] }} size={64} />
+          <Avatar user={{ id: invite.code, name: invite.name, initials: invite.initials, avatarUrl: invite.avatarUrl ?? undefined, teamIds: [] }} size={64} />
           <h1 className="t-display min-w-0">{first} lädt dich ein</h1>
         </div>
         <p className="t-body mt-4">Sieh, wann {first} spielt, wie es lief, und komm vorbei.</p>

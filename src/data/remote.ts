@@ -2,6 +2,7 @@ import { setLang } from '../i18n'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dataUrlToBlob } from '../domain/photo'
 import { normalize } from '../domain/ics'
+import { findTeam } from '../domain/teamMatch'
 import type {
   Sport,
   Applause,
@@ -187,8 +188,8 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getReports() {
-    const list = rows(await this.db.from('reports').select('*').is('deleted_at', null))
-    // Fotos liegen privat; die Adressen gelten eine Stunde
+    const list = rows(await this.db.rpc('crew_reports'))
+    // Ohne Freundschaft fehlen Notiz und Foto, das lässt schon die Datenbank weg
     const urls = await this.signedPhotos(list.flatMap((r) => (r.photo_path ? [r.photo_path as string] : [])))
     return list.map(
       (r): MatchReport => ({
@@ -356,19 +357,19 @@ export class RemoteDataSource implements DataSource {
     )
     const taken = new Set(existing)
     const newTeams: Row[] = []
+    const candidates = teams.filter((t) => t.id !== teamId && t.leagueId === team.leagueId)
     const matches: Row[] = []
     for (const fixture of fixtures) {
       const time = new Date(fixture.start).getTime()
       // Dasselbe Team zur selben Zeit: Das Spiel ist schon erfasst
       if (taken.has(time)) continue
       taken.add(time)
-      let opponent = [...teams, ...newTeams.map((t) => ({ id: t.id, name: t.name, leagueId: t.league_id }))].find(
-        (t) => t.id !== teamId && t.leagueId === team.leagueId && normalize(t.name) === normalize(fixture.opponent),
-      )
+      let opponent = findTeam(candidates, fixture.opponent, true)
       if (!opponent) {
         const row = { id: crypto.randomUUID(), name: fixture.opponent.trim(), league_id: team.leagueId, created_by: this.me, opponent: true }
         newTeams.push(row)
-        opponent = { id: row.id, name: row.name, leagueId: row.league_id }
+        opponent = { id: row.id, name: row.name, leagueId: row.league_id, venueId: null, opponent: true }
+        candidates.push(opponent)
       }
       matches.push({
         league_id: team.leagueId,
@@ -399,10 +400,6 @@ export class RemoteDataSource implements DataSource {
   async getProfile(userId: string) {
     const found = rows(await this.db.from('profiles').select('id, name, initials').eq('id', userId))[0]
     return found ? { id: found.id, name: found.name, initials: found.initials, teamIds: [] } : null
-  }
-
-  async addFriend(userId: string) {
-    rows(await this.db.rpc('add_friend', { other: userId }))
   }
 
   async getMatchPlayers() {
@@ -507,7 +504,9 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getInviteCode() {
-    return rows(await this.db.from('profiles').select('invite_code').eq('id', this.me))[0]?.invite_code as string
+    const { data, error } = await this.db.rpc('my_invite_code')
+    if (error) throw new Error(error.message)
+    return data as string
   }
 
   async calendarFeedToken(renew = false) {
@@ -552,12 +551,11 @@ export class RemoteDataSource implements DataSource {
     return this.getRoster()
   }
 
-  async updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }) {
+  async updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null }) {
     const row: Row = {}
     if (patch.name !== undefined) row.display_name = patch.name.trim()
     if (patch.number !== undefined) row.number = patch.number
     if (patch.position !== undefined) row.position = patch.position
-    if (patch.role !== undefined) row.role = patch.role
     rows(await this.db.from('team_members').update(row).eq('id', id))
     return this.getRoster()
   }
@@ -608,9 +606,7 @@ export class RemoteDataSource implements DataSource {
       const path = `${teamId}/crest.png`
       if (patch.crest?.startsWith('data:')) {
         const blob = await dataUrlToBlob(patch.crest)
-        // Erst ohne Überschreiben: Mitglieder dürfen nur ein fehlendes Wappen setzen
-        let { error } = await this.db.storage.from('team-crests').upload(path, blob, { contentType: 'image/png' })
-        if (error && /exists|duplicate/i.test(error.message)) ({ error } = await this.db.storage.from('team-crests').upload(path, blob, { contentType: 'image/png', upsert: true }))
+        const { error } = await this.db.storage.from('team-crests').upload(path, blob, { contentType: 'image/png', upsert: true })
         if (error) throw error
         row.crest_url = `${this.db.storage.from('team-crests').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`
       } else if (patch.crest === null) {
@@ -694,7 +690,7 @@ export class RemoteDataSource implements DataSource {
     const own = input.newTeam ? await this.guestTeam(input.newTeam.name, input.newTeam.sport) : null
     const teams = await this.getTeams()
     const team = own ?? teams.find((t) => t.id === input.teamId)!
-    let opponent = teams.find((t) => t.id !== team.id && t.leagueId === team.leagueId && normalize(t.name) === normalize(input.opponent))
+    let opponent = findTeam(teams.filter((t) => t.id !== team.id && t.leagueId === team.leagueId), input.opponent, true)
     if (!opponent) {
       const id = crypto.randomUUID()
       rows(await this.db.from('teams').insert({ id, name: input.opponent.trim(), league_id: team.leagueId, created_by: this.me, opponent: true }))

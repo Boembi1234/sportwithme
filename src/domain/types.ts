@@ -58,7 +58,7 @@ export interface Team {
   color?: string
   /** Code für den Team-Link /t/:code */
   inviteCode?: string
-  /** Wer das Team erfasst hat; ist Admin */
+  /** Wer das Team erfasst hat; ohne besondere Rechte */
   createdBy?: string
   /** Gast-Team für einzelne Spiele (Plausch, Firmenliga); nicht unter «Meine Teams» */
   guest?: boolean
@@ -73,7 +73,7 @@ export interface RosterSpot {
   name: string
   number?: number
   position?: string
-  role: 'player' | 'coach' | 'admin'
+  role: 'player' | 'coach'
 }
 
 /** Stimme für den Spieler des Spiels */

@@ -7,6 +7,7 @@ import { loadPublicMatch, type PublicMatch } from './public/load'
 import { INVITE_KEY, InvitePage, inviteCodeFromPath, loadInvite, type InvitePreview } from './public/InvitePage'
 import { PublicMatchPage } from './public/PublicMatchPage'
 import { Welcome } from './screens/Welcome'
+import { showToast } from './ui/Feedback'
 import './index.css'
 import { initDesign } from './design/tool'
 
@@ -27,12 +28,36 @@ const shared: PublicMatch | null = sharedId ? await loadPublicMatch(decodeURICom
 const inviteCode = inviteCodeFromPath()
 const isFriendPath = window.location.pathname.startsWith('/freund/')
 let invite: InvitePreview | null = null
-if (!account && inviteCode) invite = await loadInvite(inviteCode).catch(() => null)
+let inviteProblem = ''
+const INVITE_GONE = 'Dieser Einladungslink gilt nicht mehr. Frag nach einem neuen.'
+if (!account && inviteCode && !isFriendPath) {
+  try {
+    invite = await loadInvite(inviteCode)
+    if (!invite) inviteProblem = INVITE_GONE
+  } catch {
+    inviteProblem = 'Die Einladung liess sich nicht laden. Prüfe die Verbindung und öffne den Link nochmals.'
+  }
+}
 if (account && dataSource.acceptInvite) {
   const code = (!isFriendPath && inviteCode) || localStorage.getItem(INVITE_KEY)
   if (code) {
-    await dataSource.acceptInvite(code).catch(() => null)
-    localStorage.removeItem(INVITE_KEY)
+    try {
+      const friendId = await dataSource.acceptInvite(code)
+      localStorage.removeItem(INVITE_KEY)
+      if (friendId !== account.id) {
+        const friend = await dataSource.getProfile?.(friendId).catch(() => null)
+        showToast(friend ? `Du und ${friend.name.split(' ')[0]} seid jetzt befreundet.` : 'Ihr seid jetzt befreundet.')
+      }
+    } catch (error) {
+      if (/ungültig|nicht möglich/.test((error as Error).message)) {
+        localStorage.removeItem(INVITE_KEY)
+        showToast(INVITE_GONE)
+      } else {
+        // Ohne Verbindung bleibt die Einladung offen und wird beim nächsten Start eingelöst
+        localStorage.setItem(INVITE_KEY, code)
+        showToast('Die Einladung liess sich nicht einlösen. Wir versuchen es beim nächsten Start nochmals.')
+      }
+    }
     if (!isFriendPath && inviteCode) window.history.replaceState(null, '', '/#/crew')
   }
 }
@@ -47,7 +72,7 @@ createRoot(document.getElementById('root')!).render(
       <App />
     ) : (
       // Ohne Konto gibt es keine Demo mehr, nur Anmelden oder Konto erstellen
-      <Welcome />
+      <Welcome notice={inviteProblem} />
     )}
   </StrictMode>,
 )

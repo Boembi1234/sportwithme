@@ -32,6 +32,8 @@ export function leaderboard(world: World, kind: BoardKind, at: Date): BoardRow[]
   const key = mainStat(sport).key
   const people = [world.me, ...world.friends]
   const rows = people.flatMap((user) => {
+    // Check-ins von Teamkollegen ohne Freundschaft sehe ich nicht, null Punkte wären falsch
+    if (kind === 'watched' && user.viaTeam) return []
     if (kind === 'watched') return [{ user, value: world.standings.get(user.id)?.points ?? 0 }]
     const all = playedGames(world, user.id).filter((g) => seasonOf(g.info.start) === season)
     // Wer nicht selbst spielt, steht nicht in einer Spieler-Rangliste

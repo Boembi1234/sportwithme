@@ -122,6 +122,45 @@ function Requests() {
   );
 }
 
+/** Freundschaft mit jemandem aus dem Team: anfragen, oder annehmen, falls die Person schon gefragt hat */
+function AskFriend({ user, wide }: { user: User; wide?: boolean }) {
+  const { world, requestFriend } = useAppData();
+  const [busy, setBusy] = useState(false);
+  const first = user.name.split(" ")[0];
+  const asked = world.friendRequests.outgoing.includes(user.id);
+  const waiting = world.friendRequests.incoming.some((u) => u.id === user.id);
+
+  async function ask() {
+    setBusy(true);
+    try {
+      const status = await requestFriend(user.id);
+      showToast(status === "accepted" ? `Du und ${first} seid jetzt befreundet.` : `Anfrage an ${first} geschickt.`);
+    } catch {
+      showToast("Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.");
+    }
+    setBusy(false);
+  }
+
+  if (asked) return <span className="t-meta shrink-0 text-ink-2">Angefragt</span>;
+  if (wide)
+    return (
+      <Button variant="primary" icon={<UserPlus size={20} aria-hidden />} disabled={busy} onClick={ask}>
+        {waiting ? "Anfrage annehmen" : "Freundschaft anfragen"}
+      </Button>
+    );
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={ask}
+      aria-label={waiting ? `Anfrage von ${user.name} annehmen` : `${user.name} als Freund anfragen`}
+      className="t-meta-strong min-h-11 shrink-0 rounded-full bg-surface px-4 text-ink active:bg-line"
+    >
+      {waiting ? "Annehmen" : "Anfragen"}
+    </button>
+  );
+}
+
 const SHOWN = 2;
 const POSTS = 5;
 
@@ -235,6 +274,14 @@ export function FriendSheet() {
             {notice}
           </p>
         )}
+        {user.viaTeam && (
+          <div className="mx-4 mb-4 flex flex-col gap-3 rounded-md bg-surface p-4">
+            <p className="t-meta">
+              Ihr spielt im selben Team und seht voneinander Spiele und Resultate. Fotos, Notizen und Check-ins seht ihr als Freunde.
+            </p>
+            <AskFriend user={user} wide />
+          </div>
+        )}
         <PlayerProfile
           key={user.id}
           world={world}
@@ -244,7 +291,7 @@ export function FriendSheet() {
         <section className="pt-2">
           {posts.length === 0 ? (
             <p className="t-meta mt-4 px-4 text-ink-2">
-              {first} hat noch keine Resultate und Check-ins geteilt.
+              {user.viaTeam ? `${first} hat noch keine Resultate geteilt.` : `${first} hat noch keine Resultate und Check-ins geteilt.`}
             </p>
           ) : (
             <>
@@ -392,7 +439,7 @@ export function FriendsSheet() {
         )}
         <Requests />
         <div role="tablist" className="mt-6 flex">
-          {tabButton("freunde", "Deine Freunde", friends.length)}
+          {tabButton("freunde", "Freunde und Team", friends.length)}
           {tabButton("rangliste", "Rangliste")}
         </div>
         {tab === "rangliste" ? (
@@ -422,7 +469,9 @@ export function FriendsSheet() {
                     </span>
                   </span>
                 </button>
-                {!user.viaTeam && (
+                {user.viaTeam ? (
+                  <AskFriend user={user} />
+                ) : (
                   <button
                     type="button"
                     disabled={busy === user.id}

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { account, dataSource } from '../data'
 import { LoadingShell } from '../ui/LoadingShell'
 import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, VenueInput } from '../data/source'
-import type { FlagTarget, InvitationStatus, PotmVote, RosterSpot, Team, Venue, CheckInPost } from '../domain/types'
+import type { FlagTarget, InvitationStatus, PotmVote, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { inviteCodeFromPath } from '../public/InvitePage'
 import { buildWorld, type RawData, type World } from '../domain/world'
@@ -37,7 +37,7 @@ interface AppData {
   reportContent(target: FlagTarget, id: string, reason?: string): Promise<void>
   updateProfile(input: { name?: string; avatar?: string | null }): Promise<void>
   addSpot(teamId: string, spot: { name: string; number?: number; position?: string }): Promise<void>
-  updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }): Promise<void>
+  updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null }): Promise<void>
   removeSpot(id: string): Promise<void>
   followSpot(id: string, on: boolean): Promise<void>
   /** Team-Link einlösen; gibt das Team zurück */
@@ -46,7 +46,7 @@ interface AppData {
   votePotm(matchId: string, nomineeId: string | null): Promise<void>
   requestFriend(userId: string): Promise<'pending' | 'accepted'>
   /** Gescannten Einladungslink einlösen; gibt die Person zurück, mit der ich jetzt verbunden bin */
-  connectByLink(link: string): Promise<string>
+  connectByLink(link: string): Promise<{ friendId: string; status: 'pending' | 'accepted' }>
   answerFriend(userId: string, accept: boolean): Promise<void>
   removeFriend(userId: string): Promise<void>
   /** «Anderes Spiel» erfassen; gibt die Spiel-ID zurück */
@@ -376,7 +376,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     const roster = await dataSource.addSpot(teamId, spot)
     setRaw((prev) => (prev ? { ...prev, roster } : prev))
   }, [])
-  const updateSpot = useCallback(async (id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }) => {
+  const updateSpot = useCallback(async (id: string, patch: { name?: string; number?: number | null; position?: string | null }) => {
     const roster = await dataSource.updateSpot(id, patch)
     setRaw((prev) => (prev ? { ...prev, roster } : prev))
   }, [])
@@ -416,17 +416,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
     const code = inviteCodeFromPath(path)
     if (!code) throw new Error('kein Einladungslink')
-    let friendId: string
+    let friendId = code
+    let status: 'pending' | 'accepted' = 'accepted'
     if (path.startsWith('/freund/')) {
-      // Alte Links tragen die Person direkt
-      await dataSource.requestFriend(code)
-      friendId = code
+      // Alte Links tragen die Person selbst, keinen Code: Sie muss zustimmen
+      if (code !== account?.id) status = await dataSource.requestFriend(code)
     } else {
       if (!dataSource.acceptInvite) throw new Error('nur mit Konto')
       friendId = await dataSource.acceptInvite(code)
     }
     setRaw((await loadAll(readCache()?.raw)).raw)
-    return friendId
+    return { friendId, status }
   }, [])
   const answerFriend = useCallback(async (userId: string, accept: boolean) => {
     await dataSource.answerFriend(userId, accept)

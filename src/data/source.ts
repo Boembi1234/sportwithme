@@ -55,7 +55,7 @@ export interface OtherMatchInput {
   home: boolean
 }
 
-/** Was Admins an einem Team ändern */
+/** Was Mitglieder an einem Team ändern */
 export interface TeamPatch {
   name?: string
   label?: string
@@ -139,8 +139,6 @@ export interface DataSource {
   answerTeamInvite(teamId: string, join: boolean): Promise<void>
   /** Nur mit Konto: Profil einer Person, z. B. aus einem Freundes-Link */
   getProfile?(userId: string): Promise<User | null>
-  /** Nur mit Konto: Freundschaft in beide Richtungen schliessen */
-  addFriend?(userId: string): Promise<void>
   /** Nur Demo: lässt eingeladene Teamkollegen antworten */
   demoTeamReplies?(teamId: string): Promise<TeamInvite[]>
   /** Wer zu welchem Spiel angesagt hat, ob er oder sie spielt */
@@ -182,8 +180,8 @@ export interface DataSource {
   getRoster(): Promise<RosterSpot[]>
   /** Einen Namen in den Kader eintragen */
   addSpot(teamId: string, spot: { name: string; number?: number; position?: string }): Promise<RosterSpot[]>
-  /** Nummer, Position, Name oder Rolle eines Kaderplatzes ändern */
-  updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }): Promise<RosterSpot[]>
+  /** Nummer, Position oder Name eines Kaderplatzes ändern */
+  updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null }): Promise<RosterSpot[]>
   removeSpot(id: string): Promise<RosterSpot[]>
   /** Kaderplätze ohne Konto, denen ich folge */
   getSpotFollows(): Promise<string[]>
@@ -192,7 +190,7 @@ export interface DataSource {
   joinTeam(code: string, spotId?: string): Promise<string>
   /** Team-Link ohne Konto ansehen */
   teamPreview?(code: string): Promise<TeamPreview | null>
-  /** Name, Farbe und Wappen eines Teams ändern (nur Admins) */
+  /** Name, Farbe und Wappen eines Teams ändern; das dürfen alle, die dort spielen */
   updateTeam(teamId: string, patch: TeamPatch): Promise<void>
   getPotmVotes(): Promise<PotmVote[]>
   /** Für den Spieler des Spiels stimmen; null nimmt die Stimme zurück */

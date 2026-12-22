@@ -304,15 +304,25 @@ Konto und Backend (Supabase)
 - Anmeldung mit E-Mail und Passwort. Für den PoC ist die Bestätigung per
   E-Mail im Projekt ausgeschaltet, weil der eingebaute Mailversand von
   Supabase nur an Mitglieder des Projekts schickt.
-- Freunde kommen über einen persönlichen Link (`/i/<code>`, alte Links
-  `/freund/<id>` gehen weiter); die
-  Freundschaft gilt in beide Richtungen. Keine Suche nach Personen, keine
-  Anfragen zum Bestätigen.
-- Zusagen, Check-ins, Berichte und Applaus sehen nur ich und meine Freunde.
-  Hallen, Ligen, Teams und Spiele sind für alle lesbar, damit geteilte
-  Spiel-Links ohne Konto funktionieren; Angemeldete dürfen ergänzen, aber
-  nichts ändern oder löschen. Namen aller Konten sind für Angemeldete
+- Freunde wird man nur mit Zustimmung: über den persönlichen Link der
+  anderen Person (`/i/<code>`) oder über eine Anfrage, die sie annimmt. Alte
+  Links `/freund/<id>` schicken eine Anfrage. Die Freundschaft gilt in beide
+  Richtungen.
+- Teams sind offen: Alle können beitreten, alle haben dieselbe Rolle, und wer
+  mitspielt, bearbeitet Name, Farbe, Wappen und Kalender-Link. Aus dem Kader
+  nimmt man nur sich selbst und Plätze ohne Konto.
+- Teamkollegen ohne Freundschaft sehen voneinander Spiele, Resultate mit
+  Werten und wer spielt. Fotos, Notizen, Kommentare, Check-ins und Zusagen
+  zum Zuschauen sehen nur Freunde.
+- Ohne Konto sind Hallen, Ligen, Teams und Spiele lesbar, damit geteilte
+  Spiel-Links funktionieren, aber nicht, wer sie erfasst hat, und weder
+  Kalender-Links noch Team-Codes. Namen aller Konten sind für Angemeldete
   lesbar.
+- Reihenfolge der SQL-Dateien in `supabase/` auf einer leeren Datenbank:
+  `setup`, `build-spec`, `phase2`, `approx-venue`, `calendar-feed`,
+  `feedback`, `guest-teams`, `invite-maybe`, `member-crest`, `report-team`,
+  `basketball`, `open-teams`. Wer eine frühere nochmals ausführt, führt
+  danach `open-teams` wieder aus.
 - Punkte rechnet weiterhin die App. Ein Check-in wird vom Server nicht
   geprüft (Zeit, Ort, Tageslimit); das muss vor einem echten Start auf den
   Server.

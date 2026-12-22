@@ -5,7 +5,7 @@ import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
 import { outcome } from '../domain/reports'
-import { isTeamAdmin, leagueTable, seasonRecord, teamLink, teamMatches } from '../domain/team'
+import { leagueTable, seasonRecord, teamLink, teamMatches } from '../domain/team'
 import { leagueName, type Team } from '../domain/types'
 import { leagueText } from '../ui/MatchCard'
 import type { World } from '../domain/world'
@@ -24,7 +24,7 @@ import { useLeaveTeam } from './Teams'
 
 const title = (team: Team) => [team.name, team.label].filter(Boolean).join(' ')
 
-/** Name, Zusatz, Farbe und Wappen (nur Admins) */
+/** Name, Zusatz, Farbe und Wappen; das ändern alle im Team */
 function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose(): void }) {
   const { updateTeam } = useAppData()
   const [name, setName] = useState(team.name)
@@ -126,7 +126,6 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
   const league = world.leagues.find((l) => l.id === team.leagueId)
   // Ein einzelnes Spiel (Plausch, Firmenliga) ist kein Team zum Beitreten oder Verwalten
   const member = !team.guest && world.me.teamIds.includes(team.id)
-  const admin = isTeamAdmin(world, team)
   const record = seasonRecord(world, team.id, at)
   const { upcoming, played } = teamMatches(world, team.id, at)
   // Teams ohne bekannte Liga teilen sich keine Tabelle
@@ -146,7 +145,7 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
               </p>
             )}
           </div>
-          {admin && (
+          {member && (
             <button type="button" aria-label="Team bearbeiten" onClick={() => setEditing(true)} className="grid size-11 shrink-0 place-items-center rounded-full active:bg-surface">
               <Gear size={24} aria-hidden />
             </button>
@@ -272,7 +271,7 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
       {/* Farbe und Wappen fehlen noch: unten, damit der Spielplan zuerst kommt */}
       {member && !team.color && (
         <div className="px-4">
-          <TeamLook team={team} canReplaceCrest={admin} />
+          <TeamLook team={team} />
         </div>
       )}
 
@@ -302,7 +301,7 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
       )}
       <div className="h-8" />
 
-      {admin && <EditSheet key={`${team.id}-${team.name}-${team.label}`} team={team} open={editing} onClose={() => setEditing(false)} />}
+      {member && <EditSheet key={`${team.id}-${team.name}-${team.label}`} team={team} open={editing} onClose={() => setEditing(false)} />}
     </>
   )
 }

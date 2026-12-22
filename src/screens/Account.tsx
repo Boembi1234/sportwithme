@@ -1,5 +1,5 @@
 import { Camera } from '@phosphor-icons/react'
-import { confirmAction } from '../ui/Feedback'
+import { confirmAction, showToast } from '../ui/Feedback'
 import { useEffect, useRef, useState } from 'react'
 import { account, dataSource } from '../data'
 import { supabase } from '../data/supabase'
@@ -13,7 +13,7 @@ import { Button } from '../ui/Button'
 import { Sheet } from '../ui/Sheet'
 import { EmailSignIn } from './SignIn'
 
-/** Adresse, über die mich jemand als Freund hinzufügt */
+/** Alte Adresse mit der Konto-ID; damit lässt sich nur eine Anfrage schicken */
 export function friendUrl(userId: string) {
   return `${window.location.origin}/freund/${userId}`
 }
@@ -137,7 +137,9 @@ function Settings() {
       <div className="mt-6 flex items-center gap-3 border-y border-line py-3">
         <div className="min-w-0 flex-1">
           <p className="t-body-strong">Profil öffentlich</p>
-          <p className="t-meta text-ink-2">{isPublic ? 'Alle mit Link sehen dein Profil.' : 'Nur deine Freunde sehen dein Profil.'}</p>
+          <p className="t-meta text-ink-2">
+            {isPublic ? 'Alle finden dich in der Suche.' : 'In der Suche finden dich nur Freunde und Teamkollegen.'} Fotos, Notizen und Check-ins sehen nur Freunde.
+          </p>
         </div>
         <Switch
           label="Profil öffentlich"
@@ -147,7 +149,7 @@ function Settings() {
               const { error } = await supabase.from('profiles').update({ visibility: on ? 'public' : 'crew' }).eq('id', account!.id)
               if (error) throw error
               setPublic(on)
-            }, on ? 'Dein Profil ist öffentlich.' : 'Nur deine Freunde sehen dein Profil.')
+            }, on ? 'Alle finden dich jetzt in der Suche.' : 'In der Suche finden dich nur noch Freunde und Teamkollegen.')
           }
         />
       </div>
@@ -220,8 +222,9 @@ export async function signOut() {
   restart()
 }
 
-/** Geöffneter Freundes-Link: Person anzeigen und Freundschaft schliessen */
+/** Geöffneter alter Freundes-Link: Person anzeigen und Freundschaft anfragen */
 function FriendBody({ userId, onClose }: { userId: string; onClose(): void }) {
+  const { requestFriend } = useAppData()
   const { openAccount } = useUi()
   const [person, setPerson] = useState<User | null | undefined>(undefined)
   const [message, setMessage] = useState('')
@@ -235,7 +238,7 @@ function FriendBody({ userId, onClose }: { userId: string; onClose(): void }) {
     return (
       <div className="px-4 pb-8">
         <h2 className="t-display">Freundschaft</h2>
-        <p className="t-meta mt-1 text-ink-2">Jemand möchte dich als Freund hinzufügen. Dafür brauchst du ein Konto.</p>
+        <p className="t-meta mt-1 text-ink-2">Mit einem Konto kannst du dieser Person eine Freundschaftsanfrage schicken.</p>
         <Button variant="primary" className="mt-6" onClick={openAccount}>
           Anmelden oder Konto erstellen
         </Button>
@@ -246,7 +249,7 @@ function FriendBody({ userId, onClose }: { userId: string; onClose(): void }) {
     return (
       <div className="px-4 pb-8">
         <h2 className="t-display">Dein eigener Link</h2>
-        <p className="t-meta mt-1 text-ink-2">Schick ihn Freunden. Wer ihn öffnet, kann dich als Freund hinzufügen.</p>
+        <p className="t-meta mt-1 text-ink-2">Wer ihn öffnet, kann dir eine Freundschaftsanfrage schicken.</p>
         <Button className="mt-6" onClick={onClose}>
           Schliessen
         </Button>
@@ -276,14 +279,15 @@ function FriendBody({ userId, onClose }: { userId: string; onClose(): void }) {
         className="mt-6"
         onClick={async () => {
           try {
-            await dataSource.addFriend!(userId)
-            window.location.replace('/#/crew')
+            const status = await requestFriend(userId)
+            showToast(status === 'accepted' ? `Du und ${person.name.split(' ')[0]} seid jetzt befreundet.` : 'Anfrage geschickt.')
+            onClose()
           } catch (error) {
             setMessage("Das hat nicht geklappt. Versuch es nochmals.")
           }
         }}
       >
-        Als Freund hinzufügen
+        Freundschaft anfragen
       </Button>
       {message && (
         <p role="status" className="t-meta mt-3 text-ink-2">

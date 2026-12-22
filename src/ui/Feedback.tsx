@@ -18,6 +18,8 @@ interface Toast {
 let showConfirm: ((r: ConfirmRequest) => void) | null = null
 let pushToast: ((t: Toast) => void) | null = null
 let nextId = 1
+/** Meldung von vor dem ersten Bild, z. B. aus einem Einladungslink */
+let waiting: Toast | null = null
 
 /** Rückfrage für Endgültiges, als eigenes Sheet statt Browser-Dialog */
 export function confirmAction(options: { title: string; text?: string; action: string }): Promise<boolean> {
@@ -29,7 +31,9 @@ export function confirmAction(options: { title: string; text?: string; action: s
 
 /** Kurze Leiste über der Tab-Leiste; mit `undo` ein Knopf «Rückgängig» */
 export function showToast(text: string, undo?: () => void) {
-  pushToast?.({ id: nextId++, text, undo })
+  const toast = { id: nextId++, text, undo }
+  if (pushToast) pushToast(toast)
+  else waiting = toast
 }
 
 export function FeedbackHost() {
@@ -40,6 +44,8 @@ export function FeedbackHost() {
   useEffect(() => {
     showConfirm = setRequest
     pushToast = setToast
+    if (waiting) setToast(waiting)
+    waiting = null
     return () => {
       showConfirm = null
       pushToast = null
@@ -102,7 +108,7 @@ export function FeedbackHost() {
       {toast && (
         <div
           role="status"
-          className="t-body pointer-events-auto fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 mx-auto flex w-[calc(100%-32px)] max-w-[398px] items-center gap-3 rounded-md bg-ink py-1 pl-4 pr-1 text-paper on-dark"
+          className="t-body pointer-events-auto fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[65] mx-auto flex w-[calc(100%-32px)] max-w-[398px] items-center gap-3 rounded-md bg-ink py-1 pl-4 pr-1 text-paper on-dark"
         >
           <span className="min-w-0 flex-1 py-2">{toast.text}</span>
           {toast.undo && (

@@ -34,7 +34,7 @@ const PREVIEW: { src: string; title: string; lead: string; alt: string }[] = [
  * Einstieg ohne Konto: nur Anmelden oder Konto erstellen. Wie die App mit
  * Inhalt aussieht, zeigen Bilder mit Beispieldaten hinter dem Fragezeichen.
  */
-export function Welcome() {
+export function Welcome({ notice }: { notice?: string }) {
   const [preview, setPreview] = useState(false)
 
   return (
@@ -53,6 +53,11 @@ export function Welcome() {
         </div>
         <h1 className="t-display mt-4">Sieh, wann deine Freunde spielen</h1>
         <p className="t-body mt-2 text-ink-2">Verbinde dein Team, lade Freunde ein und schau dir ihre Spiele an.</p>
+        {notice && (
+          <p role="status" className="t-meta mt-4 rounded-md bg-surface p-3">
+            {notice}
+          </p>
+        )}
 
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
           <Art name="welcome" className="max-h-44 w-auto" />

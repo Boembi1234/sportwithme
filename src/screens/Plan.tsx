@@ -183,9 +183,9 @@ function Body({ info }: { info: MatchInfo }) {
   const statusOf = new Map(
     mine?.members.map((m) => [m.user.id, m.status]) ?? [],
   );
-  // Wer selbst spielt, braucht keine Einladung
+  // Wer selbst spielt, braucht keine Einladung; einladen lassen sich nur Freunde
   const friends = world.friends.filter(
-    (u) => !info.friendsPlaying.some((p) => p.id === u.id),
+    (u) => !u.viaTeam && !info.friendsPlaying.some((p) => p.id === u.id),
   );
   const selectable = friends.filter((u) => !statusOf.has(u.id));
   const noteChanged = note.trim() !== (mine?.note ?? "");

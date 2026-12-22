@@ -2,6 +2,7 @@ import type { FriendRequests, PotmVote, RosterSpot, SearchHit, Cheer, Comment, F
 import { invitationStatus } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
+import { findTeam } from '../domain/teamMatch'
 import { normalize } from '../domain/ics'
 import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type VenueInput } from './source'
 import venuesJson from './mock/venues.json'
@@ -314,8 +315,10 @@ export class LocalDataSource implements DataSource {
         (m) => m.start === fixture.start && (m.homeTeamId === teamId || m.awayTeamId === teamId),
       )
       if (taken) continue
-      let opponent = [...teams, ...newTeams].find(
-        (t) => t.id !== teamId && t.leagueId === team.leagueId && same(t.name, fixture.opponent),
+      let opponent = findTeam(
+        [...teams, ...newTeams].filter((t) => t.id !== teamId && t.leagueId === team.leagueId),
+        fixture.opponent,
+        true,
       )
       if (!opponent) {
         opponent = { id: newId('t'), name: fixture.opponent.trim(), leagueId: team.leagueId, venueId: null, custom: true, opponent: true }
@@ -642,7 +645,7 @@ export class LocalDataSource implements DataSource {
         name: u.name,
         number: u.isMe ? 8 : u.id === 'tim' ? 21 : undefined,
         position: u.isMe ? 'Center' : undefined,
-        role: u.isMe ? 'admin' : 'player',
+        role: 'player',
       })),
     )
     const open = DEMO_SPOTS.map((spot, i): RosterSpot => ({ id: `spot-pfanni-${i}`, teamId: 'pfanni', userId: null, role: 'player', ...spot }))
@@ -671,7 +674,7 @@ export class LocalDataSource implements DataSource {
     return this.saveRoster([...(await this.getRoster()), { id: newId('spot'), teamId, userId: null, role: 'player', ...spot, name: spot.name.trim() }])
   }
 
-  async updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null; role?: RosterSpot['role'] }) {
+  async updateSpot(id: string, patch: { name?: string; number?: number | null; position?: string | null }) {
     return this.saveRoster(
       (await this.getRoster()).map((r) =>
         r.id === id
@@ -680,7 +683,6 @@ export class LocalDataSource implements DataSource {
               ...(patch.name !== undefined ? { name: patch.name } : {}),
               ...(patch.number !== undefined ? { number: patch.number ?? undefined } : {}),
               ...(patch.position !== undefined ? { position: patch.position ?? undefined } : {}),
-              ...(patch.role !== undefined ? { role: patch.role } : {}),
             }
           : r,
       ),
@@ -812,7 +814,7 @@ export class LocalDataSource implements DataSource {
     const custom = this.custom(state)
     const teams = await this.getTeams()
     const team = own ?? teams.find((t) => t.id === input.teamId)!
-    let opponent: Team | undefined = teams.find((t) => t.id !== team.id && same(t.name, input.opponent))
+    let opponent = findTeam(teams.filter((t) => t.id !== team.id && t.leagueId === team.leagueId), input.opponent, true)
     const newTeams: Team[] = []
     if (!opponent) {
       opponent = { id: newId('t'), name: input.opponent.trim(), leagueId: team.leagueId, venueId: null, custom: true, opponent: true }

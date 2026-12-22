@@ -600,7 +600,9 @@ Fragezeichen im Kopf von Home (zwischen Crew und Suche).
   die Freundschaft in beide Richtungen; Meldung «Jonas entfernt.». Dasselbe
   im Profil über das Menü («Als Freund entfernen»).
 - **Teamkollegen ohne Freundschaft** stehen mit «Aus deinem Team» in der
-  Liste, ohne «Entfernen»: Sie sind über das Team verbunden.
+  Liste, mit «Anfragen» statt «Entfernen»: Sie sind nur über das Team
+  verbunden und sehen voneinander Spiele und Resultate. Im Profil steht das
+  über der Spielerkarte, mit «Freundschaft anfragen».
 
 ## Änderungen: Teams übersichtlich
 

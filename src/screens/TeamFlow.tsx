@@ -10,6 +10,7 @@ import { homeLocation, readCalendarTeam } from '../domain/calendarTeam'
 import { findVenue, normalize, parseCalendar, readFixture, venueFromLocation } from '../domain/ics'
 import { findOpenPlace, located, placeLabel } from '../domain/place'
 import { teamMatches } from '../domain/team'
+import { findTeam } from '../domain/teamMatch'
 import { leagueName, SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
 import type { World } from '../domain/world'
 // Die Kartenauswahl braucht MapLibre; das lädt erst bei Bedarf
@@ -446,12 +447,12 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     const owner = info ? ownerOf(rows, link) : null
     const existing = info
       ? (owner?.team ??
-        world.teams.find(
-          (t) =>
-            leagueById.get(t.leagueId)!.sport === sport &&
-            normalize(t.name) === normalize(info.club) &&
-            (t.label ?? '') === (info.label ?? '') &&
-            normalize(leagueById.get(t.leagueId)!.name) === normalize(info.league),
+        findTeam(
+          world.teams.filter((t) => {
+            const league = leagueById.get(t.leagueId)!
+            return league.sport === sport && normalize(league.name) === normalize(info.league)
+          }),
+          info.teamName,
         ))
       : undefined
     const already = existing ? world.me.teamIds.includes(existing.id) : false

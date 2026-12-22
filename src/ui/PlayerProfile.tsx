@@ -272,8 +272,8 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
         </section>
       )}
 
-      {/* Sammlung als Fan: bei mir im eigenen Tab, bei Freunden hier */}
-      {!isMe && show('badges') && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
+      {/* Sammlung als Fan: bei mir im eigenen Tab, bei Freunden hier. Von Teamkollegen sehe ich keine Check-ins, also auch keine Sammlung */}
+      {!isMe && !user.viaTeam && show('badges') && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
 
       {/* Abzeichen als Spieler; die Fan-Abzeichen stehen in der Sammlung */}
       {ownBadges.length > 0 && show('badges') && (

@@ -8,7 +8,7 @@ import { Chip } from './Chip'
 const QrScanner = lazy(() => import('./QrScanner').then((m) => ({ default: m.QrScanner })))
 
 type Mode = 'zeigen' | 'scannen'
-type Scan = { state: 'läuft' } | { state: 'verbunden'; friendId: string } | { state: 'fehler'; text: string }
+type Scan = { state: 'läuft' } | { state: 'verbunden'; friendId: string } | { state: 'angefragt' } | { state: 'fehler'; text: string }
 
 const OWN_CODE = 'Das ist dein eigener Code. Scanne den Code auf dem Handy deines Freundes.'
 
@@ -39,9 +39,9 @@ export function FriendQr({ url }: { url: string }) {
   async function read(text: string) {
     if (text === url) return setScan({ state: 'fehler', text: OWN_CODE })
     try {
-      const friendId = await connectByLink(text)
+      const { friendId, status } = await connectByLink(text)
       if (friendId === world.me.id) return setScan({ state: 'fehler', text: OWN_CODE })
-      setScan({ state: 'verbunden', friendId })
+      setScan(status === 'accepted' ? { state: 'verbunden', friendId } : { state: 'angefragt' })
     } catch (error) {
       const message = error instanceof Error ? error.message : ''
       setScan({
@@ -50,7 +50,9 @@ export function FriendQr({ url }: { url: string }) {
           ? 'Das ist kein Sportwithme-Code. Lass deinen Freund in der App unter Freunde seinen QR-Code öffnen.'
           : message === 'nur mit Konto'
             ? 'Verbinden geht erst mit einem Konto.'
-            : 'Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.',
+            : /ungültig/.test(message)
+              ? 'Dieser Code gilt nicht mehr. Dein Freund findet den aktuellen in der App unter Freunde.'
+              : 'Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.',
       })
     }
   }
@@ -90,6 +92,14 @@ export function FriendQr({ url }: { url: string }) {
           <div className="mt-6">{friend && <Avatar user={friend} size={64} link={false} />}</div>
           <p className="t-title mt-3">{friend ? `Du und ${friend.name.split(' ')[0]} seid verbunden` : 'Ihr seid verbunden'}</p>
           <p className="t-body mt-1 text-ink-2">Ihr seht jetzt gegenseitig, wann und wo ihr spielt.</p>
+          <Button className="mt-5" onClick={() => setScan({ state: 'läuft' })}>
+            Nächsten Code scannen
+          </Button>
+        </>
+      ) : scan.state === 'angefragt' ? (
+        <>
+          <p className="t-title mt-6">Anfrage geschickt</p>
+          <p className="t-body mt-1 text-ink-2">Sobald dein Freund sie annimmt, seid ihr verbunden.</p>
           <Button className="mt-5" onClick={() => setScan({ state: 'läuft' })}>
             Nächsten Code scannen
           </Button>

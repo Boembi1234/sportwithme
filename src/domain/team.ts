@@ -38,11 +38,6 @@ export function rosterProgress(world: World, teamId: string) {
   return { claimed: roster.filter((r) => r.userId).length, total: roster.length }
 }
 
-/** Admins: wer das Team erfasst hat oder im Kader die Rolle hat */
-export function isTeamAdmin(world: World, team: Team): boolean {
-  return team.createdBy === world.me.id || world.roster.some((r) => r.teamId === team.id && r.userId === world.me.id && r.role === 'admin')
-}
-
 /** Link, über den jemand ins Team kommt; mit Platz übernimmt die Person ihn */
 export function teamLink(team: Team, spotId?: string): string {
   const code = team.inviteCode ?? team.id

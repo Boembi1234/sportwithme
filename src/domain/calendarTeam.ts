@@ -1,4 +1,5 @@
 import { normalize } from './ics'
+import { splitTeamName } from './teamMatch'
 
 export interface CalendarTeam {
   /** Name, wie er in den Spielen steht, z. B. "Tigers Langnau" oder "UHC Uster II" */
@@ -63,12 +64,11 @@ export function readCalendarTeam(text: string, events: { summary: string; league
     .map((word) => WORDS[word.toLowerCase()] ?? word)
     .join(' ')
 
-  // Zusatz am Ende: römische Zahl oder Ziffer, z. B. "UHC Uster II"
-  const m = /^(.*\S)\s+((?:I{1,3}|IV|V|VI{0,3})|\d)$/.exec(team.name)
+  const { club, suffix } = splitTeamName(team.name)
   return {
     teamName: team.name,
-    club: m ? m[1] : team.name,
-    label: m ? m[2] : undefined,
+    club,
+    label: suffix,
     league: events[0]?.league || league || mostCommon(events.map((e) => e.tag)) || 'Unbekannte Liga',
   }
 }
