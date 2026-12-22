@@ -193,5 +193,9 @@ end $$;
 revoke all on function public.calendar_claim(text[], interval, int), public.calendar_failed(text, text), public.calendar_apply(jsonb, uuid) from public, anon, authenticated;
 grant execute on function public.calendar_claim(text[], interval, int), public.calendar_failed(text, text), public.calendar_apply(jsonb, uuid) to service_role;
 
+-- Zum Zuordnen liest die Funktion; schreiben kann sie nur über die Funktionen oben
+grant usage on schema public to service_role;
+grant select on public.leagues, public.teams, public.venues, public.matches, public.team_members to service_role;
+
 commit;
 notify pgrst, 'reload schema';
