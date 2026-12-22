@@ -4,6 +4,7 @@ import { dataSource } from '../data'
 import type { SearchHit } from '../domain/types'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
+import { Suggestions } from '../ui/People'
 import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { TeamBadge } from '../ui/TeamBadge'
@@ -49,6 +50,12 @@ function SearchBody({ onClose }: { onClose(): void }) {
   const people = hits?.filter((h) => h.kind === 'person') ?? []
   const teams = hits?.filter((h) => h.kind !== 'person') ?? []
 
+  const open = (userId: string) => {
+    onClose()
+    openFriend(userId)
+  }
+  const statusOf = (hit: SearchHit) => STATUS[hit.status] || (world.friends.some((u) => u.id === hit.id && u.followed) ? 'Du folgst' : '')
+
   async function add(hit: SearchHit) {
     setBusy(hit.id)
     try {
@@ -75,7 +82,7 @@ function SearchBody({ onClose }: { onClose(): void }) {
         />
       </label>
 
-      {hits === null && <p className="t-meta mt-4 text-ink-2">Mindestens zwei Buchstaben.</p>}
+      {hits === null && <Suggestions onOpen={(user) => open(user.id)} empty={<p className="t-meta mt-4 text-ink-2">Mindestens zwei Buchstaben.</p>} />}
       {hits !== null && hits.length === 0 && (
         <div className="mt-6">
           <p className="t-body">Nichts gefunden zu «{query.trim()}».</p>
@@ -91,6 +98,7 @@ function SearchBody({ onClose }: { onClose(): void }) {
           <ul className="mt-1">
             {people.map((hit) => (
               <li key={hit.id} className="flex min-h-14 items-center gap-3 py-2">
+                <button type="button" onClick={() => open(hit.id)} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left active:opacity-70">
                 <span aria-hidden className="t-caption grid size-9 shrink-0 place-items-center rounded-full bg-surface font-semibold">
                   {hit.title
                     .split(/\s+/)
@@ -101,12 +109,11 @@ function SearchBody({ onClose }: { onClose(): void }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="t-body-strong block truncate">{hit.title}</span>
-                  {STATUS[hit.status] && <span className="t-meta block text-ink-2">{STATUS[hit.status]}</span>}
+                  {statusOf(hit) && <span className="t-meta block text-ink-2">{statusOf(hit)}</span>}
                 </span>
+                </button>
                 {hit.status === 'friend' ? (
-                  <button type="button" onClick={() => { onClose(); openFriend(hit.id) }} className="t-meta-strong h-11 px-2">
-                    Profil
-                  </button>
+                  null
                 ) : hit.status === 'requested' ? (
                   <span className="t-meta flex items-center gap-1 text-ink-2">
                     <Check size={16} aria-hidden /> Angefragt

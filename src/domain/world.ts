@@ -15,6 +15,8 @@ export interface RawData {
   leagues: League[]
   teams: Team[]
   users: User[]
+  /** Wer mir folgt; fehlt in älteren Zwischenspeichern */
+  followers?: User[]
   matches: Match[]
   attendances: Attendance[]
   checkIns: CheckIn[]
@@ -186,7 +188,9 @@ export interface World {
   me: User
   /** Teams, in denen ich selbst spiele */
   myTeams: Team[]
+  /** Freunde, Teamkollegen (`viaTeam`) und wem ich folge (`followed`) */
   friends: User[]
+  followers: User[]
   venues: Venue[]
   leagues: League[]
   teams: Team[]
@@ -251,7 +255,7 @@ export function buildWorld(raw: RawData): World {
       const m = matches.get(checkIn.matchId)!
       const league = leagues.get(m.leagueId)!
       const venue = venues.get(m.venueId)!
-      const others = raw.users.filter((u) => u.id !== user.id)
+      const others = raw.users.filter((u) => u.id !== user.id && !u.followed)
       const day = dayKey(new Date(m.start))
       const item = { venueId: venue.id, leagueId: league.id, canton: regionKey(venue), sport: league.sport, approx: venue.approx }
       const score = scoreCheckIn({
@@ -448,6 +452,7 @@ export function buildWorld(raw: RawData): World {
     plans: buildPlans(raw, me, users, matchById),
     myTeams: me.teamIds.flatMap((id) => teams.get(id) ?? []).filter((t) => !t.guest),
     friends,
+    followers: raw.followers ?? [],
     venues: raw.venues,
     leagues: raw.leagues,
     teams: raw.teams,
@@ -476,7 +481,7 @@ export function previewScore(world: World, info: MatchInfo): ScoreResult {
     canton: regionKey(info.venue),
     sport: info.sport,
     ownMatch: info.ownMatch,
-    friendPlays: info.friendsPlaying.length > 0,
+    friendPlays: info.friendsPlaying.some((u) => !u.followed),
     friendsPresent: present.size,
     collection: world.standings.get(world.me.id)!.collection,
     scoredToday: world.myScoredPerDay.get(info.day) ?? 0,

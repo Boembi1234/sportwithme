@@ -1,4 +1,4 @@
-import type { FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 export interface ReportInput {
@@ -235,6 +235,16 @@ export interface DataSource {
   answerFriend(userId: string, accept: boolean): Promise<void>
   /** Freundschaft beenden, in beide Richtungen */
   removeFriend(userId: string): Promise<void>
+  /** Freunde von Freunden, die meisten gemeinsamen zuerst */
+  getSuggestions(): Promise<Person[]>
+  /** Eine Person, mit der ich nicht verbunden bin; null, wenn es sie für mich nicht gibt */
+  getPerson(userId: string): Promise<Person | null>
+  /** Einem öffentlichen Profil folgen oder nicht mehr folgen */
+  follow(userId: string, on: boolean): Promise<void>
+  /** Wer mir folgt */
+  getFollowers(): Promise<User[]>
+  /** Jemandem das Folgen beenden */
+  removeFollower(userId: string): Promise<void>
   /** Personen, Teams und Vereine suchen */
   search(query: string): Promise<SearchHit[]>
   /** Ein Spiel ausserhalb des Spielplans erfassen; gibt die Spiel-ID zurück */

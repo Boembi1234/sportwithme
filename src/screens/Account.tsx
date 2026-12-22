@@ -141,7 +141,10 @@ function Settings() {
         <div className="min-w-0 flex-1">
           <p className="t-body-strong">Profil öffentlich</p>
           <p className="t-meta text-ink-2">
-            {isPublic ? 'Alle finden dich in der Suche.' : 'In der Suche finden dich nur Freunde und Teamkollegen.'} Fotos, Notizen und Check-ins sehen nur Freunde.
+            {isPublic
+              ? 'Alle finden dich und können dir folgen. Wer dir folgt, sieht deine Spiele und Resultate.'
+              : 'In der Suche finden dich nur Freunde und Teamkollegen. Freunden deiner Freunde wirst du vorgeschlagen.'}{' '}
+            Fotos, Notizen und Check-ins sehen nur Freunde.
           </p>
         </div>
         <Switch
@@ -152,7 +155,7 @@ function Settings() {
               const { error } = await supabase.from('profiles').update({ visibility: on ? 'public' : 'crew' }).eq('id', account!.id)
               if (error) throw error
               setPublic(on)
-            }, on ? 'Alle finden dich jetzt in der Suche.' : 'In der Suche finden dich nur noch Freunde und Teamkollegen.')
+            }, on ? 'Dein Profil ist jetzt öffentlich.' : 'Dein Profil ist wieder privat. Wer dir folgt, sieht nichts mehr.')
           }
         />
       </div>

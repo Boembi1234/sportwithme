@@ -25,6 +25,7 @@ import type {
   MatchPlayer,
   ResultFlag,
   FriendRequests,
+  Person,
   PotmVote,
   RosterSpot,
   SearchHit,
@@ -101,8 +102,9 @@ export class RemoteDataSource implements DataSource {
   /** Ich und meine Freunde, mit den Teams, in denen sie spielen */
   async getUsers() {
     // Crew: Freunde und alle, die in einem meiner Teams spielen
-    const [friendRows, myTeams, blocked] = await Promise.all([
+    const [friendRows, followRows, myTeams, blocked] = await Promise.all([
       this.db.from('friendships').select('friend_id').eq('user_id', this.me).eq('status', 'accepted'),
+      this.db.from('follows').select('followed_id').eq('follower_id', this.me),
       this.db.from('team_members').select('team_id').eq('user_id', this.me),
       this.getBlocks(),
     ])
@@ -111,16 +113,18 @@ export class RemoteDataSource implements DataSource {
       ? rows(await this.db.from('team_members').select('user_id').in('team_id', teamIdsOfMine).not('user_id', 'is', null)).map((m) => m.user_id as string)
       : []
     const friendIds = new Set(rows(friendRows).map((f) => f.friend_id as string))
-    const ids = [...new Set([this.me, ...friendIds, ...mates])].filter((id) => !blocked.includes(id))
+    const close = new Set([this.me, ...friendIds, ...mates])
+    const ids = [...new Set([...close, ...rows(followRows).map((f) => f.followed_id as string)])].filter((id) => !blocked.includes(id))
     const [profiles, members] = await Promise.all([
-      this.db.from('profiles').select('id, name, initials, avatar_url, lang').in('id', ids),
+      this.db.from('profiles').select('id, name, initials, avatar_url, lang, visibility').in('id', ids),
       this.db.from('team_members').select('team_id, user_id').in('user_id', ids),
     ])
     const teamIds = new Map<string, string[]>()
     for (const m of rows(members)) teamIds.set(m.user_id, [...(teamIds.get(m.user_id) ?? []), m.team_id])
     // Sprache der Oberfläche aus dem eigenen Profil
     setLang(rows(profiles).find((p) => p.id === this.me)?.lang)
-    return rows(profiles).map(
+    // Stellt jemand das Profil auf privat, ruht das Folgen
+    return rows(profiles).filter((p) => close.has(p.id) || p.visibility === 'public').map(
       (p): User => ({
         id: p.id,
         name: p.name,
@@ -128,7 +132,8 @@ export class RemoteDataSource implements DataSource {
         teamIds: teamIds.get(p.id) ?? [],
         isMe: p.id === this.me || undefined,
         avatarUrl: p.avatar_url ?? undefined,
-        viaTeam: (p.id !== this.me && !friendIds.has(p.id)) || undefined,
+        viaTeam: (p.id !== this.me && close.has(p.id) && !friendIds.has(p.id)) || undefined,
+        followed: !close.has(p.id) || undefined,
       }),
     )
   }
@@ -682,6 +687,44 @@ export class RemoteDataSource implements DataSource {
         .delete()
         .or(`and(user_id.eq.${this.me},friend_id.eq.${userId}),and(user_id.eq.${userId},friend_id.eq.${this.me})`),
     )
+  }
+
+  /** Karten aus der Datenbank, dazu die Teams der Personen */
+  private async people(cards: { id: string; name: string; initials: string; avatar_url: string | null; is_public: boolean; mutual_ids: string[] }[]) {
+    const members = cards.length ? rows(await this.db.from('team_members').select('team_id, user_id').in('user_id', cards.map((c) => c.id))) : []
+    return cards.map((c): Person => ({
+      user: { id: c.id, name: c.name, initials: c.initials, avatarUrl: c.avatar_url ?? undefined, teamIds: members.filter((m) => m.user_id === c.id).map((m) => m.team_id as string) },
+      isPublic: c.is_public,
+      mutualIds: c.mutual_ids,
+    }))
+  }
+
+  async getSuggestions() {
+    return this.people(rows(await this.db.rpc('friend_suggestions')))
+  }
+
+  async getPerson(userId: string) {
+    return (await this.people(rows(await this.db.rpc('person_card', { other: userId }))))[0] ?? null
+  }
+
+  async follow(userId: string, on: boolean) {
+    if (on) {
+      const { error } = await this.db.rpc('follow', { other: userId })
+      if (error) throw error
+    } else rows(await this.db.from('follows').delete().eq('follower_id', this.me).eq('followed_id', userId))
+  }
+
+  async getFollowers() {
+    const ids = rows(await this.db.from('follows').select('follower_id').eq('followed_id', this.me)).map((f) => f.follower_id as string)
+    if (!ids.length) return []
+    const profiles = rows(await this.db.from('profiles').select('id, name, initials, avatar_url, visibility').in('id', [this.me, ...ids]))
+    // Mit privatem Profil sieht niemand mehr etwas, der mir folgt
+    if (profiles.find((p) => p.id === this.me)?.visibility !== 'public') return []
+    return profiles.filter((p) => p.id !== this.me).map((p): User => ({ id: p.id, name: p.name, initials: p.initials, teamIds: [], avatarUrl: p.avatar_url ?? undefined }))
+  }
+
+  async removeFollower(userId: string) {
+    rows(await this.db.from('follows').delete().eq('follower_id', userId).eq('followed_id', this.me))
   }
 
   async search(query: string) {

@@ -16,6 +16,7 @@ export function ProfileScreen() {
   const { world, reset } = useAppData()
   const { openAccount, openTeams, openMatch, openTeam, openFriends, openRecap, openPost } = useUi()
   const requests = world.friendRequests.incoming.length
+  const friends = world.friends.filter((u) => !u.followed).length
   const [feedback, setFeedback] = useState(false)
   const design = useDesignTool()
 
@@ -34,7 +35,7 @@ export function ProfileScreen() {
         <span className="min-w-0 flex-1">
           <span className="t-body-strong block">{t('profile.crew')}</span>
           <span className="t-meta block text-ink-2">
-            {world.friends.length === 1 ? '1 Freund' : `${world.friends.length} Freunde`}, Ranglisten
+            {friends === 1 ? '1 Freund' : `${friends} Freunde`}, Ranglisten
             {requests > 0 && `, ${requests === 1 ? '1 Anfrage' : `${requests} Anfragen`}`}
           </span>
         </span>

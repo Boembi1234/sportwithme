@@ -69,7 +69,7 @@ export function useStartSteps(world: World): Step[] | null {
       title: 'Freunde einladen',
       hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.',
       action: 'Link teilen',
-      done: invited || world.friends.length > 0,
+      done: invited || world.friends.some((u) => !u.followed),
       go: () => void shareCrewLink().then(() => setInvited(true)),
     },
   ]

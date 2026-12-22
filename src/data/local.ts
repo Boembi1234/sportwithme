@@ -1,4 +1,4 @@
-import type { FriendRequests, PotmVote, RosterSpot, SearchHit, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { FriendRequests, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { invitationStatus } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
@@ -55,6 +55,8 @@ interface StoredState {
   /** Meine Antworten auf Einladungen, Schlüssel "von:spiel" */
   /** In der Demo entfernte Freunde */
   removedFriends?: string[]
+  /** Personen, denen ich in der Demo folge */
+  followed?: string[]
   answers?: Record<string, InvitationStatus>
   /** Treffpunkte meiner Abmachungen je Spiel */
   meetupNotes?: Record<string, string>
@@ -103,6 +105,8 @@ const DEMO_SPOTS: { name: string; number: number; position: string }[] = [
 ]
 
 /** Wer in der Demo eine Freundschaft anfragt */
+/** Öffentliches Profil der Demo: vorgeschlagen, und man kann ihm folgen */
+const DEMO_PUBLIC: User = { id: 'pascal', name: 'Pascal Roth', initials: 'PR', teamIds: [] }
 const DEMO_REQUEST: User = { id: 'mia', name: 'Mia Graf', initials: 'MG', teamIds: ['volero'] }
 
 interface Custom {
@@ -272,7 +276,7 @@ export class LocalDataSource implements DataSource {
     const state = this.load()
     const joined = (state.teamInvites ?? []).filter((i) => i.status === 'joined')
     const blocked = new Set([...(state.blocks ?? []), ...(state.removedFriends ?? [])])
-    return [...(usersJson as User[]), ...(state.newFriends ?? [])].filter((u) => !blocked.has(u.id)).map((user) => {
+    return [...(usersJson as User[]), ...(state.newFriends ?? []), ...(state.followed?.includes(DEMO_PUBLIC.id) ? [{ ...DEMO_PUBLIC, followed: true }] : [])].filter((u) => !blocked.has(u.id)).map((user) => {
       if (user.isMe) {
         const name = state.profile?.name ?? user.name
         return { ...user, name, initials: initialsOf(name), teamIds: state.myTeamIds ?? user.teamIds, avatarUrl: state.profile?.avatar ?? undefined }
@@ -817,19 +821,42 @@ export class LocalDataSource implements DataSource {
     else this.save({ ...state, declined: [...(state.declined ?? []), userId] })
   }
 
+  async getSuggestions(): Promise<Person[]> {
+    const state = this.load()
+    if (state.followed?.includes(DEMO_PUBLIC.id)) return []
+    const friends = (await this.getUsers()).filter((u) => !u.isMe)
+    return friends.length ? [{ user: DEMO_PUBLIC, isPublic: true, mutualIds: friends.slice(0, 3).map((u) => u.id) }] : []
+  }
+
+  async getPerson(userId: string): Promise<Person | null> {
+    if (userId === DEMO_REQUEST.id) return { user: DEMO_REQUEST, isPublic: false, mutualIds: [] }
+    return (await this.getSuggestions()).find((p) => p.user.id === userId) ?? null
+  }
+
+  async follow(userId: string, on: boolean) {
+    const state = this.load()
+    this.save({ ...state, followed: [...(state.followed ?? []).filter((id) => id !== userId), ...(on ? [userId] : [])] })
+  }
+
+  async getFollowers(): Promise<User[]> {
+    return []
+  }
+
+  async removeFollower() {}
+
   async search(query: string): Promise<SearchHit[]> {
     const q = normalize(query)
     if (q.length < 2) return []
     const users = await this.getUsers()
     const state = this.load()
-    const people = [...users.filter((u) => !u.isMe), DEMO_REQUEST, { id: 'pascal', name: 'Pascal Roth', initials: 'PR', teamIds: [] }]
+    const people = [...users.filter((u) => !u.isMe), DEMO_REQUEST, DEMO_PUBLIC]
       .filter((u, i, all) => all.findIndex((v) => v.id === u.id) === i)
       .filter((u) => normalize(u.name).includes(q))
       .map((u): SearchHit => ({
         kind: 'person',
         id: u.id,
         title: u.name,
-        status: users.some((f) => f.id === u.id) ? 'friend' : (state.requested ?? []).includes(u.id) ? 'requested' : u.id === DEMO_REQUEST.id ? 'incoming' : 'none',
+        status: users.some((f) => f.id === u.id && !f.followed) ? 'friend' : (state.requested ?? []).includes(u.id) ? 'requested' : u.id === DEMO_REQUEST.id ? 'incoming' : 'none',
       }))
     const leagues = await this.getLeagues()
     const me = users.find((u) => u.isMe)!

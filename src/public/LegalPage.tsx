@@ -57,7 +57,7 @@ function Privacy() {
           items={[
             'Dein Konto: Name, E-Mail und ein verschlüsselter Abdruck deines Passworts. Das Passwort selbst kennen wir nicht.',
             'Was du einträgst: Profilbild, Teams, Spiele, Resultate, deine Werte, Zusagen, Check-ins, Fotos, Notizen und Kommentare.',
-            'Mit wem du verbunden bist: Freunde, Anfragen, Einladungen und wen du blockiert hast.',
+            'Mit wem du verbunden bist: Freunde, Anfragen, Einladungen, wem du folgst und wen du blockiert hast.',
             'Was du uns schickst: Feedback und Meldungen.',
             'An welchen Tagen du die App geöffnet hast. So sehen wir, ob sie genutzt wird.',
           ]}
@@ -69,6 +69,8 @@ function Privacy() {
             'Deine Freunde sehen deine Spiele, Zusagen, Check-ins, Fotos, Notizen und Kommentare.',
             'Teamkollegen, mit denen du nicht befreundet bist, sehen nur deine Spiele und Resultate.',
             'Alle mit Konto können deinen Namen, dein Profilbild und deine Teams sehen. In der Suche finden dich nur Freunde und Teamkollegen, ausser du stellst dein Profil auf öffentlich.',
+            'Freunden deiner Freunde wirst du als Kontakt vorgeschlagen. Sie sehen, welche Freunde ihr gemeinsam habt.',
+            'Einem öffentlichen Profil können alle mit Konto folgen. Wer dir folgt, sieht deine Spiele und Resultate, aber keine Fotos, Notizen und Check-ins. Du siehst, wer dir folgt, und kannst es beenden.',
             'Ohne Konto sieht man Teams, Spielpläne, Hallen und bei einem Spiel, wie viele Personen kommen, aber nicht wer. Wer deinen Einladungslink öffnet, sieht deinen Namen.',
             'Wer die Adresse deines Profilbilds kennt, kann es ohne Konto öffnen.',
           ]}

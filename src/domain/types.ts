@@ -148,6 +148,17 @@ export interface User {
   avatarUrl?: string
   /** Nur über ein gemeinsames Team in der Liste, ohne Freundschaft */
   viaTeam?: boolean
+  /** Ich folge der Person, ohne Freundschaft; sie sieht von mir nichts */
+  followed?: boolean
+}
+
+/** Person, mit der ich noch nicht verbunden bin: aus den Vorschlägen oder der Suche */
+export interface Person {
+  user: User
+  /** Öffentlichen Profilen kann man ohne Anfrage folgen */
+  isPublic: boolean
+  /** Gemeinsame Freunde */
+  mutualIds: string[]
 }
 
 /** Zusage "Ich gehe hin" */

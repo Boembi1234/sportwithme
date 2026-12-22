@@ -187,7 +187,7 @@ function Body({ info }: { info: MatchInfo }) {
   );
   // Wer selbst spielt, braucht keine Einladung; einladen lassen sich nur Freunde
   const friends = world.friends.filter(
-    (u) => !u.viaTeam && !info.friendsPlaying.some((p) => p.id === u.id),
+    (u) => !u.viaTeam && !u.followed && !info.friendsPlaying.some((p) => p.id === u.id),
   );
   const selectable = friends.filter((u) => !statusOf.has(u.id));
   const noteChanged = note.trim() !== (mine?.note ?? "");

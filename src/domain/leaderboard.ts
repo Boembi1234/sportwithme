@@ -30,7 +30,7 @@ export function leaderboard(world: World, kind: BoardKind, at: Date): BoardRow[]
   const season = seasonOf(at)
   const sport = mainSport(world)
   const key = mainStat(sport).key
-  const people = [world.me, ...world.friends]
+  const people = [world.me, ...world.friends.filter((u) => !u.followed)]
   const rows = people.flatMap((user) => {
     // Check-ins von Teamkollegen ohne Freundschaft sehe ich nicht, null Punkte wären falsch
     if (kind === 'watched' && user.viaTeam) return []

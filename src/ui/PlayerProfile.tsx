@@ -84,7 +84,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
       {after}
 
-      {!isMe && <Compare world={world} user={user} />}
+      {!isMe && !user.followed && <Compare world={world} user={user} />}
 
       {posts && (
         <div role="tablist" aria-label="Profil" className="sticky top-0 z-10 mt-6 flex gap-2 bg-paper px-4 pb-2 pt-1">
@@ -273,7 +273,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
       )}
 
       {/* Sammlung als Fan: bei mir im eigenen Tab, bei Freunden hier. Von Teamkollegen sehe ich keine Check-ins, also auch keine Sammlung */}
-      {!isMe && !user.viaTeam && show('badges') && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
+      {!isMe && !user.viaTeam && !user.followed && show('badges') && <Collection world={world} user={user} onOpenMatch={onOpenMatch} />}
 
       {/* Abzeichen als Spieler; die Fan-Abzeichen stehen in der Sammlung */}
       {ownBadges.length > 0 && show('badges') && (

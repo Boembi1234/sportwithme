@@ -215,6 +215,21 @@ Datenbankänderungen; idempotent, nach `build-spec.sql` ausführen):
   `profiles.lang`. Bisher sind Navigation, Titel und die neuen Bereiche
   umgestellt, der Rest folgt schrittweise.
 
+## Vorschläge und Folgen
+
+`supabase/follow.sql`, idempotent, nach `open-teams.sql` und `moderation.sql`
+ausführen, vor der App.
+
+- **Vielleicht kennst du:** Freunde meiner Freunde, die meisten gemeinsamen
+  zuerst (`friend_suggestions`). Steht unter «Freunde» und in der leeren Suche.
+  Ausgeblendete Vorschläge merkt sich nur das Gerät.
+- **Folgen** geht nur bei öffentlichem Profil und nur in eine Richtung. Wer
+  folgt, sieht Spiele und Resultate, keine Fotos, Notizen und Check-ins. Beide
+  Seiten können es beenden; auf privat gestellt, ruht es. Eine Freundschaft
+  ersetzt es, eine Sperre löscht es.
+- Wem ich folge, der steht in `world.friends` mit `followed`. Das zählt nicht
+  für Freundespunkte, Rangliste und Einladungen.
+
 ## Regeln, Datenschutz, Passwort
 
 - **Seiten:** `/datenschutz`, `/regeln` und `/kontakt` gehen ohne Konto auf, in

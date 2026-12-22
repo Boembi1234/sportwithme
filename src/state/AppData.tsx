@@ -50,6 +50,8 @@ interface AppData {
   updateTeam(teamId: string, patch: TeamPatch): Promise<void>
   votePotm(matchId: string, nomineeId: string | null): Promise<void>
   requestFriend(userId: string): Promise<'pending' | 'accepted'>
+  follow(userId: string, on: boolean): Promise<void>
+  removeFollower(userId: string): Promise<void>
   /** Gescannten Einladungslink einlösen; gibt die Person zurück, mit der ich jetzt verbunden bin */
   connectByLink(link: string): Promise<{ friendId: string; status: 'pending' | 'accepted' }>
   answerFriend(userId: string, accept: boolean): Promise<void>
@@ -104,7 +106,7 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
       failed += 1
       return (previous?.[key] as T | undefined) ?? empty
     })
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, friendRequests] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, friendRequests, followers] = await Promise.all([
     safe(dataSource.getVenues(), 'venues', []),
     safe(dataSource.getLeagues(), 'leagues', []),
     safe(dataSource.getTeams(), 'teams', []),
@@ -124,6 +126,7 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
     safe(dataSource.getBlocks(), 'blocks', []),
     safe(dataSource.getRoster(), 'roster', []),
     safe(dataSource.getFriendRequests(), 'friendRequests', EMPTY_REQUESTS),
+    safe(dataSource.getFollowers(), 'followers', []),
   ])
   // Ohne mich (Profil) und ohne frühere Daten lässt sich nichts zeigen
   if (users.length === 0 && !previous) throw new Error('offline')
@@ -132,7 +135,7 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
     const me = account
     users.splice(0, users.length, { id: me.id, name: me.email.split('@')[0] || 'Ich', initials: (me.email[0] ?? 'I').toUpperCase(), teamIds: [], isMe: true }, ...users.map((u) => ({ ...u, isMe: undefined })))
   }
-  const raw: RawData = { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows: [], potmVotes: [] as PotmVote[], friendRequests }
+  const raw: RawData = { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, cheers, resultFlags, blocks, roster, spotFollows: [], potmVotes: [] as PotmVote[], friendRequests, followers }
   if (failed === 0) writeCache(raw)
   return { raw, failed }
 }
@@ -468,6 +471,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     await dataSource.removeFriend(userId)
     setRaw((await loadAll(readCache()?.raw)).raw)
   }, [])
+  const follow = useCallback(async (userId: string, on: boolean) => {
+    await dataSource.follow(userId, on)
+    setRaw((await loadAll(readCache()?.raw)).raw)
+  }, [])
+  const removeFollower = useCallback(async (userId: string) => {
+    await dataSource.removeFollower(userId)
+    const followers = await dataSource.getFollowers()
+    setRaw((prev) => (prev ? { ...prev, followers } : prev))
+  }, [])
   const createMatch = useCallback(async (input: OtherMatchInput) => {
     const id = await dataSource.createMatch(input)
     setRaw((await loadAll(readCache()?.raw)).raw)
@@ -487,10 +499,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures,
             importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
-            requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset,
+            requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(

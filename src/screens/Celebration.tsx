@@ -121,7 +121,7 @@ export function Celebration({
   const next = world.matches.filter((i) => i.ownMatch && i.start > now()).sort((a, b) => a.start.getTime() - b.start.getTime())[0]
   const run = !loss
   const move = rankMove(world, fresh, stats, now())
-  const audience = audienceText(world.friends.map((u) => u.name.split(' ')[0]))
+  const audience = audienceText(world.friends.filter((u) => !u.followed).map((u) => u.name.split(' ')[0]))
   const streakAt = 300 + (shownStats.length + 1) * STEP_MS
 
   useEffect(() => {
