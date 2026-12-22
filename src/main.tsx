@@ -11,8 +11,10 @@ import { Crash } from './ui/Crash'
 import { showToast } from './ui/Feedback'
 import './index.css'
 import { initDesign } from './design/tool'
+import { watchForUpdates } from './update'
 
 reserveSpaceForHostBadge()
+watchForUpdates()
 // Ausprobierte Farben gelten ab dem ersten Bild, auch auf geteilten Seiten
 initDesign()
 

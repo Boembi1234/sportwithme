@@ -488,6 +488,9 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   weg, mit «8 weitere zeigen» bis auf zehn aufklappbar. Pro Zeile zuerst wer
   spielt oder zuschaut, dann wann, dann die Paarung. Ohne kommende Spiele
   steht dort eine Zeile, die «Spiele» öffnet.
+- **Neue Version:** Die App sieht beim Zurückkehren nach und lädt sich selbst
+  neu (`src/update.ts`), ohne Hinweis. Ist gerade ein Dialog offen oder etwas
+  eingetippt, wartet sie.
 - **Home zeigt den Kalender nicht:** Die eigenen Termine stehen nur unter
   Spiele, «Mein Kalender». Heute und offene Resultate bleiben als Hinweis oben.
 - **Im Handy-Kalender speichern:** im Kalender für alle kommenden Termine
