@@ -1,4 +1,6 @@
-import { normalize } from '../domain/ics'
+import type { Spot } from '../domain/calendarImport'
+import { cantonAt, loadCantonShapes } from '../domain/geo'
+import { normalize, streetFromLocation, venueFromLocation } from '../domain/ics'
 import { queriesFor, rateHits, type HallMatch, type HallQuery, type RawPlace } from '../domain/hallSearch'
 
 /**
@@ -58,6 +60,17 @@ export function lookupHall(query: HallQuery): Promise<HallMatch> {
   // Beim nächsten Mal nochmals versuchen
   search.catch(() => known.delete(key))
   return search
+}
+
+/** Standort zu einem Ortstext aus dem Kalender, nur wenn er eindeutig ist; ohne Netz oder Treffer `null` */
+export async function findSpot(location: string): Promise<Spot | null> {
+  try {
+    const { sure } = await lookupHall({ ...venueFromLocation(location), street: streetFromLocation(location) })
+    const canton = sure && (sure.canton ?? cantonAt(sure.lat, sure.lng, await loadCantonShapes()))
+    return sure && canton ? { lat: sure.lat, lng: sure.lng, canton } : null
+  } catch {
+    return null
+  }
 }
 
 /** Mitte einer Ortschaft, damit die Karte in der Nähe beginnt */

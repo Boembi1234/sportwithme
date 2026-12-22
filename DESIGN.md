@@ -370,7 +370,7 @@ Feed belebt:
 - **Eingabefeld**: Beschriftung als Meta-Zeile in Tinte-2 darüber, Feld 52 px hoch, Fläche `surface`, Radius 12, ohne Rahmen. Fokus: 2 px Innenring in Schwarz. Platzhalter in Tinte-3. Gleiches Aussehen für Auswahlzeilen (Halle wählen) mit Pfeil rechts.
 - **Listenzeile**: mindestens 56 px, Titel in `body-strong`, darunter Meta, Trennlinie unten, Pfeil rechts in Tinte-3, wenn die Zeile weiterführt.
 - **Entweder-oder** (Sportart, Heim oder Auswärts, Halle oder Platz): Chips, der gewählte schwarz.
-- **Fehlende Zuordnung** im Kalender-Import: Textknopf «Halle zuordnen» in `accent-pressed`, weil hier etwas von mir verlangt ist. Zugeordnete Hallen stehen als normale Meta-Zeile.
+- **Halle im Kalender-Import**: Jeder Termin bekommt eine Halle, notfalls ohne Standort. Sie steht als Meta-Zeile, darunter «Andere Halle wählen» in Tinte.
 - **Kartenwahl**: Karte 240 px hoch, Radius 12, feste Nadel in Stempelrot in der Mitte; man schiebt die Karte, nicht die Nadel.
 - **Hinweis nach einer Aktion** («5 Spiele importiert.»): Meta-Text auf Fläche `surface`, Radius 12, direkt unter dem Kopf. Kein Akzent, kein Icon.
 - **Meine Teams**: siehe «Teams übersichtlich» weiter unten. Mitspielende haben wie überall den schwarzen Avatar.
@@ -380,7 +380,8 @@ Feed belebt:
 - **Import-Schritt**: oben das Feld «Kalender-Link» mit Sekundärknopf «Kalender abrufen». Datei und eingefügter Text sind die Ausnahme und liegen eingeklappt darunter («Ohne Link: Datei oder Text»).
 - **Termin-Zeile**: Gegner in `body-strong`, darunter Datum, Zeit, Heim oder Auswärts, dann die Halle. Eine Halle, die angelegt wird, heisst «Neue Halle: Name, Ort (Kanton)» in Tinte-2, mit Textknopf «Andere Halle wählen» in Tinte. Schon erfasste, unveränderte Termine stehen ganz in Tinte-3; verschobene tragen «verschoben» in der Meta-Zeile.
 - **Primärknopf** nennt, was passiert: «12 Spiele übernehmen». Die Rückmeldung danach sagt dasselbe: «12 Spiele importiert, 6 Hallen angelegt.»
-- **Team-Seite**: Mit hinterlegtem Abo wird «Spielplan aktualisieren» zum schwarzen Knopf, weil das die häufigste Handlung ist; «Spiel hinzufügen» bleibt sekundär.
+- **Team-Seite**: Mit verbundenem Kalender steht unter dem Spielplan, wann er zuletzt abgeglichen wurde, dazu der Sekundärknopf «Jetzt abgleichen» und leise «Kalender-Link ersetzen». Kein schwarzer Knopf, weil der Abgleich von selbst läuft. «Einzelnes Spiel hinzufügen» gibt es nur ohne Kalender. Klappt der Abgleich nicht, steht der Hinweis in `fan-text` an derselben Stelle.
+- **Kalender ersetzen**: nur das Link-Feld, ohne Datei und Text. Gehört der Kalender zu einem anderen Team, steht der Grund unter dem Feld und der Primärknopf bleibt gesperrt.
 
 ## Änderungen: Design-Audit
 

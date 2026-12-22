@@ -49,6 +49,26 @@ export interface FixtureInput {
   externalId?: string
 }
 
+/** Spielplan aus einem Kalender: `link` verbindet ihn, `text` übernimmt eine Datei einmalig */
+export interface CalendarImport {
+  /** Fehlt das Team, wird es am Kalender erkannt oder angelegt */
+  teamId?: string
+  sport: Sport
+  link?: string
+  text: string
+  /** Von Hand gewählte Halle je Ortstext */
+  assigned?: Record<string, string>
+}
+
+export interface CalendarResult {
+  teamId: string
+  added: number
+  /** Bekannte Spiele mit neuer Zeit oder Halle */
+  moved: number
+  /** Neu angelegte Hallen */
+  halls: number
+}
+
 /** Ein selbst erfasstes Spiel ausserhalb des Spielplans («Anderes Spiel») */
 export interface OtherMatchInput {
   /** Mein Team; fehlt es, wird `newTeam` als Gast-Team angelegt */
@@ -143,8 +163,10 @@ export interface DataSource {
   setMyTeam(teamId: string, member: boolean): Promise<void>
   /** Spiele eines Teams erfassen oder nachführen */
   addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult>
-  /** Kalender-Abo am Team hinterlegen */
-  setTeamCalendar(teamId: string, url: string): Promise<void>
+  /** Spielplan aus einem Kalender holen und den Link am Team hinterlegen */
+  importCalendar(input: CalendarImport): Promise<CalendarResult>
+  /** Eigene Teams mit ihrem Kalender abgleichen: was fällig ist, mit `now` sofort */
+  syncCalendars(teamIds: string[], now?: boolean): Promise<{ added: number; moved: number; failed: number }>
   inviteToTeam(teamId: string, userIds: string[]): Promise<TeamInvite[]>
   /** Auf die Einladung in ein Team antworten; beitreten heisst dort spielen */
   answerTeamInvite(teamId: string, join: boolean): Promise<void>

@@ -2,18 +2,16 @@ import { ArrowLeft, CaretRight, MagnifyingGlass, Plus } from '@phosphor-icons/re
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CANTON_NAME } from '../domain/cantons'
 import { now } from '../domain/clock'
-import { addDays, formatDateShort, formatTime } from '../domain/dates'
-import { calendarFetchPath, fetchCalendar, LINK_SPORTS, normalizeCalendarLink } from '../domain/calendarLink'
+import { formatDateShort, formatTime } from '../domain/dates'
+import { CalendarError, calendarFetchPath, fetchCalendar, LINK_SPORTS, normalizeCalendarLink } from '../domain/calendarLink'
 import { cantonAt, loadCantonShapes, type CantonShape } from '../domain/geo'
-import { calendarOwner } from '../domain/calendarOwner'
+import { calendarRows, importMessage, knownTeam, ownerOf, refuseCalendar, type Directory, type Spot } from '../domain/calendarImport'
 import { homeLocation, readCalendarTeam } from '../domain/calendarTeam'
-import { findVenue, normalize, parseCalendar, readFixture, streetFromLocation, venueFromLocation } from '../domain/ics'
-import { lookupHall } from '../data/hallLookup'
-import { findOpenPlace, located, placeKey, placeLabel } from '../domain/place'
+import { findVenue, normalize, parseCalendar } from '../domain/ics'
+import { findSpot } from '../data/hallLookup'
+import { located, placeKey, placeLabel } from '../domain/place'
 import { teamMatches } from '../domain/team'
-import { findTeam } from '../domain/teamMatch'
 import { leagueName, SPORT_LABEL, type Sport, type Team, type Venue } from '../domain/types'
-import type { World } from '../domain/world'
 // Die Kartenauswahl braucht MapLibre; das lädt erst bei Bedarf
 const MapPicker = lazy(() => import('../map/MapPicker').then((m) => ({ default: m.MapPicker })))
 import { useAppData } from '../state/AppData'
@@ -71,58 +69,12 @@ function Row({ title, meta, lead, trail, onClick }: { title: string; meta?: stri
   )
 }
 
-/** Beispielkalender, damit sich der Import ohne echte Datei ausprobieren lässt */
-function sampleCalendar(world: World, team: Team): string {
-  const home = world.venues.find((v) => v.id === team.venueId)
-  const away = world.venues.filter((v) => v.id !== team.venueId).slice(3, 6)
-  const opponents = world.teams.filter((t) => t.leagueId === team.leagueId && t.id !== team.id).map((t) => t.name)
-  const names = [...opponents, 'Glattal Falcons', 'Zürich Oberland Pumas', 'Limmattal Lions', 'Rapid Wetzikon', 'Uster United'].slice(0, 5)
-  const first = addDays(now(), ((6 - now().getDay() + 7) % 7) + 7)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const events = names.map((name, i) => {
-    const day = addDays(first, i * 7)
-    const isHome = i % 2 === 0
-    const place = isHome
-      ? home
-        ? `${home.name}, ${home.city}`
-        : 'Turnhalle Breiti, Mönchaltorf'
-      : i === 3
-        ? 'Turnhalle Breiti, Mönchaltorf'
-        : `${away[(i - 1) / 2].name}, ${away[(i - 1) / 2].city}`
-    return [
-      'BEGIN:VEVENT',
-      `DTSTART;TZID=Europe/Zurich:${day.getFullYear()}${pad(day.getMonth() + 1)}${pad(day.getDate())}T${i % 2 ? '1930' : '1700'}00`,
-      `SUMMARY:${isHome ? `${team.name} - ${name}` : `${name} - ${team.name}`}`,
-      `LOCATION:${place.replace(/,/g, '\\,')}`,
-      'END:VEVENT',
-    ].join('\n')
-  })
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', ...events, 'END:VCALENDAR'].join('\n')
-}
-
 const EMPTY_TEAM = { name: '', label: '', sport: 'unihockey' as Sport, league: '', venueId: null as string | null }
 const EMPTY_FIXTURE = { opponent: '', home: true, date: '', time: '', venueId: null as string | null }
 const EMPTY_VENUE = { name: '', city: '', canton: 'ZH', kind: 'halle' as Venue['kind'], lat: 0, lng: 0 }
 
-interface Spot {
-  lat: number
-  lng: number
-  canton: string
-}
-
-/** Standort zu einem Ortstext, nur wenn er eindeutig ist; ohne Netz oder Treffer `null` */
-async function findSpot(location: string): Promise<Spot | null> {
-  try {
-    const { sure } = await lookupHall({ ...venueFromLocation(location), street: streetFromLocation(location) })
-    const canton = sure && (sure.canton ?? cantonAt(sure.lat, sure.lng, await loadCantonShapes()))
-    return sure && canton ? { lat: sure.lat, lng: sure.lng, canton } : null
-  } catch {
-    return null
-  }
-}
-
 function Flow({ start, initialName, onboarding, onClose }: { start: Step; initialName?: string; onboarding?: boolean; onClose(): void }) {
-  const { world, createTeam, createVenue, placeVenue, setMyTeam, addFixtures, setTeamCalendar } = useAppData()
+  const { world, createTeam, createVenue, setMyTeam, addFixtures, importCalendar } = useAppData()
   const { openTeam } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
@@ -166,24 +118,6 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
   useEffect(() => {
     if (!shapes && calendar.includes('GEO:')) void loadCantonShapes().then(setShapes)
   }, [calendar, shapes])
-  // Direkt in den Spielplan eingestiegen: mit hinterlegtem Abo gleich die aktuelle Fassung holen
-  useEffect(() => {
-    if (start.k !== 'import') return
-    const url = world.teams.find((t) => t.id === start.teamId)?.calendarUrl
-    if (!url) return
-    let live = true
-    setLink(url)
-    setLoading(true)
-    fetchCalendar(url)
-      .then((text) => live && setCalendar(text))
-      .catch((error: Error) => live && setNotice(error.message))
-      .finally(() => live && setLoading(false))
-    return () => {
-      live = false
-    }
-    // Nur beim Öffnen
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   /** Zuordnung Ortstext aus dem Kalender zu Halle */
   const [assigned, setAssigned] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState('')
@@ -225,109 +159,36 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'))
   }, [world, leagueById])
 
-  /** Termine aus dem Kalender mit Halle, Vorschlag für neue Halle und Status */
+  /** Erfasster Bestand für die Zuordnung */
+  const directory = useMemo<Directory>(
+    () => ({
+      leagues: world.leagues,
+      teams: world.teams,
+      venues: world.venues,
+      matches: world.matches.map((m) => ({ id: m.match.id, externalId: m.match.externalId, start: m.start, venueId: m.venue.id, homeTeamId: m.home.id, awayTeamId: m.away.id })),
+    }),
+    [world],
+  )
+
+  /** Vorschau: Termine aus dem Kalender mit Halle und Stand gegenüber dem Spielplan */
   function importRows(teamName: string) {
-    // Für Orte ohne Standort: Kanton und Nähe vom eigenen Team übernehmen
-    const homeBase = world.venues.find((v) => v.id === world.myTeams[0]?.venueId)
-    const known = new Map(world.matches.flatMap((m) => (m.match.externalId ? [[m.match.externalId, m] as const] : [])))
-    const events = parseCalendar(calendar).map((event) => {
-      const chosen = assigned[event.location] ? venueById.get(assigned[event.location]) : null
-      const found = chosen ?? findVenue(event.location, halls, event.geo)
-      // Ohne Koordinaten (Eishockey, Handball): denselben Ort ohne Standort wiederverwenden
-      const text = venueFromLocation(event.location)
-      const venue = found ?? (!event.geo && event.location ? findOpenPlace(world.venues, text.name, text.city) : undefined)
-      const spot = event.geo ? null : spots[event.location]
-      // Unbekannte Halle mit Koordinaten: wird beim Import angelegt
-      const canton = !venue && event.geo && shapes ? cantonAt(event.geo.lat, event.geo.lng, shapes) : null
-      const proposal =
-        !venue && event.geo && canton
-          ? { ...text, canton, ...event.geo, approx: false }
-          : !venue && spot && event.location
-            ? { ...text, ...spot, approx: false }
-          : // Ohne Koordinaten: Ort nur als Text, nicht auf der Karte, aber das Spiel kommt mit
-            !venue && !event.geo && event.location
-            ? { ...text, canton: homeBase?.canton ?? 'ZH', lat: homeBase?.lat ?? 47.37, lng: homeBase?.lng ?? 8.54, approx: true }
-            : null
-      const existing = event.uid ? known.get(event.uid) : undefined
-      const state = !existing
-        ? 'new'
-        : existing.start.getTime() !== event.start.getTime() || (venue && venue.id !== existing.venue.id)
-          ? 'moved'
-          : 'known'
-      return { ...event, ...readFixture(event.summary, teamName), venue: venue ?? null, proposal, state }
+    return calendarRows(parseCalendar(calendar), teamName, directory, {
+      assigned,
+      spots,
+      cantonOf: (lat, lng) => (shapes ? cantonAt(lat, lng, shapes) : null),
+      base: world.venues.find((v) => v.id === world.myTeams[0]?.venueId),
     })
-    return events
   }
-
-  type ImportRow = ReturnType<typeof importRows>[number]
-
-  /**
-   * Team, dem die Termine eines Kalenders schon gehören: derselbe Link oder
-   * dieselben Spiele. So legt niemand dasselbe Team ein zweites Mal an.
-   */
-  function ownerOf(rows: ImportRow[], calendarLink: string) {
-    const found = calendarOwner(
-      rows.map((e) => ({ uid: e.uid, start: e.start, venueId: e.venue?.id })),
-      world.matches.map((m) => ({ externalId: m.match.externalId, start: m.start, venueId: m.venue.id, homeTeamId: m.home.id, awayTeamId: m.away.id })),
-      world.teams,
-      calendarFetchPath(calendarLink) ? normalizeCalendarLink(calendarLink) : '',
-    )
-    const team = found ? world.teams.find((t) => t.id === found.teamId) : undefined
-    return team && found ? { team, shared: found.shared, by: found.by } : null
+  /** Neuer Link: Die Vorschau des alten gilt nicht mehr */
+  const changeLink = (value: string) => {
+    setLink(value)
+    setCalendar('')
+    setNotice('')
   }
+  const linked = calendarFetchPath(link) ? normalizeCalendarLink(link) : ''
 
-  /** Fehlende Hallen anlegen, je Ort nur einmal */
-  async function createMissingVenues(rows: ImportRow[]) {
-    const created = new Map<string, string>()
-    // «St-Léonard» und «St. Léonard» sind derselbe Ort
-    const byName = new Map<string, string>()
-    const placed = new Set<string>()
-    for (const event of rows) {
-      if (event.venue) {
-        // Schon als Text bekannt: Mit klarem Treffer kommt die Halle jetzt auf die Karte
-        if (!event.venue.approx || placed.has(event.venue.id)) continue
-        placed.add(event.venue.id)
-        const spot = await findSpot(event.location)
-        // Ohne Standort geht der Import trotzdem weiter
-        if (spot) await placeVenue(event.venue.id, spot).catch(() => undefined)
-        continue
-      }
-      if (!event.proposal || created.has(event.location)) continue
-      const same = byName.get(placeKey(event.proposal.name, event.proposal.city))
-      if (same) {
-        created.set(event.location, same)
-        continue
-      }
-      const spot = event.proposal.approx ? await findSpot(event.location) : null
-      const p = spot ? { ...event.proposal, ...spot, approx: false } : event.proposal
-      const venue = await createVenue({ name: p.name, city: p.city, canton: p.canton, kind: 'halle', lat: p.lat, lng: p.lng, approx: p.approx || undefined })
-      created.set(event.location, venue.id)
-      byName.set(placeKey(p.name, p.city), venue.id)
-    }
-    return created
-  }
-
-  /** Spiele übernehmen und Rückmeldung als Satz liefern */
-  async function importFixtures(teamId: string, rows: ImportRow[], created: Map<string, string>, calendarLink: string) {
-    const result = await addFixtures(
-      teamId,
-      rows.map((e) => ({
-        opponent: e.opponent,
-        home: e.home,
-        start: e.start.toISOString(),
-        venueId: e.venue?.id ?? created.get(e.location)!,
-        externalId: e.uid,
-      })),
-    )
-    if (calendarLink.trim() && calendarFetchPath(calendarLink)) await setTeamCalendar(teamId, normalizeCalendarLink(calendarLink))
-    const newHalls = new Set(created.values()).size
-    const parts = [
-      result.added === 1 ? '1 Spiel importiert' : result.added ? `${result.added} Spiele importiert` : '',
-      result.moved ? (result.moved === 1 ? '1 verschobenes nachgeführt' : `${result.moved} verschobene nachgeführt`) : '',
-      newHalls ? (newHalls === 1 ? '1 Halle angelegt' : `${newHalls} Hallen angelegt`) : '',
-    ].filter(Boolean)
-    return parts.length ? `${parts.join(', ')}.` : 'Nichts Neues im Kalender.'
-  }
+  /** Grund vom Server, sonst der allgemeine Satz */
+  const reason = (error: unknown) => (error instanceof CalendarError ? error.message : 'Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
 
   function chooseVenue(onPick: (venue: Venue) => void) {
     pick.current = onPick
@@ -496,19 +357,10 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     const parsed = parseCalendar(calendar)
     const info = calendar ? readCalendarTeam(calendar, parsed) : null
     const rows = info ? importRows(info.teamName) : []
-    const ready = rows.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
+    const ready = rows.filter((e) => e.state !== 'known')
     // Schon erfasst? Zuerst am Kalender selbst erkennen, dann am Namen
-    const owner = info ? ownerOf(rows, link) : null
-    const existing = info
-      ? (owner?.team ??
-        findTeam(
-          world.teams.filter((t) => {
-            const league = leagueById.get(t.leagueId)!
-            return league.sport === sport && normalize(league.name) === normalize(info.league)
-          }),
-          info.teamName,
-        ))
-      : undefined
+    const owner = info ? ownerOf(rows, directory, linked) : null
+    const existing = info ? knownTeam(info, sport, rows, directory, linked) : undefined
     const already = existing ? world.me.teamIds.includes(existing.id) : false
     // Was das bestehende Team zur selben Zeit schon im Spielplan hat, ist nicht neu
     const taken = new Set(existing ? world.matches.filter((m) => m.home.id === existing.id || m.away.id === existing.id).map((m) => m.start.getTime()) : [])
@@ -516,13 +368,13 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     const clubKnown = info ? clubs.some((c) => c.sport === sport && normalize(c.name) === normalize(info.club)) : false
     const newVenues = new Set(ready.filter((e) => !e.venue && e.proposal).map((e) => placeKey(e.proposal!.name, e.proposal!.city))).size
     // Heimhalle: Ort aus dem Vereinsnamen, sonst die meisten Heimspiele ausserhalb von Runden
-    const home = info ? homeLocation(rows.filter((e) => e.venue || e.proposal), info.club) : null
+    const home = info ? homeLocation(rows, info.club) : null
     const homeRow = rows.find((e) => e.location === home)
     const linkable = (LINK_SPORTS as readonly Sport[]).includes(sport)
     body = (
       <>
         <p className="t-body mt-1 text-ink-2">
-          Mit dem Kalender deines Teams legen wir Verein, Team, Spiele und Hallen für dich an. Und neue Spiele kommen von selbst dazu.
+          Mit dem Kalender deines Teams legen wir Verein, Team, Spiele und Hallen für dich an. Neue und verschobene Spiele kommen danach von selbst.
         </p>
         <CalendarGuide sport={sport} />
         <input
@@ -546,7 +398,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
         )}
         {linkable && (
           <>
-        <Field label="Kalender-Link" type="url" inputMode="url" placeholder={CALENDAR_GUIDE[sport].placeholder} value={link} onChange={(e) => setLink(e.target.value)} />
+        <Field label="Kalender-Link" type="url" inputMode="url" placeholder={CALENDAR_GUIDE[sport].placeholder} value={link} onChange={(e) => changeLink(e.target.value)} />
         <Button
           className="mt-3"
           disabled={!link.trim() || loading}
@@ -631,15 +483,10 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
           setLoading(true)
           setNotice('')
           try {
-            const created = await createMissingVenues(ready)
-            const venueId = homeRow ? (homeRow.venue?.id ?? created.get(homeRow.location) ?? null) : null
-            let team = existing
-            if (team) await setMyTeam(team.id, true)
-            else team = await createTeam({ name: info.club, label: info.label, sport, league: info.league, venueId })
-            const message = await importFixtures(team.id, ready, created, link)
-            finish(team.id, `${already ? '' : existing ? 'Du bist im Team. ' : 'Team angelegt. '}${message}`)
-          } catch {
-            setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+            const result = await importCalendar({ teamId: existing?.id, sport, link: linked || undefined, text: calendar })
+            finish(result.teamId, `${already ? '' : existing ? 'Du bist im Team. ' : 'Team angelegt. '}${importMessage(result)}`)
+          } catch (error) {
+            setNotice(reason(error))
           }
           setLoading(false)
         }}
@@ -704,27 +551,32 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
   const team = 'teamId' in step ? world.teams.find((t) => t.id === step.teamId) : undefined
 
   if (step.k === 'import' && team) {
-    title = team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan holen'
-    const events = importRows(team.name)
-    const ready = events.filter((e) => (e.venue || e.proposal) && e.state !== 'known')
+    title = team.calendarUrl ? 'Kalender ersetzen' : 'Spielplan holen'
+    const sport = leagueById.get(team.leagueId)?.sport ?? 'unihockey'
+    const info = calendar ? readCalendarTeam(calendar, parseCalendar(calendar)) : null
+    const events = importRows(info?.teamName ?? team.name)
+    const ready = events.filter((e) => e.state !== 'known')
     const unchanged = events.filter((e) => e.state === 'known').length
     const newVenues = new Set(ready.filter((e) => !e.venue && e.proposal).map((e) => placeKey(e.proposal!.name, e.proposal!.city))).size
     // Der Kalender gehört schon einem anderen Team: dort beitreten statt doppelt führen
-    const owner = events.length ? ownerOf(events, link) : null
-    const other = owner && owner.team.id !== team.id && team.calendarUrl !== normalizeCalendarLink(link) ? owner.team : null
+    const owner = events.length ? ownerOf(events, directory, linked) : null
+    const other = owner && owner.team.id !== team.id ? owner.team : null
+    const refused = events.length && !other ? refuseCalendar(team, info, events, directory, linked) : null
+    // Ein Link verbindet sich auch dann, wenn alle Spiele schon da sind
+    const useful = ready.length > 0 || (events.length > 0 && linked !== '' && linked !== team.calendarUrl)
     // Ein Team ohne ein einziges Spiel war nur ein Versuch und muss nicht in der Liste bleiben
     const empty = teamMatches(world, team.id, now()).upcoming.length + teamMatches(world, team.id, now()).played.length === 0
     body = (
       <>
         {team.calendarUrl ? (
-          <p className="t-meta mt-1 text-ink-2">Der Kalender ist verbunden. Neue und verschobene Spiele holst du hier mit einem Tipp.</p>
+          <p className="t-body mt-1 text-ink-2">Neue Saison, neuer Link? Füg ihn hier ein. Er muss zum Kalender desselben Teams gehören.</p>
         ) : (
           <>
-            <p className="t-body mt-1 text-ink-2">Verbinde den Kalender deines Teams. Dann stehen alle Spiele da, und neue kommen von selbst dazu.</p>
-            <CalendarGuide sport={leagueById.get(team.leagueId)?.sport ?? 'unihockey'} />
+            <p className="t-body mt-1 text-ink-2">Verbinde den Kalender deines Teams. Dann stehen alle Spiele da. Neue und verschobene kommen von selbst.</p>
+            <CalendarGuide sport={sport} />
           </>
         )}
-        <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://… oder https://…" value={link} onChange={(e) => setLink(e.target.value)} />
+        <Field label="Kalender-Link" type="url" inputMode="url" placeholder="webcal://… oder https://…" value={link} onChange={(e) => changeLink(e.target.value)} />
         <Button
           className="mt-3"
           disabled={!link.trim() || loading}
@@ -746,6 +598,11 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
             {notice}
           </p>
         )}
+        {refused && (
+          <p role="alert" className="t-meta mt-3 text-fan-text">
+            {refused}
+          </p>
+        )}
         {other && (
           <p role="status" className="t-meta mt-3 rounded-md bg-surface p-3">
             <span className="t-meta-strong block text-ink">Diese Spiele gehören schon zu {teamTitle(other)}</span>
@@ -754,6 +611,7 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
           </p>
         )}
 
+        {!team.calendarUrl && (
         <details className="mt-6">
           <summary className="t-meta-strong flex h-11 cursor-pointer items-center">Ohne Link: Datei oder Text</summary>
           <input
@@ -763,23 +621,29 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
             className="hidden"
             onChange={async (e) => {
               const chosen = e.target.files?.[0]
-              if (chosen) setCalendar(await chosen.text())
+              if (chosen) {
+                changeLink('')
+                setCalendar(await chosen.text())
+              }
             }}
           />
           <div className="mt-2 flex gap-2">
             <Button onClick={() => file.current?.click()}>Datei wählen</Button>
-            <Button onClick={() => setCalendar(sampleCalendar(world, team))}>Beispiel einfügen</Button>
           </div>
           <label className="mt-4 block">
             <span className="t-meta text-ink-2">Inhalt der Kalenderdatei</span>
             <textarea
               className={`${FIELD} mt-1 block h-24 resize-none py-3 font-mono text-[12px] leading-4`}
-              value={calendar}
-              onChange={(e) => setCalendar(e.target.value)}
+              value={linked ? '' : calendar}
+              onChange={(e) => {
+                changeLink('')
+                setCalendar(e.target.value)
+              }}
               placeholder="BEGIN:VCALENDAR …"
             />
           </label>
         </details>
+        )}
 
         {calendar.trim() && events.length === 0 && <p className="t-meta mt-4 text-ink-2">In diesem Kalender stehen keine Termine.</p>}
         {events.length > 0 && (
@@ -809,21 +673,18 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
                           : `Neue Halle: ${event.proposal.name}, ${event.proposal.city} (${event.proposal.canton})`}
                       </p>
                     ) : null)}
-                  {event.state !== 'known' && !assigned[event.location] && !(event.venue && event.geo) && (
+                  {event.state !== 'known' && event.location && !assigned[event.location] && !(event.venue && event.geo) && (
                     <button
                       type="button"
-                      className={['t-meta-strong -mb-2 flex h-11 items-center gap-1', event.venue || event.proposal ? 'text-ink' : 'text-fan-text'].join(' ')}
+                      className="t-meta-strong -mb-2 flex h-11 items-center gap-1 text-ink"
                       onClick={() => chooseVenue((venue) => setAssigned((prev) => ({ ...prev, [event.location]: venue.id })))}
                     >
-                      {event.venue || event.proposal ? 'Andere Halle wählen' : `Halle zuordnen${event.location ? `: ${event.location}` : ''}`}
+                      Andere Halle wählen
                     </button>
                   )}
                 </div>
               ))}
             </div>
-            {events.some((e) => !e.venue && !e.proposal && e.state !== 'known') && (
-              <p className="t-meta mt-3 text-ink-2">Termine ohne Halle werden nicht importiert. Eine Zuordnung gilt für alle Termine am selben Ort.</p>
-            )}
             {newVenues > 0 && (
               <p className="t-meta mt-3 text-ink-2">
                 {newVenues === 1 ? 'Eine Halle fehlt noch und wird' : `${newVenues} Hallen fehlen noch und werden`} angelegt. Standorte: Kalender und © swisstopo.
@@ -855,20 +716,20 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
     ) : (
       <Button
         variant="primary"
-        disabled={ready.length === 0 || loading}
+        disabled={!useful || Boolean(refused) || loading}
         onClick={async () => {
           setLoading(true)
           setNotice('')
           try {
-            const created = await createMissingVenues(ready)
-            finish(team.id, await importFixtures(team.id, ready, created, link))
-          } catch {
-            setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+            const result = await importCalendar({ teamId: team.id, sport, link: linked || undefined, text: calendar, assigned })
+            finish(team.id, importMessage(result))
+          } catch (error) {
+            setNotice(reason(error))
           }
           setLoading(false)
         }}
       >
-        {ready.length === 1 ? '1 Spiel übernehmen' : `${ready.length} Spiele übernehmen`}
+        {loading && events.length > 0 ? 'Wird übernommen …' : ready.length === 1 ? '1 Spiel übernehmen' : ready.length ? `${ready.length} Spiele übernehmen` : 'Kalender verbinden'}
       </Button>
     )
   }
@@ -921,8 +782,8 @@ function Flow({ start, initialName, onboarding, onClose }: { start: Step; initia
               { opponent: fixture.opponent, home: fixture.home, start: new Date(`${fixture.date}T${fixture.time}`).toISOString(), venueId: fixture.venueId! },
             ])
             finish(team.id, added ? 'Spiel hinzugefügt.' : 'Zu dieser Zeit steht schon ein Spiel im Spielplan.')
-          } catch {
-            setNotice('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+          } catch (error) {
+            setNotice(reason(error))
           }
           setLoading(false)
         }}

@@ -14,6 +14,9 @@ zuoberst. Was gebaut ist, steht in DESIGN.md unter «Änderungen».
 
 ## Kleinigkeiten
 
+- Spiele, die aus dem Kalender verschwinden (abgesagt, zurückgezogen),
+  bleiben im Spielplan stehen. Der Abgleich könnte sie erkennen und als
+  abgesagt zeigen.
 - Die Rückgängig-Meldung liegt im Spieldetail kurz über den Knöpfen unten
   (fünf Sekunden). Meldung über einer Sheet-Fusszeile anheben.
 - Ein im Einstieg angelegtes Team hat «Liga offen». Ein späterer

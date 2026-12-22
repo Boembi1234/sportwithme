@@ -4,7 +4,12 @@ import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
 import { findTeam } from '../domain/teamMatch'
 import { normalize } from '../domain/ics'
-import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type PlaceInput, type VenueInput } from './source'
+import { calendarRows, knownTeam, planImport, type Directory } from '../domain/calendarImport'
+import { readCalendarTeam } from '../domain/calendarTeam'
+import { cantonAt, loadCantonShapes } from '../domain/geo'
+import { parseCalendar } from '../domain/ics'
+import { findSpot } from './hallLookup'
+import { FREE_LEAGUE, type CalendarImport, type CalendarResult, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type PlaceInput, type VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -223,10 +228,46 @@ export class LocalDataSource implements DataSource {
     }))
   }
 
-  async setTeamCalendar(teamId: string, url: string) {
+  /** Die Demo hat keinen Server: Der Auftrag entsteht gleich, geschrieben wird im Browser */
+  async importCalendar({ teamId, sport, link = '', text, assigned }: CalendarImport): Promise<CalendarResult> {
+    const events = parseCalendar(text)
+    const info = readCalendarTeam(text, events)
+    const teams = await this.getTeams()
+    const dir: Directory = {
+      leagues: await this.getLeagues(),
+      teams,
+      venues: await this.getVenues(),
+      matches: (await this.getMatches()).map((m) => ({ ...m, start: new Date(m.start) })),
+    }
+    const shapes = events.some((e) => e.geo) ? await loadCantonShapes() : []
+    const options = { assigned, cantonOf: (lat: number, lng: number) => cantonAt(lat, lng, shapes) }
+    let team = teams.find((t) => t.id === teamId)
+    let rows = calendarRows(events, info?.teamName ?? team?.name ?? '', dir, options)
+    if (!team && info) team = knownTeam(info, sport, rows, dir, link)
+    const open = [...new Set(rows.filter((r) => r.location && !r.geo && !assigned?.[r.location] && (!r.venue || r.venue.approx)).map((r) => r.location))]
+    const spots = Object.fromEntries(await Promise.all(open.map(async (location) => [location, await findSpot(location)] as const)))
+    rows = calendarRows(events, info?.teamName ?? team?.name ?? '', dir, { ...options, spots })
+    const plan = planImport({ rows, team, info, sport, link, spots, at: new Date() }, dir)
+
+    const venueIds = new Map<string, string>()
+    for (const { key, ...venue } of plan.venues) venueIds.set(key, (await this.createVenue({ ...venue, kind: 'halle', approx: venue.approx || undefined })).id)
+    for (const { id, ...spot } of plan.place) await this.placeVenue(id, spot)
+    const idOf = (ref: string) => venueIds.get(ref) ?? ref
+    const id = team?.id ?? (await this.createTeam({ ...plan.create!, venueId: plan.create!.venue ? idOf(plan.create!.venue) : null })).id
+    await this.setMyTeam(id, true)
+    const result = await this.addFixtures(
+      id,
+      plan.games.map((g) => ({ opponent: g.opponentName, home: g.home, start: g.start, venueId: idOf(g.venue), externalId: g.uid })),
+    )
     const state = this.load()
-    this.save({ ...state, calendars: { ...state.calendars, [teamId]: url } })
+    if (link) this.save({ ...state, calendars: { ...state.calendars, [id]: link } })
+    return { teamId: id, ...result, halls: plan.venues.length }
   }
+
+  async syncCalendars() {
+    return { added: 0, moved: 0, failed: 0 }
+  }
+
   async getUsers() {
     const state = this.load()
     const joined = (state.teamInvites ?? []).filter((i) => i.status === 'joined')

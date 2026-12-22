@@ -321,8 +321,10 @@ Konto und Backend (Supabase)
 - Reihenfolge der SQL-Dateien in `supabase/` auf einer leeren Datenbank:
   `setup`, `build-spec`, `phase2`, `approx-venue`, `calendar-feed`,
   `feedback`, `guest-teams`, `invite-maybe`, `member-crest`, `report-team`,
-  `basketball`, `open-teams`, `place-venue`. Wer eine frühere nochmals
-  ausführt, führt danach `open-teams` und `place-venue` wieder aus.
+  `basketball`, `open-teams`, `place-venue`, `calendar-sync`. Wer eine
+  frühere nochmals ausführt, führt danach `open-teams`, `place-venue` und
+  `calendar-sync` wieder aus. `calendar-cron` läuft einmal ganz am Schluss,
+  wenn die Funktion «calendar» steht.
 - Punkte rechnet weiterhin die App. Ein Check-in wird vom Server nicht
   geprüft (Zeit, Ort, Tageslimit); das muss vor einem echten Start auf den
   Server.
@@ -345,9 +347,21 @@ Vereine, Teams und Spielplan
   Weiterleitung in `netlify.toml`, im Entwicklungsserver in
   `vite.config.ts`). Browser dürften den Verbandsserver nicht direkt
   abfragen. Freigeschaltet ist nur swiss unihockey; weitere Verbände
-  brauchen je eine Regel. Der Link bleibt am Team, «Spielplan
-  aktualisieren» holt ihn erneut. Ein automatischer Abgleich im
-  Hintergrund fehlt.
+  brauchen je eine Regel. Die Vorschau entsteht im Browser, geschrieben
+  wird auf dem Server.
+- Abgleich: Die Supabase-Funktion «calendar» (`supabase/functions/calendar`)
+  holt den Kalender, ordnet zu (`src/domain/calendarImport.ts`, derselbe
+  Code wie in der Vorschau) und schreibt alles mit einem Aufruf von
+  `calendar_apply`: ganz oder gar nicht. Jedes Team ist alle sechs Stunden
+  fällig; angestossen wird der Abgleich stündlich von der Datenbank
+  (`supabase/calendar-cron.sql`), beim Öffnen der App und mit «Jetzt
+  abgleichen». Bauen: `npm run functions`, dann `dist-functions/calendar.js`
+  als Funktion «calendar» ohne JWT-Prüfung einspielen; das Konto prüft sie
+  selbst. Sie braucht kein eigenes Geheimnis.
+- Hat ein Team einen Kalender, kommen seine Termine nur von dort. Die
+  Datenbank nimmt von der App keine kommenden Spiele an, auch nicht für den
+  Gegner. Gespielte Spiele posten geht weiterhin. Den Link ersetzt man nur
+  durch einen Kalender desselben Teams.
 - Der Import liest Datum, Titel («Heim - Gast»), Ort, Koordinaten und die
   Spielnummer. Hallen werden über die Koordinaten zugeordnet (unter 150 m,
   bis 1 km bei gleichem Namen), sonst über den Namen. Fehlende Hallen
@@ -362,7 +376,7 @@ Vereine, Teams und Spielplan
   läuft der Import ohne Standort weiter.
 - Den Standort setzt `place_venue` (`supabase/place-venue.sql`) für alle; wer
   angemeldet ist, kann ihn korrigieren.
-- Ohne Link geht es mit Datei oder eingefügtem Text. Zeiten ohne Zeitzone
+- Ohne Link geht es mit Datei oder eingefügtem Text, solange das Team keinen Kalender verbunden hat. Zeiten ohne Zeitzone
   gelten als Schweizer Zeit, wiederkehrende Termine werden nicht
   aufgelöst. Einzelne Termine lassen sich vor dem Import nicht abwählen;
   ein Training im Kalender würde als Spiel importiert.

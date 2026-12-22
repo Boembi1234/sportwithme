@@ -61,13 +61,25 @@ export function calendarFetchPath(link: string): { provider: string; path: strin
   return null
 }
 
-export async function fetchCalendar(link: string): Promise<string> {
+/** Meldet einen Grund, den die App so anzeigen kann */
+export class CalendarError extends Error {}
+
+/** Kalender ohne Termine: erreichbar, aber gerade leer */
+export const isEmptyCalendar = (text: string) => !text.includes('BEGIN:VEVENT')
+
+/** Holt den Kalender; `site` ist die eigene Seite, wenn der Server fragt */
+export async function loadCalendar(link: string, site = ''): Promise<string> {
   const target = calendarFetchPath(link)
-  if (!target) throw new Error('Diesen Kalender-Anbieter kennt Sportwithme noch nicht. Lade die Datei herunter und wähle sie hier aus.')
-  const response = await fetch(target.path)
+  if (!target) throw new CalendarError('Diesen Kalender-Anbieter kennt Sportwithme noch nicht. Lade die Datei herunter und wähle sie hier aus.')
+  const response = await fetch(site + target.path, { signal: AbortSignal.timeout(20_000) })
   const text = await response.text()
-  if (!response.ok || !text.includes('BEGIN:VCALENDAR')) throw new Error('Der Kalender liess sich nicht abrufen. Stimmt der Link?')
-  if (!text.includes('BEGIN:VEVENT'))
-    throw new Error('Der Kalender ist erreichbar, enthält aber gerade keine Spiele, etwa in der Winterpause. Leg das Team von Hand an oder versuch es wieder, sobald der Spielplan steht.')
+  if (!response.ok || !text.includes('BEGIN:VCALENDAR')) throw new CalendarError('Der Kalender liess sich nicht abrufen. Stimmt der Link?')
+  return text
+}
+
+export async function fetchCalendar(link: string): Promise<string> {
+  const text = await loadCalendar(link)
+  if (isEmptyCalendar(text))
+    throw new CalendarError('Der Kalender ist erreichbar, enthält aber gerade keine Spiele, etwa in der Winterpause. Leg das Team von Hand an oder versuch es wieder, sobald der Spielplan steht.')
   return text
 }

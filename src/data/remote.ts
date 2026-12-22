@@ -1,6 +1,7 @@
 import { setLang } from '../i18n'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dataUrlToBlob } from '../domain/photo'
+import { CalendarError } from '../domain/calendarLink'
 import { normalize } from '../domain/ics'
 import { findTeam } from '../domain/teamMatch'
 import type {
@@ -29,7 +30,7 @@ import type {
   SearchHit,
   InvitationStatus,
 } from '../domain/types'
-import { FREE_LEAGUE, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type PlaceInput, type VenueInput } from './source'
+import { FREE_LEAGUE, type CalendarImport, type CalendarResult, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type PlaceInput, type VenueInput } from './source'
 import { invitationStatus } from '../domain/types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -39,6 +40,12 @@ type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-expl
 function tidyVenue(v: Venue & { created_by?: string | null }): Venue {
   const { approx, created_by, ...rest } = v
   return { ...rest, ...(approx ? { approx: true } : {}), ...(created_by ? { custom: true } : {}) }
+}
+
+/** Kommende Spiele eines Teams mit Kalender nimmt auch die Datenbank nur aus dem Kalender an */
+function refuseLed(...sides: Team[]) {
+  const led = sides.find((t) => t.calendarUrl)
+  if (led) throw new CalendarError(`${[led.name, led.label].filter(Boolean).join(' ')} führt den Spielplan über den Kalender. Das Spiel erscheint, sobald es dort steht.`)
 }
 
 function rows<T = Row>({ data, error }: { data: unknown; error: { message: string } | null }): T[] {
@@ -69,7 +76,7 @@ export class RemoteDataSource implements DataSource {
   }
 
   async getTeams() {
-    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, opponent, crest_url, color, invite_code, guest').limit(10000)).map(
+    return rows(await this.db.from('teams').select('id, name, label, league_id, venue_id, created_by, calendar_url, calendar_name, calendar_synced_at, calendar_error, opponent, crest_url, color, invite_code, guest').limit(10000)).map(
       (t): Team => ({
         id: t.id,
         name: t.name,
@@ -78,6 +85,9 @@ export class RemoteDataSource implements DataSource {
         venueId: t.venue_id,
         custom: t.created_by != null,
         calendarUrl: t.calendar_url ?? undefined,
+        calendarName: t.calendar_name ?? undefined,
+        calendarSyncedAt: t.calendar_synced_at ?? undefined,
+        calendarFailed: Boolean(t.calendar_error) || undefined,
         opponent: t.opponent || undefined,
         crestUrl: t.crest_url ?? undefined,
         color: t.color ?? undefined,
@@ -335,27 +345,25 @@ export class RemoteDataSource implements DataSource {
     else rows(await this.db.from('team_members').delete().eq('team_id', teamId).eq('user_id', this.me))
   }
 
-  async setTeamCalendar(teamId: string, url: string) {
-    rows(await this.db.from('teams').update({ calendar_url: url }).eq('id', teamId))
+  /** Kalender holt und schreibt der Server (supabase/functions/calendar) */
+  private async calendar<T>(body: Row): Promise<T> {
+    const { data, error } = await this.db.functions.invoke('calendar', { body })
+    if (error) throw new Error(error.message)
+    if (data?.error) throw new CalendarError(data.error)
+    return data as T
+  }
+
+  async importCalendar({ link, text, ...input }: CalendarImport) {
+    return this.calendar<CalendarResult>({ action: 'import', ...input, ...(link ? { link } : { text }) })
+  }
+
+  async syncCalendars(teams: string[], now = false) {
+    return this.calendar<{ added: number; moved: number; failed: number }>({ action: 'sync', teams, now })
   }
 
   async addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult> {
     const teams = await this.getTeams()
     const team = teams.find((t) => t.id === teamId)!
-    const ids = fixtures.flatMap((f) => (f.externalId ? [f.externalId] : []))
-    const known = ids.length
-      ? rows(await this.db.from('matches').select('id, external_id, start_at, venue_id').in('external_id', ids))
-      : []
-    // Bekannte Spiele aus dem Abo: Zeit und Halle nachführen
-    let moved = 0
-    for (const match of known) {
-      const again = fixtures.find((f) => f.externalId === match.external_id)!
-      if (new Date(match.start_at).getTime() === new Date(again.start).getTime() && match.venue_id === again.venueId) continue
-      rows(await this.db.from('matches').update({ start_at: again.start, venue_id: again.venueId }).eq('id', match.id))
-      moved += 1
-    }
-    const knownIds = new Set(known.map((m) => m.external_id as string))
-    fixtures = fixtures.filter((f) => !f.externalId || !knownIds.has(f.externalId))
     const existing = rows(await this.db.from('matches').select('start_at').or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)).map((m) =>
       new Date(m.start_at).getTime(),
     )
@@ -375,19 +383,19 @@ export class RemoteDataSource implements DataSource {
         opponent = { id: row.id, name: row.name, leagueId: row.league_id, venueId: null, opponent: true }
         candidates.push(opponent)
       }
+      if (time > Date.now()) refuseLed(team, opponent)
       matches.push({
         league_id: team.leagueId,
         home_team_id: fixture.home ? teamId : opponent.id,
         away_team_id: fixture.home ? opponent.id : teamId,
         venue_id: fixture.venueId,
         start_at: fixture.start,
-        external_id: fixture.externalId ?? null,
         created_by: this.me,
       })
     }
     if (newTeams.length) rows(await this.db.from('teams').insert(newTeams))
     if (matches.length) rows(await this.db.from('matches').insert(matches))
-    return { added: matches.length, moved }
+    return { added: matches.length, moved: 0 }
   }
 
   async inviteToTeam(teamId: string, userIds: string[]) {
@@ -700,6 +708,7 @@ export class RemoteDataSource implements DataSource {
       rows(await this.db.from('teams').insert({ id, name: input.opponent.trim(), league_id: team.leagueId, created_by: this.me, opponent: true }))
       opponent = { id, name: input.opponent.trim(), leagueId: team.leagueId, venueId: null }
     }
+    if (new Date(input.start) > new Date()) refuseLed(team, opponent)
     const created = rows(
       await this.db
         .from('matches')

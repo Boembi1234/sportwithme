@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { account } from '../data'
 import { now } from '../domain/clock'
 import { addDays } from '../domain/dates'
+import { CalendarError } from '../domain/calendarLink'
 import { normalize } from '../domain/ics'
 import { shrinkPhoto } from '../domain/photo'
 import { findOpenPlace, located, OPEN_PLACE, placeLabel, playedStart } from '../domain/place'
@@ -88,7 +89,9 @@ export function QuickGame({
   // Zur Wahl stehen nur meine festen Teams. Namen früherer Einzelspiele
   // schlägt das Textfeld vor, sie sind keine Teams.
   const joined = world.me.teamIds.flatMap((id) => world.teams.find((t) => t.id === id) ?? [])
-  const mine = joined.filter((t) => !t.guest)
+  // Kommende Spiele eines Teams mit Kalender stehen schon im Spielplan
+  const mine = joined.filter((t) => !t.guest && (played || !t.calendarUrl))
+  const fromCalendar = played ? [] : joined.filter((t) => t.calendarUrl)
   const earlier = joined.filter((t) => t.guest)
 
   const [teamId, setTeamId] = useState<string>(lockTeamId ?? mine[0]?.id ?? NEW)
@@ -127,7 +130,7 @@ export function QuickGame({
   const known =
     other && teamName.trim().length >= 2
       ? world.teams
-          .filter((t) => !t.guest && !(t.opponent && !t.calendarUrl) && !world.me.teamIds.includes(t.id))
+          .filter((t) => !t.guest && !(t.opponent && !t.calendarUrl) && (played || !t.calendarUrl) && !world.me.teamIds.includes(t.id))
           .filter((t) => words.every((w) => normalize(teamTitle(t)).includes(w)))
           .slice(0, 3)
       : []
@@ -206,8 +209,8 @@ export function QuickGame({
         await setPlaying(id, team?.id ?? null, true)
         onAnnounced?.(id)
       }
-    } catch {
-      setProblem('Das Spiel liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
+    } catch (error) {
+      setProblem(error instanceof CalendarError ? error.message : 'Das Spiel liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.')
       setSaving(false)
     }
   }
@@ -274,6 +277,9 @@ export function QuickGame({
 
       {!locked && (
         <>
+          {fromCalendar.length > 0 && (
+            <p className="t-meta mt-3 text-ink-2">Die Spiele von {fromCalendar.map(teamTitle).join(' und ')} kommen aus dem Kalender. Hier kündigst du an, was dort nicht steht, zum Beispiel ein Plauschspiel.</p>
+          )}
           <p className="t-body-strong mt-6">Dein Team</p>
           {mine.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">

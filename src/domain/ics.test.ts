@@ -25,7 +25,7 @@ describe('Kalender-Import', () => {
     expect(events).toHaveLength(2)
     expect(events[1].summary).toBe('UHC Uster - UHC Pfannenstiel Egg')
     expect(events[1].location).toBe('Sporthalle Buchholz, Uster')
-    expect(events[1].start.getHours()).toBe(18)
+    expect(events[1].start.toISOString()).toBe('2027-01-16T17:00:00.000Z')
     expect(events[0].start.toISOString()).toBe('2027-01-09T16:00:00.000Z')
   })
 

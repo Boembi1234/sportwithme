@@ -50,6 +50,12 @@ export interface Team {
   custom?: boolean
   /** Kalender-Abo des Verbands, aus dem der Spielplan kommt */
   calendarUrl?: string
+  /** So heisst das Team im Kalender */
+  calendarName?: string
+  /** Letzter gelungener Abgleich mit dem Kalender */
+  calendarSyncedAt?: string
+  /** Der letzte Abgleich ist gescheitert */
+  calendarFailed?: boolean
   /** Nur als Gegner aus einem Spielplan angelegt, bis jemand das Team selbst hinzufügt */
   opponent?: boolean
   /** Wappen als Bildadresse */

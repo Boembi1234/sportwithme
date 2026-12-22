@@ -23,8 +23,23 @@ function parseDate(value: string): Date | null {
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value.trim())
   if (!m) return null
   const [y, mo, d, h, mi] = [m[1], m[2], m[3], m[4] ?? '12', m[5] ?? '00'].map(Number)
-  // Zeiten ohne «Z» gelten als Ortszeit: Die Kalender der Verbände sind in Schweizer Zeit
-  return m[7] ? new Date(Date.UTC(y, mo - 1, d, h, mi)) : new Date(y, mo - 1, d, h, mi)
+  return m[7] ? new Date(Date.UTC(y, mo - 1, d, h, mi)) : swissTime(y, mo, d, h, mi)
+}
+
+/** Letzter Sonntag eines Monats um 01:00 UTC: Dann stellt Europa die Uhr um */
+function clockChange(year: number, month: number): number {
+  const last = new Date(Date.UTC(year, month, 0, 1))
+  return last.getTime() - last.getUTCDay() * 86_400_000
+}
+
+/**
+ * Zeiten ohne «Z» sind Schweizer Zeit, so führen sie die Verbände. Der
+ * Abgleich läuft auf einem Server in UTC, darum zählt nicht die Uhr des Geräts.
+ */
+function swissTime(y: number, mo: number, d: number, h: number, mi: number): Date {
+  const winter = Date.UTC(y, mo - 1, d, h - 1, mi)
+  const summer = winter - 3_600_000
+  return new Date(summer >= clockChange(y, 3) && summer < clockChange(y, 10) ? summer : winter)
 }
 
 /** Liest die Termine aus einer Kalenderdatei (iCalendar, .ics) */
@@ -182,5 +197,7 @@ export function venueFromLocation(location: string): { name: string; city: strin
   }
   // Ohne Komma: Der Ort steht oft am Ende des Namens («Dreifachsporthalle Kantonsschule Zug»)
   const words = location.trim().split(/\s+/)
+  // «Forum Sumiswald AG»: Die Rechtsform ist kein Ort
+  while (words.length > 2 && /^(ag|sa|gmbh|sàrl)$/i.test(words[words.length - 1])) words.pop()
   return { name: location.trim(), city: words.length > 1 ? words[words.length - 1] : location.trim() }
 }

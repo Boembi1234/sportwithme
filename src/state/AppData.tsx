@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { account, dataSource } from '../data'
 import { LoadingShell } from '../ui/LoadingShell'
-import type { FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, PlaceInput, VenueInput } from '../data/source'
+import type { CalendarImport, CalendarResult, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, PlaceInput, VenueInput } from '../data/source'
 import type { FlagTarget, InvitationStatus, PotmVote, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { inviteCodeFromPath } from '../public/InvitePage'
@@ -24,7 +24,10 @@ interface AppData {
   createTeam(input: TeamInput): Promise<Team>
   setMyTeam(teamId: string, member: boolean): Promise<void>
   addFixtures(teamId: string, fixtures: FixtureInput[]): Promise<FixtureResult>
-  setTeamCalendar(teamId: string, url: string): Promise<void>
+  /** Kalender verbinden oder Datei übernehmen; in einem Zug, ganz oder gar nicht */
+  importCalendar(input: CalendarImport): Promise<CalendarResult>
+  /** Kalender meiner Teams sofort abgleichen */
+  syncCalendar(teamId: string): Promise<{ added: number; moved: number; failed: number }>
   inviteToTeam(teamId: string, userIds: string[]): Promise<void>
   answerTeamInvite(teamId: string, join: boolean): Promise<void>
   /** «Ich spiele heute» setzen oder zurücknehmen */
@@ -133,6 +136,15 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
   return { raw, failed }
 }
 
+/** Seltener als alle sechs Stunden fragt auch der Server die Verbände nicht */
+const CALENDAR_AGE_MS = 6 * 3_600_000
+
+/** Meine Teams, deren Kalender lange nicht mehr abgeglichen wurde */
+function dueCalendars({ users, teams }: RawData): string[] {
+  const mine = new Set(users.find((u) => u.isMe)?.teamIds)
+  return teams.filter((t) => mine.has(t.id) && t.calendarUrl && Date.now() - Date.parse(t.calendarSyncedAt ?? '1970-01-01') > CALENDAR_AGE_MS).map((t) => t.id)
+}
+
 /** Zustand der Verbindung: online, oder offline mit dem Stand der gezeigten Daten */
 export interface Connection {
   offline: boolean
@@ -207,6 +219,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         setRawState(data)
         setOffline(failed > 0)
         if (failed === 0) setStaleAt(null)
+        // Kalender meiner Teams im Hintergrund abgleichen, neu laden nur bei Änderungen
+        const due = dueCalendars(data)
+        const changed = due.length > 0 && (await dataSource.syncCalendars(due).then((r) => r.added + r.moved > 0, () => false))
+        if (changed && !cancelled) setRaw((await loadAll(readCache()?.raw)).raw)
       } catch {
         if (cancelled) return
         setOffline(true)
@@ -315,9 +331,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return count
   }, [])
 
-  const setTeamCalendar = useCallback(async (teamId: string, url: string) => {
-    await dataSource.setTeamCalendar(teamId, url)
+  const importCalendar = useCallback(async (input: CalendarImport) => {
+    const result = await dataSource.importCalendar(input)
     setRaw((await loadAll(readCache()?.raw)).raw)
+    return result
+  }, [])
+
+  const syncCalendar = useCallback(async (teamId: string) => {
+    const result = await dataSource.syncCalendars([teamId], true)
+    setRaw((await loadAll(readCache()?.raw)).raw)
+    return result
   }, [])
 
   const inviteToTeam = useCallback(async (teamId: string, userIds: string[]) => {
@@ -459,12 +482,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         ? {
             world: buildWorld(raw),
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures,
-            setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
+            importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
             requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, setTeamCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(

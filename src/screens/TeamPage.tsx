@@ -2,7 +2,8 @@ import { Camera, Gear, Plus } from '@phosphor-icons/react'
 import { showToast } from '../ui/Feedback'
 import { useRef, useState } from 'react'
 import { now } from '../domain/clock'
-import { formatDateShort } from '../domain/dates'
+import { importMessage } from '../domain/calendarImport'
+import { formatDateShort, formatDayHeading, formatTime } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
 import { outcome } from '../domain/reports'
 import { leagueTable, seasonRecord, teamLink, teamMatches } from '../domain/team'
@@ -116,6 +117,45 @@ function EditSheet({ team, open, onClose }: { team: Team; open: boolean; onClose
   )
 }
 
+/** Verbundener Kalender: Stand des Abgleichs, sofort abgleichen, Link ersetzen */
+function CalendarStatus({ team }: { team: Team }) {
+  const { syncCalendar } = useAppData()
+  const { openTeamFlow } = useUi()
+  const [busy, setBusy] = useState(false)
+  const synced = team.calendarSyncedAt ? new Date(team.calendarSyncedAt) : null
+  const text = synced ? `Zuletzt abgeglichen: ${formatDayHeading(synced, now())}, ${formatTime(synced)}.` : 'Noch nicht abgeglichen.'
+  return (
+    <>
+      {team.calendarFailed ? (
+        <p role="status" className="t-meta text-fan-text">
+          Der Kalender lässt sich gerade nicht abgleichen. {text} Bleibt es so, ersetz den Link.
+        </p>
+      ) : (
+        <p className="t-meta text-ink-2">Die Spiele kommen aus dem Kalender. {text}</p>
+      )}
+      <Button
+        className="mt-2"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          try {
+            const result = await syncCalendar(team.id)
+            showToast(result.failed ? 'Der Kalender lässt sich gerade nicht abgleichen.' : importMessage({ ...result, halls: 0 }))
+          } catch {
+            showToast('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.')
+          }
+          setBusy(false)
+        }}
+      >
+        {busy ? 'Einen Moment …' : 'Jetzt abgleichen'}
+      </Button>
+      <Button variant="quiet" onClick={() => openTeamFlow({ teamId: team.id, step: 'import' })}>
+        Kalender-Link ersetzen
+      </Button>
+    </>
+  )
+}
+
 export function TeamBody({ team, world }: { team: Team; world: World }) {
   const { setMyTeam } = useAppData()
   const { openMatch, openTeamFlow, closeTeamFlow, closeTeam } = useUi()
@@ -181,7 +221,9 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
           <h3 className="t-title mt-8 px-4">Spielplan</h3>
           <p className="t-meta px-4 text-ink-2">
             {upcoming.length === 0
-              ? 'Noch keine kommenden Spiele. Wer den Spielplan holt, holt ihn für das ganze Team.'
+              ? team.calendarUrl
+                ? 'Im Kalender stehen gerade keine kommenden Spiele.'
+                : 'Noch keine kommenden Spiele. Wer den Spielplan holt, holt ihn für das ganze Team.'
               : upcoming.length === 1
                 ? '1 kommendes Spiel'
                 : `${upcoming.length} kommende Spiele`}
@@ -192,12 +234,18 @@ export function TeamBody({ team, world }: { team: Team; world: World }) {
           {upcoming.length > 3 && <p className="t-meta mt-2 px-4 text-ink-2">Alle {upcoming.length} findest du im Tab Spiele.</p>}
           {member && (
             <div className="mt-4 flex flex-col gap-1 px-4">
-              <Button variant="primary" onClick={() => openTeamFlow({ teamId: team.id, step: 'import' })}>
-                {team.calendarUrl ? 'Spielplan aktualisieren' : 'Spielplan holen'}
-              </Button>
-              <Button variant="quiet" icon={<Plus size={20} aria-hidden />} onClick={() => openTeamFlow({ teamId: team.id, step: 'fixture' })}>
-                Einzelnes Spiel hinzufügen
-              </Button>
+              {team.calendarUrl ? (
+                <CalendarStatus team={team} />
+              ) : (
+                <>
+                  <Button variant="primary" onClick={() => openTeamFlow({ teamId: team.id, step: 'import' })}>
+                    Spielplan holen
+                  </Button>
+                  <Button variant="quiet" icon={<Plus size={20} aria-hidden />} onClick={() => openTeamFlow({ teamId: team.id, step: 'fixture' })}>
+                    Einzelnes Spiel hinzufügen
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </>
