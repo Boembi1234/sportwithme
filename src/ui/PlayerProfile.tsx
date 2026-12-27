@@ -14,6 +14,7 @@ import type { World } from '../domain/world'
 import { BadgeGrid } from './BadgeGrid'
 import { Collection } from './Collection'
 import { SportIcon } from './SportIcon'
+import { SportYear } from './SportYear'
 import { Stat } from './Stat'
 import { Card, CardSection } from './Card'
 import { WinRing } from './WinRing'
@@ -80,7 +81,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
   return (
     <div>
-      <PlayerCard user={user} records={card.teams} single={card.single} sport={records[0]?.sport} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} />
+      <PlayerCard user={user} records={card.teams} single={card.single} sport={records[0]?.sport} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} active={world.activities.some((a) => a.user.id === user.id)} />
 
       {after}
 
@@ -238,6 +239,9 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
           })}
         </section>
       )}
+
+      {/* Eigene Einträge; ohne Freundschaft sehe ich nur einen Teil, die Anzahl wäre falsch */}
+      {!user.viaTeam && !user.followed && show('stats') && <SportYear world={world} user={user} />}
 
       {/* Gemeinsam: Spiele, an denen wir beide waren */}
       {!isMe && show('stats') && (

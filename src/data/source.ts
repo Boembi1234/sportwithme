@@ -1,6 +1,11 @@
-import type { FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Activity, FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
+/** Eigener Eintrag; `id` von einem bestehenden ändert ihn */
+export interface ActivityInput extends Pick<Activity, 'sport' | 'kind' | 'day' | 'result' | 'note' | 'photo' | 'place' | 'withIds'> {
+  id?: string
+}
+
 export interface ReportInput {
   stats: Record<string, number>
   note?: string
@@ -181,6 +186,15 @@ export interface DataSource {
   getComments(): Promise<Comment[]>
   addComment(matchId: string, body: string): Promise<Comment[]>
   deleteComment(id: string): Promise<Comment[]>
+  /** Einträge «Training oder Wettkampf» von mir und den Leuten, die ich kenne */
+  getActivities(): Promise<Activity[]>
+  saveActivity(input: ActivityInput, at: Date): Promise<Activity[]>
+  deleteActivity(id: string): Promise<Activity[]>
+  /** Mich als Begleitung aus einem fremden Eintrag nehmen */
+  leaveActivity(id: string): Promise<Activity[]>
+  applaudActivity(id: string, on: boolean): Promise<Activity[]>
+  commentActivity(id: string, body: string): Promise<Activity[]>
+  deleteActivityComment(commentId: string): Promise<Activity[]>
   getCheers(): Promise<Cheer[]>
   /** «Hopp!» an eine Person zu einem Spiel */
   setCheer(matchId: string, toId: string, on: boolean): Promise<Cheer[]>

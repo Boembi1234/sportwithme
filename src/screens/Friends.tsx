@@ -185,7 +185,7 @@ export function FriendSheet() {
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .slice(0, SHOWN);
   const first = user.name.split(" ")[0];
-  // Beiträge der Person: eigene Spielberichte und Check-ins
+  // Beiträge der Person: eigene Spielberichte, Einträge und Check-ins
   const posts = world.feed.filter((item) =>
     item.kind === "report"
       ? item.info.reports.some((r) => r.user.id === user.id)

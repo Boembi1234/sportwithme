@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { account, dataSource } from '../data'
 import { friendUrl, inviteUrl } from '../screens/Account'
 import { shareLink } from './share'
+import { ownActivities } from '../domain/activities'
 import { now } from '../domain/clock'
 import type { World } from '../domain/world'
 import { useUi } from '../state/Ui'
@@ -42,32 +43,50 @@ export function useStartSteps(world: World): Step[] | null {
   const at = now()
   const hasSchedule = Boolean(team?.calendarUrl) || world.matches.some((i) => i.ownMatch && i.start > at)
   // Reihenfolge: Team, dann posten, dann Freunde. Ohne Team ergibt Posten wenig Sinn.
-  const steps: Step[] = [
-    team
-      ? {
+  const active = ownActivities(world).length > 0
+  // Wer ohne Team postet, braucht den Team-Schritt nicht
+  const teamStep: Step[] = team
+    ? [
+        {
           title: 'Spielplan holen',
           hint: 'Mit dem Kalender deines Verbands stehen deine Spiele schon da: Nach dem Spiel tippst du nur noch das Resultat, und deine Freunde sehen, wann du spielst.',
           action: 'Spielplan holen',
           done: hasSchedule,
           go: () => openTeamFlow({ teamId: team.id, step: 'import' }),
-        }
-      : {
+        },
+      ]
+    : active
+      ? []
+      : [
+        {
           title: 'Team wählen',
           hint: 'Dein Team steht auf deinem Profil und bei jedem Resultat. Name und Sportart genügen.',
           action: 'Team suchen',
           done: false,
           go: () => openTeamFlow({ teamId: null }),
         },
+      ]
+  const steps: Step[] = [
+    ...teamStep,
     {
-      title: 'Erstes Spiel posten',
-      hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste unter Freunden.',
-      action: 'Spiel posten',
-      done: world.matches.some((i) => i.myReport),
-      go: () => openPost(undefined, 'played'),
+      ...(team
+        ? {
+            title: 'Erstes Spiel posten',
+            hint: 'Gegner, Resultat, deine Tore: mehr braucht es nicht. Damit beginnt deine Saison mit Bilanz, Serie und Rangliste unter Freunden.',
+            action: 'Spiel posten',
+            go: () => openPost(undefined, 'played'),
+          }
+        : {
+            title: 'Ersten Beitrag posten',
+            hint: 'Ein Spiel, ein Training oder ein Wettkampf, in jeder Sportart. Foto, ein Satz oder das Resultat genügt.',
+            action: 'Posten',
+            go: () => openPost(),
+          }),
+      done: active || world.matches.some((i) => i.myReport),
     },
     {
       title: 'Freunde einladen',
-      hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.',
+      hint: 'Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Beiträge und du ihre.',
       action: 'Link teilen',
       done: invited || world.friends.some((u) => !u.followed),
       go: () => void shareCrewLink().then(() => setInvited(true)),

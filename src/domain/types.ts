@@ -206,6 +206,31 @@ export interface Applause {
   matchId: string
 }
 
+export type ActivityKind = 'training' | 'competition'
+
+/** Eigener Eintrag in irgendeiner Sportart, ohne Team und ohne Gegner */
+export interface Activity {
+  id: string
+  userId: string
+  /** Freier Text, z. B. «Schwingen» */
+  sport: string
+  kind: ActivityKind
+  /** Kalendertag, z. B. «2026-12-19» */
+  day: string
+  /** Wann gepostet */
+  at: string
+  /** Freier Text, z. B. «10 km in 52:30» */
+  result?: string
+  /** Foto, Satz, Ort und Begleitung sehen nur Freunde */
+  note?: string
+  photo?: string
+  place?: string
+  withIds: string[]
+  /** Wer applaudiert hat */
+  applause: string[]
+  comments: Omit<Comment, 'matchId'>[]
+}
+
 export type InvitationStatus = 'open' | 'going' | 'declined'
 
 /** Ältere Antworten «maybe» (Vielleicht) gelten als offen; es gibt nur noch Zusagen und Absagen */
@@ -275,6 +300,6 @@ export interface ResultFlag {
 }
 
 /** Was man melden kann */
-export type FlagTarget = 'report' | 'check_in' | 'comment' | 'profile'
+export type FlagTarget = 'report' | 'check_in' | 'comment' | 'profile' | 'activity'
 
 export type ResultStatus = 'none' | 'reported' | 'confirmed'

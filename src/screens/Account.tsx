@@ -206,7 +206,7 @@ function Settings() {
         onClick={async () => {
           const ok = await confirmAction({
             title: 'Konto endgültig löschen?',
-            text: 'Dein Profil, deine Check-ins, Resultate, Fotos und Kommentare werden gelöscht. Das lässt sich nicht rückgängig machen.',
+            text: 'Dein Profil, deine Check-ins, Resultate, Trainings, Wettkämpfe, Fotos und Kommentare werden gelöscht. Das lässt sich nicht rückgängig machen.',
             action: 'Konto löschen',
           })
           if (!ok) return

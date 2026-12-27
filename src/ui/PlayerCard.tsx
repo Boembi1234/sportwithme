@@ -23,6 +23,7 @@ export function PlayerCard({
   isMe,
   onOpenTeam,
   onPost,
+  active = false,
 }: {
   user: User
   /** Feste Teams der Person */
@@ -36,10 +37,12 @@ export function PlayerCard({
   onOpenTeam?(teamId: string): void
   /** Ohne eigenes Spiel: Knopf «Erstes Spiel posten» unter dem Beispiel */
   onPost?(): void
+  /** Postet Trainings oder Wettkämpfe: ohne Team braucht es dann kein Beispiel mit Spielen */
+  active?: boolean
 }) {
   const first = user.name.split(' ')[0]
   // Noch kein Spiel gepostet: zeigen, was hier entsteht
-  const preview = isMe && single.games === 0 && !records.some((r) => r.games > 0)
+  const preview = isMe && !(active && records.length === 0) && single.games === 0 && !records.some((r) => r.games > 0)
   return (
     <section aria-label="Spielerkarte" className="mx-4 rounded-lg bg-ink p-4 text-paper">
       <div className="flex items-center gap-4">
@@ -56,7 +59,7 @@ export function PlayerCard({
         </div>
       </div>
       {records.length === 0 && single.games === 0 ? (
-        !isMe && <p className="t-meta mt-4 text-paper/70">{first} spielt in keinem Team.</p>
+        !isMe && !active && <p className="t-meta mt-4 text-paper/70">{first} spielt in keinem Team.</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {records.map((r) => (

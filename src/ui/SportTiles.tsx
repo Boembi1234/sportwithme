@@ -90,7 +90,7 @@ function MissingSport() {
           className="t-body mt-2 block h-12 w-full rounded-md bg-surface px-3 outline-none focus-visible:ring-2 focus-visible:ring-ink"
         />
       </label>
-      <p className="t-meta mt-2 text-ink-2">Die meistgewünschten Sportarten kommen als Nächstes dazu.</p>
+      <p className="t-meta mt-2 text-ink-2">Mannschaften gibt es erst in den Sportarten oben, die meistgewünschten kommen als Nächstes. Trainings und Wettkämpfe postest du schon jetzt in jeder Sportart, mit dem Plus.</p>
       <div className="mt-4 flex gap-2">
         <Button variant="quiet" className="w-auto! shrink-0" onClick={() => setOpen(false)}>
           Abbrechen

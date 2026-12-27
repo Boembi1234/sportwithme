@@ -15,6 +15,7 @@ export interface MenuTarget {
 const WORD: Record<FlagTarget, { label: string; the: string }> = {
   report: { label: 'Beitrag', the: 'den Beitrag' },
   check_in: { label: 'Beitrag', the: 'den Beitrag' },
+  activity: { label: 'Beitrag', the: 'den Beitrag' },
   comment: { label: 'Kommentar', the: 'den Kommentar' },
   profile: { label: 'Profil', the: 'das Profil' },
 }

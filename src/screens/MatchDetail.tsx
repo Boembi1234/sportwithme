@@ -1,5 +1,5 @@
 import { t } from "../i18n";
-import { confirmAction, showToast } from "../ui/Feedback";
+import { showToast } from "../ui/Feedback";
 import { regionLabel } from "../domain/regions";
 import { canPlace, mapsUrl } from "../domain/place";
 import { useEffect, useRef, useState } from "react";
@@ -10,9 +10,6 @@ import {
   Camera,
   Check,
   Export,
-  PaperPlaneRight,
-  DotsThree,
-  Trash,
   MapPin,
   MapPinPlus,
   UsersThree,
@@ -21,7 +18,6 @@ import {
 import { now } from "../domain/clock";
 import { isOver } from "../domain/reports";
 import { possessive } from "../domain/people";
-import { problemOf } from "../domain/rules";
 import { formatDateLong, formatTime } from "../domain/dates";
 import type { ScoreResult } from "../domain/scoring";
 import type { User } from "../domain/types";
@@ -37,7 +33,7 @@ import {
   ReportStats,
 } from "../ui/ReportBody";
 import { ScoreBreakdown } from "../ui/ScoreBreakdown";
-import { ReportMenu, type MenuTarget } from "../ui/ReportMenu";
+import { Comments } from "../ui/Comments";
 import { Sheet } from "../ui/Sheet";
 import { SportIcon } from "../ui/SportIcon";
 import { Stamp } from "../ui/Stamp";
@@ -149,8 +145,6 @@ function CheckedIn({
   );
 }
 
-const COMMENT_MAX = 500;
-
 /** Wer das Resultat erfasst hat, und eine Korrektur melden */
 function ResultSource({ info }: { info: MatchInfo }) {
   const { world, flagResult } = useAppData();
@@ -233,109 +227,6 @@ function ResultSource({ info }: { info: MatchInfo }) {
         </div>
       )}
     </div>
-  );
-}
-
-/** Kommentare zum Spiel; eigene lassen sich löschen, fremde melden */
-function Comments({ info }: { info: MatchInfo }) {
-  const { world, addComment, deleteComment } = useAppData();
-  const [body, setBody] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
-  const [menu, setMenu] = useState<MenuTarget | null>(null);
-  const text = body.trim();
-  return (
-    <section>
-      <h3 className="t-title mt-8">
-        {info.comments.length
-          ? `${info.comments.length} ${info.comments.length === 1 ? "Kommentar" : "Kommentare"}`
-          : "Kommentare"}
-      </h3>
-      <ul className="mt-1">
-        {info.comments.map((c) => {
-          const mine = c.user.id === world.me.id;
-          return (
-            <li key={c.id} className="flex gap-3 py-2">
-              <Avatar user={c.user} size={24} />
-              <p className="t-body min-w-0 flex-1 break-words">
-                <span className="t-body-strong">
-                  {mine ? "Du" : c.user.name.split(" ")[0]}
-                </span>{" "}
-                {c.body}
-              </p>
-              {!mine && (
-                <button
-                  type="button"
-                  aria-label={`Kommentar von ${c.user.name} melden oder blockieren`}
-                  onClick={() => setMenu({ user: c.user, type: "comment", id: c.id })}
-                  className="-my-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-2 active:bg-surface"
-                >
-                  <DotsThree size={24} aria-hidden />
-                </button>
-              )}
-              {mine && (
-                <button
-                  type="button"
-                  aria-label="Kommentar löschen"
-                  onClick={async () => {
-                    if (await confirmAction({ title: "Kommentar löschen?", action: "Löschen" }))
-                      void deleteComment(c.id);
-                  }}
-                  className="-my-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-2 active:bg-surface"
-                >
-                  <Trash size={20} aria-hidden />
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <form
-        className="mt-2 flex items-end gap-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!text) return;
-          setBusy(true);
-          setProblem("");
-          try {
-            await addComment(info.match.id, text);
-            setBody("");
-          } catch (error) {
-            setProblem(problemOf(error, "Der Kommentar liess sich nicht senden. Versuch es nochmals."));
-          }
-          setBusy(false);
-        }}
-      >
-        <textarea
-          aria-label="Kommentar schreiben"
-          value={body}
-          maxLength={COMMENT_MAX}
-          rows={1}
-          placeholder="Kommentieren"
-          onChange={(e) => setBody(e.target.value)}
-          className="t-body min-h-11 flex-1 resize-none rounded-md bg-surface px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ink"
-        />
-        <button
-          type="submit"
-          aria-label="Senden"
-          disabled={!text || busy}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-paper active:bg-accent-pressed disabled:bg-line disabled:text-ink-3"
-        >
-          <PaperPlaneRight size={20} weight="fill" aria-hidden />
-        </button>
-      </form>
-      {body.length > COMMENT_MAX - 50 && (
-        <p className="t-meta tabular mt-1 text-right text-ink-2">
-          {body.length} von {COMMENT_MAX}
-        </p>
-      )}
-      {problem && (
-        <p role="alert" className="t-meta mt-2 text-fan-text">
-          {problem}
-        </p>
-      )}
-      <ReportMenu target={menu} onClose={() => setMenu(null)} />
-    </section>
   );
 }
 
@@ -425,7 +316,7 @@ function Content({
   justCheckedIn: boolean;
 }) {
   const { openPlaceVenue } = useUi();
-  const { world, setApplause } = useAppData();
+  const { world, setApplause, addComment, deleteComment } = useAppData();
   const over = isOver(info, now());
   const everyone = people(info, over);
   const result = info.result;
@@ -592,7 +483,7 @@ function Content({
           <ReportNotes info={info} me={world.me} />
           <div className="mt-2">
             <ApplauseButton
-              info={info}
+              state={{ count: info.applause, mine: info.applaudedByMe, people: info.applauders }}
               onToggle={(on) => setApplause(info.match.id, on)}
             />
           </div>
@@ -609,7 +500,7 @@ function Content({
           </div>
         </>
       ) : null}
-      <Comments info={info} />
+      <Comments comments={info.comments} onAdd={(text) => addComment(info.match.id, text)} onDelete={deleteComment} />
     </div>
   );
 }

@@ -1,11 +1,13 @@
 import { setLang } from '../i18n'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { breaksRules } from '../domain/rules'
 import { dataUrlToBlob } from '../domain/photo'
 import { CalendarError } from '../domain/calendarLink'
 import { normalize } from '../domain/ics'
 import { findTeam } from '../domain/teamMatch'
 import type {
   Sport,
+  Activity,
   Applause,
   Attendance,
   CheckIn,
@@ -31,7 +33,7 @@ import type {
   SearchHit,
   InvitationStatus,
 } from '../domain/types'
-import { FREE_LEAGUE, type CalendarImport, type CalendarResult, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type PlaceInput, type VenueInput } from './source'
+import { FREE_LEAGUE, type ActivityInput, type CalendarImport, type CalendarResult, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type TeamPreview, type PlaceInput, type VenueInput } from './source'
 import { invitationStatus } from '../domain/types'
 
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -440,6 +442,80 @@ export class RemoteDataSource implements DataSource {
   async addComment(matchId: string, body: string) {
     rows(await this.db.from('comments').insert({ match_id: matchId, author_id: this.me, body: body.trim().slice(0, 500) }))
     return this.getComments()
+  }
+
+  async getActivities() {
+    const list = rows(await this.db.rpc('crew_activities'))
+    const urls = await this.signedPhotos(list.flatMap((a) => (a.photo_path ? [a.photo_path as string] : [])))
+    return list.map(
+      (a): Activity => ({
+        id: a.id,
+        userId: a.user_id,
+        sport: a.sport,
+        kind: a.kind,
+        day: a.day,
+        at: new Date(a.at).toISOString(),
+        result: a.result ?? undefined,
+        note: a.note ?? undefined,
+        photo: urls.get(a.photo_path),
+        place: a.place ?? undefined,
+        withIds: a.companions,
+        applause: a.applause,
+        comments: (a.comments as Row[]).map((c) => ({ id: c.id, userId: c.user_id, body: c.body, at: c.at })),
+      }),
+    )
+  }
+
+  async saveActivity(input: ActivityInput) {
+    const id = input.id ?? crypto.randomUUID()
+    const path = `${this.me}/sport-${id}.jpg`
+    const photo = input.photo || input.id ? await this.storePhoto(path, input.photo) : null
+    try {
+      rows(
+        await this.db.rpc('save_activity', {
+          activity: id,
+          in_sport: input.sport,
+          in_kind: input.kind,
+          in_day: input.day,
+          in_result: input.result ?? null,
+          in_note: input.note ?? null,
+          in_photo: photo,
+          in_place: input.place ?? null,
+          in_with: input.withIds,
+        }),
+      )
+    } catch (error) {
+      // Der Wortfilter hat abgelehnt: Es gibt keinen Eintrag, also auch kein Foto
+      if (!input.id && photo && breaksRules(error)) await this.storePhoto(path, undefined)
+      throw error
+    }
+    return this.getActivities()
+  }
+
+  async deleteActivity(id: string) {
+    rows(await this.db.rpc('delete_activity', { activity: id }))
+    await this.db.storage.from(PHOTOS).remove([`${this.me}/sport-${id}.jpg`])
+    return this.getActivities()
+  }
+
+  async leaveActivity(id: string) {
+    rows(await this.db.rpc('leave_activity', { activity: id }))
+    return this.getActivities()
+  }
+
+  async applaudActivity(id: string, on: boolean) {
+    rows(await this.db.rpc('applaud_activity', { activity: id, applaud: on }))
+    return this.getActivities()
+  }
+
+  async commentActivity(id: string, body: string) {
+    rows(await this.db.rpc('comment_activity', { activity: id, in_body: body.trim().slice(0, 500) }))
+    return this.getActivities()
+  }
+
+  async deleteActivityComment(commentId: string) {
+    rows(await this.db.rpc('delete_activity_comment', { comment: commentId }))
+    return this.getActivities()
   }
 
   async deleteComment(id: string) {

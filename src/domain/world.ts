@@ -1,5 +1,5 @@
 import { regionKey } from './regions'
-import type { FriendRequests, PotmVote, RosterSpot, Cheer, Comment, MatchPlayer, ResultFlag, ResultStatus, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
+import type { Activity, ActivityKind, FriendRequests, PotmVote, RosterSpot, Cheer, Comment, MatchPlayer, ResultFlag, ResultStatus, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Sport, Team, User, Venue } from './types'
 import { dayKey } from './dates'
 import {
   collect,
@@ -27,6 +27,8 @@ export interface RawData {
   teamInvites: TeamInvite[]
   matchPlayers: MatchPlayer[]
   comments: Comment[]
+  /** Fehlt in älteren Zwischenspeichern */
+  activities?: Activity[]
   cheers: Cheer[]
   resultFlags: ResultFlag[]
   /** Personen, die ich blockiert habe */
@@ -156,7 +158,34 @@ export interface ReportItem {
   tournament?: MatchInfo[]
 }
 
-export type FeedItem = CheckInItem | ReportItem
+/** Eigener Eintrag einer Person («Training oder Wettkampf») */
+export interface ActivityEntry {
+  id: string
+  user: User
+  sport: string
+  kind: ActivityKind
+  day: Date
+  at: Date
+  result?: string
+  note?: string
+  photo?: string
+  place?: string
+  companions: User[]
+  applause: number
+  applaudedByMe: boolean
+  /** Wer applaudiert hat, ich zuerst */
+  applauders: User[]
+  comments: CommentEntry[]
+}
+
+export interface ActivityItem {
+  kind: 'activity'
+  user: User
+  activity: ActivityEntry
+  at: Date
+}
+
+export type FeedItem = CheckInItem | ReportItem | ActivityItem
 
 /** Eine Person in einer Abmachung */
 export interface PlanMember {
@@ -201,7 +230,9 @@ export interface World {
   standings: Map<string, UserStanding>
   /** Rangliste der Saison, beste zuerst */
   ranking: UserStanding[]
-  /** Check-ins und Spielberichte aller, neueste zuerst */
+  /** Einträge in jeder Sportart, neueste zuerst; zählen nicht für Bilanz, Punkte und Ranglisten */
+  activities: ActivityEntry[]
+  /** Check-ins, Spielberichte und Einträge aller, neueste zuerst */
   feed: FeedItem[]
   /** Anzahl meiner gewerteten Spiele je Tag */
   myScoredPerDay: Map<string, number>
@@ -439,11 +470,43 @@ export function buildWorld(raw: RawData): World {
     }
     first.tournament = [...(first.tournament ?? [first.info]), item.info].sort((a, b) => a.start.getTime() - b.start.getTime())
   }
-  // Neueste Tage zuerst; am selben Tag stehen Spielberichte vor Check-ins.
+  const activities: ActivityEntry[] = (raw.activities ?? [])
+    .flatMap((a) => {
+      const user = users.get(a.userId)
+      if (!user) return []
+      return [
+        {
+          id: a.id,
+          user,
+          sport: a.sport,
+          kind: a.kind,
+          day: new Date(`${a.day}T12:00:00`),
+          at: new Date(a.at),
+          result: a.result,
+          note: a.note,
+          photo: a.photo,
+          place: a.place,
+          companions: a.withIds.flatMap((id) => users.get(id) ?? []),
+          applause: a.applause.length,
+          applaudedByMe: a.applause.includes(me.id),
+          applauders: raw.users.filter((u) => a.applause.includes(u.id)).sort((x, y) => Number(y.id === me.id) - Number(x.id === me.id)),
+          comments: a.comments
+            .flatMap((c) => {
+              const author = users.get(c.userId)
+              return author ? [{ id: c.id, user: author, body: c.body, at: new Date(c.at) }] : []
+            })
+            .sort((x, y) => x.at.getTime() - y.at.getTime()),
+        },
+      ]
+    })
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+  const activityItems = activities.map((activity): ActivityItem => ({ kind: 'activity', user: activity.user, activity, at: activity.at }))
+
+  // Neueste Tage zuerst; am selben Tag stehen Spielberichte und Wettkämpfe vor dem Rest.
   // Stabil sortiert: bei gleicher Zeit bleiben Check-ins nach Namen geordnet
   const dayOf = (d: Date) => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate()
-  const rank = (item: FeedItem) => (item.kind === 'report' ? 0 : 1)
-  const feed: FeedItem[] = [...grouped, ...checkInItems].sort(
+  const rank = (item: FeedItem) => (item.kind === 'report' || (item.kind === 'activity' && item.activity.kind === 'competition') ? 0 : 1)
+  const feed: FeedItem[] = [...grouped, ...checkInItems, ...activityItems].sort(
     (a, b) => dayOf(b.at) - dayOf(a.at) || rank(a) - rank(b) || b.at.getTime() - a.at.getTime(),
   )
 
@@ -461,6 +524,7 @@ export function buildWorld(raw: RawData): World {
     matchById,
     standings,
     ranking: [...standings.values()].sort((a, b) => b.points - a.points || a.user.name.localeCompare(b.user.name)),
+    activities,
     feed,
     myScoredPerDay,
     blocks: raw.blocks,

@@ -117,17 +117,24 @@ export function ReportNotes({ info, me }: { info: MatchInfo; me: User }) {
   );
 }
 
-/** Applaus für den Beitrag zu einem Spiel, das Gegenstück zum Schulterklopfen */
+/** Applaus an einem Beitrag: wie viele, ob ich dabei bin, und wer davon mir bekannt ist */
+export interface ApplauseState {
+  count: number;
+  mine: boolean;
+  people: User[];
+}
+
+/** Applaus für einen Beitrag, das Gegenstück zum Schulterklopfen */
 export function ApplauseButton({
-  info,
+  state,
   onToggle,
   onShare,
 }: {
-  info: MatchInfo;
+  state: ApplauseState;
   onToggle(on: boolean): void;
   onShare?(): void;
 }) {
-  const mine = info.applaudedByMe;
+  const { count, mine, people } = state;
   return (
     <span className="flex items-center gap-2">
       <button
@@ -135,8 +142,8 @@ export function ApplauseButton({
         aria-pressed={mine}
         aria-label={
           mine
-            ? `Applaus zurücknehmen, ${info.applause} bisher`
-            : `Applaudieren, ${info.applause} bisher`
+            ? `Applaus zurücknehmen, ${count} bisher`
+            : `Applaudieren, ${count} bisher`
         }
         onClick={() => onToggle(!mine)}
         className={[
@@ -151,12 +158,12 @@ export function ApplauseButton({
           aria-hidden
         />
         <span className="t-meta-strong tabular">
-          {info.applause > 0 ? info.applause : "Applaus"}
+          {count > 0 ? count : "Applaus"}
         </span>
       </button>
       <AvatarStack
         size={24}
-        people={info.applauders.map((user) => ({ user, playing: false }))}
+        people={people.map((user) => ({ user, playing: false }))}
       />
       {onShare && (
         <button

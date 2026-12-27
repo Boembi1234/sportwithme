@@ -135,4 +135,4 @@ fürs ganze Team.
 - Handball liefert nur eine Datei ohne Abo: Ein Weg zum automatischen Nachführen wäre die Matchcenter-API des SHV.
 - Orte aus Kalendern ohne Koordinaten (Eishockey, Handball) stehen nicht auf der Karte; später Standort nachtragen lassen.
 - Basketball (basketplan.ch): Hallen kommen ohne Koordinaten. basketplan hat eine Hallensuche mit Adresse; später für die Karte nutzen.
-- Weitere Sportarten: Wünsche kommen über «Meine Sportart fehlt» in die Tabelle feedback (screen = 'sportart'). Kandidaten: Faustball, Korbball, Inlinehockey, Rollhockey.
+- Weitere Sportarten für Teams (eigene Trainings und Wettkämpfe gehen in jeder Sportart): Wünsche kommen über «Meine Sportart fehlt» in die Tabelle feedback (screen = 'sportart'). Kandidaten: Faustball, Korbball, Inlinehockey, Rollhockey.

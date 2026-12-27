@@ -1,10 +1,7 @@
 import { showSpiele } from "./Fanzone";
 import {
-  Binoculars,
-  ChatCircle,
   Check,
   CaretRight,
-  DotsThree,
   HandFist,
   MagnifyingGlass,
   Question,
@@ -27,7 +24,7 @@ import {
   pendingReport,
   reportHighlights,
 } from "../domain/reports";
-import type { CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
+import type { ActivityItem, CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
 import { OPEN_PLACE } from "../domain/place";
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
@@ -42,17 +39,18 @@ import { Invitations } from "../ui/Invitations";
 import { ReportMenu, type MenuTarget } from "../ui/ReportMenu";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
 import { useUi } from "../state/Ui";
-import { Avatar, AvatarStack } from "../ui/Avatar";
+import { AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { Art, ArtGlyph } from "../ui/Art";
 import { leagueLabel } from "../ui/MatchCard";
 import {
-  ApplauseButton,
   ReportNotes,
   ReportPhotos,
   ReportStats,
 } from "../ui/ReportBody";
+import { ActivityPost } from "../ui/ActivityPost";
+import { CardActions, CardHead, CommentPreview, MenuButton, TEXT, type Tone } from "../ui/PostCard";
 import { TeamBadge } from "../ui/TeamBadge";
 import { Screen } from "../ui/Screen";
 import { plural } from "../domain/player";
@@ -65,23 +63,6 @@ function join(parts: string[]) {
 }
 
 const firstName = (user: User) => user.name.split(" ")[0];
-
-type Tone = "win" | "loss" | "draw" | "fan" | "neutral";
-
-const TEXT: Record<Tone, string> = {
-  win: "text-win-text",
-  loss: "text-loss",
-  draw: "text-draw",
-  fan: "text-fan-text",
-  neutral: "text-ink-2",
-};
-const BG: Record<Tone, string> = {
-  win: "bg-win",
-  loss: "bg-loss",
-  draw: "bg-draw",
-  fan: "bg-fan",
-  neutral: "bg-ink",
-};
 
 /**
  * Anzeigetafel: das Resultat ist der Hauptdarsteller. Eigenes Team fett,
@@ -156,54 +137,6 @@ function Scoreboard({
   );
 }
 
-/** Kopf jeder Karte: wer und in welcher Rolle (Farbe und Icon) */
-function CardHead({
-  people,
-  name,
-  role,
-  tone,
-  when,
-}: {
-  people: User[];
-  name: string;
-  role: "played" | "watched";
-  tone: Tone;
-  when: Date;
-}) {
-  const RoleIcon = role === "played" ? TShirt : Binoculars;
-  return (
-    <span className="flex items-center gap-3 py-3 pl-4 pr-14">
-      <span className="relative shrink-0">
-        {people.length > 1 ? (
-          <AvatarStack
-            people={people.map((user) => ({ user, playing: false }))}
-          />
-        ) : (
-          <Avatar user={people[0]} />
-        )}
-        <span
-          aria-hidden
-          className={[
-            "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full text-paper ring-2 ring-paper",
-            BG[tone],
-          ].join(" ")}
-        >
-          <RoleIcon size={12} weight="fill" />
-        </span>
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="t-body-strong block truncate">{name}</span>
-        <span className="t-meta flex items-center gap-1 text-ink-2">
-          <span className={["font-semibold", TEXT[tone]].join(" ")}>
-            {role === "played" ? "Gespielt" : "Zugeschaut"}
-          </span>
-          <span>{formatDateShort(when)}</span>
-        </span>
-      </span>
-    </span>
-  );
-}
-
 /** Eine Zeile unter dem Bild: Sportart, Liga, wer noch da war */
 function CardFoot({ info, others }: { info: MatchInfo; others: User[] }) {
   return (
@@ -242,75 +175,6 @@ function PostStamp({ info, mine }: { info: MatchInfo; mine: boolean }) {
   );
 }
 
-
-/** ⋯ oben rechts auf einer Karte; liegt neben, nicht im Karten-Knopf */
-function MenuButton({
-  target,
-  onMenu,
-}: {
-  target: MenuTarget | null;
-  onMenu(target: MenuTarget): void;
-}) {
-  if (!target) return null;
-  return (
-    <button
-      type="button"
-      aria-label={`Weitere Aktionen zum Beitrag von ${target.user.name}`}
-      onClick={() => onMenu(target)}
-      className="absolute right-2 top-2 grid size-11 place-items-center rounded-full text-ink-2 active:bg-surface"
-    >
-      <DotsThree size={24} weight="bold" aria-hidden />
-    </button>
-  );
-}
-
-/** Die letzten zwei Kommentare unter einer Karte */
-function CommentPreview({ info, me }: { info: MatchInfo; me: User }) {
-  const last = info.comments.slice(-2);
-  if (last.length === 0) return null;
-  return (
-    <span className="block px-4 pt-1">
-      {last.map((c) => (
-        <span key={c.id} className="t-meta block truncate">
-          <span className="font-semibold">
-            {c.user.id === me.id ? "Du" : firstName(c.user)}
-          </span>{" "}
-          {c.body}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Applaus, Kommentieren und Teilen unter einer Karte */
-function CardActions({
-  info,
-  onApplause,
-  onShare,
-  onComments,
-}: {
-  info: MatchInfo;
-  onApplause?(on: boolean): void;
-  onShare?(): void;
-  onComments(): void;
-}) {
-  const n = info.comments.length;
-  return (
-    <div className="flex items-center gap-2 px-4 pb-1">
-      {onApplause && (
-        <ApplauseButton info={info} onToggle={onApplause} onShare={onShare} />
-      )}
-      <button
-        type="button"
-        onClick={onComments}
-        className="t-meta-strong ml-auto flex h-11 items-center gap-2 rounded-full px-2 text-ink-2 active:bg-surface"
-      >
-        <ChatCircle size={20} aria-hidden />
-        {n > 2 ? `Alle ${n} Kommentare` : n > 0 ? "Antworten" : "Kommentieren"}
-      </button>
-    </div>
-  );
-}
 
 /** «Nina, Luca und du» */
 function fanNames(users: User[], me: User): string {
@@ -386,9 +250,9 @@ function Post({
           </span>
         ))}
         <CardFoot info={info} others={others} />
-        <CommentPreview info={info} me={me} />
+        <CommentPreview comments={info.comments} me={me} />
       </button>
-      <CardActions info={info} onComments={onOpen} />
+      <CardActions comments={info.comments.length} onComments={onOpen} />
       <MenuButton
         target={
           other
@@ -517,12 +381,12 @@ function ReportPost({
           <ReportNotes info={info} me={me} />
         </span>
         <CardFoot info={info} others={others} />
-        <CommentPreview info={info} me={me} />
+        <CommentPreview comments={info.comments} me={me} />
       </button>
       <CardActions
-        info={info}
-        onApplause={onApplause}
+        applause={{ count: info.applause, mine: info.applaudedByMe, people: info.applauders, onToggle: onApplause }}
         onShare={onShare}
+        comments={info.comments.length}
         onComments={onOpen}
       />
       <MenuButton
@@ -722,7 +586,7 @@ function LiveCard({
 }
 
 /** Home: was heute bei mir ansteht, wer gerade spielt, was diese Woche kommt, wie es lief */
-/** Beiträge wie im Feed: Spielberichte und Check-ins, mit eigenem Menü */
+/** Beiträge wie im Feed: Spielberichte, Einträge und Check-ins, mit eigenem Menü */
 export function FeedPosts({
   items,
   onOpenMatch,
@@ -735,9 +599,9 @@ export function FeedPosts({
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   // Check-ins zum selben Spiel ergeben einen Beitrag, an der Stelle des jüngsten
   const groups = new Map<string, CheckInItem[]>();
-  const entries: (ReportItem | CheckInItem[])[] = [];
+  const entries: (ReportItem | ActivityItem | CheckInItem[])[] = [];
   for (const item of items) {
-    if (item.kind === "report") entries.push(item);
+    if (item.kind !== "checkIn") entries.push(item);
     else {
       const group = groups.get(item.info.match.id);
       if (group) group.push(item);
@@ -752,7 +616,9 @@ export function FeedPosts({
     <>
     <ul className="mt-3">
       {entries.map((item) =>
-        !Array.isArray(item) ? (
+        !Array.isArray(item) && item.kind === "activity" ? (
+          <ActivityPost key={item.activity.id} activity={item.activity} onMenu={setMenu} />
+        ) : !Array.isArray(item) ? (
           <ReportPost
             key={`report-${item.info.match.id}`}
             item={item}
@@ -806,6 +672,7 @@ function SinceLine({ news, at }: { news: SinceLast; at: Date }) {
     news.applause > 0 ? `${news.applause} Applaus` : "",
     news.comments > 0 ? plural(news.comments, "Kommentar", "Kommentare") : "",
     news.results > 0 ? plural(news.results, "Resultat", "Resultate") : "",
+    news.activities > 0 ? plural(news.activities, "neuer Eintrag", "neue Einträge") : "",
   ].filter(Boolean);
   return (
     <p className="t-meta px-4 pt-3 text-ink-2">
@@ -1115,7 +982,7 @@ export function CrewScreen() {
             <NoFriendGames />
           )}
 
-          <Heading>Resultate</Heading>
+          <Heading>Beiträge</Heading>
           {weekend && (
             <p className="card mx-4 mt-2 p-4">
               <span className="t-body-strong block">Euer Wochenende</span>
@@ -1134,7 +1001,7 @@ export function CrewScreen() {
           <TeamResults key={`resultate-${active ?? "alle"}`} results={results} onOpen={openMatch} className="mt-2" />
           {feed.length === 0 && results.length === 0 && (
             <p className="t-meta mt-1 px-5 text-ink-2">
-              Noch keine Resultate und Check-ins.
+              Noch keine Beiträge.
             </p>
           )}
         </>

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { ActivitySheet } from './screens/ActivitySheet'
 import { CrewScreen } from './screens/CrewScreen'
 import { FriendSheet, FriendsSheet } from './screens/Friends'
 import { MatchDetail } from './screens/MatchDetail'
@@ -117,6 +118,7 @@ export default function App() {
           <ShareSheet />
           <PlanSheet />
           <PlaceVenueSheet />
+          <ActivitySheet />
           <PostSheet />
           <Reward />
           <FriendSheet />

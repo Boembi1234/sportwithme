@@ -16,6 +16,7 @@ import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { Switch } from '../ui/Switch'
 import { showToast } from '../ui/Feedback'
+import { useActivityForm } from './ActivityForm'
 import { Celebration } from './Celebration'
 import { QuickGame } from './QuickGame'
 
@@ -33,6 +34,7 @@ type Step =
   | { k: 'announce' }
   | { k: 'upcoming' }
   | { k: 'fan' }
+  | { k: 'activity' }
   | { k: 'post'; matchId: string }
   | { k: 'done'; matchId: string; stats: Record<string, number>; queued: boolean }
 
@@ -94,13 +96,19 @@ function MatchChoice({ info, meta, onClick }: { info: MatchInfo; meta: string; o
   )
 }
 
-function Flow({ start, onClose }: { start: Step; onClose(): void }) {
+function Flow({ start, activityId, onClose }: { start: Step; activityId?: string; onClose(): void }) {
   const { world, checkIn, setPlaying } = useAppData()
   const { openMatch, openReport, openShare, openTeamFlow, showReward, simulateLocation, setSimulateLocation } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
   const back = () => setSteps((prev) => prev.slice(0, -1))
+  const [editing] = useState(() => world.activities.find((a) => a.id === activityId) ?? null)
+  const activity = useActivityForm(editing, (fresh) => {
+    onClose()
+    showToast(fresh ? 'Gepostet.' : 'Gespeichert.')
+    if (fresh) window.location.hash = '#/crew'
+  })
   const at = now()
 
   const info = step.k === 'post' ? world.matchById.get(step.matchId) : undefined
@@ -186,9 +194,10 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
         />
       )
     }
-    // Immer dieselben drei Wege, mit oder ohne Team
+    // Immer dieselben vier Wege, mit oder ohne Team
     const ways: { icon: ArtIcon; title: string; meta: string; to: Step }[] = [
       { icon: 'pokal', title: 'Spiel posten', meta: 'Gespielt? Resultat, deine Tore, ein Foto', to: { k: 'played' } },
+      { icon: 'schuh', title: 'Training oder Wettkampf', meta: 'Jede Sportart, auch ohne Team: Foto, ein Satz, dein Resultat', to: { k: 'activity' } },
       { icon: 'megafon', title: 'Spiel ankündigen', meta: 'Deine Freunde sehen, wann du spielst, und können vorbeikommen', to: { k: 'announce' } },
       { icon: 'fernglas', title: 'Ich schaue zu', meta: 'Einchecken, Foto vom Spiel, ein Satz dazu', to: { k: 'fan' } },
     ]
@@ -432,6 +441,8 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
     )
   }
 
+  if (step.k === 'activity') ({ title, body, footer } = activity)
+
   if (step.k === 'done') {
     const posted = world.matchById.get(step.matchId)
     if (posted) {
@@ -476,10 +487,10 @@ function Flow({ start, onClose }: { start: Step; onClose(): void }) {
   )
 }
 
-/** Das grosse Plus: Spiel posten, Spiel ankündigen oder zuschauen */
+/** Das grosse Plus: Spiel posten, eigener Eintrag, Spiel ankündigen oder zuschauen */
 export function PostSheet() {
   const { post, closePost } = useUi()
   if (!post) return null
   const start: Step = post.matchId ? { k: 'post', matchId: post.matchId } : post.start ? { k: post.start } : { k: 'choose' }
-  return <Flow key={post.matchId ?? post.start ?? 'wahl'} start={start} onClose={closePost} />
+  return <Flow key={post.activityId ?? post.matchId ?? post.start ?? 'wahl'} start={start} activityId={post.activityId} onClose={closePost} />
 }

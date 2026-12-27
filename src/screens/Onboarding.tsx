@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { account } from '../data'
 import { now } from '../domain/clock'
 import { formatDateShort } from '../domain/dates'
+import { ownActivities } from '../domain/activities'
 import { cardRecords, playerStreak } from '../domain/player'
 import { readSkipped } from '../domain/skipped'
 import type { World } from '../domain/world'
@@ -34,13 +35,13 @@ function firstStep(world: World): Step | null {
   // Links auf ein Team, ein Spiel oder eine Person gehen vor
   if (!account || window.location.pathname !== '/' || localStorage.getItem(doneKey()) === '1') return null
   // Wer schon gepostet oder eingecheckt hat, ist nicht neu (etwa auf einem zweiten Gerät)
-  if (world.matches.some((i) => i.myReport || i.iCheckedIn)) return null
+  if (world.matches.some((i) => i.myReport || i.iCheckedIn) || ownActivities(world).length > 0) return null
   return world.me.teamIds.length > 0 ? 'game' : 'team'
 }
 
 function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   const { world } = useAppData()
-  const { reportMatchId, shareMatchId, openReport, openShare, openTeamFlow, teamFlow } = useUi()
+  const { reportMatchId, shareMatchId, openReport, openShare, openTeamFlow, teamFlow, post, openPost } = useUi()
   const [step, setStep] = useState<Step>(start)
 
   // Schritt 1: Team, über die Vereinsliste oder den Kalender des Verbands
@@ -53,6 +54,15 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   useEffect(() => {
     if (step === 'team' && !teamFlow && world.me.teamIds.length > teamsAtStart.current) setStep('game')
   }, [step, teamFlow, world.me.teamIds.length])
+
+  // Ohne Team: gleich der erste eigene Eintrag, danach die Freunde
+  const [viaPost, setViaPost] = useState(false)
+  const hasActivity = ownActivities(world).length > 0
+  useEffect(() => {
+    if (!viaPost || post) return
+    setViaPost(false)
+    if (hasActivity) setStep('crew')
+  }, [viaPost, post, hasActivity])
 
   // Schritt 2: Spiel
   const at = now()
@@ -82,7 +92,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
   }
 
   // Formular und Teilen liegen als Sheets darunter: solange sie offen sind, tritt der Einstieg zurück
-  if (reportMatchId || shareMatchId || teamFlow) return null
+  if (reportMatchId || shareMatchId || teamFlow || post) return null
 
   if (step === 'party' && posted) {
     const info = world.matchById.get(posted.matchId)
@@ -125,9 +135,19 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
       </>
     )
     footer = (
-      <button type="button" onClick={() => setStep('crew')} className="t-meta h-11 w-full text-ink-2 active:opacity-60">
-        Ich spiele in keinem Team und schaue nur zu
-      </button>
+      <>
+        <Button
+          onClick={() => {
+            setViaPost(true)
+            openPost(undefined, 'activity')
+          }}
+        >
+          Ich mache Sport ohne Team
+        </Button>
+        <button type="button" onClick={() => setStep('crew')} className="t-meta mt-1 h-11 w-full text-ink-2 active:opacity-60">
+          Ich schaue nur zu
+        </button>
+      </>
     )
   }
 
@@ -180,11 +200,13 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
 
   if (step === 'crew') {
     const card = cardRecords(world, world.me.id)
-    title = hasReport ? 'Deine Saison läuft' : 'Hol deine Freunde'
-    art = hasReport ? 'feier' : 'tour-einladen'
+    title = hasReport ? 'Deine Saison läuft' : hasActivity ? 'Dein erster Eintrag steht' : 'Hol deine Freunde'
+    art = hasReport || hasActivity ? 'feier' : 'tour-einladen'
     lead = hasReport
       ? 'Das ist deine Spielerkarte. Mit jedem Spiel wächst sie: Bilanz, Serie und Rangliste unter Freunden.'
-      : 'Sportwithme lebt von den Leuten, mit denen du spielst und zuschaust.'
+      : hasActivity
+        ? 'Mit dem Plus unten postest du den nächsten, in jeder Sportart.'
+        : 'Sportwithme lebt von den Leuten, mit denen du spielst und zuschaust.'
     body = (
       <>
         {(card.teams.length > 0 || card.single.games > 0) && (
@@ -193,7 +215,7 @@ function Guide({ start, onDone }: { start: Step; onDone(): void }) {
           </div>
         )}
         <h2 className="t-title mt-8">Wer soll es sehen?</h2>
-        <p className="t-body mt-1 text-ink-2">Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Spiele und du ihre.</p>
+        <p className="t-body mt-1 text-ink-2">Schick deinen Link an Freunde und Teamkollegen. Wer mitmacht, sieht deine Beiträge und du ihre.</p>
         <button
           type="button"
           aria-expanded={Boolean(qrUrl)}

@@ -230,6 +230,23 @@ ausführen, vor der App.
 - Wem ich folge, der steht in `world.friends` mit `followed`. Das zählt nicht
   für Freundespunkte, Rangliste und Einladungen.
 
+## Training oder Wettkampf
+
+`supabase/activities.sql`, idempotent, nach `moderation.sql` und `follow.sql`
+ausführen, vor der App.
+
+- **Eigener Eintrag** in jeder Sportart, ohne Team und ohne Gegner (Plus-Menü,
+  `src/screens/ActivityForm.tsx`). Die Sportart ist freier Text; die Vorschläge
+  stehen in `src/domain/activities.ts`. Pflicht ist Foto, Satz oder Resultat.
+- **Wer sieht was:** Freunde alles. Teamkollegen und Folgende nur Einträge mit
+  Resultat, davon Sportart, Tag, Art und Resultat. Die Tabellen sind für die App
+  gesperrt, gelesen und geschrieben wird nur über Funktionen
+  (`crew_activities`, `save_activity` usw.).
+- **Zählt nicht** für Bilanz, Punkte, Ranglisten und Rückblick. Das Profil zeigt
+  die Anzahl pro Sportart im Kalenderjahr.
+- Das Foto liegt unter `report-photos/<Konto>/sport-<Eintrag>.jpg` und geht beim
+  Löschen mit. Meldungen laufen als `activity` über `private.meldungen`.
+
 ## Regeln, Datenschutz, Passwort
 
 - **Seiten:** `/datenschutz`, `/regeln` und `/kontakt` gehen ohne Konto auf, in

@@ -789,3 +789,21 @@ immer mit demselben Stil-Text erzeugen.
   erfassten Hallen gibt es «Standort korrigieren».
 - **Öffentliche Spielseite:** ohne Standort keine Karte und kein Kanton.
 - **Quelle:** «© swisstopo» steht beim Setzen und im Hinweis der Karten.
+
+## Änderungen: Training oder Wettkampf
+
+- **Plus-Menü:** vierter Weg «Training oder Wettkampf» mit Laufschuh, gleich
+  nach «Spiel posten». Wer noch nie einen Eintrag hatte, wählt zuerst die
+  Sportart (tippen oder frei eintippen), sonst ist die letzte vorgewählt.
+- **Formular:** Art, Foto, Satz, Resultat, Wann, Ort, Mit wem. Foto, Satz oder
+  Resultat genügt. «Posten» bleibt unten stehen. Das Beispiel im Resultatfeld
+  passt zur Sportart.
+- **Feed:** Ein Wettkampf ist gross wie ein Spiel (Foto 4:3, Resultat in
+  `t-display`). Ein Training ist klein (Foto 96 px rechts, Resultat in
+  `t-title`), weil davon viele kommen. Am Bild steht Pokal oder Hantel.
+- **Überschrift** über dem Feed: «Beiträge» statt «Resultate».
+- **Zeichen zur Sportart** (`SportGlyph`): aus dem Wort erkannt, sonst ein
+  Turnschuh. Kein eigenes Bild pro Sportart.
+- **Profil:** «Training und Wettkampf», Anzahl pro Sportart im Kalenderjahr und
+  die letzten Einträge. Nur bei Freunden, sonst wäre die Anzahl unvollständig.
+- **Einstieg:** «Ich mache Sport ohne Team» führt direkt zum ersten Eintrag.
