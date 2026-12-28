@@ -60,6 +60,7 @@ function Privacy() {
             'Mit wem du verbunden bist: Freunde, Anfragen, Einladungen, wem du folgst, wen du anfeuerst und wen du blockiert hast.',
             'Was du uns schickst: Feedback und Meldungen.',
             'An welchen Tagen du die App geöffnet hast. So sehen wir, ob sie genutzt wird.',
+            'Wenn du Mitteilungen einschaltest: die Adresse deines Geräts beim Push-Dienst und was du abgestellt hast. Schaltest du sie aus, löschen wir die Adresse.',
           ]}
         />
       </Part>
@@ -89,6 +90,7 @@ function Privacy() {
             'Netlify liefert die App aus und sieht dabei technische Angaben wie IP-Adresse und Gerätetyp. Netlify ist eine Firma in den USA, diese Angaben können dort verarbeitet werden.',
             'OpenFreeMap liefert die Karten und sieht IP-Adresse und Kartenausschnitt.',
             'Für die Hallensuche fragen wir swisstopo (Bund) und Photon (komoot) nach dem Namen der Halle. Sie sehen den Suchtext und die IP-Adresse.',
+            'Mitteilungen stellt der Push-Dienst deines Handys oder Browsers zu, zum Beispiel Apple, Google oder Mozilla. Der Inhalt ist verschlüsselt, der Dienst sieht nur, dass und wann etwas an dein Gerät geht.',
             'Spielpläne holen wir über den Kalender-Link bei den Verbänden, ohne Angaben zu dir.',
             ...(OPERATOR.mailService ? [`${OPERATOR.mailService} verschickt die Mail, wenn du ein neues Passwort brauchst.`] : []),
           ]}
@@ -96,7 +98,7 @@ function Privacy() {
         <p>Google Maps, WhatsApp und andere Apps bekommen nur etwas, wenn du dort auf einen Link tippst oder etwas teilst.</p>
       </Part>
       <Part title="Auf deinem Gerät">
-        <p>Die App merkt sich deine Anmeldung, deine Einstellungen und die zuletzt geladenen Daten, damit sie auch ohne Netz etwas zeigt. Cookies für Werbung gibt es nicht.</p>
+        <p>Die App merkt sich deine Anmeldung, deine Einstellungen und die zuletzt geladenen Daten, damit sie auch ohne Netz etwas zeigt. Mitteilungen können auf dem Sperrbildschirm stehen. Ob mit oder ohne Inhalt, stellst du im Handy ein. Cookies für Werbung gibt es nicht.</p>
       </Part>
       <Part title="Wie lange wir es behalten">
         <p>

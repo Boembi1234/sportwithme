@@ -23,6 +23,7 @@ import { FirstSteps } from './screens/Onboarding'
 import { Tour } from './screens/Tour'
 import { AccountSheet, FriendLinkSheet } from './screens/Account'
 import { account, dataSource } from './data'
+import { refreshPush } from './push'
 import { AppDataProvider } from './state/AppData'
 import { UiProvider, useUi } from './state/Ui'
 import { TabBar, type TabId } from './ui/TabBar'
@@ -80,6 +81,10 @@ export default function App() {
       () => localStorage.setItem(key, today),
       () => undefined,
     )
+  }, [])
+
+  useEffect(() => {
+    void refreshPush()
   }, [])
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { onPushOpen } from '../push'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { account, dataSource } from '../data'
 import { breaksRules } from '../domain/rules'
@@ -149,6 +150,9 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
   return { raw, failed }
 }
 
+/** Kürzer weg als zwei Minuten: Der gezeigte Stand genügt */
+const REFRESH_MS = 2 * 60_000
+
 /** Seltener als alle sechs Stunden fragt auch der Server die Verbände nicht */
 const CALENDAR_AGE_MS = 6 * 3_600_000
 
@@ -258,6 +262,26 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener('online', on)
       window.removeEventListener('offline', off)
+    }
+  }, [])
+
+  // Die App bleibt auf dem Handy tagelang offen: Beim Zurückkommen und nach dem
+  // Antippen einer Mitteilung den neuen Stand holen
+  useEffect(() => {
+    if (!account) return
+    let loaded = Date.now()
+    const refresh = () => {
+      loaded = Date.now()
+      setAttempt((n) => n + 1)
+    }
+    const onShow = () => {
+      if (document.visibilityState === 'visible' && Date.now() - loaded > REFRESH_MS) refresh()
+    }
+    document.addEventListener('visibilitychange', onShow)
+    const stop = onPushOpen(refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', onShow)
+      stop()
     }
   }, [])
 

@@ -523,3 +523,24 @@ Wer `contests.sql` erneut ausführt, führt danach auch `cheer.sql` nochmals aus
   läuft über `cheer_contest`, `cheer_player` und `cheer_lines`.
 - **Kalender-Abo:** Angekündigte Wettkämpfe stehen in der App im Kalender, aber
   noch nicht im Abo fürs Handy.
+
+## Mitteilungen
+
+Web-Push, ohne fremden Dienst. Reihenfolge beim Einspielen: `supabase/push.sql`
+(nach `cheer.sql`), Funktion «push» (`npm run functions`, dann
+`dist-functions/push.js` ohne JWT-Prüfung), App, zuletzt `supabase/push-cron.sql`.
+
+- **Ablauf:** Trigger und `private.push_plan` legen Zeilen in
+  `private.push_queue`. Jede Minute schaut die Datenbank nach und ruft die Funktion
+  nur, wenn etwas fällig ist. `push_take` prüft jede Zeile nochmals: Was
+  zurückgenommen, gelöscht, blockiert oder abgestellt ist, geht nicht raus.
+- **Schlüssel:** Das Schlüsselpaar legt die Funktion beim ersten Lauf selbst an
+  (`private.push_keys`). Geht es verloren, müssen sich alle Geräte neu anmelden; das
+  macht die App beim nächsten Start von selbst.
+- **Zeiten** gelten in Schweizer Zeit: Einsätze ab 9 Uhr am selben Tag, vor 9:30
+  und ohne Startzeit am Vorabend ab 18 Uhr.
+- **iPhone:** nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4).
+- **App Store:** Die Hülle fürs iPhone braucht später einen eigenen Versandweg
+  (APNs). Anlässe, Texte und Zeitplan bleiben, dazu kommt nur ein weiterer Gerätetyp.
+- **Grenzen:** «War nicht dabei» liegt nur auf dem Gerät; «Wie lief es?» fragt nach
+  einem Spiel darum alle im Kader, einmal.

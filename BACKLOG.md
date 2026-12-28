@@ -66,9 +66,9 @@ dienen zum Verweisen («mach 1.4»).
 
 - [ ] **4.1 Angaben zu den Konten (Du).** Entwicklerkonten sind vorhanden.
   Offen: Läuft das Google-Konto privat oder auf eine Firma, und seit wann?
-- [ ] **4.2 Push-Benachrichtigungen (Claude, Schlüssel von dir).** Einladung,
-  Spiel in Kürze, Resultat vom Team. Braucht einen APNs-Schlüssel (Apple) und
-  ein Firebase-Projekt (Google), dazu Einstellungen zum Abschalten. Apple lehnt
+- [ ] **4.2 Mitteilungen in der Store-App (Claude, Schlüssel von dir).** Für die
+  Web-App gebaut, mit Einstellungen zum Abschalten. Die Hülle fürs iPhone braucht
+  dazu einen APNs-Schlüssel (Apple), für Android je nach Hülle ein Firebase-Projekt. Apple lehnt
   Apps ab, die nur eine verpackte Website sind; Push hilft dagegen.
 - [ ] **4.3 App-Hülle für iPhone und Android (Claude).** Mit Kamera, Teilen,
   App-Symbol, Startbild und Texten für die Berechtigungen.
@@ -96,9 +96,8 @@ fürs ganze Team.
 
 Schritt 1 (ankündigen, anfeuern, Home, Maskottchen) ist gebaut.
 
-- [ ] **Schritt 2: Mitteilungen** (siehe 4.2). «Luca schwingt um 13 Uhr», «Sara
-  feuert dich an», «Wie lief es?». Erst damit kommt jemand zur rechten Zeit
-  zurück.
+- [x] **Schritt 2: Mitteilungen.** Gebaut (README, «Mitteilungen»), noch nicht
+  live. Danach auf einem echten iPhone und Android prüfen.
 - [ ] **Schritt 3: Testlauf** (siehe 2) mit einem Team und ein paar Schwingern.
 - [ ] **Schritt 4: Sonntagsrückblick, Name, App Store.**
 

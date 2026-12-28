@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { onPushOpen } from '../push'
 import { SEEN_TOUR, shouldTour } from './tour'
 import type { Sport } from '../domain/types'
 
@@ -111,12 +112,20 @@ interface HistoryState {
 
 const MATCH_PATH = /^\/spiel\/([^/]+)\/?$/
 const TEAM_PATH = /^\/team\/([^/]+)\/?$/
+const CONTEST_PATH = /^\/wettkampf\/([^/]+)\/?$/
+const FRIENDS_PATH = /^\/freunde\/?$/
 const FRIEND_PATH = /^\/freund\/([^/]+)\/?$/
 const RECAP_PATH = /^\/rueckblick\/(\d{4})(?:-\d{2})?\/?$/
 
 /** Adresse eines Teams, für den Einladungslink */
 export function teamUrl(id: string): string {
   return `${window.location.origin}/team/${encodeURIComponent(id)}`
+}
+
+/** Aus einer Mitteilung geöffnet */
+function readContestId(path = window.location.pathname): string | null {
+  const found = CONTEST_PATH.exec(path)
+  return found ? decodeURIComponent(found[1]) : null
 }
 
 function readTeamPage(): string | null {
@@ -163,9 +172,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [cheer, setCheer] = useState<CheerRef | null>(null)
   const openCheer = useCallback((ref: CheerRef) => setCheer(ref), [])
   const closeCheer = useCallback(() => setCheer(null), [])
-  const [contestId, setContestId] = useState<string | null>(null)
+  const [contestId, setContestId] = useState<string | null>(readContestId)
   const openContest = useCallback((id: string) => setContestId(id), [])
-  const closeContest = useCallback(() => setContestId(null), [])
+  const closeContest = useCallback(() => {
+    if (readContestId()) window.history.replaceState(null, '', matchUrl(null))
+    setContestId(null)
+  }, [])
   const closePost = useCallback(() => setPost(null), [])
   const [reward, setReward] = useState<{ matchId: string; before: string[] } | null>(null)
   const showReward = useCallback((matchId: string, before: string[]) => setReward({ matchId, before }), [])
@@ -228,9 +240,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [friendId, setFriendId] = useState<string | null>(null)
   const openFriend = useCallback((id: string) => setFriendId(id), [])
   const closeFriend = useCallback(() => setFriendId(null), [])
-  const [friendsOpen, setFriendsOpen] = useState(false)
+  const [friendsOpen, setFriendsOpen] = useState(() => FRIENDS_PATH.test(window.location.pathname))
   const openFriends = useCallback(() => setFriendsOpen(true), [])
-  const closeFriends = useCallback(() => setFriendsOpen(false), [])
+  const closeFriends = useCallback(() => {
+    if (FRIENDS_PATH.test(window.location.pathname)) window.history.replaceState(null, '', matchUrl(null))
+    setFriendsOpen(false)
+  }, [])
   const [teamsOpen, setTeamsOpen] = useState(false)
   const openTeams = useCallback(() => setTeamsOpen(true), [])
   const closeTeams = useCallback(() => setTeamsOpen(false), [])
@@ -242,6 +257,20 @@ export function UiProvider({ children }: { children: ReactNode }) {
     window.history.replaceState(null, '', matchUrl(null))
     setFriendLinkId(null)
   }, [])
+
+  // Eine Mitteilung angetippt, während die App offen war: an dieselbe Stelle, ohne neu zu laden
+  useEffect(
+    () =>
+      onPushOpen((path) => {
+        const match = MATCH_PATH.exec(path)
+        const contest = readContestId(path)
+        if (match) openMatch(decodeURIComponent(match[1]))
+        else if (contest) setContestId(contest)
+        else if (FRIENDS_PATH.test(path)) setFriendsOpen(true)
+        else window.location.hash = '#/crew'
+      }),
+    [openMatch],
+  )
 
   const openShare = useCallback((id: string) => setShareMatchId(id), [])
   const closeShare = useCallback(() => setShareMatchId(null), [])

@@ -4,6 +4,8 @@ import { confirmAction, showToast } from '../ui/Feedback'
 import { useEffect, useRef, useState } from 'react'
 import { account, dataSource } from '../data'
 import { supabase } from '../data/supabase'
+import { disablePush } from '../push'
+import { PushSheet, usePushState } from '../ui/PushSheet'
 import type { User } from '../domain/types'
 import { shrinkPhoto } from '../domain/photo'
 import { useAppData } from '../state/AppData'
@@ -52,6 +54,8 @@ function Settings() {
   const [blocked, setBlocked] = useState<User[]>([])
   const file = useRef<HTMLInputElement>(null)
   const [legal, setLegal] = useState<LegalDoc | null>(null)
+  const [pushOpen, setPushOpen] = useState(false)
+  const [push, setPush] = usePushState()
 
   useEffect(() => {
     if (!account) return
@@ -159,6 +163,12 @@ function Settings() {
           }
         />
       </div>
+      <button type="button" onClick={() => setPushOpen(true)} className="flex min-h-14 w-full items-center gap-3 border-b border-line py-3 text-left active:bg-surface">
+        <span className="t-body-strong flex-1">Mitteilungen</span>
+        <span className="t-body text-ink-2">{push === 'on' ? 'Ein' : 'Aus'}</span>
+        <CaretRight size={18} aria-hidden className="text-ink-3" />
+      </button>
+      <PushSheet open={pushOpen} state={push} onState={setPush} onClose={() => setPushOpen(false)} />
       <div className="flex min-h-14 items-center gap-3 border-b border-line py-3">
         <p className="t-body-strong flex-1">Sprache</p>
         <p className="t-body text-ink-2">Deutsch</p>
@@ -234,6 +244,8 @@ export function AccountSheet() {
 }
 
 export async function signOut() {
+  // Zuerst das Gerät abmelden, solange das Konto noch gilt
+  await disablePush().catch(() => undefined)
   await supabase.auth.signOut()
   restart()
 }

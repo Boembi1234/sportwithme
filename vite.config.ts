@@ -62,10 +62,12 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Mitteilungen: public/push-sw.js läuft im selben Service Worker
+        importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/kalender\//, /^\/willkommen/],
-        globIgnores: ['willkommen/**', 'share/**'],
+        globIgnores: ['willkommen/**', 'share/**', 'push-sw.js'],
         runtimeCaching: [
           {
             // Kartenkacheln, Schriftzeichen und Stil von OpenFreeMap
@@ -81,6 +83,6 @@ export default defineConfig({
     }),
   ],
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'supabase/**/*.test.ts'],
   },
 })

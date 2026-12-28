@@ -842,3 +842,24 @@ immer mit demselben Stil-Text erzeugen.
   genügt. Die Bilder sind freigestellt und dürfen als Einzige der 3D-Bilder auf
   Dunkelgrün stehen, ohne `mix-blend-multiply`.
 - **Einführung:** drei Seiten mit dem Murmeltier.
+
+## Änderungen: Mitteilungen
+
+- **Grundsatz:** Eine Mitteilung sagt etwas über eine Person, nie «Schau mal
+  wieder rein». Fünf Anlässe: Freunde treten an, Anfeuern und Kommentare, «Wie
+  lief es?», Resultate von Freunden, Anfragen und Einladungen. Applaus meldet
+  sich nicht.
+- **Text:** Wer und was im Titel («Luca schwingt heute um 13:00»), darunter der
+  Wettkampf oder der Satz. Keine Emojis, keine Ausrufe von uns. Texte in
+  `src/domain/pushText.ts`.
+- **Mass halten:** Mehrere Anlässe derselben Art werden eine Mitteilung. Nach
+  Anfeuern 30 Minuten Pause, nach Resultaten eine Stunde, von 22 bis 8 Uhr Ruhe.
+  Wer selbst mitspielt oder schon anfeuert, bekommt keinen Hinweis zum Einsatz.
+- **Fragen:** Karte auf Home («Verpass keinen Einsatz»), erst wenn man Freunde
+  hat und die ersten Schritte erledigt sind. Die Frage des Handys kommt erst nach
+  dem Tipp auf «Einschalten». «Später» gilt drei Wochen, beim zweiten Mal für immer.
+- **Sheet «Mitteilungen»** (`src/ui/PushSheet.tsx`, auch unter Einstellungen):
+  einschalten, dann ein Schalter pro Anlass. Auf dem iPhone im Browser stehen dort
+  drei Schritte zum Home-Bildschirm, weil Apple es nur dort erlaubt.
+- **Antippen** öffnet das Spiel, den Wettkampf (`/wettkampf/…`) oder die Freunde
+  (`/freunde`), «Wie lief es?» und Sammelmeldungen öffnen Home.

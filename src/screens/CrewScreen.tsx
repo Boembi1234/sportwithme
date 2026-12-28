@@ -24,6 +24,7 @@ import {
 import type { ContestItem, CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
 import { OPEN_PLACE } from "../domain/place";
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
+import { account } from "../data";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
@@ -35,8 +36,10 @@ import { NextStarts, StartHero } from "../ui/NextStarts";
 import { Fanblock } from "../ui/Fanblock";
 import { CheerButton } from "../ui/Cheer";
 import { Invitations } from "../ui/Invitations";
+import { PushSheet, pushHintDue, pushHintLater, usePushState } from "../ui/PushSheet";
 import { ReportMenu, type MenuTarget } from "../ui/ReportMenu";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
+import { pushState } from "../push";
 import { useUi } from "../state/Ui";
 import { AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
@@ -688,6 +691,9 @@ export function CrewScreen() {
   const { openMatch, openReport, openFriends, openSearch, openTour, openShare, editContest } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [storyDone, setStoryDone] = useState(readStoryDone);
+  const [push, setPush] = usePushState();
+  const [pushOpen, setPushOpen] = useState(false);
+  const [pushHint, setPushHint] = useState(() => account !== null && pushHintDue(Date.now(), pushState()));
   const [shown, setShown] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
   const at = now();
@@ -810,6 +816,7 @@ export function CrewScreen() {
       </button>
     </Banner>
   ) : null;
+  const askPush = pushHint && push !== "on" && world.friends.length > 0 && !startSteps;
   const banners = [
     ...teamInvites.map(({ team, from, league }) => (
       <Banner
@@ -825,7 +832,27 @@ export function CrewScreen() {
         </Button>
       </Banner>
     )),
-    ...(nextOwn
+    // Erst wenn es etwas zu melden gibt: ohne Freunde bliebe es still
+    ...(askPush
+      ? [
+          <Banner key="push" title="Verpass keinen Einsatz" meta="Sportwithme meldet sich, wenn deine Freunde antreten oder dich jemand anfeuert.">
+            <Button variant="primary" onClick={() => setPushOpen(true)}>
+              Einschalten
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                pushHintLater(Date.now());
+                setPushHint(false);
+              }}
+            >
+              Später
+            </Button>
+          </Banner>,
+        ]
+      : []),
+    // Zwei fast gleiche Karten übereinander liest niemand
+    ...(nextOwn && !askPush
       ? [
           <Banner
             key="story"
@@ -1000,6 +1027,7 @@ export function CrewScreen() {
       {startSteps && <StartSteps steps={startSteps} />}
       <Invitations className="mt-4" />
       {banners}
+      <PushSheet open={pushOpen} state={push} onState={setPush} onClose={() => setPushOpen(false)} />
 
       {world.friends.length === 0 && !startSteps ? (
         <div className="card mx-4 mt-4 p-4 text-center">
