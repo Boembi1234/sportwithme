@@ -56,7 +56,7 @@ function Privacy() {
         <List
           items={[
             'Dein Konto: Name, E-Mail und ein verschlüsselter Abdruck deines Passworts. Das Passwort selbst kennen wir nicht.',
-            'Was du einträgst: Profilbild, Teams, Spiele, Resultate, deine Werte, Trainings, Wettkämpfe, Zusagen, Check-ins, Fotos, Notizen, Orte und Kommentare.',
+            'Was du einträgst: Profilbild, Teams, Spiele, Resultate, deine Werte, Wettkämpfe, Zusagen, Check-ins, Fotos, Notizen und Kommentare.',
             'Mit wem du verbunden bist: Freunde, Anfragen, Einladungen, wem du folgst und wen du blockiert hast.',
             'Was du uns schickst: Feedback und Meldungen.',
             'An welchen Tagen du die App geöffnet hast. So sehen wir, ob sie genutzt wird.',
@@ -66,11 +66,11 @@ function Privacy() {
       <Part title="Wer was sieht">
         <List
           items={[
-            'Deine Freunde sehen deine Spiele, Trainings, Wettkämpfe, Zusagen, Check-ins, Fotos, Notizen und Kommentare. Nennst du jemanden als Begleitung, sehen das eure gemeinsamen Freunde. Die Person kann sich wieder entfernen.',
-            'Teamkollegen, mit denen du nicht befreundet bist, sehen nur deine Spiele und Resultate. Von einem Training oder Wettkampf sehen sie Sportart, Tag und Resultat, wenn du eines angibst.',
+            'Deine Freunde sehen deine Spiele, Wettkämpfe, Zusagen, Check-ins, Fotos, Notizen und Kommentare. Nennst du jemanden als Begleitung, sehen das eure gemeinsamen Freunde. Die Person kann sich wieder entfernen.',
+            'Teamkollegen, mit denen du nicht befreundet bist, sehen nur deine Spiele und Resultate. Von einem Wettkampf sehen sie Sportart, Name, Tag und Resultat.',
             'Alle mit Konto können deinen Namen, dein Profilbild und deine Teams sehen. In der Suche finden dich nur Freunde und Teamkollegen, ausser du stellst dein Profil auf öffentlich.',
             'Freunden deiner Freunde wirst du als Kontakt vorgeschlagen. Sie sehen, welche Freunde ihr gemeinsam habt.',
-            'Einem öffentlichen Profil können alle mit Konto folgen. Wer dir folgt, sieht gleich viel wie Teamkollegen, also keine Fotos, Notizen, Orte und Check-ins. Du siehst, wer dir folgt, und kannst es beenden.',
+            'Einem öffentlichen Profil können alle mit Konto folgen. Wer dir folgt, sieht gleich viel wie Teamkollegen, also keine Fotos, Notizen und Check-ins. Du siehst, wer dir folgt, und kannst es beenden.',
             'Ohne Konto sieht man Teams, Spielpläne, Hallen und bei einem Spiel, wie viele Personen kommen, aber nicht wer. Wer deinen Einladungslink öffnet, sieht deinen Namen.',
             'Wer die Adresse deines Profilbilds kennt, kann es ohne Konto öffnen.',
           ]}
@@ -111,7 +111,7 @@ function Privacy() {
       <Part title="Alter">
         <p>Sportwithme ist für Personen ab 13 Jahren. Wer jünger als 16 ist, braucht das Einverständnis der Eltern.</p>
       </Part>
-      <p className="t-meta mt-8 text-ink-2">Stand: 27. Dezember 2026</p>
+      <p className="t-meta mt-8 text-ink-2">Stand: 28. Dezember 2026</p>
     </>
   )
 }

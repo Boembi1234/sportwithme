@@ -1,8 +1,0 @@
-[
-  { "id": "akt-1", "userId": "lena", "sport": "Laufen", "kind": "competition", "daysAgo": 1, "result": "10 km in 48:12", "note": "Persönliche Bestzeit, trotz Gegenwind am See.", "place": "Zürichsee", "withIds": ["nina"], "applause": ["tim", "nina"], "comments": [{ "userId": "tim", "body": "Unter 50, Wahnsinn!" }] },
-  { "id": "akt-2", "userId": "luca", "sport": "Schwingen", "kind": "competition", "daysAgo": 2, "result": "4 Siege, 54.75 Punkte", "note": "Im letzten Gang noch einen Plattwurf geholt.", "place": "Hallenschwinget", "applause": ["jonas"] },
-  { "id": "akt-3", "userId": "nina", "sport": "Klettern", "kind": "training", "daysAgo": 2, "note": "Zum ersten Mal wieder an der grossen Wand.", "place": "Kletterhalle Schlieren", "withIds": ["me"], "applause": [] },
-  { "id": "akt-4", "userId": "me", "sport": "Velo", "kind": "training", "daysAgo": 3, "result": "42 km, 610 Höhenmeter", "place": "Albispass", "applause": ["sara", "lena"] },
-  { "id": "akt-5", "userId": "me", "sport": "Velo", "kind": "training", "daysAgo": 9, "result": "38 km", "applause": [] },
-  { "id": "akt-6", "userId": "sara", "sport": "Leichtathletik", "kind": "competition", "daysAgo": 8, "result": "Weitsprung 5.21 m, 3. Rang", "place": "Letzigrund", "applause": ["lena", "nina"] }
-]

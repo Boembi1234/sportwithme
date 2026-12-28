@@ -24,7 +24,7 @@ import {
   pendingReport,
   reportHighlights,
 } from "../domain/reports";
-import type { ActivityItem, CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
+import type { ContestItem, CheckInItem, FeedItem, MatchInfo, ReportItem } from "../domain/world";
 import { OPEN_PLACE } from "../domain/place";
 import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
@@ -49,7 +49,7 @@ import {
   ReportPhotos,
   ReportStats,
 } from "../ui/ReportBody";
-import { ActivityPost } from "../ui/ActivityPost";
+import { ContestPost } from "../ui/ContestPost";
 import { CardActions, CardHead, CommentPreview, MenuButton, TEXT, type Tone } from "../ui/PostCard";
 import { TeamBadge } from "../ui/TeamBadge";
 import { Screen } from "../ui/Screen";
@@ -599,7 +599,7 @@ export function FeedPosts({
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   // Check-ins zum selben Spiel ergeben einen Beitrag, an der Stelle des jüngsten
   const groups = new Map<string, CheckInItem[]>();
-  const entries: (ReportItem | ActivityItem | CheckInItem[])[] = [];
+  const entries: (ReportItem | ContestItem | CheckInItem[])[] = [];
   for (const item of items) {
     if (item.kind !== "checkIn") entries.push(item);
     else {
@@ -616,8 +616,8 @@ export function FeedPosts({
     <>
     <ul className="mt-3">
       {entries.map((item) =>
-        !Array.isArray(item) && item.kind === "activity" ? (
-          <ActivityPost key={item.activity.id} activity={item.activity} onMenu={setMenu} />
+        !Array.isArray(item) && item.kind === "contest" ? (
+          <ContestPost key={item.contest.id} contest={item.contest} onMenu={setMenu} />
         ) : !Array.isArray(item) ? (
           <ReportPost
             key={`report-${item.info.match.id}`}
@@ -672,7 +672,7 @@ function SinceLine({ news, at }: { news: SinceLast; at: Date }) {
     news.applause > 0 ? `${news.applause} Applaus` : "",
     news.comments > 0 ? plural(news.comments, "Kommentar", "Kommentare") : "",
     news.results > 0 ? plural(news.results, "Resultat", "Resultate") : "",
-    news.activities > 0 ? plural(news.activities, "neuer Eintrag", "neue Einträge") : "",
+    news.contests > 0 ? plural(news.contests, "neuer Wettkampf", "neue Wettkämpfe") : "",
   ].filter(Boolean);
   return (
     <p className="t-meta px-4 pt-3 text-ink-2">

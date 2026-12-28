@@ -18,7 +18,7 @@ export type ArtName =
   | 'leer-kalender'
   | 'leer-stempel'
 
-export type ArtIcon = 'pokal' | 'schuh' | 'megafon' | 'fernglas' | 'freunde' | 'team' | 'kalender' | 'sprechblase' | 'pin'
+export type ArtIcon = 'pokal' | 'medaille' | 'megafon' | 'fernglas' | 'freunde' | 'team' | 'kalender' | 'sprechblase' | 'pin'
 
 /** Szene, z. B. in der Einführung oder bei einem leeren Zustand */
 export function Art({ name, className = '' }: { name: ArtName; className?: string }) {

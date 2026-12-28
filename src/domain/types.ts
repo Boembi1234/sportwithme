@@ -206,25 +206,23 @@ export interface Applause {
   matchId: string
 }
 
-export type ActivityKind = 'training' | 'competition'
-
-/** Eigener Eintrag in irgendeiner Sportart, ohne Team und ohne Gegner */
-export interface Activity {
+/** Mein Resultat an einem Wettkampf, in irgendeiner Sportart und ohne Team in der App */
+export interface Contest {
   id: string
   userId: string
   /** Freier Text, z. B. «Schwingen» */
   sport: string
-  kind: ActivityKind
+  /** Name des Wettkampfs, z. B. «Hallenschwinget Brunegg» */
+  event: string
   /** Kalendertag, z. B. «2026-12-19» */
   day: string
   /** Wann gepostet */
   at: string
-  /** Freier Text, z. B. «10 km in 52:30» */
-  result?: string
-  /** Foto, Satz, Ort und Begleitung sehen nur Freunde */
+  /** Freier Text, z. B. «3. Rang, 56.25 Punkte» */
+  result: string
+  /** Foto, Satz und Begleitung sehen nur Freunde */
   note?: string
   photo?: string
-  place?: string
   withIds: string[]
   /** Wer applaudiert hat */
   applause: string[]
@@ -300,6 +298,6 @@ export interface ResultFlag {
 }
 
 /** Was man melden kann */
-export type FlagTarget = 'report' | 'check_in' | 'comment' | 'profile' | 'activity'
+export type FlagTarget = 'report' | 'check_in' | 'comment' | 'profile' | 'contest'
 
 export type ResultStatus = 'none' | 'reported' | 'confirmed'

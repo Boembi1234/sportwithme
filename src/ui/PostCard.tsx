@@ -1,4 +1,4 @@
-import { Barbell, Binoculars, ChatCircle, DotsThree, Trophy, TShirt } from "@phosphor-icons/react";
+import { Binoculars, ChatCircle, DotsThree, Trophy, TShirt } from "@phosphor-icons/react";
 import { formatDateShort } from "../domain/dates";
 import type { User } from "../domain/types";
 import type { CommentEntry } from "../domain/world";
@@ -28,7 +28,6 @@ const BG: Record<Tone, string> = {
 const ROLE = {
   played: { icon: TShirt, label: "Gespielt" },
   watched: { icon: Binoculars, label: "Zugeschaut" },
-  trained: { icon: Barbell, label: "Training" },
   competed: { icon: Trophy, label: "Wettkampf" },
 };
 export type PostRole = keyof typeof ROLE;

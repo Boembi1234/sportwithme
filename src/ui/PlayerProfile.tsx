@@ -81,7 +81,7 @@ export function PlayerProfile({ world, user, onOpenMatch, onOpenTeam, after, pos
 
   return (
     <div>
-      <PlayerCard user={user} records={card.teams} single={card.single} sport={records[0]?.sport} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} active={world.activities.some((a) => a.user.id === user.id)} />
+      <PlayerCard user={user} records={card.teams} single={card.single} sport={records[0]?.sport} streak={streak} isMe={isMe} onOpenTeam={onOpenTeam} onPost={onPost} active={world.contests.some((a) => a.user.id === user.id)} />
 
       {after}
 

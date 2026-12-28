@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { account, dataSource } from '../data'
 import { friendUrl, inviteUrl } from '../screens/Account'
 import { shareLink } from './share'
-import { ownActivities } from '../domain/activities'
+import { ownContests } from '../domain/contests'
 import { now } from '../domain/clock'
 import type { World } from '../domain/world'
 import { useUi } from '../state/Ui'
@@ -43,7 +43,7 @@ export function useStartSteps(world: World): Step[] | null {
   const at = now()
   const hasSchedule = Boolean(team?.calendarUrl) || world.matches.some((i) => i.ownMatch && i.start > at)
   // Reihenfolge: Team, dann posten, dann Freunde. Ohne Team ergibt Posten wenig Sinn.
-  const active = ownActivities(world).length > 0
+  const active = ownContests(world).length > 0
   // Wer ohne Team postet, braucht den Team-Schritt nicht
   const teamStep: Step[] = team
     ? [
@@ -78,7 +78,7 @@ export function useStartSteps(world: World): Step[] | null {
           }
         : {
             title: 'Ersten Beitrag posten',
-            hint: 'Ein Spiel, ein Training oder ein Wettkampf, in jeder Sportart. Foto, ein Satz oder das Resultat genügt.',
+            hint: 'Ein Spiel oder ein Wettkampf, in jeder Sportart. Das Resultat genügt, ein Foto macht mehr daraus.',
             action: 'Posten',
             go: () => openPost(),
           }),

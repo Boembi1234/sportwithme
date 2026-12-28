@@ -1,4 +1,4 @@
-import type { Activity, FriendRequests, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Contest, FriendRequests, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 import { invitationStatus } from '../domain/types'
 import { addDays, dayKey, startOfWeek } from '../domain/dates'
 import { now } from '../domain/clock'
@@ -9,7 +9,7 @@ import { readCalendarTeam } from '../domain/calendarTeam'
 import { cantonAt, loadCantonShapes } from '../domain/geo'
 import { parseCalendar } from '../domain/ics'
 import { findSpot } from './hallLookup'
-import { FREE_LEAGUE, type ActivityInput, type CalendarImport, type CalendarResult, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type PlaceInput, type VenueInput } from './source'
+import { FREE_LEAGUE, type ContestInput, type CalendarImport, type CalendarResult, type DataSource, type FixtureInput, type FixtureResult, type OtherMatchInput, type ReportInput, type TeamInput, type TeamPatch, type PlaceInput, type VenueInput } from './source'
 import venuesJson from './mock/venues.json'
 import leaguesJson from './mock/leagues.json'
 import teamsJson from './mock/teams.json'
@@ -22,7 +22,7 @@ import applauseJson from './mock/applause.json'
 import invitationsJson from './mock/invitations.json'
 import meetupsJson from './mock/meetups.json'
 import commentsJson from './mock/comments.json'
-import activitiesJson from './mock/activities.json'
+import contestsJson from './mock/contests.json'
 
 interface RawMatch {
   id: string
@@ -72,11 +72,11 @@ interface StoredState {
   playing?: MatchPlayer[]
   comments?: Comment[]
   /** Eigene Einträge; ohne Angabe gelten die Beispiele */
-  activities?: Activity[]
+  contests?: Contest[]
   /** Was ich an Einträgen von Freunden getan habe */
-  activityApplause?: string[]
-  activityComments?: { activityId: string; id: string; body: string; at: string }[]
-  leftActivities?: string[]
+  contestApplause?: string[]
+  contestComments?: { contestId: string; id: string; body: string; at: string }[]
+  leftContests?: string[]
   /** Kommentare der Beispieldaten, die ich gelöscht habe, gibt es nicht; nur eigene */
   cheers?: Cheer[]
   flags?: ResultFlag[]
@@ -197,7 +197,7 @@ export class LocalDataSource implements DataSource {
         // beginnt die Demo deshalb mit den Ausgangsdaten.
         if (state.anchor === dayKey(this.anchor)) return state
         // Selbst Erfasstes hängt nicht an der Woche und bleibt erhalten
-        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites, calendars: state.calendars, activities: state.activities, blocks: state.blocks, profile: state.profile }
+        const next = { ...this.seed(), custom: state.custom, myTeamIds: state.myTeamIds, teamInvites: state.teamInvites, calendars: state.calendars, contests: state.contests, blocks: state.blocks, profile: state.profile }
         this.save(next)
         return next
       }
@@ -643,8 +643,8 @@ export class LocalDataSource implements DataSource {
   }
 
   /** Beispiele: Tag und Zeit zählen ab heute */
-  private seedActivities(): Activity[] {
-    return (activitiesJson as unknown as (Omit<Activity, 'day' | 'at' | 'withIds' | 'applause' | 'comments'> & { daysAgo: number; withIds?: string[]; applause?: string[]; comments?: { userId: string; body: string }[] })[]).map(({ daysAgo, ...a }) => {
+  private seedContests(): Contest[] {
+    return (contestsJson as unknown as (Omit<Contest, 'day' | 'at' | 'withIds' | 'applause' | 'comments'> & { daysAgo: number; withIds?: string[]; applause?: string[]; comments?: { userId: string; body: string }[] })[]).map(({ daysAgo, ...a }) => {
       const at = addDays(now(), -daysAgo)
       return {
         ...a,
@@ -657,69 +657,69 @@ export class LocalDataSource implements DataSource {
     })
   }
 
-  private myActivities(state: StoredState) {
-    return state.activities ?? this.seedActivities().filter((a) => a.userId === ME)
+  private myContests(state: StoredState) {
+    return state.contests ?? this.seedContests().filter((a) => a.userId === ME)
   }
 
-  async getActivities(): Promise<Activity[]> {
+  async getContests(): Promise<Contest[]> {
     const state = this.load()
-    const friends = this.seedActivities()
+    const friends = this.seedContests()
       .filter((a) => a.userId !== ME)
       .map((a) => ({
         ...a,
-        withIds: state.leftActivities?.includes(a.id) ? a.withIds.filter((id) => id !== ME) : a.withIds,
-        applause: state.activityApplause?.includes(a.id) ? [...a.applause, ME] : a.applause,
+        withIds: state.leftContests?.includes(a.id) ? a.withIds.filter((id) => id !== ME) : a.withIds,
+        applause: state.contestApplause?.includes(a.id) ? [...a.applause, ME] : a.applause,
       }))
     const blocked = new Set(state.blocks ?? [])
-    return [...friends, ...this.myActivities(state)]
+    return [...friends, ...this.myContests(state)]
       .filter((a) => !blocked.has(a.userId))
       .map((a) => ({
         ...a,
-        comments: [...a.comments, ...(state.activityComments ?? []).filter((c) => c.activityId === a.id).map(({ activityId: _, ...c }) => ({ ...c, userId: ME }))],
+        comments: [...a.comments, ...(state.contestComments ?? []).filter((c) => c.contestId === a.id).map(({ contestId: _, ...c }) => ({ ...c, userId: ME }))],
       }))
   }
 
-  async saveActivity({ id, ...input }: ActivityInput, at: Date) {
+  async saveContest({ id, ...input }: ContestInput, at: Date) {
     const state = this.load()
-    const mine = this.myActivities(state)
+    const mine = this.myContests(state)
     const old = mine.find((a) => a.id === id)
-    const activity: Activity = { ...input, id: id ?? newId('a'), userId: ME, at: old?.at ?? at.toISOString(), applause: old?.applause ?? [], comments: old?.comments ?? [] }
-    this.save({ ...state, activities: [...mine.filter((a) => a.id !== id), activity] })
-    return this.getActivities()
+    const contest: Contest = { ...input, id: id ?? newId('a'), userId: ME, at: old?.at ?? at.toISOString(), applause: old?.applause ?? [], comments: old?.comments ?? [] }
+    this.save({ ...state, contests: [...mine.filter((a) => a.id !== id), contest] })
+    return this.getContests()
   }
 
-  async deleteActivity(id: string) {
+  async deleteContest(id: string) {
     const state = this.load()
-    this.save({ ...state, activities: this.myActivities(state).filter((a) => a.id !== id) })
-    return this.getActivities()
+    this.save({ ...state, contests: this.myContests(state).filter((a) => a.id !== id) })
+    return this.getContests()
   }
 
-  async leaveActivity(id: string) {
+  async leaveContest(id: string) {
     const state = this.load()
-    this.save({ ...state, leftActivities: [...(state.leftActivities ?? []), id] })
-    return this.getActivities()
+    this.save({ ...state, leftContests: [...(state.leftContests ?? []), id] })
+    return this.getContests()
   }
 
-  async applaudActivity(id: string, on: boolean) {
+  async applaudContest(id: string, on: boolean) {
     const state = this.load()
-    const ids = new Set(state.activityApplause ?? [])
+    const ids = new Set(state.contestApplause ?? [])
     if (on) ids.add(id)
     else ids.delete(id)
-    this.save({ ...state, activityApplause: [...ids] })
-    return this.getActivities()
+    this.save({ ...state, contestApplause: [...ids] })
+    return this.getContests()
   }
 
-  async commentActivity(id: string, body: string) {
+  async commentContest(id: string, body: string) {
     const state = this.load()
-    const comment = { activityId: id, id: newId('c'), body: body.trim().slice(0, 500), at: now().toISOString() }
-    this.save({ ...state, activityComments: [...(state.activityComments ?? []), comment] })
-    return this.getActivities()
+    const comment = { contestId: id, id: newId('c'), body: body.trim().slice(0, 500), at: now().toISOString() }
+    this.save({ ...state, contestComments: [...(state.contestComments ?? []), comment] })
+    return this.getContests()
   }
 
-  async deleteActivityComment(commentId: string) {
+  async deleteContestComment(commentId: string) {
     const state = this.load()
-    this.save({ ...state, activityComments: (state.activityComments ?? []).filter((c) => c.id !== commentId) })
-    return this.getActivities()
+    this.save({ ...state, contestComments: (state.contestComments ?? []).filter((c) => c.id !== commentId) })
+    return this.getContests()
   }
 
   async deleteComment(id: string) {

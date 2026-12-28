@@ -1,8 +1,8 @@
-import type { Activity, FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
+import type { Contest, FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
 /** Eigener Eintrag; `id` von einem bestehenden ändert ihn */
-export interface ActivityInput extends Pick<Activity, 'sport' | 'kind' | 'day' | 'result' | 'note' | 'photo' | 'place' | 'withIds'> {
+export interface ContestInput extends Pick<Contest, 'sport' | 'event' | 'day' | 'result' | 'note' | 'photo' | 'withIds'> {
   id?: string
 }
 
@@ -186,15 +186,15 @@ export interface DataSource {
   getComments(): Promise<Comment[]>
   addComment(matchId: string, body: string): Promise<Comment[]>
   deleteComment(id: string): Promise<Comment[]>
-  /** Einträge «Training oder Wettkampf» von mir und den Leuten, die ich kenne */
-  getActivities(): Promise<Activity[]>
-  saveActivity(input: ActivityInput, at: Date): Promise<Activity[]>
-  deleteActivity(id: string): Promise<Activity[]>
+  /** Wettkämpfe von mir und den Leuten, die ich kenne */
+  getContests(): Promise<Contest[]>
+  saveContest(input: ContestInput, at: Date): Promise<Contest[]>
+  deleteContest(id: string): Promise<Contest[]>
   /** Mich als Begleitung aus einem fremden Eintrag nehmen */
-  leaveActivity(id: string): Promise<Activity[]>
-  applaudActivity(id: string, on: boolean): Promise<Activity[]>
-  commentActivity(id: string, body: string): Promise<Activity[]>
-  deleteActivityComment(commentId: string): Promise<Activity[]>
+  leaveContest(id: string): Promise<Contest[]>
+  applaudContest(id: string, on: boolean): Promise<Contest[]>
+  commentContest(id: string, body: string): Promise<Contest[]>
+  deleteContestComment(commentId: string): Promise<Contest[]>
   getCheers(): Promise<Cheer[]>
   /** «Hopp!» an eine Person zu einem Spiel */
   setCheer(matchId: string, toId: string, on: boolean): Promise<Cheer[]>

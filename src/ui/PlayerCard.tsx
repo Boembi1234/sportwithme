@@ -37,7 +37,7 @@ export function PlayerCard({
   onOpenTeam?(teamId: string): void
   /** Ohne eigenes Spiel: Knopf «Erstes Spiel posten» unter dem Beispiel */
   onPost?(): void
-  /** Postet Trainings oder Wettkämpfe: ohne Team braucht es dann kein Beispiel mit Spielen */
+  /** Postet Wettkämpfe: ohne Team braucht es dann kein Beispiel mit Spielen */
   active?: boolean
 }) {
   const first = user.name.split(' ')[0]

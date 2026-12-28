@@ -230,22 +230,28 @@ ausführen, vor der App.
 - Wem ich folge, der steht in `world.friends` mit `followed`. Das zählt nicht
   für Freundespunkte, Rangliste und Einladungen.
 
-## Training oder Wettkampf
+## Wettkampf posten
 
-`supabase/activities.sql`, idempotent, nach `moderation.sql` und `follow.sql`
+`supabase/contests.sql`, idempotent, nach `moderation.sql` und `follow.sql`
 ausführen, vor der App.
 
-- **Eigener Eintrag** in jeder Sportart, ohne Team und ohne Gegner (Plus-Menü,
-  `src/screens/ActivityForm.tsx`). Die Sportart ist freier Text; die Vorschläge
-  stehen in `src/domain/activities.ts`. Pflicht ist Foto, Satz oder Resultat.
-- **Wer sieht was:** Freunde alles. Teamkollegen und Folgende nur Einträge mit
-  Resultat, davon Sportart, Tag, Art und Resultat. Die Tabellen sind für die App
-  gesperrt, gelesen und geschrieben wird nur über Funktionen
-  (`crew_activities`, `save_activity` usw.).
+- **Sportwithme ist eine Wettkampf-App, kein Trainingstagebuch.** Ein Beitrag
+  hängt immer an einem Spiel oder einem Wettkampf. Trainings, Läufe ohne
+  Startnummer und Gym gehören nicht hinein.
+- **Eigener Wettkampf** in jeder Sportart, ohne Team in der App (Plus-Menü,
+  `src/screens/ContestForm.tsx`). Pflicht sind Name des Wettkampfs und Resultat.
+  Die Sportart ist freier Text; die Vorschläge stehen in
+  `src/domain/contests.ts`.
+- **Derselbe Wettkampf** ist gleiche Sportart, gleicher Tag und gleicher Name
+  (ohne Gross/Klein und Leerzeichen). So finden sich Freunde vom selben Anlass.
+- **Wer sieht was:** Freunde alles. Teamkollegen und Folgende Sportart,
+  Wettkampf, Tag und Resultat. Die Tabellen sind für die App gesperrt, gelesen
+  und geschrieben wird nur über Funktionen (`crew_contests`, `save_contest`
+  usw.).
 - **Zählt nicht** für Bilanz, Punkte, Ranglisten und Rückblick. Das Profil zeigt
   die Anzahl pro Sportart im Kalenderjahr.
 - Das Foto liegt unter `report-photos/<Konto>/sport-<Eintrag>.jpg` und geht beim
-  Löschen mit. Meldungen laufen als `activity` über `private.meldungen`.
+  Löschen mit. Meldungen laufen als `contest` über `private.meldungen`.
 
 ## Regeln, Datenschutz, Passwort
 

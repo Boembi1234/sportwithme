@@ -36,11 +36,10 @@ J = {
  'icon-kalender': ICON+"A small desk calendar block in white with a sage green top band and empty squares, a golden yellow round plus badge on its corner.",
  'icon-sprechblase': ICON+"A rounded speech bubble in sage green with three white dots.",
  'icon-pin': ICON+"A map location pin in bronze with a white dot, standing on a small sage green disc.",
- 'icon-schuh': ICON+"A single chunky running shoe in sage green with a white sole, forest green heel and golden yellow laces, seen from the side.",
  'icon-stempel': ICON+"A chunky rubber stamp with a forest green round handle and a bronze base.",
  'icon-medaille': ICON+"A round golden medal with a forest green and sage striped ribbon.",
 }
-# icon-schuh entstand mit gemini-3.1-flash-image (generateContent), ein älteres Symbol als Vorlage
+# icon-medaille entstand mit gemini-3.1-flash-image (generateContent), ein älteres Symbol als Vorlage
 def run(name):
     path=f'{OUT}/{name}.png'
     if os.path.exists(path): return name,'skip'

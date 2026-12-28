@@ -1,43 +1,37 @@
 import { Camera, CaretRight, MagnifyingGlass, Plus, Trash } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
-import { hasContent, NOTE_MAX, ownActivities, PLACE_MAX, recentPlaces, RESULT_MAX, resultExample, SPORT_MAX, sportChoices } from '../domain/activities'
+import { EVENT_MAX, NOTE_MAX, ownContests, recentEvents, RESULT_MAX, resultExample, SPORT_MAX, sportChoices } from '../domain/contests'
 import { now } from '../domain/clock'
 import { addDays, dayKey } from '../domain/dates'
 import { shrinkPhoto } from '../domain/photo'
 import { problemOf } from '../domain/rules'
-import type { ActivityKind } from '../domain/types'
-import type { ActivityEntry } from '../domain/world'
+import type { ContestEntry } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { Button } from '../ui/Button'
 import { Chip } from '../ui/Chip'
 import { Field } from '../ui/Field'
 import { SportGlyph } from '../ui/SportGlyph'
 
-const KINDS: [ActivityKind, string][] = [
-  ['training', 'Training'],
-  ['competition', 'Wettkampf'],
-]
-
 /**
- * Eigener Eintrag in jeder Sportart: Sportart, dann Foto, Satz oder Resultat.
+ * Eigener Wettkampf in jeder Sportart: welcher Wettkampf, welches Resultat, dazu
+ * Foto und Satz. Ohne Wettkampf kein Beitrag, Trainings gehören nicht in die App.
  * Liefert Titel, Inhalt und Fusszeile fürs Posten-Sheet.
  */
-export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: boolean) => void): { title: string; body: ReactNode; footer: ReactNode } {
-  const { world, saveActivity } = useAppData()
-  const own = ownActivities(world)
+export function useContestForm(existing: ContestEntry | null, onDone: (fresh: boolean) => void): { title: string; body: ReactNode; footer: ReactNode } {
+  const { world, saveContest } = useAppData()
+  const own = ownContests(world)
   const today = dayKey(now())
   const yesterday = dayKey(addDays(now(), -1))
   // Die letzte Sportart ist vorgewählt; wer noch nie gepostet hat, wählt zuerst
   const [sport, setSport] = useState(existing?.sport ?? own[0]?.sport ?? '')
   const [picking, setPicking] = useState(!sport)
   const [query, setQuery] = useState('')
-  const [kind, setKind] = useState<ActivityKind>(existing?.kind ?? 'training')
+  const [event, setEvent] = useState(existing?.event ?? '')
   const [photo, setPhoto] = useState(existing?.photo)
   const [note, setNote] = useState(existing?.note ?? '')
   const [result, setResult] = useState(existing?.result ?? '')
   const [day, setDay] = useState(existing ? dayKey(existing.day) : today)
   const [pickDay, setPickDay] = useState(day !== today && day !== yesterday)
-  const [place, setPlace] = useState(existing?.place ?? '')
   const [withIds, setWithIds] = useState<string[]>(existing?.companions.map((u) => u.id) ?? [])
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState('')
@@ -61,7 +55,7 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
     )
     const glyph = (name: string) => row(name, <SportGlyph sport={name} size={24} aria-hidden className="shrink-0" />)
     return {
-      title: 'Was hast du gemacht?',
+      title: 'Welche Sportart?',
       body: (
         <form
           onSubmit={(e) => {
@@ -83,6 +77,7 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
               className="t-body block h-13 w-full rounded-md bg-surface pl-12 pr-4 text-ink outline-none placeholder:text-ink-2 focus:inset-ring-2 focus:inset-ring-ink"
             />
           </label>
+          <p className="t-meta mt-3 text-ink-2">Nur Wettkämpfe, keine Trainings. Ein Spiel mit deinem Team kommt über «Spiel posten».</p>
           <ul className="mt-2">
             {free && row(free, <Plus size={24} aria-hidden className="shrink-0" />, `«${free}» verwenden`)}
             {mine.map(glyph)}
@@ -94,19 +89,18 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
     }
   }
 
-  const places = recentPlaces(world, sport).filter((p) => p !== place)
+  const events = existing || event ? [] : recentEvents(world, sport, now())
   // Mit wem ich zuletzt unterwegs war, steht vorne
   const usual = own.flatMap((a) => a.companions.map((u) => u.id))
   const rank = (id: string) => (usual.includes(id) ? usual.indexOf(id) : usual.length)
   const friends = world.friends.filter((u) => !u.viaTeam && !u.followed).sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, 'de'))
-  const ready = hasContent({ photo, note, result })
+  const ready = event.trim().length >= 2 && result.trim() !== ''
 
   async function save() {
     setSaving(true)
     setProblem('')
-    const text = (value: string) => value.trim() || undefined
     try {
-      await saveActivity({ id: existing?.id, sport, kind, day, result: text(result), note: text(note), photo, place: text(place), withIds })
+      await saveContest({ id: existing?.id, sport, event: event.trim(), day, result: result.trim(), note: note.trim() || undefined, photo, withIds })
       onDone(!existing)
     } catch (error) {
       setProblem(problemOf(error, 'Das liess sich nicht speichern. Prüfe die Verbindung und versuch es nochmals.'))
@@ -121,13 +115,51 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
         <button type="button" onClick={() => setPicking(true)} className="t-meta-strong flex h-11 items-center text-ink-2 underline underline-offset-4 active:opacity-60">
           Andere Sportart
         </button>
-        <div className="mt-1 flex gap-2" role="group" aria-label="Art">
-          {KINDS.map(([id, label]) => (
-            <Chip key={id} active={kind === id} onToggle={() => setKind(id)}>
+        <Field label="Wettkampf" maxLength={EVENT_MAX} autoComplete="off" placeholder="Name des Anlasses" value={event} onChange={(e) => setEvent(e.target.value)} />
+        {events.length > 0 && (
+          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Wettkämpfe deiner Freunde">
+            {events.map((c) => (
+              <Chip
+                key={c.id}
+                active={false}
+                onToggle={() => {
+                  const key = dayKey(c.day)
+                  setEvent(c.event)
+                  setDay(key)
+                  setPickDay(key !== today && key !== yesterday)
+                }}
+              >
+                {c.event}
+              </Chip>
+            ))}
+          </div>
+        )}
+        <Field label="Dein Resultat" maxLength={RESULT_MAX} autoComplete="off" placeholder={`z. B. ${resultExample(sport)}`} value={result} onChange={(e) => setResult(e.target.value)} />
+
+        <h3 className="t-body-strong mt-6">Wann</h3>
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Wann">
+          {(
+            [
+              [today, 'Heute'],
+              [yesterday, 'Gestern'],
+            ] as const
+          ).map(([key, label]) => (
+            <Chip
+              key={key}
+              active={!pickDay && day === key}
+              onToggle={() => {
+                setPickDay(false)
+                setDay(key)
+              }}
+            >
               {label}
             </Chip>
           ))}
+          <Chip active={pickDay} onToggle={() => setPickDay(true)}>
+            Anderes Datum
+          </Chip>
         </div>
+        {pickDay && <Field label="Datum" type="date" min="1950-01-01" max={today} value={day} onChange={(e) => setDay(e.target.value || today)} />}
 
         <input
           ref={file}
@@ -166,7 +198,7 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
         )}
 
         <div className="mt-6 flex items-baseline justify-between">
-          <h3 id="activity-note" className="t-body-strong">
+          <h3 id="contest-note" className="t-body-strong">
             Ein Satz dazu
           </h3>
           <span className="t-meta tabular text-ink-2">
@@ -174,7 +206,7 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
           </span>
         </div>
         <textarea
-          aria-labelledby="activity-note"
+          aria-labelledby="contest-note"
           value={note}
           maxLength={NOTE_MAX}
           rows={2}
@@ -182,49 +214,10 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
           onChange={(e) => setNote(e.target.value)}
           className="t-body mt-2 block w-full resize-none rounded-md bg-surface px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ink"
         />
-        <Field label="Resultat" maxLength={RESULT_MAX} autoComplete="off" placeholder={`z. B. ${resultExample(sport)}`} value={result} onChange={(e) => setResult(e.target.value)} />
-        <p className="t-meta mt-3 text-ink-2">Foto, Satz oder Resultat: Eines davon genügt.</p>
-
-        <h3 className="t-body-strong mt-6">Wann</h3>
-        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Wann">
-          {(
-            [
-              [today, 'Heute'],
-              [yesterday, 'Gestern'],
-            ] as const
-          ).map(([key, label]) => (
-            <Chip
-              key={key}
-              active={!pickDay && day === key}
-              onToggle={() => {
-                setPickDay(false)
-                setDay(key)
-              }}
-            >
-              {label}
-            </Chip>
-          ))}
-          <Chip active={pickDay} onToggle={() => setPickDay(true)}>
-            Anderes Datum
-          </Chip>
-        </div>
-        {pickDay && <Field label="Datum" type="date" min="1950-01-01" max={today} value={day} onChange={(e) => setDay(e.target.value || today)} />}
-
-        <Field label="Ort (freiwillig)" maxLength={PLACE_MAX} autoComplete="off" placeholder="z. B. Uetliberg" value={place} onChange={(e) => setPlace(e.target.value)} />
-        {places.length > 0 && !place && (
-          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
-            {places.map((p) => (
-              <Chip key={p} active={false} onToggle={() => setPlace(p)}>
-                {p}
-              </Chip>
-            ))}
-          </div>
-        )}
-
         {friends.length > 0 && (
           <>
-            <h3 className="t-body-strong mt-6">Mit wem</h3>
-            <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Mit wem">
+            <h3 className="t-body-strong mt-6">Wer war auch dabei?</h3>
+            <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Wer war auch dabei?">
               {friends.map((u) => {
                 const on = withIds.includes(u.id)
                 return (
@@ -236,7 +229,7 @@ export function useActivityForm(existing: ActivityEntry | null, onDone: (fresh: 
             </div>
           </>
         )}
-        <p className="t-meta mt-6 text-ink-2">Freunde sehen alles. Wer nur im selben Team ist oder dir folgt, sieht Sportart und Resultat.</p>
+        <p className="t-meta mt-6 text-ink-2">Freunde sehen alles. Wer nur im selben Team ist oder dir folgt, sieht Wettkampf und Resultat.</p>
         {problem && (
           <p role="alert" className="t-meta mt-3 text-fan-text">
             {problem}

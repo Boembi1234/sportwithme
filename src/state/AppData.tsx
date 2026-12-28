@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { account, dataSource } from '../data'
 import { breaksRules } from '../domain/rules'
 import { LoadingShell } from '../ui/LoadingShell'
-import type { ActivityInput, CalendarImport, CalendarResult, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, PlaceInput, VenueInput } from '../data/source'
+import type { ContestInput, CalendarImport, CalendarResult, FixtureInput, FixtureResult, OtherMatchInput, ReportInput, TeamInput, TeamPatch, PlaceInput, VenueInput } from '../data/source'
 import type { FlagTarget, InvitationStatus, PotmVote, Team, Venue, CheckInPost } from '../domain/types'
 import { now } from '../domain/clock'
 import { inviteCodeFromPath } from '../public/InvitePage'
@@ -36,12 +36,12 @@ interface AppData {
   addComment(matchId: string, body: string): Promise<void>
   deleteComment(id: string): Promise<void>
   /** Eigenen Eintrag anlegen oder ändern */
-  saveActivity(input: ActivityInput): Promise<void>
-  deleteActivity(id: string): Promise<void>
-  leaveActivity(id: string): Promise<void>
-  applaudActivity(id: string, on: boolean): Promise<void>
-  commentActivity(id: string, body: string): Promise<void>
-  deleteActivityComment(commentId: string): Promise<void>
+  saveContest(input: ContestInput): Promise<void>
+  deleteContest(id: string): Promise<void>
+  leaveContest(id: string): Promise<void>
+  applaudContest(id: string, on: boolean): Promise<void>
+  commentContest(id: string, body: string): Promise<void>
+  deleteContestComment(commentId: string): Promise<void>
   setCheer(matchId: string, toId: string, on: boolean): Promise<void>
   flagResult(matchId: string, home: number, away: number): Promise<void>
   deleteReport(matchId: string): Promise<void>
@@ -113,7 +113,7 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
       failed += 1
       return (previous?.[key] as T | undefined) ?? empty
     })
-  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, activities, cheers, resultFlags, blocks, roster, friendRequests, followers] = await Promise.all([
+  const [venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, contests, cheers, resultFlags, blocks, roster, friendRequests, followers] = await Promise.all([
     safe(dataSource.getVenues(), 'venues', []),
     safe(dataSource.getLeagues(), 'leagues', []),
     safe(dataSource.getTeams(), 'teams', []),
@@ -128,7 +128,7 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
     safe(dataSource.getTeamInvites(), 'teamInvites', []),
     safe(dataSource.getMatchPlayers(), 'matchPlayers', []),
     safe(dataSource.getComments(), 'comments', []),
-    safe(dataSource.getActivities(), 'activities', []),
+    safe(dataSource.getContests(), 'contests', []),
     safe(dataSource.getCheers(), 'cheers', []),
     safe(dataSource.getResultFlags(), 'resultFlags', []),
     safe(dataSource.getBlocks(), 'blocks', []),
@@ -143,7 +143,7 @@ async function loadAll(previous?: RawData | null): Promise<{ raw: RawData; faile
     const me = account
     users.splice(0, users.length, { id: me.id, name: me.email.split('@')[0] || 'Ich', initials: (me.email[0] ?? 'I').toUpperCase(), teamIds: [], isMe: true }, ...users.map((u) => ({ ...u, isMe: undefined })))
   }
-  const raw: RawData = { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, activities, cheers, resultFlags, blocks, roster, spotFollows: [], potmVotes: [] as PotmVote[], friendRequests, followers }
+  const raw: RawData = { venues, leagues, teams, users, matches, attendances, checkIns, reports, applause, invitations, meetups, teamInvites, matchPlayers, comments, contests, cheers, resultFlags, blocks, roster, spotFollows: [], potmVotes: [] as PotmVote[], friendRequests, followers }
   if (failed === 0) writeCache(raw)
   return { raw, failed }
 }
@@ -386,34 +386,34 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, comments } : prev))
   }, [])
 
-  const saveActivity = useCallback(async (input: ActivityInput) => {
-    const activities = await dataSource.saveActivity(input, now())
-    setRaw((prev) => (prev ? { ...prev, activities } : prev))
+  const saveContest = useCallback(async (input: ContestInput) => {
+    const contests = await dataSource.saveContest(input, now())
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
-  const deleteActivity = useCallback(async (id: string) => {
-    const activities = await dataSource.deleteActivity(id)
-    setRaw((prev) => (prev ? { ...prev, activities } : prev))
+  const deleteContest = useCallback(async (id: string) => {
+    const contests = await dataSource.deleteContest(id)
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
-  const leaveActivity = useCallback(async (id: string) => {
-    const activities = await dataSource.leaveActivity(id)
-    setRaw((prev) => (prev ? { ...prev, activities } : prev))
+  const leaveContest = useCallback(async (id: string) => {
+    const contests = await dataSource.leaveContest(id)
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
-  const applaudActivity = useCallback(async (id: string, on: boolean) => {
-    const activities = await dataSource.applaudActivity(id, on)
-    setRaw((prev) => (prev ? { ...prev, activities } : prev))
+  const applaudContest = useCallback(async (id: string, on: boolean) => {
+    const contests = await dataSource.applaudContest(id, on)
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
-  const commentActivity = useCallback(async (id: string, body: string) => {
-    const activities = await dataSource.commentActivity(id, body)
-    setRaw((prev) => (prev ? { ...prev, activities } : prev))
+  const commentContest = useCallback(async (id: string, body: string) => {
+    const contests = await dataSource.commentContest(id, body)
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
-  const deleteActivityComment = useCallback(async (commentId: string) => {
-    const activities = await dataSource.deleteActivityComment(commentId)
-    setRaw((prev) => (prev ? { ...prev, activities } : prev))
+  const deleteContestComment = useCallback(async (commentId: string) => {
+    const contests = await dataSource.deleteContestComment(commentId)
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
   const setCheer = useCallback(async (matchId: string, toId: string, on: boolean) => {
@@ -536,12 +536,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             world: buildWorld(raw),
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures,
             importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
-            saveActivity, deleteActivity, leaveActivity, applaudActivity, commentActivity, deleteActivityComment,
+            saveContest, deleteContest, leaveContest, applaudContest, commentContest, deleteContestComment,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
             requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, saveActivity, deleteActivity, leaveActivity, applaudActivity, commentActivity, deleteActivityComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, saveContest, deleteContest, leaveContest, applaudContest, commentContest, deleteContestComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(

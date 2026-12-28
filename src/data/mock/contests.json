@@ -1,0 +1,7 @@
+[
+  { "id": "wk-1", "userId": "luca", "sport": "Schwingen", "event": "Hallenschwinget Brunegg", "daysAgo": 2, "result": "3. Rang, 56.25 Punkte", "note": "Im letzten Gang noch einen Plattwurf geholt.", "withIds": ["jonas"], "applause": ["jonas", "tim"], "comments": [{ "userId": "jonas", "body": "Der Kurz im vierten Gang!" }] },
+  { "id": "wk-2", "userId": "jonas", "sport": "Schwingen", "event": "Hallenschwinget Brunegg", "daysAgo": 2, "result": "8. Rang, 54.75 Punkte", "applause": ["luca"] },
+  { "id": "wk-3", "userId": "nina", "sport": "Klettern", "event": "Regionalcup Zürich", "daysAgo": 5, "result": "Final, 5. Rang", "note": "Erster Final überhaupt.", "withIds": ["me"], "applause": [] },
+  { "id": "wk-4", "userId": "me", "sport": "Faustball", "event": "Hallenturnier Wigoltingen", "daysAgo": 9, "result": "2. Rang", "applause": ["sara", "lena"] },
+  { "id": "wk-5", "userId": "sara", "sport": "Leichtathletik", "event": "Hallenmeeting Magglingen", "daysAgo": 8, "result": "Weitsprung 5.21 m, 3. Rang", "applause": ["lena", "nina"] }
+]

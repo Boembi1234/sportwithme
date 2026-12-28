@@ -790,20 +790,24 @@ immer mit demselben Stil-Text erzeugen.
 - **Öffentliche Spielseite:** ohne Standort keine Karte und kein Kanton.
 - **Quelle:** «© swisstopo» steht beim Setzen und im Hinweis der Karten.
 
-## Änderungen: Training oder Wettkampf
+## Änderungen: Wettkampf posten
 
-- **Plus-Menü:** vierter Weg «Training oder Wettkampf» mit Laufschuh, gleich
-  nach «Spiel posten». Wer noch nie einen Eintrag hatte, wählt zuerst die
-  Sportart (tippen oder frei eintippen), sonst ist die letzte vorgewählt.
-- **Formular:** Art, Foto, Satz, Resultat, Wann, Ort, Mit wem. Foto, Satz oder
-  Resultat genügt. «Posten» bleibt unten stehen. Das Beispiel im Resultatfeld
-  passt zur Sportart.
-- **Feed:** Ein Wettkampf ist gross wie ein Spiel (Foto 4:3, Resultat in
-  `t-display`). Ein Training ist klein (Foto 96 px rechts, Resultat in
-  `t-title`), weil davon viele kommen. Am Bild steht Pokal oder Hantel.
+- **Grundsatz:** Jeder Beitrag hängt an einem Spiel oder Wettkampf. Keine
+  Trainings, keine Vorschläge wie Laufen, Velo oder Fitness, keine Strecken.
+- **Plus-Menü:** vierter Weg «Wettkampf posten» mit Medaille, gleich nach «Spiel
+  posten». Wer noch nie einen hatte, wählt zuerst die Sportart (tippen oder frei
+  eintippen), sonst ist die letzte vorgewählt.
+- **Formular:** Wettkampf, Resultat, Wann, dann Foto, Satz und wer auch dabei
+  war. Wettkampf und Resultat sind Pflicht. Hat jemand vom selben Anlass schon
+  gepostet, steht der Name zum Antippen da und bringt das Datum mit.
+- **Feed:** gleich gross wie ein Spiel, Foto 4:3, Resultat in `t-display`,
+  darunter der Name des Wettkampfs. Die Zeile «Luca war auch dabei» verbindet
+  Beiträge vom selben Anlass.
+- **Detail:** «Am selben Wettkampf» zeigt die Resultate der anderen.
 - **Überschrift** über dem Feed: «Beiträge» statt «Resultate».
-- **Zeichen zur Sportart** (`SportGlyph`): aus dem Wort erkannt, sonst ein
-  Turnschuh. Kein eigenes Bild pro Sportart.
-- **Profil:** «Training und Wettkampf», Anzahl pro Sportart im Kalenderjahr und
-  die letzten Einträge. Nur bei Freunden, sonst wäre die Anzahl unvollständig.
-- **Einstieg:** «Ich mache Sport ohne Team» führt direkt zum ersten Eintrag.
+- **Zeichen zur Sportart** (`SportGlyph`): aus dem Wort erkannt, sonst eine
+  Medaille. Kein eigenes Bild pro Sportart.
+- **Profil:** «Wettkämpfe», Anzahl pro Sportart im Kalenderjahr und die letzten
+  Resultate. Nur bei Freunden.
+- **Einstieg:** «Ich starte an Wettkämpfen ohne Team» führt direkt zum ersten
+  Beitrag.
