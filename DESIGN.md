@@ -484,8 +484,9 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
   laufenden Monat schon vorbei ist, steht am Schluss unter «Schon vorbei im
   Dezember», gedämpft und mit Resultat aus meiner Sicht. Der Filter «Rolle»
   zeigt nur Spielen oder nur Zuschauen.
-- **Nächste Spiele deiner Freunde** auf Home: die nächsten zwei, egal wie weit
-  weg, mit «8 weitere zeigen» bis auf zehn aufklappbar. Pro Zeile zuerst wer
+- **Nächste Einsätze** auf Home (früher «Nächste Spiele deiner Freunde»): die
+  nächsten zwei, egal wie weit weg, mit «8 weitere zeigen» bis auf zehn
+  aufklappbar. Pro Zeile zuerst wer
   spielt oder zuschaut, dann wann, dann die Paarung. Ohne kommende Spiele
   steht dort eine Zeile, die «Spiele» öffnet.
 - **Personen ohne Verbindung** öffnen dasselbe Profil-Sheet, zeigen aber nur
@@ -510,7 +511,8 @@ Ziel: Jede Person postet ihr erstes Spiel ohne Team, Liga oder Kalender.
 
 ## Änderungen: Einladungen beantworten
 
-- **Einladungen stehen zuoberst auf Home**, vor allen anderen Hinweisen, und
+- **Einladungen auf Home** standen hier zuoberst; seit «Ankündigen und
+  anfeuern» stehen sie unter den nächsten Einsätzen. Weiterhin auch
   oben in «Spiele» (Kalender und Freunde). Sie zählen nicht zu den zwei
   Hinweisen, die Home sonst zeigt.
 - **Eine Karte pro Einladung:** wer einlädt («Lena spielt und lädt dich
@@ -811,3 +813,32 @@ immer mit demselben Stil-Text erzeugen.
   Resultate. Nur bei Freunden.
 - **Einstieg:** «Ich starte an Wettkämpfen ohne Team» führt direkt zum ersten
   Beitrag.
+
+## Änderungen: Ankündigen und anfeuern
+
+- **Grundsatz:** Home zeigt zuerst, wer als Nächstes antritt, dann was war.
+  Reihenfolge: eigener Fanblock oder «Heute spielst du», Live, der nächste
+  Einsatz gross (`StartHero`), «Wie lief es?», «Nächste Einsätze»,
+  Einladungen, Hinweise, «Beiträge».
+- **Einsatz** (`src/domain/starts.ts`) ist ein Spiel oder ein angekündigter
+  Wettkampf. Die Zeile sagt, was die Person macht: «Sara spielt», «Luca
+  schwingt», «Nina klettert». Unbekannte Sportart: «Nina tritt an».
+- **Höchstens eine dunkle Karte:** Steht der eigene Fanblock oben, ist die grosse
+  Karte darunter weiss.
+- **Anfeuern** gilt mit dem ersten Tipp. Danach öffnet das Sheet: vier Sätze zum
+  Antippen oder ein eigener, bis 80 Zeichen, freiwillig. «Doch nicht anfeuern»
+  nimmt alles zurück.
+- **Fanblock:** alle, die jemanden vor einem Einsatz anfeuern. Auf Home als Karte
+  mit einem Satz und Gesichtern, im Sheet und im Detail als Liste.
+- **Plus-Menü:** fünfter Weg «Wettkampf ankündigen», mit Tag und freiwilliger
+  Startzeit.
+- **Wie lief es?** erscheint nach dem angekündigten Tag. «Lief nicht» füllt das
+  Resultat mit «Lief nicht nach Plan», änderbar. Beide Antworten sind gleich
+  schnell, damit auch schlechte Tage gepostet werden.
+- **Maskottchen:** ein Murmeltier mit Stirnband (`Murmel` in `src/ui/Art.tsx`),
+  ohne Namen. Fünf Posen: pfeift (Einsatz, Anfeuern), jubelt (Fanblock, Sieg),
+  fragt (Resultat), schläft (nichts los), Medaille (Feier, Einführung).
+  Höchstens zwei pro Bildschirm, nie als Schmuck neben einem Text, der allein
+  genügt. Die Bilder sind freigestellt und dürfen als Einzige der 3D-Bilder auf
+  Dunkelgrün stehen, ohne `mix-blend-multiply`.
+- **Einführung:** drei Seiten mit dem Murmeltier.

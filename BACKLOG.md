@@ -92,7 +92,20 @@ Konto löschen in der App, Inhalte melden, Personen blockieren, Wortfilter,
 Seiten für Datenschutz, Regeln und Kontakt, Folgen und Vorschläge, Resultate
 fürs ganze Team.
 
+## Der Weg weiter
+
+Schritt 1 (ankündigen, anfeuern, Home, Maskottchen) ist gebaut.
+
+- [ ] **Schritt 2: Mitteilungen** (siehe 4.2). «Luca schwingt um 13 Uhr», «Sara
+  feuert dich an», «Wie lief es?». Erst damit kommt jemand zur rechten Zeit
+  zurück.
+- [ ] **Schritt 3: Testlauf** (siehe 2) mit einem Team und ein paar Schwingern.
+- [ ] **Schritt 4: Sonntagsrückblick, Name, App Store.**
+
 ## Als Nächstes möglich
+
+- **Angekündigte Wettkämpfe im Kalender-Abo.** In der App stehen sie im
+  Kalender, im abonnierten Handy-Kalender noch nicht.
 
 - **Spielplan ohne Link (swiss unihockey).** Team suchen, Spielplan direkt
   übernehmen. Braucht einen API-Schlüssel von swiss unihockey; ohne Schlüssel

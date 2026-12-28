@@ -2,6 +2,7 @@ import { Check, X } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { account, dataSource } from '../data'
 import { friendUrl, inviteUrl } from '../screens/Account'
+import { Murmel } from './Art'
 import { shareLink } from './share'
 import { ownContests } from '../domain/contests'
 import { now } from '../domain/clock'
@@ -43,7 +44,7 @@ export function useStartSteps(world: World): Step[] | null {
   const at = now()
   const hasSchedule = Boolean(team?.calendarUrl) || world.matches.some((i) => i.ownMatch && i.start > at)
   // Reihenfolge: Team, dann posten, dann Freunde. Ohne Team ergibt Posten wenig Sinn.
-  const active = ownContests(world).length > 0
+  const active = ownContests(world).length > 0 || world.announced.some((c) => c.user.id === world.me.id)
   // Wer ohne Team postet, braucht den Team-Schritt nicht
   const teamStep: Step[] = team
     ? [
@@ -104,8 +105,9 @@ export function StartSteps({ steps }: { steps: Step[] }) {
 
   return (
     <section aria-labelledby="start-title" className="mx-4 mt-4 rounded-lg bg-ink p-4 text-paper">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+      <div className="flex items-start gap-3">
+        <Murmel name="jubelt" className="h-16 w-auto shrink-0" />
+        <div className="min-w-0 flex-1 self-center">
           <h2 id="start-title" className="t-title">
             Los geht’s
           </h2>

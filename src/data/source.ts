@@ -1,8 +1,8 @@
 import type { Contest, FriendRequests, MatchKind, PotmVote, RosterSpot, SearchHit, Person, Cheer, Comment, FlagTarget, MatchPlayer, ResultFlag, CheckInPost, Meetup, Sport, TeamInvite, Applause, Attendance, Invitation, InvitationStatus, CheckIn, League, Match, MatchReport, MatchResult, Team, User, Venue } from '../domain/types'
 
 /** Was die angemeldete Person in einem Spielbericht festhält */
-/** Eigener Eintrag; `id` von einem bestehenden ändert ihn */
-export interface ContestInput extends Pick<Contest, 'sport' | 'event' | 'day' | 'result' | 'note' | 'photo' | 'withIds'> {
+/** Eigener Wettkampf, ohne `result` erst angekündigt; `id` von einem bestehenden ändert ihn */
+export interface ContestInput extends Pick<Contest, 'sport' | 'event' | 'day' | 'start' | 'result' | 'note' | 'photo' | 'withIds'> {
   id?: string
 }
 
@@ -195,9 +195,11 @@ export interface DataSource {
   applaudContest(id: string, on: boolean): Promise<Contest[]>
   commentContest(id: string, body: string): Promise<Contest[]>
   deleteContestComment(commentId: string): Promise<Contest[]>
+  /** Vor dem Start anfeuern, mit oder ohne Satz */
+  cheerContest(id: string, on: boolean, body?: string): Promise<Contest[]>
   getCheers(): Promise<Cheer[]>
-  /** «Hopp!» an eine Person zu einem Spiel */
-  setCheer(matchId: string, toId: string, on: boolean): Promise<Cheer[]>
+  /** Eine Person an einem Spiel anfeuern, mit oder ohne Satz */
+  setCheer(matchId: string, toId: string, on: boolean, body?: string): Promise<Cheer[]>
   getResultFlags(): Promise<ResultFlag[]>
   /** «Resultat stimmt nicht?» mit dem richtigen Stand */
   flagResult(matchId: string, home: number, away: number): Promise<void>

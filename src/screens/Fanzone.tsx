@@ -13,7 +13,7 @@ import { calendarEntries, calendarRole, shiftMonth, type CalendarEntry, type Cal
 import { now } from "../domain/clock";
 import { addDays, dayKey, formatDayHeading, startOfDay } from "../domain/dates";
 import { SPORT_LABEL, type Sport } from "../domain/types";
-import type { MatchInfo } from "../domain/world";
+import type { ContestEntry, MatchInfo } from "../domain/world";
 import { metres } from "../domain/geo";
 import { DateStrip } from "../ui/DateStrip";
 import { useAppData } from "../state/AppData";
@@ -25,7 +25,7 @@ import { previewScore } from "../domain/world";
 import { DayHeading } from "../ui/Screen";
 import { SportIcon } from "../ui/SportIcon";
 import { PlanCard } from "./Plan";
-import { CalendarRow, MonthGrid, ROLE_TONE } from "../ui/Calendar";
+import { CalendarRow, ContestRow, MonthGrid, ROLE_TONE } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
 import { CalendarFeedSheet } from "../ui/CalendarFeedSheet";
 import { account } from "../data";
@@ -214,7 +214,7 @@ const monthLong = new Intl.DateTimeFormat("de-CH", { month: "long" });
  */
 function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElement | null>; onDay(day: string): void }) {
   const { world } = useAppData();
-  const { openMatch } = useUi();
+  const { openMatch, openContest } = useUi();
   const { calRole, sport, day, today, month, setMonth } = useFanzoneFilter();
   const at = now();
   // Wo ich eingeladen habe, steht unter dem Termin, wie die Antworten stehen
@@ -225,6 +225,9 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
   const inMonth = all.filter(
     (e) => e.info.start.getFullYear() === month.getFullYear() && e.info.start.getMonth() === month.getMonth(),
   );
+  // Meine angekündigten Wettkämpfe; sie haben keine Sportart aus der Filterliste
+  const contests = calRole === "watch" || sport ? [] : world.announced.filter((c) => c.user.id === world.me.id && dayKey(c.day) >= dayKey(today));
+  const contestsInMonth = contests.filter((c) => c.day.getFullYear() === month.getFullYear() && c.day.getMonth() === month.getMonth());
   const coming = inMonth.filter((e) => !e.past);
   const done = inMonth.filter((e) => e.past);
   const upcoming = all.filter((e) => !e.past);
@@ -236,6 +239,22 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
   const [feedOpen, setFeedOpen] = useState(false);
   const monthName = monthLong.format(month);
   const what = calRole === "play" ? "spielst du nicht" : calRole === "watch" ? "schaust du nirgends zu" : "hast du nichts vor";
+  /** Ein kommender Tag: Wettkämpfe zuerst, dann die Spiele */
+  const comingDays = [...new Set([...coming.map((e) => e.info.day), ...contestsInMonth.map((c) => dayKey(c.day))])].sort().map((key) => {
+    const games = coming.filter((e) => e.info.day === key);
+    const own = contestsInMonth.filter((c: ContestEntry) => dayKey(c.day) === key);
+    return (
+      <section key={key} data-day={key}>
+        <DayHeading>{formatDayHeading(own[0]?.day ?? games[0].info.start, today)}</DayHeading>
+        {own.map((c) => (
+          <ContestRow key={c.id} contest={c} onOpen={() => openContest(c.id)} />
+        ))}
+        {games.map((e) => (
+          <CalendarRow key={e.info.match.id} entry={e} sent={sentBy.get(e.info.match.id)} onOpen={() => openMatch(e.info.match.id)} />
+        ))}
+      </section>
+    );
+  });
   const day$ = (list: CalendarEntry[]) => (
     <section key={list[0].info.day} data-day={list[0].info.day}>
       <DayHeading>{formatDayHeading(list[0].info.start, today)}</DayHeading>
@@ -251,6 +270,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
         today={today}
         selected={day}
         entries={all}
+        contestDays={contests.map((c) => dayKey(c.day))}
         onMonth={(delta) => setMonth(shiftMonth(month, delta))}
         onSelect={onDay}
       />
@@ -292,7 +312,7 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
           </button>
         )
       )}
-      {inMonth.length === 0 ? (
+      {inMonth.length + contestsInMonth.length === 0 ? (
         <div className="mt-6 px-5 text-center">
           <Art name="leer-kalender" className="h-40 w-auto" />
           <p className="t-meta mt-3 text-ink-2">
@@ -301,11 +321,11 @@ function CalendarList({ scrollRef, onDay }: { scrollRef: RefObject<HTMLDivElemen
         </div>
       ) : (
         <>
-          {byDay(coming).map(day$)}
+          {comingDays}
           {done.length > 0 && (
             <>
               <h2 className="t-meta-strong mt-6 px-5 text-ink-2">
-                {coming.length > 0 ? `Schon vorbei im ${monthName}` : `Im ${monthName}`}
+                {comingDays.length > 0 ? `Schon vorbei im ${monthName}` : `Im ${monthName}`}
               </h2>
               {byDay(done).map(day$)}
             </>

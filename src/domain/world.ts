@@ -106,10 +106,8 @@ export interface MatchInfo {
   iPlay: boolean
   /** Kommentare, älteste zuerst */
   comments: CommentEntry[]
-  /** «Hopp!» je Person, die spielt */
-  cheers: Map<string, number>
-  /** Personen, denen ich «Hopp!» gesagt habe */
-  myCheers: Set<string>
+  /** Wer anfeuert, je Person, die spielt */
+  cheers: Map<string, CheerEntry[]>
   /** Wer das Resultat aus einem Bericht übernommen hat */
   resultBy: User | null
   resultStatus: ResultStatus
@@ -158,7 +156,14 @@ export interface ReportItem {
   tournament?: MatchInfo[]
 }
 
-/** Wettkampf einer Person mit ihrem Resultat */
+/** Jemand feuert an. Ohne `user`: eine Person, die ich nicht kenne, z. B. wer mir folgt */
+export interface CheerEntry {
+  id: string
+  user: User | null
+  body?: string
+}
+
+/** Wettkampf einer Person, mit Resultat oder erst angekündigt */
 export interface ContestEntry {
   id: string
   user: User
@@ -166,7 +171,10 @@ export interface ContestEntry {
   /** Name des Wettkampfs */
   event: string
   day: Date
+  /** Startzeit, z. B. «08:30»; ohne gilt der ganze Tag */
+  start?: string
   at: Date
+  /** Leer, solange der Wettkampf nur angekündigt ist */
   result: string
   note?: string
   photo?: string
@@ -176,6 +184,7 @@ export interface ContestEntry {
   /** Wer applaudiert hat, ich zuerst */
   applauders: User[]
   comments: CommentEntry[]
+  cheers: CheerEntry[]
 }
 
 export interface ContestItem {
@@ -232,6 +241,8 @@ export interface World {
   ranking: UserStanding[]
   /** Wettkämpfe in jeder Sportart, neueste zuerst; zählen nicht für Bilanz, Punkte und Ranglisten */
   contests: ContestEntry[]
+  /** Angekündigte Wettkämpfe ohne Resultat, der nächste zuerst */
+  announced: ContestEntry[]
   /** Check-ins, Spielberichte und Wettkämpfe aller, neueste zuerst */
   feed: FeedItem[]
   /** Anzahl meiner gewerteten Spiele je Tag */
@@ -420,8 +431,10 @@ export function buildWorld(raw: RawData): World {
         comments: commentsByMatch.get(match.id) ?? [],
         cheers: raw.cheers
           .filter((c) => c.matchId === match.id)
-          .reduce((map, c) => map.set(c.toId, (map.get(c.toId) ?? 0) + 1), new Map<string, number>()),
-        myCheers: new Set(raw.cheers.filter((c) => c.matchId === match.id && c.fromId === me.id).map((c) => c.toId)),
+          .reduce(
+            (map, c) => map.set(c.toId, [...(map.get(c.toId) ?? []), { id: c.id ?? `${c.fromId}:${c.toId}`, user: users.get(c.fromId) ?? null, body: c.body }]),
+            new Map<string, CheerEntry[]>(),
+          ),
         resultBy: (match.resultBy && users.get(match.resultBy)) || (!match.result ? (written.find((r) => r.result) && users.get(written.find((r) => r.result)!.userId)) : null) || null,
         resultStatus: match.resultStatus ?? (match.result ? 'confirmed' : written.some((r) => r.result) ? 'reported' : 'none'),
         myFlag: raw.resultFlags.find((f) => f.matchId === match.id && f.userId === me.id) ?? null,
@@ -470,7 +483,7 @@ export function buildWorld(raw: RawData): World {
     }
     first.tournament = [...(first.tournament ?? [first.info]), item.info].sort((a, b) => a.start.getTime() - b.start.getTime())
   }
-  const contests: ContestEntry[] = (raw.contests ?? [])
+  const entries: ContestEntry[] = (raw.contests ?? [])
     .flatMap((a) => {
       const user = users.get(a.userId)
       if (!user) return []
@@ -481,8 +494,9 @@ export function buildWorld(raw: RawData): World {
           sport: a.sport,
           event: a.event,
           day: new Date(`${a.day}T12:00:00`),
+          start: a.start,
           at: new Date(a.at),
-          result: a.result,
+          result: a.result ?? '',
           note: a.note,
           photo: a.photo,
           companions: a.withIds.flatMap((id) => users.get(id) ?? []),
@@ -495,10 +509,14 @@ export function buildWorld(raw: RawData): World {
               return author ? [{ id: c.id, user: author, body: c.body, at: new Date(c.at) }] : []
             })
             .sort((x, y) => x.at.getTime() - y.at.getTime()),
+          cheers: (a.cheers ?? []).map((c) => ({ id: c.id, user: users.get(c.userId) ?? null, body: c.body })),
         },
       ]
     })
     .sort((a, b) => b.at.getTime() - a.at.getTime())
+  // Ohne Resultat ist es eine Ankündigung: kein Beitrag, zählt in keiner Statistik
+  const contests = entries.filter((c) => c.result !== '')
+  const announced = entries.filter((c) => c.result === '').sort((a, b) => a.day.getTime() - b.day.getTime() || (a.start ?? '').localeCompare(b.start ?? ''))
   const contestItems = contests.map((contest): ContestItem => ({ kind: 'contest', user: contest.user, contest, at: contest.at }))
 
   // Neueste Tage zuerst; am selben Tag stehen Spielberichte und Wettkämpfe vor dem Rest.
@@ -524,6 +542,7 @@ export function buildWorld(raw: RawData): World {
     standings,
     ranking: [...standings.values()].sort((a, b) => b.points - a.points || a.user.name.localeCompare(b.user.name)),
     contests,
+    announced,
     feed,
     myScoredPerDay,
     blocks: raw.blocks,

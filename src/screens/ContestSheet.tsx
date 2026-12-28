@@ -1,12 +1,15 @@
 import { CaretRight, DotsThree, PencilSimple, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { formatDateLong } from '../domain/dates'
-import { alsoThere } from '../domain/contests'
+import { alsoThere, contestById } from '../domain/contests'
+import { dayKey, formatDateLong } from '../domain/dates'
+import { now } from '../domain/clock'
+import { contestToStart } from '../domain/starts'
 import type { ContestEntry } from '../domain/world'
 import { useAppData } from '../state/AppData'
 import { useUi } from '../state/Ui'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
+import { CheerButton, CheerList } from '../ui/Cheer'
 import { Comments } from '../ui/Comments'
 import { confirmAction, showToast } from '../ui/Feedback'
 import { ApplauseButton } from '../ui/ReportBody'
@@ -20,7 +23,7 @@ const FAILED = 'Das hat nicht geklappt. Prüfe die Verbindung und versuch es noc
 export function ContestSheet() {
   const { world, applaudContest, commentContest, deleteContestComment, deleteContest, leaveContest } = useAppData()
   const { contestId, openContest, closeContest, editContest } = useUi()
-  const current = contestId ? (world.contests.find((a) => a.id === contestId) ?? null) : null
+  const current = contestId ? contestById(world, contestId) : null
   // Inhalt bleibt während der Ausblendung stehen
   const [last, setLast] = useState<ContestEntry | null>(current)
   const [menu, setMenu] = useState<MenuTarget | null>(null)
@@ -33,6 +36,8 @@ export function ContestSheet() {
   // Wer selbst gepostet hat, steht mit Resultat oben und nicht doppelt
   const companions = contest.companions.filter((u) => !others.some((c) => c.user.id === u.id))
   const mine = user.id === world.me.id
+  const planned = result === ''
+  const today = dayKey(contest.day) <= dayKey(now())
   const near = !user.viaTeam && !user.followed
   const run = (task: Promise<void>, done: string) =>
     task.then(
@@ -65,6 +70,7 @@ export function ContestSheet() {
             <p className="t-body-strong truncate">{mine ? 'Du' : user.name}</p>
             <p className="t-meta text-ink-2">
               {formatDateLong(contest.day)}
+              {planned && contest.start ? `, ${contest.start}` : ''}
             </p>
           </div>
         </div>
@@ -73,15 +79,38 @@ export function ContestSheet() {
           <SportGlyph sport={sport} size={20} aria-hidden className="shrink-0" />
           <span className="min-w-0 break-words">{sport}</span>
         </p>
-        <h2 className="t-display mt-1 break-words">{result}</h2>
-        <p className="t-body-strong mt-1 break-words">{event}</p>
+        <h2 className="t-display mt-1 break-words">{planned ? event : result}</h2>
+        {!planned && <p className="t-body-strong mt-1 break-words">{event}</p>}
         {note && <p className="t-body mt-2 break-words">{note}</p>}
-        <div className="mt-2">
-          <ApplauseButton
-            state={{ count: contest.applause, mine: contest.applaudedByMe, people: contest.applauders }}
-            onToggle={(on) => void applaudContest(contest.id, on).catch(() => showToast(FAILED))}
-          />
-        </div>
+        {planned && !mine && (
+          <div className="mt-4 flex">
+            <CheerButton start={contestToStart(contest)} size="large" />
+          </div>
+        )}
+        {planned && mine && (
+          <>
+            {today && (
+              <Button variant="primary" className="mt-4" onClick={() => editContest(contest.id)}>
+                Resultat posten
+              </Button>
+            )}
+            {contest.cheers.length === 0 && <p className="t-body mt-4 text-ink-2">Deine Freunde sehen den Wettkampf auf Home. Wer dich anfeuert, steht dann hier.</p>}
+          </>
+        )}
+        {contest.cheers.length > 0 && (
+          <section>
+            <h3 className="t-title mt-6">{mine ? 'Dein Fanblock' : 'Fanblock'}</h3>
+            <CheerList cheers={contest.cheers} />
+          </section>
+        )}
+        {!planned && (
+          <div className="mt-2">
+            <ApplauseButton
+              state={{ count: contest.applause, mine: contest.applaudedByMe, people: contest.applauders }}
+              onToggle={(on) => void applaudContest(contest.id, on).catch(() => showToast(FAILED))}
+            />
+          </div>
+        )}
 
         {others.length > 0 && (
           <section>
@@ -124,13 +153,13 @@ export function ContestSheet() {
 
         {mine && (
           <div className="mt-6 flex gap-2">
-            <Button icon={<PencilSimple size={20} aria-hidden />} onClick={() => editContest(contest.id)}>
+            <Button icon={<PencilSimple size={20} aria-hidden />} onClick={() => editContest(contest.id, planned ? 'plan' : 'contest')}>
               Bearbeiten
             </Button>
             <Button
               icon={<Trash size={20} aria-hidden />}
               onClick={async () => {
-                if (!(await confirmAction({ title: 'Wettkampf löschen?', text: 'Foto, Applaus und Kommentare gehen mit.', action: 'Löschen' }))) return
+                if (!(await confirmAction({ title: 'Wettkampf löschen?', text: planned ? 'Deine Freunde sehen ihn dann nicht mehr.' : 'Foto, Applaus und Kommentare gehen mit.', action: 'Löschen' }))) return
                 closeContest()
                 await run(deleteContest(contest.id), 'Wettkampf gelöscht.')
               }}
@@ -140,7 +169,7 @@ export function ContestSheet() {
           </div>
         )}
 
-        {near && <Comments comments={contest.comments} onAdd={(text) => commentContest(contest.id, text)} onDelete={deleteContestComment} />}
+        {near && !planned && <Comments comments={contest.comments} onAdd={(text) => commentContest(contest.id, text)} onDelete={deleteContestComment} />}
       </div>
       <ReportMenu target={menu} onClose={() => setMenu(null)} />
     </Sheet>

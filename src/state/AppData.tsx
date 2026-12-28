@@ -42,7 +42,8 @@ interface AppData {
   applaudContest(id: string, on: boolean): Promise<void>
   commentContest(id: string, body: string): Promise<void>
   deleteContestComment(commentId: string): Promise<void>
-  setCheer(matchId: string, toId: string, on: boolean): Promise<void>
+  setCheer(matchId: string, toId: string, on: boolean, body?: string): Promise<void>
+  cheerContest(id: string, on: boolean, body?: string): Promise<void>
   flagResult(matchId: string, home: number, away: number): Promise<void>
   deleteReport(matchId: string): Promise<void>
   block(userId: string, on: boolean): Promise<void>
@@ -416,9 +417,14 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
-  const setCheer = useCallback(async (matchId: string, toId: string, on: boolean) => {
-    const cheers = await dataSource.setCheer(matchId, toId, on)
+  const setCheer = useCallback(async (matchId: string, toId: string, on: boolean, body?: string) => {
+    const cheers = await dataSource.setCheer(matchId, toId, on, body)
     setRaw((prev) => (prev ? { ...prev, cheers } : prev))
+  }, [])
+
+  const cheerContest = useCallback(async (id: string, on: boolean, body?: string) => {
+    const contests = await dataSource.cheerContest(id, on, body)
+    setRaw((prev) => (prev ? { ...prev, contests } : prev))
   }, [])
 
   const flagResult = useCallback(async (matchId: string, home: number, away: number) => {
@@ -536,12 +542,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
             world: buildWorld(raw),
             setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures,
             importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, setCheer, flagResult, deleteReport,
-            saveContest, deleteContest, leaveContest, applaudContest, commentContest, deleteContestComment,
+            saveContest, deleteContest, leaveContest, applaudContest, commentContest, deleteContestComment, cheerContest,
             block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup,
             requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset,
           }
         : null,
-    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, saveContest, deleteContest, leaveContest, applaudContest, commentContest, deleteContestComment, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset],
+    [raw, setGoing, checkIn, saveReport, setApplause, invite, answerInvitation, createVenue, placeVenue, createTeam, setMyTeam, addFixtures, importCalendar, syncCalendar, inviteToTeam, answerTeamInvite, setPlaying, addComment, deleteComment, saveContest, deleteContest, leaveContest, applaudContest, commentContest, deleteContestComment, cheerContest, setCheer, flagResult, deleteReport, block, reportContent, updateProfile, addSpot, updateSpot, removeSpot, followSpot, joinTeam, updateTeam, votePotm, joinMeetup, requestFriend, connectByLink, answerFriend, removeFriend, follow, removeFollower, createMatch, reset],
   )
 
   const connection = useMemo<Connection>(

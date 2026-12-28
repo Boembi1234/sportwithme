@@ -25,6 +25,14 @@ export function Art({ name, className = '' }: { name: ArtName; className?: strin
   return <img src={`/art/${name}.webp`} alt="" aria-hidden draggable={false} className={`mx-auto block object-contain mix-blend-multiply ${className}`} />
 }
 
+/**
+ * Das Murmeltier, freigestellt: Es geht auch auf dunklen Karten. Es pfeift, wenn
+ * Freunde antreten, jubelt, fragt nach dem Resultat, zeigt eine Medaille oder schläft.
+ */
+export function Murmel({ name, className = '' }: { name: 'pfeift' | 'jubelt' | 'fragt' | 'medaille' | 'schlaeft'; className?: string }) {
+  return <img src={`/art/murmel-${name}.webp`} alt="" aria-hidden draggable={false} className={`block object-contain ${className}`} />
+}
+
 /** Kleines 3D-Icon anstelle eines Strichsymbols */
 export function ArtGlyph({ name, size = 40, className = '' }: { name: ArtIcon; size?: number; className?: string }) {
   return <img src={`/art/icon-${name}.webp`} alt="" aria-hidden width={size} height={size} draggable={false} className={`shrink-0 mix-blend-multiply ${className}`} />

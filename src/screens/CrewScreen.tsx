@@ -1,8 +1,5 @@
-import { showSpiele } from "./Fanzone";
 import {
   Check,
-  CaretRight,
-  HandFist,
   MagnifyingGlass,
   Question,
   Medal,
@@ -30,11 +27,13 @@ import { StartSteps, useStartSteps } from "../ui/StartSteps";
 import { useAppData } from "../state/AppData";
 import { addSkipped, readSkipped } from "../domain/skipped";
 import { crewWeekend } from "../domain/weekend";
-import { friendGames } from "../domain/friendGames";
+import { contestStart, friendStarts, matchToStart, myFanblock, openContest } from "../domain/starts";
 import { teamResultLine, teamResults } from "../domain/teamResults";
 import { TeamResults } from "../ui/TeamResults";
 import { sharedMilestone } from "../domain/compare";
-import { FriendGames } from "../ui/FriendGames";
+import { NextStarts, StartHero } from "../ui/NextStarts";
+import { Fanblock } from "../ui/Fanblock";
+import { CheerButton } from "../ui/Cheer";
 import { Invitations } from "../ui/Invitations";
 import { ReportMenu, type MenuTarget } from "../ui/ReportMenu";
 import { readVisit, sinceLast, writeVisit, type SinceLast } from "../domain/since";
@@ -42,7 +41,8 @@ import { useUi } from "../state/Ui";
 import { AvatarStack } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
-import { Art, ArtGlyph } from "../ui/Art";
+import { Murmel } from "../ui/Art";
+import { confirmAction, showToast } from "../ui/Feedback";
 import { leagueLabel } from "../ui/MatchCard";
 import {
   ReportNotes,
@@ -405,28 +405,45 @@ function ReportPost({
   );
 }
 
-/** Keine Spiele von Freunden geplant: der Weg zu Spielen in der Nähe und Einladungen */
-function NoFriendGames() {
+/** Niemand hat etwas angekündigt: Das Murmeltier schläft */
+function NobodyUp() {
+  const { openPost } = useUi();
   return (
-    <button
-      type="button"
-      onClick={() => {
-        showSpiele("freunde");
-      }}
-      className="card mx-4 mt-4 flex min-h-16 w-[calc(100%-2rem)] items-center gap-3 px-4 py-3 text-left active:bg-surface"
-    >
-      <ArtGlyph name="freunde" size={40} />
-      <span className="min-w-0 flex-1">
-        <span className="t-body-strong block">Deine Freunde haben noch keine Spiele geplant</span>
-        <span className="t-meta block truncate text-ink-2">Spiele finden und Freunde einladen</span>
-      </span>
-      <CaretRight size={20} aria-hidden className="shrink-0 text-ink-3" />
-    </button>
+    <section className="card mx-4 mt-4 flex items-center gap-3 p-4">
+      <Murmel name="schlaeft" className="h-24 w-auto shrink-0" />
+      <div className="min-w-0 flex-1">
+        <h2 className="t-title">Gerade ruhig</h2>
+        <p className="t-meta mt-1 text-ink-2">Noch niemand hat etwas angekündigt. Mach den Anfang.</p>
+        <button type="button" onClick={() => openPost()} className="t-meta-strong mt-2 h-11 rounded-full bg-accent px-4 text-paper active:bg-accent-pressed">
+          Ankündigen
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Nach dem Einsatz fragt das Murmeltier, wie es lief */
+function HowWasIt({ title, meta, fans = 0, won = false, children }: { title: string; meta: string; fans?: number; won?: boolean; children: ReactNode }) {
+  return (
+    <section className="card mx-4 mt-4 p-4">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="t-display">{title}</h2>
+          <p className="t-body mt-1 text-ink-2">{meta}</p>
+          {fans > 0 && <p className="t-body mt-1">{fans === 1 ? "Eine Person hat dich angefeuert" : `${fans} Leute haben dich angefeuert`}</p>}
+        </div>
+        <Murmel name={won ? "jubelt" : "fragt"} className="h-28 w-auto shrink-0" />
+      </div>
+      <div className="mt-4 flex gap-2">{children}</div>
+    </section>
   );
 }
 
 /** Beiträge, die pro Schritt nachgeladen werden */
 const PAGE = 20;
+
+/** Vorschlag im Resultat, wenn es nicht lief */
+const BAD_DAY = "Lief nicht nach Plan";
 
 /** Überschrift eines Abschnitts in Home */
 function Heading({ children }: { children: string }) {
@@ -490,11 +507,10 @@ function LiveCard({
   watching: User[];
   me: User;
 }) {
-  const { setGoing, setCheer } = useAppData();
+  const { setGoing } = useAppData();
   const { openMatch, openReport } = useUi();
-  const star = playing.find((u) => u.id !== me.id);
-  const cheered = star ? info.myCheers.has(star.id) : false;
-  const cheers = star ? (info.cheers.get(star.id) ?? 0) : 0;
+  const { world } = useAppData();
+  const start = matchToStart(world, info, (u) => playing.some((p) => p.id === u.id));
   const going = info.iGo || info.iCheckedIn;
   // Wer selbst spielt, kommt nicht als Fan
   const iPlay = info.iPlay || info.ownMatch || playing.some((u) => u.id === me.id);
@@ -538,7 +554,7 @@ function LiveCard({
           <span className="truncate">{info.venue.name}</span>
         </span>
       </button>
-      {(!iPlay || star || !info.myReport) && (
+      {(!iPlay || start || !info.myReport) && (
       <div className="flex gap-2 px-3 pb-3">
         {iPlay && !info.myReport && (
           <button
@@ -564,21 +580,7 @@ function LiveCard({
           {info.iCheckedIn ? "Du bist dort" : going ? "Du kommst" : "Ich komme"}
         </button>
         )}
-        {star && (
-          <button
-            type="button"
-            aria-pressed={cheered}
-            aria-label={`Hopp ${firstName(star)}${cheers ? `, ${cheers} bisher` : ""}`}
-            onClick={() => setCheer(info.match.id, star.id, !cheered)}
-            className={[
-              "t-meta-strong flex h-11 items-center justify-center gap-1 rounded-full px-4",
-              cheered ? "inset-ring-2 inset-ring-ink" : "bg-surface active:bg-line",
-            ].join(" ")}
-          >
-            <HandFist size={16} weight="fill" aria-hidden />
-            Hopp!{cheers > 0 && <span className="tabular">{cheers}</span>}
-          </button>
-        )}
+        {start && <CheerButton start={start} />}
       </div>
       )}
     </li>
@@ -682,8 +684,8 @@ function SinceLine({ news, at }: { news: SinceLast; at: Date }) {
 }
 
 export function CrewScreen() {
-  const { world, answerTeamInvite, setPlaying } = useAppData();
-  const { openMatch, openReport, openFriends, openSearch, openTour, openShare } = useUi();
+  const { world, answerTeamInvite, setPlaying, deleteContest } = useAppData();
+  const { openMatch, openReport, openFriends, openSearch, openTour, openShare, editContest } = useUi();
   const [teamId, setTeamId] = useState<string | null>(null);
   const [storyDone, setStoryDone] = useState(readStoryDone);
   const [shown, setShown] = useState(PAGE);
@@ -736,7 +738,12 @@ export function CrewScreen() {
       ? [{ info, playing, watching }]
       : [];
   });
-  const upcoming = friendGames(world, at, inCircle);
+  const upcoming = friendStarts(world, at, inCircle);
+  // Gross steht, wer als Nächstes antritt; wo Freunde nur zuschauen, genügt die Liste
+  const hero = upcoming.find((s) => s.people.length > 0);
+  const later = upcoming.filter((s) => s !== hero);
+  const fanblock = myFanblock(world, at);
+  const missing = openContest(world, at);
   // Mein offenes Spiel steht schon oben als Hinweis
   const results = teamResults(world, at, (u) => u.id === world.me.id || inCircle(u)).filter((r) => r.info.match.id !== pending?.match.id);
   const feed = world.feed.filter((item) =>
@@ -784,54 +791,26 @@ export function CrewScreen() {
         .filter((info) => info.ownMatch && info.start > at && info.start < addDays(today, 15) && !storyDone.includes(info.match.id))
         .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
   const doneStory = (id: string) => setStoryDone(writeStoryDone(id));
+  // Ohne Fanblock erinnert die Karte daran, das Spiel anzukündigen
+  const playToday = gameDay && !fanblock ? (
+    <Banner
+      dark
+      title={`Heute spielst du, ${formatTime(gameDay.start)}`}
+      meta={`${gameDay.home.name} gegen ${gameDay.away.name}, ${gameDay.venue.name}`}
+    >
+      <button
+        type="button"
+        onClick={() =>
+          setPlaying(gameDay.match.id, myTeam(gameDay)?.id ?? null, true)
+        }
+        className="t-body-strong flex h-13 items-center gap-2 rounded-full bg-gold px-5 text-ink active:opacity-80"
+      >
+        <TShirt size={20} weight="fill" aria-hidden />
+        Spiel ankündigen
+      </button>
+    </Banner>
+  ) : null;
   const banners = [
-    ...(gameDay
-      ? [
-          <Banner
-            key="game-day"
-            dark
-            title={`Heute spielst du, ${formatTime(gameDay.start)}`}
-            meta={`${gameDay.home.name} gegen ${gameDay.away.name}, ${gameDay.venue.name}`}
-          >
-            <button
-              type="button"
-              onClick={() =>
-                setPlaying(gameDay.match.id, myTeam(gameDay)?.id ?? null, true)
-              }
-              className="t-body-strong flex h-13 items-center gap-2 rounded-full bg-gold px-5 text-ink active:opacity-80"
-            >
-              <TShirt size={20} weight="fill" aria-hidden />
-              Spiel ankündigen
-            </button>
-          </Banner>,
-        ]
-      : []),
-    ...(pending
-      ? [
-          <Banner
-            key="report"
-            title={
-              pending.result
-                ? teamResultLine({ people: [world.me], outcome: outcome(pending, myTeam(pending)?.id ?? pending.home.id)! })
-                : "Wie ist es ausgegangen?"
-            }
-            meta={`${pending.home.name} gegen ${pending.away.name}${pending.result ? ` ${pending.result.home}:${pending.result.away}` : ""}, ${formatDateShort(pending.start)}`}
-          >
-            <Button variant="primary" onClick={() => openReport(pending.match.id)}>
-              {pending.result ? "Selbst posten" : "Resultat posten"}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                addSkipped(pending.match.id);
-                setSkipVersion((n) => n + 1);
-              }}
-            >
-              War nicht dabei
-            </Button>
-          </Banner>,
-        ]
-      : []),
     ...teamInvites.map(({ team, from, league }) => (
       <Banner
         key={`team-${team.id}`}
@@ -869,6 +848,57 @@ export function CrewScreen() {
         ]
       : []),
   ].slice(0, 2);
+
+  // Eine Frage aufs Mal: zuerst das Spiel aus dem Spielplan, sonst der eigene Wettkampf
+  const question = pending ? (
+    <HowWasIt
+      won={Boolean(pending.result) && outcome(pending, myTeam(pending)?.id ?? pending.home.id) === "win"}
+      title={
+        pending.result
+          ? teamResultLine({ people: [world.me], outcome: outcome(pending, myTeam(pending)?.id ?? pending.home.id)! })
+          : "Wie lief es?"
+      }
+      meta={`${pending.home.name} gegen ${pending.away.name}${pending.result ? ` ${pending.result.home}:${pending.result.away}` : ""}, ${formatDateShort(pending.start)}`}
+    >
+      <Button variant="primary" onClick={() => openReport(pending.match.id)}>
+        {pending.result ? "Selbst posten" : "Resultat posten"}
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          addSkipped(pending.match.id);
+          setSkipVersion((n) => n + 1);
+        }}
+      >
+        War nicht dabei
+      </Button>
+    </HowWasIt>
+  ) : missing ? (
+    <>
+      <HowWasIt
+        title="Wie lief es?"
+        meta={`${missing.event}, ${formatDateShort(contestStart(missing))}`}
+        fans={missing.cheers.length}
+      >
+        <Button variant="primary" onClick={() => editContest(missing.id)}>
+          Resultat posten
+        </Button>
+        <Button variant="secondary" onClick={() => editContest(missing.id, "contest", BAD_DAY)}>
+          Lief nicht
+        </Button>
+      </HowWasIt>
+      <button
+        type="button"
+        onClick={async () => {
+          if (!(await confirmAction({ title: "Nicht angetreten?", text: "Die Ankündigung wird gelöscht.", action: "Löschen" }))) return;
+          await deleteContest(missing.id).catch(() => showToast("Das hat nicht geklappt. Versuch es nochmals."));
+        }}
+        className="t-meta-strong mx-auto flex h-11 items-center px-4 text-ink-2 underline underline-offset-4 active:opacity-60"
+      >
+        Ich bin nicht angetreten
+      </button>
+    </>
+  ) : null;
 
   return (
     <Screen
@@ -938,10 +968,9 @@ export function CrewScreen() {
       )}
 
       {news && <SinceLine news={news} at={at} />}
-      {/* Einladungen zuerst: sie brauchen eine Antwort, und das vor dem Spiel */}
-      <Invitations className="mt-4" />
-      {startSteps && <StartSteps steps={startSteps} />}
-      {banners}
+      {/* Zuerst die Leute: wer mich anfeuert, wer gerade spielt, wer als Nächstes antritt */}
+      {fanblock && <Fanblock start={fanblock.start} cheers={fanblock.cheers} today={today} />}
+      {playToday}
 
       {live.length > 0 && (
         <>
@@ -960,12 +989,24 @@ export function CrewScreen() {
         </>
       )}
 
+      {hero && <StartHero start={hero} today={today} dark={!fanblock && !playToday} />}
+      {question}
+      {later.length > 0 && (
+        <>
+          <Heading>Nächste Einsätze</Heading>
+          <NextStarts key={active ?? "alle"} starts={later} today={today} />
+        </>
+      )}
+      {startSteps && <StartSteps steps={startSteps} />}
+      <Invitations className="mt-4" />
+      {banners}
+
       {world.friends.length === 0 && !startSteps ? (
         <div className="card mx-4 mt-4 p-4 text-center">
-          <Art name="leer-freunde" className="h-40 w-auto" />
+          <Murmel name="schlaeft" className="mx-auto h-36 w-auto" />
           <p className="t-body mt-3">
             Lade dein Team und deine Freunde ein, dann siehst du hier, wann sie
-            spielen und wie es lief.
+            antreten und wie es lief.
           </p>
           <Button variant="primary" className="mt-3" onClick={openFriends}>
             Freunde einladen
@@ -973,14 +1014,7 @@ export function CrewScreen() {
         </div>
       ) : (
         <>
-          {upcoming.length > 0 ? (
-            <>
-              <Heading>Nächste Spiele deiner Freunde</Heading>
-              <FriendGames key={active ?? "alle"} games={upcoming} today={today} />
-            </>
-          ) : (
-            <NoFriendGames />
-          )}
+          {upcoming.length === 0 && live.length === 0 && !startSteps && <NobodyUp />}
 
           <Heading>Beiträge</Heading>
           {weekend && (

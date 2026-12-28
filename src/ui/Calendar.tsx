@@ -1,10 +1,11 @@
-import { Binoculars, CaretLeft, CaretRight, PaperPlaneTilt, TShirt } from '@phosphor-icons/react'
+import { Binoculars, CaretLeft, CaretRight, PaperPlaneTilt, Trophy, TShirt } from '@phosphor-icons/react'
 import { ROLE_LABEL, monthGrid, monthTitle, type CalendarEntry, type CalendarRole } from '../domain/calendar'
 import { dayKey, formatTime } from '../domain/dates'
 import { comingText } from '../domain/outgoing'
 import { OPEN_PLACE, placeLabel } from '../domain/place'
-import type { Plan } from '../domain/world'
+import type { ContestEntry, Plan } from '../domain/world'
 import { ownScore } from '../screens/Celebration'
+import { SportGlyph } from './SportGlyph'
 import { SportIcon } from './SportIcon'
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
@@ -33,14 +34,17 @@ interface MonthGridProps {
   today: Date
   selected: string
   entries: CalendarEntry[]
+  /** Tage meiner angekündigten Wettkämpfe */
+  contestDays?: string[]
   onMonth(delta: number): void
   onSelect(day: string): void
 }
 
 /** Monat mit Punkten: schwarz, wo ich spiele, pink, wo ich zuschaue */
-export function MonthGrid({ month, today, selected, entries, onMonth, onSelect }: MonthGridProps) {
+export function MonthGrid({ month, today, selected, entries, contestDays = [], onMonth, onSelect }: MonthGridProps) {
   const roles = new Map<string, Set<CalendarRole>>()
   for (const e of entries) roles.set(e.info.day, (roles.get(e.info.day) ?? new Set()).add(e.role))
+  for (const day of contestDays) roles.set(day, (roles.get(day) ?? new Set()).add('play'))
   const todayKey = dayKey(today)
   return (
     <section aria-label={`Kalender ${monthTitle(month)}`} className="card mx-4 mt-1 px-2 pt-2">
@@ -146,6 +150,31 @@ export function CalendarRow({ entry, sent, onOpen }: { entry: CalendarEntry; sen
         {score && <span className="t-body-strong tabular">{score}</span>}
         <CaretRight size={16} aria-hidden className="text-ink-3" />
       </span>
+    </button>
+  )
+}
+
+/** Angekündigter Wettkampf in der Agenda, wie ein Spiel, bei dem ich antrete */
+export function ContestRow({ contest, onOpen }: { contest: ContestEntry; onOpen(): void }) {
+  return (
+    <button type="button" onClick={onOpen} className="card mx-4 mb-2 flex w-[calc(100%-2rem)] items-stretch gap-3 px-4 py-3 text-left active:bg-surface">
+      <span aria-hidden className={['w-1 shrink-0 rounded-full', ROLE_TONE.play.bg].join(' ')} />
+      <span className="flex w-11 shrink-0 flex-col gap-1 py-1">
+        {contest.start && <time className="t-body-strong tabular">{contest.start}</time>}
+        <SportGlyph sport={contest.sport} size={20} aria-hidden className="text-ink-2" />
+      </span>
+      <span className="min-w-0 flex-1 py-1">
+        <span className="t-meta-strong flex items-center gap-1">
+          <Trophy size={16} weight="fill" aria-hidden className="shrink-0" />
+          Dein Wettkampf
+        </span>
+        <span className="t-body-strong block break-words">{contest.event}</span>
+        <span className="t-meta block truncate text-ink-2">
+          {contest.sport}
+          {contest.cheers.length > 0 ? `, ${contest.cheers.length} ${contest.cheers.length === 1 ? 'feuert' : 'feuern'} an` : ''}
+        </span>
+      </span>
+      <CaretRight size={16} aria-hidden className="shrink-0 self-center text-ink-3" />
     </button>
   )
 }

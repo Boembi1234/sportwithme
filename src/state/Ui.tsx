@@ -2,7 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { SEEN_TOUR, shouldTour } from './tour'
 import type { Sport } from '../domain/types'
 
-export type PostStart = 'played' | 'announce' | 'contest'
+export type PostStart = 'played' | 'announce' | 'contest' | 'plan'
+
+/** Was angefeuert wird: ein Spiel oder ein Wettkampf */
+export interface CheerRef {
+  matchId?: string
+  contestId?: string
+}
 
 interface Ui {
   /** Geöffnetes Spiel-Detail */
@@ -16,11 +22,15 @@ interface Ui {
   /** Spiel, das gerade geteilt wird */
   shareMatchId: string | null
   /** Posten-Sheet; mit Spiel direkt beim Post zu diesem Spiel */
-  post: { matchId: string | null; start?: PostStart; contestId?: string } | null
+  post: { matchId: string | null; start?: PostStart; contestId?: string; result?: string } | null
   /** Ohne Angabe die Auswahl; mit Spiel der Fan-Post; mit `start` gleich «Spiel posten», «Spiel ankündigen» oder der eigene Eintrag */
   openPost(matchId?: string, start?: PostStart): void
-  /** Eigenen Eintrag ändern */
-  editContest(id: string): void
+  /** Eigenen Eintrag ändern; mit `plan` nur die Ankündigung, mit `result` das Resultat vorausgefüllt */
+  editContest(id: string, start?: 'contest' | 'plan', result?: string): void
+  /** Sheet nach dem Anfeuern, für einen Satz dazu */
+  cheer: CheerRef | null
+  openCheer(ref: CheerRef): void
+  closeCheer(): void
   closePost(): void
   /** Belohnung nach einem frischen Check-in; earned: Abzeichen, die vorher fehlten */
   reward: { matchId: string; before: string[] } | null
@@ -149,7 +159,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [shareMatchId, setShareMatchId] = useState<string | null>(null)
   const [post, setPost] = useState<Ui['post']>(null)
   const openPost = useCallback((matchId?: string, start?: PostStart) => setPost({ matchId: matchId ?? null, start }), [])
-  const editContest = useCallback((id: string) => setPost({ matchId: null, start: 'contest', contestId: id }), [])
+  const editContest = useCallback((id: string, start: 'contest' | 'plan' = 'contest', result?: string) => setPost({ matchId: null, start, contestId: id, result }), [])
+  const [cheer, setCheer] = useState<CheerRef | null>(null)
+  const openCheer = useCallback((ref: CheerRef) => setCheer(ref), [])
+  const closeCheer = useCallback(() => setCheer(null), [])
   const [contestId, setContestId] = useState<string | null>(null)
   const openContest = useCallback((id: string) => setContestId(id), [])
   const closeContest = useCallback(() => setContestId(null), [])
@@ -264,6 +277,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
       post,
       openPost,
       editContest,
+      cheer,
+      openCheer,
+      closeCheer,
       closePost,
       contestId,
       openContest,
@@ -311,7 +327,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       simulateLocation,
       setSimulateLocation,
     }),
-    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, editContest, closePost, contestId, openContest, closeContest, reward, showReward, closeReward, planMatchId, openPlan, closePlan, placeVenueId, openPlaceVenue, closePlaceVenue, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, tourOpen, openTour, closeTour, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, teamsOpen, openTeams, closeTeams, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
+    [matchId, openMatch, closeMatch, reportMatchId, openReport, closeReport, shareMatchId, openShare, closeShare, post, openPost, editContest, cheer, openCheer, closeCheer, closePost, contestId, openContest, closeContest, reward, showReward, closeReward, planMatchId, openPlan, closePlan, placeVenueId, openPlaceVenue, closePlaceVenue, teamFlow, openTeamFlow, closeTeamFlow, teamPageId, openTeam, closeTeam, recapSeason, openRecap, closeRecap, tourOpen, openTour, closeTour, searchOpen, openSearch, closeSearch, friendId, openFriend, closeFriend, friendsOpen, openFriends, closeFriends, teamsOpen, openTeams, closeTeams, accountOpen, openAccount, closeAccount, friendLinkId, closeFriendLink, simulateLocation, setSimulateLocation],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

@@ -79,6 +79,8 @@ interface StoredState {
   leftContests?: string[]
   /** Kommentare der Beispieldaten, die ich gelöscht habe, gibt es nicht; nur eigene */
   cheers?: Cheer[]
+  /** Wettkämpfe, die ich anfeuere */
+  contestCheers?: { contestId: string; body?: string }[]
   flags?: ResultFlag[]
   /** Korrigierte Resultate nach Meldungen */
   results?: Record<string, MatchResult>
@@ -645,10 +647,11 @@ export class LocalDataSource implements DataSource {
   /** Beispiele: Tag und Zeit zählen ab heute */
   private seedContests(): Contest[] {
     return (contestsJson as unknown as (Omit<Contest, 'day' | 'at' | 'withIds' | 'applause' | 'comments'> & { daysAgo: number; withIds?: string[]; applause?: string[]; comments?: { userId: string; body: string }[] })[]).map(({ daysAgo, ...a }) => {
-      const at = addDays(now(), -daysAgo)
+      // Angekündigte liegen in der Zukunft, geschrieben wurden sie gestern
+      const at = addDays(now(), a.result ? -daysAgo : -1)
       return {
         ...a,
-        day: dayKey(at),
+        day: dayKey(addDays(now(), -daysAgo)),
         at: at.toISOString(),
         withIds: a.withIds ?? [],
         applause: a.applause ?? [],
@@ -669,6 +672,7 @@ export class LocalDataSource implements DataSource {
         ...a,
         withIds: state.leftContests?.includes(a.id) ? a.withIds.filter((id) => id !== ME) : a.withIds,
         applause: state.contestApplause?.includes(a.id) ? [...a.applause, ME] : a.applause,
+        cheers: [...(a.cheers ?? []), ...(state.contestCheers ?? []).filter((c) => c.contestId === a.id).map((c) => ({ id: `mein-${a.id}`, userId: ME, body: c.body }))],
       }))
     const blocked = new Set(state.blocks ?? [])
     return [...friends, ...this.myContests(state)]
@@ -683,7 +687,7 @@ export class LocalDataSource implements DataSource {
     const state = this.load()
     const mine = this.myContests(state)
     const old = mine.find((a) => a.id === id)
-    const contest: Contest = { ...input, id: id ?? newId('a'), userId: ME, at: old?.at ?? at.toISOString(), applause: old?.applause ?? [], comments: old?.comments ?? [] }
+    const contest: Contest = { ...input, id: id ?? newId('a'), userId: ME, at: old && !(input.result && !old.result) ? old.at : at.toISOString(), applause: old?.applause ?? [], comments: old?.comments ?? [], cheers: old?.cheers }
     this.save({ ...state, contests: [...mine.filter((a) => a.id !== id), contest] })
     return this.getContests()
   }
@@ -722,6 +726,13 @@ export class LocalDataSource implements DataSource {
     return this.getContests()
   }
 
+  async cheerContest(id: string, on: boolean, body?: string) {
+    const state = this.load()
+    const others = (state.contestCheers ?? []).filter((c) => c.contestId !== id)
+    this.save({ ...state, contestCheers: on ? [...others, { contestId: id, body: body?.trim() || undefined }] : others })
+    return this.getContests()
+  }
+
   async deleteComment(id: string) {
     const state = this.load()
     this.save({ ...state, comments: (state.comments ?? []).filter((c) => c.id !== id) })
@@ -732,10 +743,10 @@ export class LocalDataSource implements DataSource {
     return this.load().cheers ?? []
   }
 
-  async setCheer(matchId: string, toId: string, on: boolean) {
+  async setCheer(matchId: string, toId: string, on: boolean, body?: string) {
     const state = this.load()
     const others = (state.cheers ?? []).filter((c) => !(c.matchId === matchId && c.toId === toId))
-    this.save({ ...state, cheers: on ? [...others, { matchId, fromId: ME, toId }] : others })
+    this.save({ ...state, cheers: on ? [...others, { matchId, fromId: ME, toId, body: body?.trim() || undefined }] : others })
     return this.getCheers()
   }
 

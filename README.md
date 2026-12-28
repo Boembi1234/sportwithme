@@ -250,6 +250,7 @@ ausführen, vor der App.
   usw.).
 - **Zählt nicht** für Bilanz, Punkte, Ranglisten und Rückblick. Das Profil zeigt
   die Anzahl pro Sportart im Kalenderjahr.
+- **Ankündigen und anfeuern** kommen mit `supabase/cheer.sql`, siehe unten.
 - Das Foto liegt unter `report-photos/<Konto>/sport-<Eintrag>.jpg` und geht beim
   Löschen mit. Meldungen laufen als `contest` über `private.meldungen`.
 
@@ -506,3 +507,19 @@ Technik
   nichts.
 - Geprüft in Chromium bei 390 × 844. Safari auf dem iPhone und Android-
   Geräte sind nicht getestet.
+
+## Ankündigen und anfeuern
+
+`supabase/cheer.sql`, idempotent, nach `contests.sql` ausführen, vor der App.
+Wer `contests.sql` erneut ausführt, führt danach auch `cheer.sql` nochmals aus.
+
+- **Angekündigt** ist ein Wettkampf ohne Resultat, bis ein Jahr im Voraus. Mit dem
+  Resultat wird daraus ein Beitrag. Ohne Resultat verschwindet er 60 Tage nach
+  dem Wettkampf.
+- **Anfeuern** geht bei Spielen (`cheers`) und Wettkämpfen (`contest_cheers`), mit
+  freiwilligem Satz bis 80 Zeichen. Den Satz lesen nur die angefeuerte Person
+  und die gemeinsamen Freunde. Er läuft durch den Wortfilter und lässt sich melden.
+- Die Tabellen `contest_cheers` und `cheer_words` sind für die App gesperrt; alles
+  läuft über `cheer_contest`, `cheer_player` und `cheer_lines`.
+- **Kalender-Abo:** Angekündigte Wettkämpfe stehen in der App im Kalender, aber
+  noch nicht im Abo fürs Handy.

@@ -11,6 +11,8 @@ B="Ben, a cheerful young man with short light-brown hair and fair skin, in a gol
 C="Mia, a cheerful young woman with long dark brown hair in a ponytail with a bronze headband, tan skin, in a sage green sports top and white shorts and golden yellow sneakers"
 SCENE="Full body, centered, three-quarter view, generous empty white space around. "
 ICON=("Single object icon, centered, seen slightly from above at a three-quarter angle, filling about 60 percent of a square frame, chunky and cute, no person. ")
+# Maskottchen (murmel-*): mit den Bildern als Vorlage erzeugt, danach freigestellt
+MURMEL=("One original mascot: an ALPINE MARMOT (Marmota marmota), clearly a marmot and not a beaver or bear: squat pear-shaped body, grey-brown and bronze fur, darker brown-grey crown, pale cream muzzle and very puffy cheeks, tiny low-set ears, two long front teeth, short arms, short bushy dark-tipped tail visible at the side. Wears a sage green sweatband. Full body, centred. ")
 J = {
  'welcome': SCENE+f"{C}, waving hello with a big smile, a bronze sports bag over her shoulder.",
  'tour-freunde': SCENE+f"Three friends standing together and waving: {A}, holding a floorball stick with a small white perforated plastic ball at his feet; {B}, holding a round black-and-white soccer ball under his arm; {C}, holding a volleyball.",
@@ -38,6 +40,11 @@ J = {
  'icon-pin': ICON+"A map location pin in bronze with a white dot, standing on a small sage green disc.",
  'icon-stempel': ICON+"A chunky rubber stamp with a forest green round handle and a bronze base.",
  'icon-medaille': ICON+"A round golden medal with a forest green and sage striped ribbon.",
+ 'murmel-pfeift': MURMEL+"Whistling loudly on two fingers of one hand in the mouth, cheeks puffed, other arm waving high, standing on tiptoe.",
+ 'murmel-jubelt': MURMEL+"Standing upright cheering with both arms up, mouth wide open, front view.",
+ 'murmel-fragt': MURMEL+"Kind comforting expression, holding out a folded cream towel and a green drinking bottle, soft closed-mouth smile.",
+ 'murmel-schlaeft': MURMEL+"Asleep, curled up on the ground on a small cream blanket, eyes closed, sweatband slipped over one eye.",
+ 'murmel-medaille': MURMEL+"Proudly holding a big bronze medal on a green ribbon towards the viewer with both hands, big happy smile.",
 }
 # icon-medaille entstand mit gemini-3.1-flash-image (generateContent), ein älteres Symbol als Vorlage
 def run(name):

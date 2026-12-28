@@ -455,12 +455,14 @@ export class RemoteDataSource implements DataSource {
         event: a.event,
         day: a.day,
         at: new Date(a.at).toISOString(),
-        result: a.result,
+        start: a.start_time ?? undefined,
+        result: a.result ?? undefined,
         note: a.note ?? undefined,
         photo: urls.get(a.photo_path),
         withIds: a.companions,
         applause: a.applause,
         comments: (a.comments as Row[]).map((c) => ({ id: c.id, userId: c.user_id, body: c.body, at: c.at })),
+        cheers: ((a.cheers ?? []) as Row[]).map((c) => ({ id: c.id, userId: c.user_id, body: c.body ?? undefined })),
       }),
     )
   }
@@ -476,10 +478,11 @@ export class RemoteDataSource implements DataSource {
           in_sport: input.sport,
           in_event: input.event,
           in_day: input.day,
-          in_result: input.result,
+          in_result: input.result ?? null,
           in_note: input.note ?? null,
           in_photo: photo,
           in_with: input.withIds,
+          in_time: input.start ?? null,
         }),
       )
     } catch (error) {
@@ -516,18 +519,27 @@ export class RemoteDataSource implements DataSource {
     return this.getContests()
   }
 
+  async cheerContest(id: string, on: boolean, body?: string) {
+    rows(await this.db.rpc('cheer_contest', { contest: id, cheer: on, in_body: body?.trim().slice(0, 80) || null }))
+    return this.getContests()
+  }
+
   async deleteComment(id: string) {
     rows(await this.db.from('comments').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('author_id', this.me))
     return this.getComments()
   }
 
   async getCheers() {
-    return rows(await this.db.from('cheers').select('*')).map((c): Cheer => ({ matchId: c.match_id, fromId: c.from_id, toId: c.to_id }))
+    const [cheers, lines] = await Promise.all([this.db.from('cheers').select('*'), this.db.rpc('cheer_lines')])
+    const words = new Map(rows(lines).map((w) => [`${w.match_id}:${w.from_id}:${w.to_id}`, w]))
+    return rows(cheers).map((c): Cheer => {
+      const line = words.get(`${c.match_id}:${c.from_id}:${c.to_id}`)
+      return { matchId: c.match_id, fromId: c.from_id, toId: c.to_id, id: line?.id, body: line?.body }
+    })
   }
 
-  async setCheer(matchId: string, toId: string, on: boolean) {
-    if (on) rows(await this.db.from('cheers').upsert({ match_id: matchId, from_id: this.me, to_id: toId }, { ignoreDuplicates: true }))
-    else rows(await this.db.from('cheers').delete().eq('match_id', matchId).eq('from_id', this.me).eq('to_id', toId))
+  async setCheer(matchId: string, toId: string, on: boolean, body?: string) {
+    rows(await this.db.rpc('cheer_player', { in_match: matchId, in_to: toId, cheer: on, in_body: body?.trim().slice(0, 80) || null }))
     return this.getCheers()
   }
 

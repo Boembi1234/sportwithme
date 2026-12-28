@@ -1,7 +1,7 @@
 import { problemOf } from '../domain/rules'
 import { myBadges } from '../domain/badges'
 import { ArrowLeft, Camera, CaretRight, Check, Plus, Trash } from '@phosphor-icons/react'
-import { ArtGlyph, type ArtIcon } from '../ui/Art'
+import { ArtGlyph, Murmel, type ArtIcon } from '../ui/Art'
 import { useRef, useState, type ReactNode } from 'react'
 import { now } from '../domain/clock'
 import { formatDateShort, formatTime } from '../domain/dates'
@@ -16,6 +16,8 @@ import { Sheet } from '../ui/Sheet'
 import { SportIcon } from '../ui/SportIcon'
 import { Switch } from '../ui/Switch'
 import { showToast } from '../ui/Feedback'
+import { contestById } from '../domain/contests'
+import { openContest } from '../domain/starts'
 import { useContestForm } from './ContestForm'
 import { Celebration } from './Celebration'
 import { QuickGame } from './QuickGame'
@@ -35,6 +37,8 @@ type Step =
   | { k: 'upcoming' }
   | { k: 'fan' }
   | { k: 'contest' }
+  | { k: 'plan' }
+  | { k: 'cheered'; result: string }
   | { k: 'post'; matchId: string }
   | { k: 'done'; matchId: string; stats: Record<string, number>; queued: boolean }
 
@@ -96,18 +100,20 @@ function MatchChoice({ info, meta, onClick }: { info: MatchInfo; meta: string; o
   )
 }
 
-function Flow({ start, contestId, onClose }: { start: Step; contestId?: string; onClose(): void }) {
+function Flow({ start, contestId, result, onClose }: { start: Step; contestId?: string; result?: string; onClose(): void }) {
   const { world, checkIn, setPlaying } = useAppData()
-  const { openMatch, openReport, openShare, openTeamFlow, showReward, simulateLocation, setSimulateLocation } = useUi()
+  const { openMatch, openReport, openShare, openTeamFlow, showReward, editContest, simulateLocation, setSimulateLocation } = useUi()
   const [steps, setSteps] = useState<Step[]>([start])
   const step = steps[steps.length - 1]
   const go = (next: Step) => setSteps((prev) => [...prev, next])
   const back = () => setSteps((prev) => prev.slice(0, -1))
-  const [editing] = useState(() => world.contests.find((a) => a.id === contestId) ?? null)
-  const contest = useContestForm(editing, (fresh) => {
+  const [editing] = useState(() => (contestId ? contestById(world, contestId) : null))
+  const contest = useContestForm(editing, step.k === 'plan', result, (posted) => {
+    // Neues Resultat, auch nach einer Ankündigung: kurz feiern
+    if (posted && !editing?.result) return setSteps([{ k: 'cheered', result: posted }])
     onClose()
-    showToast(fresh ? 'Gepostet.' : 'Gespeichert.')
-    if (fresh) window.location.hash = '#/crew'
+    showToast(posted || editing ? 'Gespeichert.' : 'Angekündigt. Deine Freunde können dich jetzt anfeuern.')
+    if (!editing) window.location.hash = '#/crew'
   })
   const at = now()
 
@@ -194,11 +200,23 @@ function Flow({ start, contestId, onClose }: { start: Step; contestId?: string; 
         />
       )
     }
-    // Immer dieselben vier Wege, mit oder ohne Team
+    const missing = openContest(world, at)
+    if (!moment && missing)
+      moment = (
+        <Moment
+          eyebrow={`${missing.sport}, ${formatDateShort(missing.day)}`}
+          title={missing.event}
+          meta="Wie lief es? Dein Resultat, ein Foto."
+          action="Resultat posten"
+          onClick={() => editContest(missing.id)}
+        />
+      )
+    // Immer dieselben fünf Wege, mit oder ohne Team
     const ways: { icon: ArtIcon; title: string; meta: string; to: Step }[] = [
       { icon: 'pokal', title: 'Spiel posten', meta: 'Gespielt? Resultat, deine Tore, ein Foto', to: { k: 'played' } },
       { icon: 'medaille', title: 'Wettkampf posten', meta: 'Schwingen, Leichtathletik, Turnen und mehr: dein Resultat, ein Foto', to: { k: 'contest' } },
       { icon: 'megafon', title: 'Spiel ankündigen', meta: 'Deine Freunde sehen, wann du spielst, und können vorbeikommen', to: { k: 'announce' } },
+      { icon: 'kalender', title: 'Wettkampf ankündigen', meta: 'Sag, wann du startest, dann feuern dich deine Freunde an', to: { k: 'plan' } },
       { icon: 'fernglas', title: 'Ich schaue zu', meta: 'Einchecken, Foto vom Spiel, ein Satz dazu', to: { k: 'fan' } },
     ]
     body = (
@@ -441,7 +459,35 @@ function Flow({ start, contestId, onClose }: { start: Step; contestId?: string; 
     )
   }
 
-  if (step.k === 'contest') ({ title, body, footer } = contest)
+  if (step.k === 'contest' || step.k === 'plan') ({ title, body, footer } = contest)
+
+  if (step.k === 'cheered') {
+    const podium = /(^|\D)[1-3]\. ?rang|sieg|gewonnen|gold|silber|bronze|kranz/i.test(step.result)
+    const bad = !podium && /lief nicht|niederlage|verloren/i.test(step.result)
+    const fans = editing?.cheers.length ?? 0
+    title = 'Gepostet'
+    body = (
+      <div className="flex flex-col items-center pt-4 text-center">
+        <Murmel name={bad ? 'fragt' : podium ? 'medaille' : 'jubelt'} className="pop-in h-60 w-auto" />
+        <h2 className="t-display mt-6 break-words">{step.result}</h2>
+        <p className="t-body mt-2 text-ink-2">
+          {bad ? 'Nächstes Mal. ' : ''}
+          {fans > 0 ? (fans === 1 ? 'Wer dich angefeuert hat, sieht jetzt dein Resultat.' : `Die ${fans} Leute, die dich angefeuert haben, sehen jetzt dein Resultat.`) : 'Deine Freunde sehen jetzt dein Resultat.'}
+        </p>
+      </div>
+    )
+    footer = (
+      <Button
+        variant="primary"
+        onClick={() => {
+          onClose()
+          window.location.hash = '#/crew'
+        }}
+      >
+        Fertig
+      </Button>
+    )
+  }
 
   if (step.k === 'done') {
     const posted = world.matchById.get(step.matchId)
@@ -480,17 +526,17 @@ function Flow({ start, contestId, onClose }: { start: Step; contestId?: string; 
       }
     >
       <div className="px-4 pb-8">
-        <h2 className="t-display">{title}</h2>
+        {step.k !== 'cheered' && <h2 className="t-display">{title}</h2>}
         {body}
       </div>
     </Sheet>
   )
 }
 
-/** Das grosse Plus: Spiel posten, Wettkampf posten, Spiel ankündigen oder zuschauen */
+/** Das grosse Plus: Spiel oder Wettkampf posten, ankündigen oder zuschauen */
 export function PostSheet() {
   const { post, closePost } = useUi()
   if (!post) return null
   const start: Step = post.matchId ? { k: 'post', matchId: post.matchId } : post.start ? { k: post.start } : { k: 'choose' }
-  return <Flow key={post.contestId ?? post.matchId ?? post.start ?? 'wahl'} start={start} contestId={post.contestId} onClose={closePost} />
+  return <Flow key={[post.contestId ?? post.matchId, post.start].join(':')} start={start} contestId={post.contestId} result={post.result} onClose={closePost} />
 }

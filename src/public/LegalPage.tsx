@@ -57,7 +57,7 @@ function Privacy() {
           items={[
             'Dein Konto: Name, E-Mail und ein verschlüsselter Abdruck deines Passworts. Das Passwort selbst kennen wir nicht.',
             'Was du einträgst: Profilbild, Teams, Spiele, Resultate, deine Werte, Wettkämpfe, Zusagen, Check-ins, Fotos, Notizen und Kommentare.',
-            'Mit wem du verbunden bist: Freunde, Anfragen, Einladungen, wem du folgst und wen du blockiert hast.',
+            'Mit wem du verbunden bist: Freunde, Anfragen, Einladungen, wem du folgst, wen du anfeuerst und wen du blockiert hast.',
             'Was du uns schickst: Feedback und Meldungen.',
             'An welchen Tagen du die App geöffnet hast. So sehen wir, ob sie genutzt wird.',
           ]}
@@ -67,7 +67,8 @@ function Privacy() {
         <List
           items={[
             'Deine Freunde sehen deine Spiele, Wettkämpfe, Zusagen, Check-ins, Fotos, Notizen und Kommentare. Nennst du jemanden als Begleitung, sehen das eure gemeinsamen Freunde. Die Person kann sich wieder entfernen.',
-            'Teamkollegen, mit denen du nicht befreundet bist, sehen nur deine Spiele und Resultate. Von einem Wettkampf sehen sie Sportart, Name, Tag und Resultat.',
+            'Teamkollegen, mit denen du nicht befreundet bist, sehen nur deine Spiele und Resultate. Von einem Wettkampf sehen sie Sportart, Name, Tag, Startzeit und Resultat.',
+            'Feuerst du jemanden an, sehen das alle, die den Einsatz sehen. Deinen Satz dazu lesen nur die Person und eure gemeinsamen Freunde.',
             'Alle mit Konto können deinen Namen, dein Profilbild und deine Teams sehen. In der Suche finden dich nur Freunde und Teamkollegen, ausser du stellst dein Profil auf öffentlich.',
             'Freunden deiner Freunde wirst du als Kontakt vorgeschlagen. Sie sehen, welche Freunde ihr gemeinsam habt.',
             'Einem öffentlichen Profil können alle mit Konto folgen. Wer dir folgt, sieht gleich viel wie Teamkollegen, also keine Fotos, Notizen und Check-ins. Du siehst, wer dir folgt, und kannst es beenden.',

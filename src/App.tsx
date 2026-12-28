@@ -8,6 +8,7 @@ import { ProfileScreen } from './screens/ProfileScreen'
 import { ReportSheet } from './screens/ReportSheet'
 import { PlaceVenueSheet } from './screens/PlaceVenue'
 import { PlanSheet } from './screens/Plan'
+import { CheerSheet } from './ui/Cheer'
 import { PostSheet } from './screens/Post'
 import { Reward } from './screens/Reward'
 import { ShareSheet } from './screens/ShareSheet'
@@ -120,6 +121,7 @@ export default function App() {
           <PlaceVenueSheet />
           <ContestSheet />
           <PostSheet />
+          <CheerSheet />
           <Reward />
           <FriendSheet />
           <FriendsSheet />

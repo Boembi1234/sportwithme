@@ -1,29 +1,29 @@
 import { useRef, useState } from 'react'
 import { useUi } from '../state/Ui'
-import { Art, type ArtName } from '../ui/Art'
+import { Murmel } from '../ui/Art'
 import { Button } from '../ui/Button'
 
-const PAGES: { title: string; lead: string; art: ArtName }[] = [
+const PAGES: { title: string; lead: string; art: 'pfeift' | 'jubelt' | 'medaille' }[] = [
   {
-    title: 'Sieh, wann deine Freunde spielen',
-    lead: 'Unihockey, Fussball, Volleyball und mehr: Im Kalender und auf der Karte siehst du, wann und wo deine Freunde spielen.',
-    art: 'tour-freunde',
+    title: 'Hoi, ich halte Ausschau',
+    lead: 'Bei mir siehst du, wann deine Freunde antreten: in der Halle, auf dem Rasen oder am Schwingfest.',
+    art: 'pfeift',
   },
   {
-    title: 'Posten, anfeuern, sammeln',
-    lead: 'Nach dem Spiel postest du dein Resultat, deine Freunde applaudieren. Jede Halle und jedes Spiel zählt für deine Sammlung.',
-    art: 'tour-posten',
+    title: 'Feuere sie an, bevor es losgeht',
+    lead: 'Ein Tipp genügt, ein Satz dazu macht Mut. Nach dem Wettkampf siehst du, wie es lief.',
+    art: 'jubelt',
   },
   {
-    title: 'In drei Schritten startklar',
-    lead: 'Team verbinden, Freunde einladen, nach dem Spiel posten. Den Rest zeigt dir die App.',
-    art: 'tour-start',
+    title: 'Dann bist du dran',
+    lead: 'Hol den Spielplan deines Teams oder kündige deinen Wettkampf an. Lade Freunde ein und poste dein Resultat.',
+    art: 'medaille',
   },
 ]
 
 /**
  * Kurze Einführung beim ersten Öffnen und über das Fragezeichen auf Home:
- * wofür die App ist und wie man startet. Drei Seiten zum Wischen.
+ * das Murmeltier sagt, wofür die App ist und wie man startet. Drei Seiten zum Wischen.
  */
 export function Tour() {
   const { closeTour } = useUi()
@@ -60,7 +60,7 @@ export function Tour() {
           >
             {/* Bild oben in der freien Fläche, Text unten nahe am Daumen */}
             <div className="flex min-h-0 flex-1 flex-col justify-center py-6">
-              <Art name={p.art} className="max-h-full w-full max-w-80" />
+              <Murmel name={p.art} className="mx-auto max-h-80 min-h-0 w-auto" />
             </div>
             <div className="min-h-40">
               <h1 className="t-display">{p.title}</h1>

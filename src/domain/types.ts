@@ -206,7 +206,7 @@ export interface Applause {
   matchId: string
 }
 
-/** Mein Resultat an einem Wettkampf, in irgendeiner Sportart und ohne Team in der App */
+/** Mein Wettkampf in irgendeiner Sportart, ohne Team in der App: zuerst angekündigt oder gleich mit Resultat */
 export interface Contest {
   id: string
   userId: string
@@ -218,8 +218,10 @@ export interface Contest {
   day: string
   /** Wann gepostet */
   at: string
-  /** Freier Text, z. B. «3. Rang, 56.25 Punkte» */
-  result: string
+  /** Startzeit, z. B. «08:30» */
+  start?: string
+  /** Freier Text, z. B. «3. Rang, 56.25 Punkte»; fehlt, solange der Wettkampf nur angekündigt ist */
+  result?: string
   /** Foto, Satz und Begleitung sehen nur Freunde */
   note?: string
   photo?: string
@@ -227,6 +229,15 @@ export interface Contest {
   /** Wer applaudiert hat */
   applause: string[]
   comments: Omit<Comment, 'matchId'>[]
+  /** Wer vor dem Start anfeuert. Fehlt in Zwischenspeichern älterer Versionen */
+  cheers?: ContestCheer[]
+}
+
+/** Anfeuern vor dem Start; den Satz lesen nur Freunde */
+export interface ContestCheer {
+  id: string
+  userId: string
+  body?: string
 }
 
 export type InvitationStatus = 'open' | 'going' | 'declined'
@@ -282,11 +293,14 @@ export interface Comment {
   at: string
 }
 
-/** «Hopp!» an jemanden, der heute spielt */
+/** Anfeuern für jemanden, der spielt; den Satz lesen nur Freunde */
 export interface Cheer {
   matchId: string
   fromId: string
   toId: string
+  /** Kennung des Satzes, fürs Melden */
+  id?: string
+  body?: string
 }
 
 /** «Resultat stimmt nicht?»: der Stand, den jemand für richtig hält */

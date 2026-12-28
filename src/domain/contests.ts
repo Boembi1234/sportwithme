@@ -97,6 +97,38 @@ export function recentEvents(world: World, sport: string, today: Date, max = 3):
   return found.filter((c, i) => found.findIndex((o) => sameEvent(o, c)) === i).slice(0, max)
 }
 
+/** Wettkämpfe, die andere schon angekündigt haben: antippen statt abtippen */
+export function upcomingEvents(world: World, sport: string, today: Date, max = 3): ContestEntry[] {
+  const mine = world.announced.filter((c) => c.user.id === world.me.id)
+  const found = world.announced.filter((c) => c.user.id !== world.me.id && dayKey(c.day) >= dayKey(today) && plain(c.sport) === plain(sport) && !mine.some((m) => sameEvent(m, c)))
+  return found.filter((c, i) => found.findIndex((o) => sameEvent(o, c)) === i).slice(0, max)
+}
+
+/** Ein Eintrag, mit Resultat oder angekündigt */
+export function contestById(world: World, id: string): ContestEntry | null {
+  return world.contests.find((c) => c.id === id) ?? world.announced.find((c) => c.id === id) ?? null
+}
+
+const VERBS: [RegExp, string, string][] = [
+  [/schwing/, 'schwingt', 'schwingst'],
+  [/turn/, 'turnt', 'turnst'],
+  [/kletter|boulder/, 'klettert', 'kletterst'],
+  [/schwimm/, 'schwimmt', 'schwimmst'],
+  [/hornuss/, 'hornusst', 'hornusst'],
+  [/ringen/, 'ringt', 'ringst'],
+  [/box/, 'boxt', 'boxst'],
+  [/ruder/, 'rudert', 'ruderst'],
+  [/reit/, 'reitet', 'reitest'],
+  [/schiess/, 'schiesst', 'schiesst'],
+  [/ball|hockey|tennis|badminton|squash|padel|darts|rugby|curling|schach|jass/, 'spielt', 'spielst'],
+]
+
+/** «schwingt», «spielt», sonst «startet»; mit `me` in der Du-Form */
+export function sportVerb(sport: string, me = false): string {
+  const verb = VERBS.find(([hint]) => hint.test(plain(sport)))
+  return verb ? verb[me ? 2 : 1] : me ? 'startest' : 'startet'
+}
+
 /** Anzahl Wettkämpfe einer Person im Kalenderjahr, nach Sportart, häufigste zuerst */
 export function sportYear(world: World, userId: string, year: number): { sport: string; count: number }[] {
   const rows = new Map<string, { sport: string; count: number }>()

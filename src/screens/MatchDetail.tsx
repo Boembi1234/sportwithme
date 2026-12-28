@@ -42,6 +42,8 @@ import { phaseOf } from "../domain/matchday";
 import { calendarRole } from "../domain/calendar";
 import { RoleTag } from "../ui/Calendar";
 import { saveToCalendar } from "../ui/calendarExport";
+import { CheerButton, CheerList } from "../ui/Cheer";
+import { matchToStart, startCheers } from "../domain/starts";
 import { InviteAnswers, SentFaces } from "../ui/Invitations";
 import { comingText } from "../domain/outgoing";
 import {
@@ -319,6 +321,7 @@ function Content({
   const { world, setApplause, addComment, deleteComment } = useAppData();
   const over = isOver(info, now());
   const everyone = people(info, over);
+  const start = matchToStart(world, info);
   const result = info.result;
   const role = calendarRole(info);
   // Meine eigene Abmachung als Fan; beim eigenen Spiel zeigt «Deine Fans» dasselbe
@@ -419,8 +422,25 @@ function Content({
         )}
       </dl>
 
+      {start && !info.result && !over && (
+        <section className="mt-8">
+          <h3 className="t-title">{start.title}</h3>
+          <div className="mt-3 flex">
+            <CheerButton start={start} size="large" />
+          </div>
+          <CheerList cheers={startCheers(start)} />
+        </section>
+      )}
       {!over && info.ownMatch ? (
-        <FanOverview info={info} />
+        <>
+          {(info.cheers.get(world.me.id)?.length ?? 0) > 0 && (
+            <section className="mt-8">
+              <h3 className="t-title">Dein Fanblock</h3>
+              <CheerList cheers={info.cheers.get(world.me.id)!} />
+            </section>
+          )}
+          <FanOverview info={info} />
+        </>
       ) : sent && !over && rows.length === 0 ? null : (
       <>
       <h3 className="t-title mt-8">Freunde</h3>
